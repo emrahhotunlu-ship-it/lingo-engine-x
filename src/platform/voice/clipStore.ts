@@ -6,7 +6,7 @@ import { local } from '../storage';
 // Jeder gerechnete Satz bleibt dauerhaft im Browser (IndexedDB `lx-voice-clips`, nur Bequemlichkeit wie das Stimmen-Paket, nie `db`):
 // nochmal anhören – auch morgen, nach Standby oder bevor die Stimme fertig geladen ist – spielt sofort, ohne neu zu rechnen.
 // - Schlüssel: Paket-Stand + Sprecher + Tempo + Text (Leerraum vereinheitlicht; Groß-/Kleinschreibung und Satzzeichen bleiben, sie ändern die Betonung).
-// - Ton als 16-Bit-Werte (halb so groß wie die Rechen-Ausgabe, hörbar gleich), Deckel 150 MB, zuletzt benutzte bleiben (LRU).
+// - Ton als 16-Bit-Werte (halb so groß wie die Rechen-Ausgabe, hörbar gleich), Deckel 60 MB (seit 29.11.2026; iPhone räumte zusammen mit dem Stimmen-Paket den Speicher), zuletzt benutzte bleiben (LRU).
 // - Jeder Fehler (privates Fenster, Speicher voll, Safari hängt beim Öffnen) → ohne Vorrat weiter, nie ein Hindernis fürs Vorlesen.
 
 export type Clip = { audio: Float32Array; rate: number };
@@ -23,7 +23,7 @@ export type ClipBackend = {
 };
 
 /** Obergrenze des Vorrats (Byte Tondaten). */
-export const CLIP_STORE_MAX_BYTES = 150 * 1024 * 1024;
+export const CLIP_STORE_MAX_BYTES = 60 * 1024 * 1024;
 /** Beim Räumen bis hierhin (etwas Luft, damit nicht bei jedem Satz geräumt wird). */
 const EVICT_TO = 0.9;
 /** Öffnen dauert länger (Safari hängt hier manchmal): ohne Vorrat weiter. */

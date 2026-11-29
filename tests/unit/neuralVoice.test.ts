@@ -61,7 +61,7 @@ vi.mock('../../src/platform/voice/workerHost', () => ({
 }));
 
 import { type ClipBackend, clipStoreKey, openClipStore, resetClipStore, writeClip } from '../../src/platform/voice/clipStore';
-import { loadNeuralVoice, neuralWanted, noteInputActivity, PLAN_SESSION_MAX, planNeural, planState, prefetchNeural, resetNeural, speakNeural, useNeuralVoice, VOICE_DEVICE_KEY, VOICE_WORKER_KEY } from '../../src/platform/voice/neural';
+import { loadNeuralVoice, neuralWanted, noteInputActivity, PLAN_SESSION_MAX, RECYCLE_AFTER, planNeural, planState, prefetchNeural, resetNeural, speakNeural, useNeuralVoice, VOICE_DEVICE_KEY, VOICE_WORKER_KEY } from '../../src/platform/voice/neural';
 
 class FakeSource {
   buffer: unknown = null;
@@ -483,6 +483,27 @@ describe('neue Stimme', () => {
       state.gens[1]?.resolve(clip());
       await vi.advanceTimersByTimeAsync(400);
       expect(planState()).toMatchObject({ queued: 0, done: 2, skipped: 1 });
+    });
+
+    it('Hintergrund-Rechner startet nach RECYCLE_AFTER Sätzen in der Ruhepause frisch (Speicher; iPhone beendete die Seite, Live 29.11.2026)', async () => {
+      await fresh({ worker: 'ok' });
+      await settle();
+      expect(state.workerLoads).toBe(1);
+      planNeural(Array.from({ length: RECYCLE_AFTER + 5 }, (_, i) => `Sentence ${i}.`), 'af_heart', 1, 'later');
+      for (let i = 0; i < 200 && state.workerLoads < 2; i++) {
+        await vi.advanceTimersByTimeAsync(1_000);
+        for (const g0 of state.gens.splice(0)) g0.resolve(clip());
+      }
+      // Warm-up zählt mit: nach höchstens RECYCLE_AFTER gelieferten Sätzen ein neuer Worker, der alte ist freigegeben.
+      expect(state.workerLoads).toBe(2);
+      expect(state.disposed).toBe(1);
+      // Danach rechnet der Plan mit dem neuen Worker weiter.
+      for (let i = 0; i < 60; i++) {
+        await vi.advanceTimersByTimeAsync(1_000);
+        for (const g0 of state.gens.splice(0)) g0.resolve(clip());
+      }
+      expect(planState().queued).toBe(0);
+      expect(useNeuralVoice.getState()).toMatchObject({ status: 'ready', worker: true });
     });
 
     it('Obergrenze je Sitzung: danach wird nichts mehr vorab gerechnet', async () => {

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { ensureStreamAsyncIterator } from '../compat';
 import { logInfo, logWarn } from '../diagnostics';
 import { inputQuietLeft, resetInputQuiet, whenIdle } from '../inputQuiet';
+import { inputProfile } from '../inputCore';
 import { local } from '../storage';
 import { clipStoreKey, clipStored, dropOtherVersions, knownVoiceVersion, noteClipUse, openClipStore, readClip, writeClip, type Clip } from './clipStore';
 import type { Engine, EngineDevice } from './engine';
@@ -529,6 +530,8 @@ function pump(): void {
       if (engine === e) {
         engineOk += 1;
         workerFails = 0;
+        // Auch wenn nur auf Tipp gerechnet wird: in der nächsten Ruhepause frisch starten (Speicher, siehe RECYCLE_AFTER).
+        if (e.worker && engineOk >= RECYCLE_AFTER) kickPlan(2_000);
       }
       if (j.store) {
         cachePut(j.key, out);
@@ -762,6 +765,14 @@ const plan: PlanItem[] = [];
 const PLAN_MAX = 400;
 /** Gerechnete Sätze je Sitzung höchstens. */
 export const PLAN_SESSION_MAX: Record<'gpu' | 'cpu', number> = { gpu: 400, cpu: 150 };
+/** Am Handy/Tablet weniger vorab (Speicher): iPhone beendete die Seite nach ~60 Vorab-Sätzen (Live 28./29.11.2026). */
+export const PLAN_SESSION_MAX_TOUCH = 120;
+/**
+ * Nach so vielen Sätzen wird der Hintergrund-Rechner in einer Ruhepause frisch gestartet (aus dem Speicher, ~1 s): der Grafikchip-Speicher
+ * wächst mit jedem Satz anderer Länge, und iOS beendet die ganze Seite, wenn es zu viel wird (Live 28./29.11.2026, „mitten beim Üben
+ * Hauptbildschirm“). Das Beenden des Workers gibt seinen Speicher sicher frei.
+ */
+export const RECYCLE_AFTER = 30;
 /** Pause zwischen zwei Vorab-Sätzen und nach jeder Portion. */
 const PLAN_GAP_MS: Record<'gpu' | 'cpu', number> = { gpu: 250, cpu: 1_200 };
 export const PLAN_PORTION = 15;
@@ -774,6 +785,7 @@ let planLogAt = 0;
 let planCapLogged = false;
 
 const planKind = (e: Engine): 'gpu' | 'cpu' => (e.device === 'wasm' ? 'cpu' : 'gpu');
+const planSessionMax = (kind: 'gpu' | 'cpu'): number => (inputProfile() === 'touch' ? Math.min(PLAN_SESSION_MAX_TOUCH, PLAN_SESSION_MAX[kind]) : PLAN_SESSION_MAX[kind]);
 /** Darf diese Maschine vorab rechnen, und wenn ja, auch über die sichtbare und die nächste Karte hinaus? */
 const planScope = (e: Engine): 'none' | 'near' | 'all' => (e.worker ? 'all' : e.device === 'wasm' ? 'none' : 'near');
 
@@ -851,8 +863,12 @@ async function planStep(): Promise<void> {
     kickPlan(300);
     return;
   }
+  if (e.worker && engineOk >= RECYCLE_AFTER) {
+    void rebuild(e, 'recycle');
+    return;
+  }
   const kind = planKind(e);
-  if (planDone >= PLAN_SESSION_MAX[kind]) {
+  if (planDone >= planSessionMax(kind)) {
     if (!planCapLogged) logInfo('voice:prefetch', `Obergrenze dieser Sitzung erreicht (${planDone} Sätze vorab gerechnet)`);
     planCapLogged = true;
     plan.length = 0;
@@ -933,7 +949,7 @@ function detach(): void {
  * Hängt auch der Prozessor oder hängt es zu oft: aufhören, es spricht die Gerätestimme (Safari am Mac 23.11.2026: Endlosschleife).
  * Im Hintergrund-Rechner beendet das Freigeben den Worker – auch einen, der in einem Hänger feststeckt.
  */
-async function rebuild(old: Engine, why: 'gpu lost' | 'hang' | 'errors' | 'check'): Promise<Engine | null> {
+async function rebuild(old: Engine, why: 'gpu lost' | 'hang' | 'errors' | 'check' | 'recycle'): Promise<Engine | null> {
   if (engine !== old) return loading ?? engine;
   if (why === 'errors' && Date.now() - lastRebuild < REBUILD_GAP_MS) return engine;
   if (why === 'hang' || why === 'errors') {
