@@ -1193,3 +1193,9 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Prüfer-Befunde (learning-scientist 1–10, data-guard 11–13) behoben in `1aa1a828`; Tests grün (7.998 Unit, senses.spec 2/2, check:platform FREIGABE).
 - Test-Link `AXHkh6…` v118 `1796044245-b4a3` (Rückweg v117 `1795977548-fd69`). Noch nicht live.
 - Nach Live: 65 `sense`-Aufträge (79 Bedeutungen) plus `sent`/`fix` aus `sense-audit` nach `vmod/care` schreiben, nicht vorher (alte App markiert sie sonst `err`/`shape`).
+
+## 30.11.2026 – Umbau „eine Karte je Wort“ (Emrahs Entscheidung)
+- Emrah: keine Geschwister-Karten; eine Karte je Wort mit bis zu 3 Bedeutungen (`mns`, Rang `mrk`), ein Lernstand, alle Bedeutungen sofort geübt, Abfrage gewichtet nach Wichtigkeit (60/30/10 bzw. 70/30), wöchentliche automatische Prüfung mit Lehrer-Gegenlesung + Notiz (Routine noch einzurichten).
+- Code `3a8b43b0` + Prüfer-Befunde `9740ce8b` (learning-scientist 8, data-guard 3). Test-Link `AXHkh6…` v119 `1796057632-64f9` (Rückweg v118 `1796044245-b4a3`).
+- Test-Daten: Geschwister `~2/~3` gelöscht (78), `mns`/`mrk` für 64 Wörter direkt geschrieben (Probelauf `applyCare` im Speicher, Updates mit `if_version`). Rang der Bedeutungen: english-teacher.
+- Live-Weg (data-guard): erst neue Version live, dann je Karte nur `mns`/`mrk` als gepinntes `update` aus frischem Probelauf + Aufträge in `vmod/care` als `done`. Offen: Wortpartner mit Deutsch, `squeeze into` (getrennte Form), weitere stillzulegende Sätze (`bad-later`).
