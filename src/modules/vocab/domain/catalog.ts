@@ -4,7 +4,6 @@ import { type Avail, pickForm } from './forms';
 import { retr } from './tracks';
 import { isProblem, LEECH_AT, PAIR_HOLD_DAYS, PROBLEM_REST_DAYS } from './leech';
 import { DEFAULT_FORM_MS, type Form, type FormStats, type Lex, type TrackKey } from './types';
-import { waits } from './senseWait';
 
 // Wörter-Modul V1: Bestand im Speicher (Lexeme mit Geschwistern) und erwartete Last je Tag in MINUTEN (M11, M63).
 
@@ -20,11 +19,6 @@ export type Item = {
   trap?: 'pair' | 'ff' | null;
   /** Großpaket A S7: Quelle eines neuen Lexems (domain/sources.ts); fehlt = eigener Fund. */
   src?: Src;
-  /**
-   * Mehrere Bedeutungen (Emrah 30.11.2026, S2): Pfad der vorigen Bedeutung (`sw` am Dokument, „wartet auf“). Solange diese nicht sitzt
-   * (`senseSits`), ist das noch nicht eingeführte Lexem nicht im Bestand des Planers: kein neues Wort des Tages, in keinem Zähler.
-   */
-  sw?: string | null;
 };
 
 /** Grundformen, wenn nichts über den Inhalt bekannt ist (jedes Lexem hat Ursprungssatz und deutschen Chunk). */
@@ -61,22 +55,9 @@ export function danger(l: Lex, nowMs: number): number {
 /** Geschwister je Lexem: Verwechslungspartner, Kernwort ↔ Kollokation, Sinne, und das Doppel (`of`). */
 export class Catalog {
   readonly byPath = new Map<string, Item>();
-  /** S2: wartende Bedeutungen (vorige sitzt noch nicht), nicht im Bestand; nur für die Anzeige (Wortseite) abrufbar. */
-  readonly waiting = new Map<string, Item>();
   private sib = new Map<string, Set<string>>();
   constructor(items: Iterable<Item>) {
     for (const it of items) if (!it.hidden && !it.lex.of) this.byPath.set(it.path, it);
-    // S2 nacheinander: eine Bedeutung wartet, solange die vorige nicht sitzt. Ketten (3 wartet auf 2 wartet auf 1) lösen sich von selbst:
-    // die wartende vorige ist noch nicht eingeführt und sitzt damit nicht. Fehlt die vorige (pausiert, zusammengeführt), wartet nichts.
-    const all = new Map(this.byPath);
-    for (const it of all.values()) {
-      if (!it.sw) continue;
-      const prev = all.get(it.sw)?.lex ?? null;
-      if (waits(it.lex, prev)) {
-        this.byPath.delete(it.path);
-        this.waiting.set(it.path, it);
-      }
-    }
     const link = (a: string, b: string | null) => {
       if (!b || a === b) return;
       (this.sib.get(a) ?? this.sib.set(a, new Set()).get(a)!).add(b);
@@ -86,8 +67,6 @@ export class Catalog {
       link(it.path, it.lex.pair);
       link(it.path, it.lex.core);
       link(it.path, it.lex.sense);
-      // Mehrere Bedeutungen: auch mit der vorigen Bedeutung verbunden (`~3` ↔ `~2`), damit Termine der Geschwister auseinander liegen.
-      link(it.path, it.sw ?? null);
     }
   }
   items(): Item[] {

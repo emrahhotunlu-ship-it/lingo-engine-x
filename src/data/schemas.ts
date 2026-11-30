@@ -405,6 +405,12 @@ export const vocabSchema = z.looseObject({
   /** Mehrere Bedeutungen: Hinweiswort je Satz `{<exDe-Schlüssel>: wort}` und typisches Muster `pat` einer Bedeutung (nur ergänzend). */
   scue: loose,
   pat: loose,
+  /**
+   * Mehrere Bedeutungen (Emrah 30.11.2026, eine Karte je Wort): bis zu 2 weitere Bedeutungen `mns` `[{pos, de, def?, pat?, ex, exDe?, cue?, wx?,
+   * col?, t, by}]` und ihre Reihenfolge nach Wichtigkeit `mrk` `[Index…]` (0 = Karte). Tolerant; die alte App liest beides nie.
+   */
+  mns: loose,
+  mrk: loose,
   ...schedulingFields,
 });
 

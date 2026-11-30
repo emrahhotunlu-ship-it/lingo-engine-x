@@ -3,9 +3,9 @@ import { createWriter } from '../../../src/data/writer';
 import { snapshotFromRecord } from '../../../src/data/snapshot';
 import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 import { applyCare } from '../../../src/modules/vocab/data/care';
-import { lexOf } from '../../../src/modules/vocab/data/lex';
 import { careOpSchema } from '../../../src/modules/vocab/data/schemas';
-import { senseCheck, sentStep, type SenseOp, type SentOp } from '../../../src/modules/vocab/domain/care';
+import { sentStep, type SenseOp, type SentOp } from '../../../src/modules/vocab/domain/care';
+import { meaningsOf } from '../../../src/modules/vocab/domain/senses';
 import { sentencesOf } from '../../../src/modules/vocab/domain/card';
 import { VMOD_CARE_PATH } from '../../../src/modules/vocab/registry';
 
@@ -70,50 +70,40 @@ describe('Schemas', () => {
   });
 });
 
-describe('sense', () => {
-  it('legt die Geschwister-Karte an (wartet auf die Hauptkarte), Verlauf an der Hauptkarte; zweiter Lauf: erledigt/same', async () => {
+describe('sense (eine Karte je Wort: mns)', () => {
+  it('schreibt die Bedeutung als mns an DIESELBE Karte (kein neues Dokument), Verlauf; zweiter Lauf: erledigt/same', async () => {
     const h = world({ 'sense-treat': senseOp() });
     const w = createWriter(h.db);
     expect(await applyCare(w, raw(h), NOW)).toEqual({ done: 1, skip: 0, err: 0 });
     const d = h.dump();
-    const sib = d['vocab/treat~2']!;
-    expect(sib).toMatchObject({ word: 'treat', de: 'Vergnügen, Genuss', pos: 'noun', def: 'something special that gives pleasure', sw: 'vocab/treat', origin: { ref: 'care:sense-treat' } });
-    expect(sib.ex).toBe('The free coffee on Fridays is a small [treat] for the whole office.');
-    expect(sib.col).toEqual([expect.objectContaining({ p: 'a real treat', de: 'ein echter Genuss' })]);
-    expect(Object.values(sib.scue as Doc)).toEqual(['coffee']);
-    expect(lexOf(sib)).toMatchObject({ sense: 'vocab/treat', intro: null });
-    expect(lexOf(d['vocab/treat'])).not.toBeNull();
-    expect(d['vocab/treat']!.care).toEqual([expect.objectContaining({ id: 'sense-treat', k: 'sense' })]);
+    expect(Object.keys(d).filter((p) => p.startsWith('vocab/'))).toEqual(['vocab/treat']);
+    const card = d['vocab/treat']!;
+    const mn = (card.mns as Doc[])[0]!;
+    expect(mn).toMatchObject({ de: 'Vergnügen, Genuss', pos: 'noun', def: 'something special that gives pleasure', cue: 'coffee', by: 'care:sense-treat', exDe: 'Der kostenlose Kaffee freitags ist ein kleiner Genuss fürs ganze Büro.' });
+    expect(mn.ex).toBe('The free coffee on Fridays is a small [treat] for the whole office.');
+    expect(mn.wx).toEqual([expect.objectContaining({ en: 'As a treat, the manager booked a boat trip for the team.', pv: 'care:sense-treat' })]);
+    expect(mn.col).toEqual([expect.objectContaining({ p: 'a real treat', de: 'ein echter Genuss' })]);
+    expect(card.care).toEqual([expect.objectContaining({ id: 'sense-treat', k: 'sense' })]);
+    expect(meaningsOf(card).map((m) => m.de)).toEqual(['behandeln', 'Vergnügen, Genuss']);
     expect(ops(h)['sense-treat']).toMatchObject({ st: 'done', msg: null });
-    // Sätze der neuen Bedeutung mit Übersetzung lesbar.
-    expect(sentencesOf(sib, NOW, null).map((s) => s.de)).toEqual(['Der kostenlose Kaffee freitags ist ein kleiner Genuss fürs ganze Büro.', 'Als besonderes Vergnügen buchte die Managerin eine Bootsfahrt fürs Team.']);
     await h.db.doc(VMOD_CARE_PATH).update({ ops: { 'sense-treat': { st: 'open' } } });
     expect(await applyCare(w, raw(h), NOW + 1000)).toEqual({ done: 1, skip: 0, err: 0 });
     expect(ops(h)['sense-treat']).toMatchObject({ st: 'done', msg: 'same' });
+    expect(h.dump()['vocab/treat']!.mns).toHaveLength(1);
   });
 
-  it('veraltet: anderes Stichwort, vorhandenes ~2 mit anderer Bedeutung, Lücke in der Kette, Hauptkarte fehlt', () => {
-    const op = senseOp() as unknown as SenseOp;
-    expect(senseCheck(undefined, [], op)).toEqual({ kind: 'skip', msg: 'missing' });
-    expect(senseCheck({ ...TREAT, word: 'treatment' }, [], op)).toEqual({ kind: 'skip', msg: 'stale:head' });
-    expect(senseCheck(TREAT, [{ word: 'to treat', de: 'Kur' }], op)).toEqual({ kind: 'skip', msg: 'stale:~2' });
-    const two = { ...op, senses: [op.senses[0]!, { ...op.senses[0]!, de: 'Einladung' }] };
-    expect(senseCheck(TREAT, [undefined, { word: 'to treat', de: 'Einladung' }], two)).toEqual({ kind: 'err', msg: 'gap' });
-    expect(senseCheck(TREAT, [undefined, undefined], two)).toEqual({ kind: 'go', make: [2, 3] });
-  });
-
-  it('zwei neue Bedeutungen: ~3 wartet auf ~2; volle Datenbank → Fehler, nichts angelegt', async () => {
-    const two = senseOp({ senses: [(senseOp().senses as SenseOp['senses'])[0]!, { pos: 'verb', de: 'einladen, spendieren', sents: [{ en: 'Let me treat you to lunch after the client meeting.', de: 'Lass mich dich nach dem Kundentermin zum Mittagessen einladen.' }] }] });
-    const h = world({ two });
-    await applyCare(createWriter(h.db), raw(h), NOW);
-    expect(h.dump()['vocab/treat~3']).toMatchObject({ sw: 'vocab/treat~2', de: 'einladen, spendieren' });
-    const h2 = world({ two });
-    let asked = 0;
-    expect(await applyCare(createWriter(h2.db), raw(h2), NOW, { mayCreate: (n) => ((asked = n), false) })).toEqual({ done: 0, skip: 1, err: 0 });
-    // Alle neuen Karten zusammen geprüft (data-guard): zwei auf einmal.
-    expect(asked).toBe(2);
-    expect(ops(h2)['two']).toMatchObject({ st: 'skip', msg: 'full' });
-    expect(Object.keys(h2.dump()).filter((p) => p.includes('~'))).toEqual([]);
+  it('zwei neue mit Rang; anderes Stichwort → skip; mehr als 3 Bedeutungen → Fehler, nichts geschrieben', async () => {
+    const second = { pos: 'verb', de: 'einladen, spendieren', sents: [{ en: 'Let me treat you to lunch after the client meeting.', de: 'Lass mich dich nach dem Kundentermin zum Mittagessen einladen.' }] };
+    const two = senseOp({ senses: [(senseOp().senses as SenseOp['senses'])[0]!, second], rank: [0, 2, 1] });
+    const h = world({ two, stale: senseOp({ t: 11, w: 'treatment' }) });
+    expect(await applyCare(createWriter(h.db), raw(h), NOW)).toEqual({ done: 1, skip: 1, err: 0 });
+    const card = h.dump()['vocab/treat']!;
+    expect((card.mns as Doc[]).map((m) => m.de)).toEqual(['Vergnügen, Genuss', 'einladen, spendieren']);
+    expect(card.mrk).toEqual([0, 2, 1]);
+    expect(ops(h)['stale']).toMatchObject({ st: 'skip', msg: 'stale:head' });
+    const h2 = createMemoryDb({ seed: { 'vocab/treat': { ...TREAT, mns: [{ de: 'A', ex: 'x [treat] y' }, { de: 'B', ex: 'x [treat] z' }] }, [VMOD_CARE_PATH]: { v: 1, ops: { two } } } });
+    expect(await applyCare(createWriter(h2.db), raw(h2), NOW)).toEqual({ done: 0, skip: 0, err: 1 });
+    expect(ops(h2)['two']).toMatchObject({ st: 'err', msg: 'too_many' });
   });
 });
 
@@ -137,26 +127,24 @@ describe('sent', () => {
     expect(r.kind === 'write' && (r.update.col as Doc[])[0]).toMatchObject({ p: 'a special treat', bad: 1 });
   });
 
-  it('mit `to`: Satz wandert zur Geschwister-Bedeutung (wx, mit Übersetzung), dann stillgelegt; fremde Karte → Fehler', async () => {
-    const sib: Doc = { id: 'treat~2', word: 'treat', de: 'Vergnügen', ex: 'A small [treat] for everyone.', sw: 'vocab/treat', lex: { v: 1, sense: 'vocab/treat' } };
-    const h = world({ 'sent-move': sent({ to: 'vocab/treat~2' }), 'sent-other': sent({ t: 21, src: 'col', en: 'The bonus was [a special treat] for the team.', to: 'vocab/other' }) }, { 'vocab/treat~2': sib, 'vocab/other': { word: 'to treat', de: 'x', ex: 'x' } });
+  it('mit `to` (p~2): Satz wandert in die weitere Bedeutung mns[0] derselben Karte, dann stillgelegt; fremder Pfad → Fehler; fehlende → skip', async () => {
+    const MN = { pos: 'noun', de: 'Vergnügen', ex: 'A small [treat] for everyone.', t: 1, by: 'x' };
+    const h = createMemoryDb({
+      seed: {
+        'vocab/treat': { ...TREAT, mns: [MN] },
+        [VMOD_CARE_PATH]: { v: 1, ops: { 'sent-move': sent({ to: 'vocab/treat~2' }), 'sent-other': sent({ t: 21, src: 'col', en: 'The bonus was [a special treat] for the team.', to: 'vocab/other~2' }), 'sent-3': sent({ t: 22, src: 'col', en: 'The bonus was [a special treat] for the team.', to: 'vocab/treat~3' }) } },
+      },
+    });
     const r = await applyCare(createWriter(h.db), raw(h), NOW);
-    expect(r).toEqual({ done: 1, skip: 0, err: 1 });
-    const d = h.dump();
-    expect(d['vocab/treat~2']!.wx).toEqual([expect.objectContaining({ en: 'The team lunch was a real treat after the long launch week.', de: 'Das Teamessen war nach der langen Launch-Woche ein echter Genuss.', pv: 'care:sent-move' })]);
-    expect((d['vocab/treat']!.wx as Doc[])[0]).toMatchObject({ bad: 1 });
+    expect(r).toEqual({ done: 1, skip: 1, err: 1 });
+    const card = h.dump()['vocab/treat']!;
+    expect((card.mns as Doc[])[0]!.wx).toEqual([expect.objectContaining({ en: 'The team lunch was a real treat after the long launch week.', de: 'Das Teamessen war nach der langen Launch-Woche ein echter Genuss.', pv: 'care:sent-move' })]);
+    expect((card.wx as Doc[])[0]).toMatchObject({ bad: 1 });
     expect(ops(h)['sent-other']).toMatchObject({ st: 'err', msg: 'not_sibling' });
-    expect((d['vocab/treat']!.col as Doc[])[0]!.bad).toBeUndefined();
-  });
-
-  it('mit `to` auf eine pausierte oder zusammengeführte Karte: übersprungen, Quelle bleibt unverändert', async () => {
-    for (const extra of [{ hidden: true }, { merged: { into: 'vocab/treat', t: 1, id: 'x', h: 0 } }]) {
-      const sib: Doc = { id: 'treat~2', word: 'treat', de: 'Vergnügen', ex: 'A small [treat] for everyone.', sw: 'vocab/treat', lex: { v: 1, sense: 'vocab/treat' }, ...extra };
-      const h = world({ 'sent-move': sent({ to: 'vocab/treat~2' }) }, { 'vocab/treat~2': sib });
-      expect(await applyCare(createWriter(h.db), raw(h), NOW)).toEqual({ done: 0, skip: 1, err: 0 });
-      expect(ops(h)['sent-move']).toMatchObject({ st: 'skip', msg: 'hidden:to' });
-      expect((h.dump()['vocab/treat']!.wx as Doc[])[0]!.bad).toBeUndefined();
-    }
+    expect(ops(h)['sent-3']).toMatchObject({ st: 'skip', msg: 'missing:to' });
+    expect((card.col as Doc[])[0]!.bad).toBeUndefined();
+    // Die Übung nimmt den Satz jetzt bei der weiteren Bedeutung.
+    expect(meaningsOf(card)[1]!.wx.map((x) => x.en)).toEqual(['The team lunch was a real treat after the long launch week.']);
   });
 });
 

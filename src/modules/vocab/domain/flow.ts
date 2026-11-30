@@ -10,7 +10,8 @@ import { meaningBare } from './forms';
 import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeKnown } from './planner';
 import type { UseInput } from './apply';
 import type { Task } from './session';
-import type { SenseChoice } from './senses';
+import { meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, viewOf } from './senses';
+import { hash32 } from './rand';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
 // Wörter-Modul V3 Schritt 2b: Ablauf EINER Lernkarte, rein gerechnet (v3-bau.md §1–3). Was die Karte zeigt (`cardOf`), wie eine Antwort
@@ -87,8 +88,10 @@ export type CardModel = {
    * davon falsch („die andere Bedeutung“), ohne Satz zählt sie als „stimmt auch“.
    */
   otherSenses?: string[];
-  /** Einführung einer weiteren Bedeutung (`~n`): die schon gelernte Bedeutung („du kennst … schon als …“). */
-  known?: { head: string; de: string };
+  /** Index der gefragten Bedeutung in der Karte (0 = die Karte selbst, 1–2 = `mns`); fehlt bei Wörtern mit einer Bedeutung. */
+  meaning?: number;
+  /** Einführung: alle Bedeutungen der Karte in Rangfolge (deutsch und ein Satz). */
+  meanings?: { de: string; en: string }[];
 };
 
 /** Formen ohne Lernkarte: Anwenden und eigener Satz haben eine eigene Karte (`use.ts`, S5c); die übrigen kommen mit späteren Schritten. */
@@ -106,7 +109,36 @@ export const baseAnswer = (head: string): string => headShown(head) || head.trim
  * Was zeigt die Karte zu dieser Aufgabe? `null` = diese Form hat noch keine Karte (die Runde geht weiter, ohne zu buchen).
  * `avoid` = zuletzt gezeigter Satz dieses Lexems (Wiederkehr nie im selben Satz).
  */
-export function cardOf(x: { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbGate: unknown; avoid?: string | null; sense?: SenseChoice | null }): CardModel | null {
+type CardIn = { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbGate: unknown; avoid?: string | null };
+
+/**
+ * Mehrere Bedeutungen (Emrah 30.11.2026, eine Karte je Wort): je Abfrage EINE Bedeutung (`meaningFor`, nach Rang gewichtet); Satz, „Gesucht“ und
+ * Bedeutung kommen aus ihr (`viewOf`). Im Satz ist die Bedeutung einer anderen falsch (`otherSenses`); ohne Satz zählt jede (`de` = alle).
+ * Einführung, Probe, Wortfamilie und Kontrast bleiben bei der Karte selbst; die Einführung zeigt alle Bedeutungen (`meanings`). An ihrem Platz
+ * (`senseSlot`) wird „Bedeutung lesen“ zur Auswahl „Welche Bedeutung ist hier gemeint?“ (nur sichere Sätze dieser Bedeutung).
+ */
+export function cardOf(x: CardIn): CardModel | null {
+  const ms = x.task.path.startsWith('vocab/') ? meaningsOf(x.doc) : [];
+  if (ms.length < 2) return cardOfDoc({ ...x, sense: null, safe: safeSenseKeys(x.doc) });
+  const ranked = rankOf(x.doc, ms);
+  const fixed = x.task.intro || x.task.form === 'probe' || x.task.form === 'family' || x.task.form === 'contrast';
+  const m = (fixed ? null : meaningFor(x.task.path, x.lex, x.doc)) ?? ms[0]!;
+  const choice = !x.task.intro && x.task.step === 0 && x.task.form === 'meaning' && senseSlot(x.lex) ? senseChoice(ranked, m.i, hash32(`${x.task.path}|${dayKey(x.nowMs)}|sense`)) : null;
+  const card = cardOfDoc({ ...x, doc: viewOf(x.doc, m), sense: choice, safe: m.i === 0 ? safeSenseKeys(x.doc) : meaningKeys(m) });
+  if (!card) return null;
+  const others = ranked.filter((o) => o.i !== m.i && o.de).map((o) => o.de);
+  const all = ranked.map((o) => o.de).filter(Boolean);
+  const plain = (s: string): string => s.replace(/\[([^\]]*)\]/g, '$1');
+  return {
+    ...card,
+    otherSenses: others,
+    meaning: m.i,
+    ...(bareMeaning(card) ? { de: all.join('; ') } : {}),
+    ...(x.task.intro ? { meanings: ranked.map((o) => ({ de: o.de, en: plain(o.ex) })) } : {}),
+  };
+}
+
+function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<string> }): CardModel | null {
   const { task, doc, lex, teach } = x;
   if (LATER.has(task.form)) return null;
   const head = headOf(task.path, doc);
@@ -162,8 +194,7 @@ export function cardOf(x: { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs:
     // Nur sichere Sätze (learning-scientist 30.11.2026, Nr. 4): der Ankersatz der Karte und die geprüften Sätze dieser Bedeutung (word-senses@1,
     // Pflege-Auftrag) – keine ungeprüften Quellen, in denen das Wort vielleicht in der anderen Bedeutung steht.
     if (x.sense && de && task.step === 0) {
-      const safe = safeSenseKeys(doc);
-      const s = chooseSentence(lex, usable.filter((u) => u.sent.key === 'a' || safe.has(exampleKey(u.sent.en))), day, { avoid: x.avoid ?? null, unseen });
+      const s = chooseSentence(lex, usable.filter((u) => u.sent.key === 'a' || x.safe.has(exampleKey(u.sent.en))), day, { avoid: x.avoid ?? null, unseen });
       if (s) return { ...base, mode: 'meaning', form: 'meaning', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false, sense: { options: x.sense.options, right: x.sense.right, defs: x.sense.defs, cue: cueAt(doc, s.sent.en, head) } };
     }
     // Hören → Bedeutung: nur das Wort als Klang, ohne Satz und ohne Text.

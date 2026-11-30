@@ -6,6 +6,7 @@ import { groupOf } from '../domain/ladder';
 import type { SessionKind } from '../domain/session';
 import { FREE_KINDS } from '../domain/types';
 import { groupCounts } from '../domain/stats';
+import { deAll, freshMeanings } from '../domain/senses';
 import type { Lex } from '../domain/types';
 import { readMistakes } from './mistakes';
 import { usePlaceSub } from './Overview';
@@ -20,7 +21,7 @@ type Doc = Record<string, unknown>;
 type Group = 'all' | 'produce' | 'onway' | 'recognize' | 'fresh' | 'paused';
 const GROUP_LABEL = { produce: 'vmOvProduce', onway: 'vmOvOnway', recognize: 'vmOvRecognize' } as const satisfies Record<ReturnType<typeof groupOf>, MessageKey>;
 type Sort = 'stage' | 'az';
-type Word = { path: string; head: string; de: string; lex: Lex; paused: boolean; order: number };
+type Word = { path: string; head: string; de: string; lex: Lex; paused: boolean; order: number; fresh: string[] };
 const EMPTY = new Map<string, Doc>();
 const PAGE = 20;
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -37,7 +38,7 @@ export type HomeProps = {
 };
 
 /** Alle Lexeme (auch pausierte), ohne Doppel (`lex.of`: die Zeile des führenden Lexems zählt), live. */
-function useAllWords(): { words: Word[]; ready: boolean } {
+function useAllWords(now: number): { words: Word[]; ready: boolean } {
   const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const chunk = useLive((s) => s.collections.chunk) ?? EMPTY;
   const ready = useLive((s) => s.collections.vocab !== undefined);
@@ -53,11 +54,15 @@ function useAllWords(): { words: Word[]; ready: boolean } {
         if (!lex || lex.of) continue;
         const head = str(kind === 'chunk' ? doc.en : doc.word).trim();
         if (!head) continue;
-        out.push({ path: `${kind}/${id}`, head, de: str(doc.de), lex, paused: doc.hidden === true, order: typeof doc.order === 'number' ? doc.order : i++ });
+        // Mehrere Bedeutungen (Emrah 30.11.2026): EIN Eintrag je Wort, `de` mit allen Bedeutungen in Rangfolge („behandeln · einladen · Genuss“);
+        // die Suche findet damit jede Bedeutung. `fresh`: in den letzten 7 Tagen von der Pflege ergänzte Bedeutungen.
+        const de = kind === 'vocab' ? deAll(doc) : str(doc.de);
+        const fresh = kind === 'vocab' && Array.isArray(doc.mns) ? freshMeanings(doc, now).map((m) => m.de) : [];
+        out.push({ path: `${kind}/${id}`, head, de, lex, paused: doc.hidden === true, order: typeof doc.order === 'number' ? doc.order : i++, fresh });
       }
     }
     return out;
-  }, [vocab, chunk]);
+  }, [vocab, chunk, now]);
   return { words, ready };
 }
 
@@ -75,7 +80,9 @@ const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,
 export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAtlas }: HomeProps) {
   const { t, tn, lang } = useT();
   const day = useClock((s) => s.today);
-  const { words, ready } = useAllWords();
+  // Nur einmal je Lerntag neu gerechnet (Wochenfenster der neu ergänzten Bedeutungen, Ende des Lerntags).
+  const dayMs = useMemo(() => new Date(`${day}T23:59:00`).getTime(), [day]);
+  const { words, ready } = useAllWords(dayMs);
   const [group, setGroup] = useState<Group>('all');
   const [sort, setSort] = useState<Sort>('stage');
   const [q, setQ] = useState('');
@@ -99,6 +106,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
   }, [day]);
 
   const active = useMemo(() => words.filter((w) => !w.paused), [words]);
+  const freshWords = useMemo(() => active.filter((w) => w.fresh.length > 0).slice(0, 5), [active]);
   const g = useMemo(() => groupCounts(active.map((w) => w.lex)), [active]);
   const paused = words.length - active.length;
   const introducedToday = useMemo(() => active.filter((w) => w.lex.intro === day).length, [active, day]);
@@ -221,6 +229,22 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
           </VChip>
         ))}
       </div>
+
+      {freshWords.length > 0 && (
+        // Wöchentliche Pflege (Emrah 30.11.2026): ruhige Zeile, welche Bedeutungen diese Woche dazukamen; Tippen öffnet das Wort.
+        <p className="lx-t-support m-0 text-muted" data-testid="vw-fresh" aria-label={t('vmWhSensesNewLabel')}>
+          {t('vmWhSensesNew')}{' '}
+          {freshWords.map((w, i) => (
+            <span key={w.path}>
+              {i > 0 ? ', ' : ''}
+              <button type="button" className="lx-link" lang="en" onClick={() => onWord(w.path)} data-testid="vw-fresh-word">
+                {w.head}
+              </button>{' '}
+              <span lang="de">({w.fresh.join(', ')})</span>
+            </span>
+          ))}
+        </p>
+      )}
 
       <div className="lx-vw-listhead">
         <h2 className="lx-vg-lbl" data-testid="vw-count" data-n={list.length}>

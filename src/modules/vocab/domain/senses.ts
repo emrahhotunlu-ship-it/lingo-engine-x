@@ -1,56 +1,28 @@
 import { isWrongLang, toUSText } from '../shared';
-import { bracketed, exDeKey, locateGap } from './card';
+import { bracketed, exampleKey, exDeKey, locateGap, sentenceKey } from './card';
 import { acceptKnow, type KnowCol, senseStems, sharesRun } from './know';
-import { waitOf } from './senseWait';
+import { hash32 } from './rand';
 import type { Lex } from './types';
+import { SENSES_EXAMPLE } from '../prompts/senses';
 
 // Mehrere Bedeutungen je Wort (Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md), rein gerechnet, ohne Datenbank.
-//  S1 Geschwister-Karte: eigenes Dokument `vocab/<kennung>~<n>` (n = 2, 3) mit demselben Stichwort `word`, eigener Bedeutung, eigenen Sätzen,
-//     Wortpartnern und eigenem Lernstand. `lex.sense` zeigt auf die erste Bedeutung (Hauptkarte), `sw` (wartet auf) auf die vorige Bedeutung.
-//  S2 Nacheinander: eine Karte mit `sw` wird nicht eingeführt, solange die vorige nicht SITZT (`senseSits`); bis dahin ist sie kein neues Wort.
-//  S3 Prüfung der Vorlage `word-senses@1` je Bedeutung (`acceptSenses`): ein schlechter Eintrag fällt allein weg; bleibt nur eine Bedeutung,
-//     entstehen keine Geschwister.
-//  S4 Übung „Welche Bedeutung ist hier gemeint?“ (`senseSlot`, `senseChoice`): Satz mit dem Wort, Auswahl unter den deutschen Bedeutungen der
-//     eingeführten Geschwister.
+// Emrahs Entscheidung (Umbau 30.11.2026): EINE Karte je Wort mit bis zu 3 Bedeutungen und EINEM Lernstand; alle Bedeutungen werden sofort geübt.
+//  - Bedeutung 0 ist die Karte selbst (`de`/`pos`/`def`/`ex` und ihre Sätze), Bedeutungen 1–2 stehen in `mns` am Kartendokument
+//    (`{pos, de, def?, pat?, ex, exDe?, cue?, wx?, col?, t, by}`). `mrk` = Reihenfolge nach Wichtigkeit (Indizes, z. B. `[1,0,2]`), fehlt = 0, 1, 2.
+//  - Je Abfrage wählt die Übung EINE Bedeutung (`pickMeaning`), gewichtet nach Rang (2: 70/30, 3: 60/30/10), nie dieselbe Nebenbedeutung zweimal
+//    hintereinander (die zuletzt gezeigte steht im Lexem als zuletzt gezeigter Satz `sn[0]`).
+//  - Prüfung der Vorlage `word-senses@1` je Bedeutung (`acceptSenses`); die gespeicherte Karte wird ihrer Bedeutung zugeordnet (`matchCard`), die
+//    übrigen werden `mns` (`mnsPatch`, nur fehlende, höchstens 3 Bedeutungen insgesamt).
+//  - Übung „Welche Bedeutung ist hier gemeint?“ (`senseSlot`, `senseChoice`).
 
 type Doc = Record<string, unknown>;
 const isObj = (v: unknown): v is Doc => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
-/** Noch nicht eingeführt (wie `isNewLex` in catalog.ts; hier eigen, weil catalog.ts diese Datei nutzt). */
-const isNewLex = (l: Pick<Lex, 'intro'>): boolean => l.intro === null;
 
-/** Höchstens so viele Bedeutungen je Wort (Hauptkarte + 2 Geschwister). */
+/** Höchstens so viele Bedeutungen je Wort (die Karte + 2 in `mns`). */
 export const SENSE_MAX = 3;
-/** Version der Vorlage, die Geschwister anlegt (Herkunft `origin.ref`, Sätze `pv`). */
+/** Version der Vorlage (Herkunft `by`, Sätze `pv`). */
 export const SENSES_PV = 'word-senses@1';
-
-// ---------------------------------------------------------------- S1 Kennung
-
-/** Kennung einer Geschwister-Karte: `<kennung der Hauptkarte>~<n>`, n = 2 … SENSE_MAX. */
-const SIB_ID = /^(.+)~([2-9])$/;
-
-/** Pfad der n-ten Bedeutung (n = 1 → Hauptkarte selbst). Nur `vocab/`. */
-export function sensePath(main: string, n: number): string {
-  return n <= 1 ? main : `${main}~${n}`;
-}
-
-/** Nummer der Bedeutung aus dem Pfad (Hauptkarte 1, `~2` → 2). */
-export function senseNo(path: string): number {
-  const m = SIB_ID.exec(path.slice(path.indexOf('/') + 1));
-  return m ? Number(m[2]) : 1;
-}
-
-/** Ist der Pfad eine Geschwister-Karte (Kennung mit `~n`)? */
-export const isSiblingPath = (path: string): boolean => senseNo(path) > 1;
-
-/** Hauptkarte einer Gruppe: `lex.sense`, sonst die Kennung ohne `~n`, sonst der Pfad selbst. */
-export function mainOf(path: string, lex: Pick<Lex, 'sense'> | null | undefined): string {
-  if (lex?.sense) return lex.sense;
-  const m = SIB_ID.exec(path.slice(path.indexOf('/') + 1));
-  return m ? `${path.slice(0, path.indexOf('/'))}/${m[1]}` : path;
-}
-
-export { senseSits, SITS_MIN_DAYS, SITS_MIN_LV, waitOf, waits } from './senseWait';
 
 // ---------------------------------------------------------------- S3 Prüfung der Vorlage
 
@@ -93,12 +65,7 @@ export type SenseCard = { head: string; pv: boolean; de: string; pos: string; ex
 const BAD = /["„“”[\]{}<>]/;
 
 /** Sätze der Beispielantwort der Vorlage (prompts/senses.ts): wer sie übernimmt, hat abgeschrieben. */
-export const SENSES_EXAMPLE_SENTENCES: readonly string[] = [
-  'The bank adds a small charge for every transfer to a foreign account.',
-  'Delivery is free, but there is an extra charge for weekend service.',
-  'The police dropped the charge against the driver after they watched the video.',
-  'The former manager now faces a charge of fraud in a federal court.',
-];
+export const SENSES_EXAMPLE_SENTENCES: readonly string[] = (JSON.parse(SENSES_EXAMPLE) as { senses: { sents: { en: string }[] }[] }).senses.flatMap((x) => x.sents.map((y) => y.en));
 
 const plainKey = (s: string): string => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
 /** Steht das Hinweiswort als ganzes Wort im Satz (und ist es nicht das Stichwort)? */
@@ -224,7 +191,7 @@ export function matchCard(a: SensesAccepted, c: Pick<SenseCard, 'de' | 'pos'>): 
   return hits.length === 1 ? hits[0]!.i : null;
 }
 
-// ---------------------------------------------------------------- S1 Anlegen (rein: was geschrieben wird)
+// ---------------------------------------------------------------- Anlegen (rein: was geschrieben wird)
 
 /** Satz mit der Fundstelle in eckigen Klammern (`ex`-Format) oder `''`. */
 export function markedEx(en: string, head: string, pv: boolean): string {
@@ -232,73 +199,66 @@ export function markedEx(en: string, head: string, pv: boolean): string {
   return g ? bracketed(g) : '';
 }
 
-export type SiblingInput = {
-  /** Pfad und frischer Stand der Hauptkarte. */
-  main: string;
-  mainDoc: Doc;
-  /** Lexem für die neue Karte (Art und Rang wie die Hauptkarte, `sense` = Hauptkarte); der Aufrufer baut es (Planer). */
-  lex: Lex;
-  /** Nummer der Bedeutung (2, 3) und Pfad der vorigen (`sw`). */
-  n: number;
-  prev: string;
-  sense: Sense;
-  nowMs: number;
-  today: string;
-  /** Herkunft (`word-senses@1` bzw. Pflege-Auftrag `care:<kennung>`). */
-  ref: string;
+/** Eine weitere Bedeutung am Kartendokument (`mns[i]`). */
+export type Mn = {
+  pos: string;
+  de: string;
+  def?: string;
+  pat?: string;
+  /** Satz mit genau einer `[Fundstelle]`, seine Übersetzung und sein Hinweiswort. */
+  ex: string;
+  exDe?: string;
+  cue?: string;
+  wx?: { en: string; de: string; cue?: string; pv: string; t: number; bad?: number }[];
+  col?: Record<string, unknown>[];
+  t: number;
+  /** Herkunft: `word-senses@1`, `care:<kennung>` bzw. der Absender des Pflege-Auftrags. */
+  by: string;
 };
 
-/** Dokument einer Geschwister-Karte, oder `null`, wenn der erste Satz keine Fundstelle hat. */
-export function siblingDoc(i: SiblingInput): { path: string; doc: Doc } | null {
-  const head = str(i.mainDoc.word);
-  const [first, ...rest] = i.sense.sents;
-  if (!head || !first) return null;
-  const pv = i.lex.k === 'pv';
+/** `mns`-Eintrag aus einer geprüften Bedeutung; `null`, wenn der erste Satz keine Fundstelle hat. */
+export function mnOf(s: Sense, head: string, pv: boolean, by: string, t: number): Mn | null {
+  const [first, ...rest] = s.sents;
+  if (!first) return null;
   const ex = markedEx(first.en, head, pv);
   if (!ex) return null;
-  const id = `${i.main.slice(i.main.indexOf('/') + 1)}~${i.n}`;
-  // Stichwort in der Form der eigenen Wortart (wie `displayWord` beim Speichern): Verben mit „to“, alles andere ohne („to treat“ → Nomen „treat“).
-  const base = head.replace(/^to\s+/i, '');
-  const word = i.sense.pos === 'verb' && !/\s/.test(base) ? `to ${base}` : base;
-  const order = typeof i.mainDoc.order === 'number' ? i.mainDoc.order + i.n / 10 : i.nowMs;
-  const level = str(i.mainDoc.level) || 'B2';
-  const src = typeof i.mainDoc.src === 'string' ? i.mainDoc.src : 'lookup';
   return {
-    path: `vocab/${id}`,
-    doc: {
-      id,
-      word,
-      pos: cardPos(i.sense.pos),
-      de: i.sense.de,
-      def: i.sense.def,
-      ex,
-      exDe: { [exDeKey(first.en)]: first.de },
-      // Hinweiswörter je Satz (Schlüssel wie `exDe`), für das Warum der Bedeutungs-Übung.
-      ...(i.sense.sents.some((x) => x.cue) ? { scue: Object.fromEntries(i.sense.sents.filter((x) => x.cue).map((x) => [exDeKey(x.en), x.cue])) } : {}),
-      ...(i.sense.pat ? { pat: i.sense.pat } : {}),
-      // Der zweite Satz geht wie die Claude-Sätze schwacher Wörter in `wx` (sofort für Abfragen, gemeldet → nie mehr gezeigt).
-      wx: rest.map((s) => ({ en: s.en, de: s.de, sit: s.sit, t: s.t, pv: s.pv })),
-      col: i.sense.col,
-      level,
-      state: 'new',
-      S: 0,
-      D: 5,
-      last: 0,
-      due: 0,
-      reps: 0,
-      lapses: 0,
-      modes: {},
-      order,
-      src,
-      added: i.today,
-      origin: { v: 1, kind: 'ai', ref: i.ref.slice(0, 120), t: Math.floor(i.nowMs) },
-      sw: i.prev,
-      lex: i.lex,
-    },
+    pos: cardPos(s.pos),
+    de: s.de,
+    ...(s.def ? { def: s.def } : {}),
+    ...(s.pat ? { pat: s.pat } : {}),
+    ex,
+    exDe: first.de,
+    ...(first.cue ? { cue: first.cue } : {}),
+    wx: rest.map((x) => ({ en: x.en, de: x.de, pv: x.pv, t: x.t, ...(x.cue ? { cue: x.cue } : {}) })),
+    col: s.col,
+    t: Math.floor(t),
+    by: by.slice(0, 60),
   };
 }
 
-/** Ergänzung der Hauptkarte aus ihrer Bedeutung: nur fehlende `pos`/`def` (nie überschreiben). `null` = nichts zu tun. */
+const sameDe = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Neue `mns` der Karte: vorhandene bleiben, neue kommen dazu, wenn ihre `de` noch nicht da ist (weder an der Karte noch in `mns`), höchstens
+ * SENSE_MAX Bedeutungen insgesamt. `null` = nichts zu tun. `added` = Indizes der neuen Einträge in `mns`.
+ */
+export function mnsPatch(cur: Doc, add: readonly Mn[]): { mns: Mn[]; added: number[] } | null {
+  const have = rawMns(cur);
+  const des = [str(cur.de), ...have.map((m) => str(m.de))].filter(Boolean);
+  const next: unknown[] = [...have];
+  const added: number[] = [];
+  for (const m of add) {
+    if (next.length >= SENSE_MAX - 1) break;
+    if (des.some((d) => sameDe(d, m.de))) continue;
+    des.push(m.de);
+    added.push(next.length);
+    next.push(m);
+  }
+  return added.length ? { mns: next as Mn[], added } : null;
+}
+
+/** Ergänzung der Karte aus ihrer Bedeutung: nur fehlende `pos`/`def` (nie überschreiben). `null` = nichts zu tun. */
 export function mainPatch(cur: Doc, s: Sense): Doc | null {
   const patch: Doc = {};
   if (!str(cur.pos)) patch.pos = cardPos(s.pos);
@@ -306,73 +266,192 @@ export function mainPatch(cur: Doc, s: Sense): Doc | null {
   return Object.keys(patch).length ? patch : null;
 }
 
-/** Hat die Hauptkarte schon Geschwister (irgendeine `~n` im Bestand) bzw. ist sie selbst eine? Dann legt S3 nichts an. */
-export function hasSenses(main: string, paths: Iterable<string>, mainDoc: Doc | undefined): boolean {
-  if (isSiblingPath(main)) return true;
-  if (mainDoc && isObj(mainDoc.lex) && typeof mainDoc.lex.sense === 'string' && mainDoc.lex.sense) return true;
-  for (const p of paths) if (p !== main && p.startsWith(`${main}~`)) return true;
-  return false;
+/**
+ * Rang aus Claudes Reihenfolge (nach Nützlichkeit sortiert): `order[i]` = Index der i-t wichtigsten Bedeutung in der Karte (0 = Karte, 1.. = `mns`).
+ * `own` = Index der Kartenbedeutung in Claudes Liste, `mapped[j]` = `mns`-Index (1-basiert) der j-ten Bedeutung in Claudes Liste oder `null`.
+ */
+export function rankFrom(n: number, own: number, mapped: readonly (number | null)[]): number[] {
+  const out: number[] = [];
+  for (let j = 0; j < mapped.length; j++) {
+    if (j === own) out.push(0);
+    else if (mapped[j] !== null && mapped[j] !== undefined) out.push(mapped[j] as number);
+  }
+  for (let i = 0; i < n; i++) if (!out.includes(i)) out.push(i);
+  return out.slice(0, n);
 }
 
-// ---------------------------------------------------------------- Gruppe (Wortseite, Übung)
+// ---------------------------------------------------------------- Lesen (tolerant)
 
-export type SenseMember = { path: string; n: number; de: string; def: string; pos: string; lex: Lex | null; wait: string | null };
+const MARK1 = (s: string): boolean => (s.match(/\[[^\]]+\]/g) ?? []).length === 1;
+function rawMns(doc: Doc | null | undefined): Doc[] {
+  const raw = doc?.mns;
+  return Array.isArray(raw) ? raw.filter(isObj).slice(0, SENSE_MAX - 1) : [];
+}
+
+/** Eine Bedeutung zum Zeigen und Üben: `i` = Index in der Karte (0 = Karte selbst). */
+export type Meaning = { i: number; de: string; pos: string; def: string; pat: string; ex: string; exDe: string; cue: string; wx: Doc[]; col: unknown[]; t: number; by: string };
 
 /**
- * Alle Bedeutungen der Gruppe von `path` (Hauptkarte + Karten mit `lex.sense` = Hauptkarte bzw. Kennung `~n`), sortiert nach Nummer. Ausgeblendete,
- * zusammengeführte und Doppel (`lex.of`) fallen weg. `docs` = Pfad → Dokument, `lexOf` liest das Lexem.
+ * Alle Bedeutungen der Karte (0 = die Karte selbst, dann gültige `mns`: `de` und ein Satz mit genau einer Markierung). Ungültige Einträge fallen
+ * still weg (Rückweg: die alte App liest `mns` nie).
  */
-export function senseGroup(path: string, docs: ReadonlyMap<string, Doc>, lexOf: (d: Doc, path: string) => Lex | null): SenseMember[] {
-  if (!path.startsWith('vocab/')) return [];
-  const own = docs.get(path);
-  const main = mainOf(path, own ? lexOf(own, path) : null);
-  const out: SenseMember[] = [];
-  for (const [p, d] of docs) {
-    if (p !== main && !p.startsWith(`${main}~`)) continue;
-    if (d.hidden === true || isObj(d.merged)) continue;
-    const lex = lexOf(d, p);
-    if (lex?.of) continue;
-    if (p !== main && lex?.sense && lex.sense !== main) continue;
-    out.push({ path: p, n: senseNo(p), de: str(d.de), def: str(d.def), pos: str(d.pos), lex, wait: waitOf(d, p) });
-  }
-  return out.sort((a, b) => a.n - b.n || a.path.localeCompare(b.path));
+export function meaningsOf(doc: Doc | null | undefined): Meaning[] {
+  if (!doc) return [];
+  const own: Meaning = { i: 0, de: str(doc.de), pos: str(doc.pos), def: str(doc.def), pat: str(doc.pat), ex: str(doc.ex), exDe: '', cue: '', wx: [], col: Array.isArray(doc.col) ? doc.col : [], t: 0, by: '' };
+  const out: Meaning[] = [own];
+  rawMns(doc).forEach((m, k) => {
+    const de = str(m.de);
+    const ex = str(m.ex);
+    if (!de || de.length > 80 || !ex || ex.length > 300 || !MARK1(ex)) return;
+    out.push({
+      i: k + 1,
+      de,
+      pos: str(m.pos),
+      def: str(m.def),
+      pat: str(m.pat),
+      ex,
+      exDe: str(m.exDe),
+      cue: str(m.cue),
+      wx: Array.isArray(m.wx) ? m.wx.filter(isObj).filter((x) => x.bad !== 1 && str(x.en)) : [],
+      col: Array.isArray(m.col) ? m.col : [],
+      t: typeof m.t === 'number' ? m.t : 0,
+      by: str(m.by),
+    });
+  });
+  return out;
 }
 
-// ---------------------------------------------------------------- S4 „Welche Bedeutung ist hier gemeint?“
+/** Reihenfolge nach Wichtigkeit (`mrk`), nur wenn sie genau die vorhandenen Bedeutungen ordnet; sonst die Karte zuerst, dann `mns`. */
+export function rankOf(doc: Doc | null | undefined, ms: readonly Meaning[]): Meaning[] {
+  const raw = doc?.mrk;
+  const ids = ms.map((m) => m.i);
+  if (Array.isArray(raw) && raw.length === ids.length && raw.every((x) => typeof x === 'number') && [...raw].sort().join() === [...ids].sort().join())
+    return (raw).map((i) => ms.find((m) => m.i === i)!);
+  return [...ms];
+}
 
-/** Ab dieser Stufe (des gefragten Worts) kann eine Verstehen-Abfrage die Bedeutungs-Auswahl sein. */
-export const SENSE_MIN_LV = 3;
+/** Deutsche Bedeutungen der Karte in Rangfolge, für Liste und Suche („Reiz, ansprechen · Berufung“). */
+export function deAll(doc: Doc | null | undefined): string {
+  return rankOf(doc, meaningsOf(doc))
+    .map((m) => m.de)
+    .filter(Boolean)
+    .join(' · ');
+}
+
+// ---------------------------------------------------------------- Wahl der Bedeutung je Abfrage
+
+/** Gewichte nach Rang (Emrah 30.11.2026): 2 Bedeutungen 70/30, 3 Bedeutungen 60/30/10. */
+export const RANK_WEIGHTS: Readonly<Record<number, readonly number[]>> = { 1: [1], 2: [0.7, 0.3], 3: [0.6, 0.3, 0.1] };
+
+/**
+ * Bedeutung (Index in der Karte) aus der Rangfolge `ranked` (Indizes, wichtigste zuerst) mit Zufallswerten `r`, `r2` aus [0, 1). Die zuletzt
+ * gezeigte Bedeutung `last` kommt nicht noch einmal, wenn sie eine Nebenbedeutung ist (die Hauptbedeutung darf sich wiederholen): dann wird unter
+ * den übrigen nach ihren Gewichten gezogen.
+ */
+export function pickMeaning(ranked: readonly number[], last: number | null, r: number, r2: number): number {
+  const w = RANK_WEIGHTS[ranked.length] ?? ranked.map(() => 1 / ranked.length);
+  const draw = (cands: number[], x: number): number => {
+    const sum = cands.reduce((a, k) => a + (w[k] ?? 0), 0);
+    let acc = 0;
+    for (const k of cands) {
+      acc += (w[k] ?? 0) / sum;
+      if (x < acc) return k;
+    }
+    return cands[cands.length - 1]!;
+  };
+  const all = ranked.map((_, k) => k);
+  let k = draw(all, r);
+  if (last !== null && ranked[k] === last && k !== 0) k = draw(all.filter((x) => x !== k), r2);
+  return ranked[k]!;
+}
+
+/** Zuletzt gezeigte Bedeutung: die, zu der der zuletzt gezeigte Satz (`lex.sn[0]`) gehört; ohne Satz oder unbekannt `null`. */
+export function lastMeaning(lex: Lex, ms: readonly Meaning[]): number | null {
+  const key = lex.sn[0]?.[0];
+  if (!key) return null;
+  for (const m of ms) {
+    if (m.i === 0) continue;
+    const ens = [m.ex.replace(/\[([^\]]*)\]/g, '$1'), ...m.wx.map((x) => str(x.en))];
+    if (ens.some((en) => sentenceKey(en) === key)) return m.i;
+  }
+  return 0;
+}
+
+/** Bedeutung für die nächste Abfrage dieses Lexems (fester Zufall je Wort und Zahl der bisherigen Abrufe). */
+export function meaningFor(path: string, lex: Lex, doc: Doc): Meaning | null {
+  const ms = meaningsOf(doc);
+  if (ms.length < 2) return null;
+  const ranked = rankOf(doc, ms).map((m) => m.i);
+  const n = lex.u.reps + (lex.b?.reps ?? 0) + (lex.fq?.h ? Object.values(lex.fq.h).reduce((a, x) => a + (x?.[0] ?? 0), 0) : 0);
+  const r = (hash32(`${path}|${n}|mn`) % 10_000) / 10_000;
+  const r2 = (hash32(`${path}|${n}|mn2`) % 10_000) / 10_000;
+  const i = pickMeaning(ranked, lastMeaning(lex, ms), r, r2);
+  return ms.find((m) => m.i === i) ?? null;
+}
+
+/**
+ * Sicht der Karte auf EINE Bedeutung (für Satz, „Gesucht“, Bedeutung): bei Bedeutung 0 die Karte selbst, sonst ihre Felder und ihre Sätze
+ * (der markierte Satz und `wx`, als Claude-Sätze, damit ihre Schlüssel nie mit dem Ankersatz der Karte verwechselt werden).
+ */
+export function viewOf(doc: Doc, m: Meaning): Doc {
+  if (m.i === 0) return doc;
+  const en = m.ex.replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim();
+  const cues: Doc = {};
+  if (m.cue) cues[exDeKey(en)] = m.cue;
+  for (const x of m.wx) if (typeof x.cue === 'string' && x.cue) cues[exDeKey(str(x.en))] = x.cue;
+  return {
+    ...doc,
+    de: m.de,
+    pos: m.pos || doc.pos,
+    def: m.def,
+    ex: '',
+    exDe: {},
+    xEx: [],
+    sb: [],
+    wx: [{ en, de: m.exDe || null, pv: SENSES_PV }, ...m.wx.map((x) => ({ ...x, pv: typeof x.pv === 'string' ? x.pv : SENSES_PV }))],
+    col: m.col,
+    scue: cues,
+  };
+}
+
+/** Sätze einer Bedeutung, als Vergleichsschlüssel (für die sichere Satzwahl der Bedeutungs-Übung). */
+export function meaningKeys(m: Meaning): Set<string> {
+  return new Set([m.ex.replace(/\[([^\]]*)\]/g, '$1'), ...m.wx.map((x) => str(x.en))].filter(Boolean).map(exampleKey));
+}
+
+// ---------------------------------------------------------------- „Welche Bedeutung ist hier gemeint?“
+
 /** Höchstens jede so vielte Verstehen-Abfrage eines Worts (wie die Wortfamilie: gelegentlich, nie zweimal in Folge). */
 export const SENSE_EVERY = 3;
-/** Verstehen-Formen, die eine Bedeutungs-Auswahl ersetzen darf (alle mit Antwort „Bedeutung“ bzw. Hören; nie das Aufdecken). */
+/** Verstehen-Formen, deren Zahl den Platz bestimmt. */
 const U_FORMS = ['meaning', 'tone_mean', 'listen', 'tiles', 'dictation'] as const;
 
 /**
- * Ist die nächste Verstehen-Abfrage dieses Worts der Platz für die Bedeutungs-Auswahl? Gezählt über die Verstehen-Abfragen in `fq.h` (die Auswahl
- * selbst zählt dort nicht, sie setzt nur `fq.l = 'choice'`: nie zweimal in Folge). Ab Stufe 3 jede 3.; bei einer weiteren Bedeutung (`lex.sense`)
- * ist schon die ERSTE Verstehen-Abfrage nach der Einführung die Auswahl (learning-scientist 30.11.2026, Nr. 3: gleich unterscheiden lernen).
+ * Ist die nächste Verstehen-Abfrage dieses Worts der Platz für die Bedeutungs-Auswahl? Ab der Einführung jede 3. Verstehen-Abfrage (gezählt in
+ * `fq.h`; die Auswahl selbst zählt dort nicht, sie setzt nur `fq.l = 'choice'`: nie zweimal in Folge).
  */
 export function senseSlot(l: Lex): boolean {
-  if (isNewLex(l) || l.fq?.l === 'choice') return false;
+  if (l.intro === null || l.fq?.l === 'choice') return false;
   const h = l.fq?.h ?? {};
   const n = U_FORMS.reduce((a, f) => a + (h[f]?.[0] ?? 0), 0);
-  if (l.sense && n === 0) return true;
-  if (l.lv < SENSE_MIN_LV) return false;
   return n % SENSE_EVERY === SENSE_EVERY - 1;
 }
 
-export type SenseChoice = { options: string[]; right: number; paths: string[]; defs: string[] };
+export type SenseChoice = { options: string[]; right: number; defs: string[] };
 
 /**
- * Auswahl für die Karte `path`: die deutschen Bedeutungen aller EINGEFÜHRTEN Bedeutungen der Gruppe (mindestens 2, die gefragte eingeschlossen),
- * in fester, je Lerntag gemischter Reihenfolge. `null` = keine Übung möglich (zu wenig eingeführt, Bedeutungen gleich lautend).
+ * Auswahl für die gefragte Bedeutung `i`: die deutschen Bedeutungen aller Bedeutungen der Karte (mindestens 2) in fester, gemischter Reihenfolge.
+ * `null` = keine Übung möglich (eine Bedeutung, gleich lautende Bedeutungen).
  */
-export function senseChoice(path: string, group: readonly SenseMember[], seed: number): SenseChoice | null {
-  const intro = group.filter((m) => m.lex && !isNewLex(m.lex) && m.de);
-  if (intro.length < 2 || !intro.some((m) => m.path === path)) return null;
-  const keys = new Set(intro.map((m) => m.de.toLowerCase()));
-  if (keys.size !== intro.length) return null;
-  const order = intro.map((m, i) => ({ m, k: (seed + i * 7919) % 9973 })).sort((a, b) => a.k - b.k || a.m.n - b.m.n);
-  const list = order.map((x) => x.m);
-  return { options: list.map((m) => m.de), right: list.findIndex((m) => m.path === path), paths: list.map((m) => m.path), defs: list.map((m) => m.def) };
+export function senseChoice(ms: readonly Meaning[], i: number, seed: number): SenseChoice | null {
+  const list0 = ms.filter((m) => m.de);
+  if (list0.length < 2 || !list0.some((m) => m.i === i)) return null;
+  if (new Set(list0.map((m) => m.de.toLowerCase())).size !== list0.length) return null;
+  const list = list0.map((m, k) => ({ m, k: (seed + k * 7919) % 9973 })).sort((a, b) => a.k - b.k || a.m.i - b.m.i).map((x) => x.m);
+  return { options: list.map((m) => m.de), right: list.findIndex((m) => m.i === i), defs: list.map((m) => m.def) };
+}
+
+/** Kürzlich (in `days` Tagen bis `nowMs`) aus der Pflege ergänzte Bedeutungen der Karte (`by` nicht von `word-senses` beim Speichern). */
+export function freshMeanings(doc: Doc, nowMs: number, days = 7): Meaning[] {
+  return meaningsOf(doc).filter((m) => m.i > 0 && m.t > 0 && nowMs - m.t <= days * 86_400_000 && m.t <= nowMs && !m.by.startsWith('word-senses'));
 }

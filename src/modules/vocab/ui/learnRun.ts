@@ -31,9 +31,6 @@ import { planMed } from '../domain/pace';
 import { capToday, readPace, writePace } from '../data/shrink';
 import { sentencesOf, usableSentences } from '../domain/card';
 import { famAsked, famOf } from '../domain/care';
-import { waitOf } from '../domain/senseWait';
-import { senseChoice, senseGroup, senseSlot } from '../domain/senses';
-import { hash32 as senseHash } from '../domain/rand';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
 import { type Form, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
@@ -480,8 +477,6 @@ export class LearnRun {
         // Wortfamilie (Emrah 25.11.2026): nur mit geprüfter Familie an der Karte (`famx`).
         av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
         src: srcOf(doc.src),
-        // Mehrere Bedeutungen (S2): wartet auf die vorige Bedeutung.
-        sw: waitOf(doc, path),
       });
     }
     // Großpaket A S7: Vor dem ersten Pflicht-Plan des Lerntags fehlende neue Wörter aus den Quellen anlegen (Wortpartner, Beruf, Häufigkeitsliste).
@@ -496,7 +491,7 @@ export class LearnRun {
         const lex = lexOf(doc);
         if (!lex) continue;
         this.docs.set(path, doc);
-        items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, trap: null, av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) }, src: srcOf(doc.src), sw: waitOf(doc, path) });
+        items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, trap: null, av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) }, src: srcOf(doc.src) });
       }
     }
     const cat = new Catalog(items);
@@ -759,31 +754,7 @@ export class LearnRun {
     const lex = this.cat?.get(task.path)?.lex;
     if (!doc || !lex) return null;
     const head = task.path.startsWith('chunk/') ? doc.en : doc.word;
-    const group = this.groupOf(task.path, lex);
-    const card = cardOf({ task, doc, lex, teach: teachOf(typeof head === 'string' ? head : ''), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null, sense: this.senseFor(task, lex, group) });
-    if (!card || group.length < 2) return card;
-    // Mehrere Bedeutungen: die anderen Bedeutungen (im Satz falsch, ohne Satz „stimmt auch“) und bei der Einführung die schon gelernte.
-    const others = group.filter((m) => m.path !== task.path && m.de).map((m) => m.de);
-    const known = task.intro ? group.find((m) => m.path !== task.path && m.lex && m.lex.intro !== null && m.de) : undefined;
-    return { ...card, otherSenses: others, ...(known ? { known: { head: card.head, de: known.de } } : {}) };
-  }
-
-  /** Bedeutungen der Gruppe dieses Worts (leer, wenn es keine Geschwister gibt; schneller Ausgang ohne `~2`). */
-  private groupOf(path: string, lex: Lex): ReturnType<typeof senseGroup> {
-    if (!path.startsWith('vocab/')) return [];
-    const main = lex.sense ?? path.replace(/~\d$/, '');
-    if (!this.docs.has(`${main}~2`) && !lex.sense) return [];
-    return senseGroup(path, this.docs, (d, p) => this.cat?.get(p)?.lex ?? lexOf(d));
-  }
-
-  /**
-   * Mehrere Bedeutungen (S4): Ist diese Verstehen-Abfrage der Platz für „Welche Bedeutung ist hier gemeint?“ (`senseSlot`: ab Stufe 3, jede
-   * 3. Verstehen-Abfrage des Worts), und sind mindestens zwei Bedeutungen der Gruppe eingeführt? Dann die Auswahl (Reihenfolge je Lerntag fest).
-   */
-  private senseFor(task: Task, lex: Lex, group: ReturnType<typeof senseGroup>): ReturnType<typeof senseChoice> {
-    // Nur an Stelle von „Bedeutung lesen“ (learning-scientist 30.11.2026, Nr. 10): Hör-Formen bleiben eigene Kontrollen.
-    if (task.intro || task.step !== 0 || task.form !== 'meaning' || group.length < 2 || !senseSlot(lex)) return null;
-    return senseChoice(task.path, group, senseHash(`${task.path}|${dayKey(this.env.now())}|sense`));
+    return cardOf({ task, doc, lex, teach: teachOf(typeof head === 'string' ? head : ''), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null });
   }
 
   /** Bedeutungs-Auswahl (S4): Möglichkeit `i` gewählt. Gebucht als `meaning` (Verstehen) mit `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“). */

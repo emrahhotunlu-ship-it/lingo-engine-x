@@ -894,3 +894,10 @@ Auftrag: „einmal komplett polieren … UI/UX, Design für Laptop und iPhone Du
 - Neue Wörter mit mehreren wichtigen Bedeutungen: **automatisch alle** (höchstens 3) als eigene, verknüpfte Karten anlegen, ohne Nachfrage (B).
 - Lernen **nacheinander**: die nächste Bedeutung erst, wenn die vorige sitzt; danach Übung „Welche Bedeutung ist hier gemeint?“ (A).
 - Bestand **komplett prüfen** (fehlende wichtige Bedeutungen, unpassende Sätze), Lehrer-Gegenlesung, Liste an Emrah, Schreiben nach seinem OK; danach wöchentliche Pflege (A). Plan: `docs/umbau/vokabeln/bedeutungen.md`.
+
+## 30.11.2026 (später) – Mehrere Bedeutungen: eine Karte je Wort (Emrah, Auswahlfenster; ersetzt „eigene Karten“ und „nacheinander“)
+- **Eine Karte je Wort** mit bis zu 3 Bedeutungen (die vorhandene + höchstens 2 weitere, Feld `mns`). Wortliste, Wortseite und alle Zähler zählen Wörter, nicht Bedeutungen.
+- **Ein gemeinsamer Lernstand** fürs Wort (das vorhandene `lex`), kein Stand je Bedeutung.
+- **Alle Bedeutungen sofort üben**, kein Nacheinander. Je Abfrage wählt die App eine Bedeutung und nimmt einen Satz, der genau zu ihr passt.
+- **Nachtrag (Gewichtung):** die wichtigste/häufigste Bedeutung kommt am öftesten dran – nach Rang zufällig, bei 2 Bedeutungen etwa 70/30, bei 3 etwa 60/30/10; dieselbe Nebenbedeutung nie zweimal hintereinander (die Hauptbedeutung darf sich wiederholen). Rang je Karte in `mrk` (fehlt = Karte zuerst, dann `mns`).
+- **Wöchentliche automatische Prüfung** (Routine) mit Lehrer-Gegenlesung und kurzer Notiz an Emrah, was neu ist; nur gängige, häufig benutzte Bedeutungen. Im Wörter-Reiter steht eine ruhige Zeile „Neu ergänzt diese Woche: …“.

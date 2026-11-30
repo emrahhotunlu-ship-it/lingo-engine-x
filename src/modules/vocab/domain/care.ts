@@ -86,7 +86,7 @@ export type MergeOp = Base & { k: 'merge'; keep: string; drop: string; kw: strin
 export type LinkOp = Base & { k: 'link'; hs: Record<string, string> };
 export type FamOp = Base & { k: 'fam'; p: string; w: string; from: Fam[] | null; fam: Fam[] };
 export type SenseEntryOp = { pos: string; de: string; def?: string; pat?: string; sents: { en: string; de: string; cue?: string }[]; col?: { p: string; de: string; ex?: string }[] };
-export type SenseOp = Base & { k: 'sense'; p: string; w: string; senses: SenseEntryOp[] };
+export type SenseOp = Base & { k: 'sense'; p: string; w: string; senses: SenseEntryOp[]; rank?: number[] };
 export type SentOp = Base & { k: 'sent'; p: string; src: 'xEx' | 'wx' | 'sb' | 'col'; en: string; to?: string };
 export type Op = FixOp | MergeOp | LinkOp | FamOp | SenseOp | SentOp;
 
@@ -198,29 +198,35 @@ const sentKey = (s: string): string =>
     .trim();
 
 /**
- * Prüfung eines `sense`-Auftrags auf dem frischen Stand (Hauptkarte und ihre Geschwister `~2`, `~3`): `go` mit den Nummern, die neu anzulegen
- * sind; `same` = alle schon da (gleiches Stichwort, gleiche Bedeutung); sonst übersprungen bzw. Fehler mit Grund. Nichts wird überschrieben.
+ * Neue Bedeutungen (`sense`, Emrah 30.11.2026: eine Karte je Wort) an DIESER Karte: jede Bedeutung, deren `de` noch nicht da ist (Karte oder
+ * `mns`), kommt als `mns`-Eintrag dazu (`build` macht ihn, `null` = Satz ohne Fundstelle → Fehler). Höchstens 3 Bedeutungen insgesamt; passt
+ * eine neue nicht mehr, wird nichts geschrieben (`err`/`too_many`). Alle schon da → `same`. `rank` (optional) wird `mrk`, wenn er genau die
+ * Bedeutungen danach ordnet. Alter Stand im Pflege-Verlauf.
  */
-export function senseCheck(main: Doc | undefined, sibs: readonly (Doc | undefined)[], op: SenseOp): { kind: 'go'; make: number[] } | { kind: 'same' } | { kind: 'skip' | 'err'; msg: string } {
-  if (!main) return { kind: 'skip', msg: 'missing' };
-  if (!sameHead(cardHead(op.p, main), op.w)) return { kind: 'skip', msg: 'stale:head' };
-  if (main.hidden === true || mergedInto(main)) return { kind: 'skip', msg: 'merged' };
-  if (futureLex(main)) return { kind: 'skip', msg: 'future' };
-  if (isObj(main.lex) && typeof main.lex.sense === 'string' && main.lex.sense) return { kind: 'err', msg: 'not_main' };
-  const make: number[] = [];
-  for (const [i, s] of op.senses.entries()) {
-    const n = i + 2;
-    const cur = sibs[i];
-    if (!cur) {
-      make.push(n);
-      continue;
-    }
-    if (!sameBare(str(cur.word), op.w) || str(cur.de) !== s.de.trim()) return { kind: 'skip', msg: `stale:~${n}` };
+export function senseStep(cur: Doc | undefined, op: SenseOp, id: string, t: number, build: (e: SenseEntryOp) => Doc | null): DocStep {
+  if (!cur) return { kind: 'skip', msg: 'missing' };
+  if (!sameBare(cardHead(op.p, cur), op.w)) return { kind: 'skip', msg: 'stale:head' };
+  if (cur.hidden === true || mergedInto(cur)) return { kind: 'skip', msg: 'merged' };
+  if (futureLex(cur)) return { kind: 'skip', msg: 'future' };
+  const have: unknown[] = Array.isArray(cur.mns) ? [...(cur.mns as unknown[])] : [];
+  const des = [str(cur.de), ...have.map((m) => (isObj(m) ? str(m.de) : ''))].filter(Boolean).map((d) => d.toLowerCase());
+  const add: Doc[] = [];
+  for (const [i, e] of op.senses.entries()) {
+    if (des.includes(e.de.trim().toLowerCase())) continue;
+    const m = build(e);
+    if (!m) return { kind: 'err', msg: `ex:${i + 1}` };
+    des.push(e.de.trim().toLowerCase());
+    add.push(m);
   }
-  // Eine Lücke in der Kette (z. B. `~3` da, `~2` fehlt) wird nicht geflickt: lieber melden als eine Bedeutung falsch einreihen.
-  if (make.some((n) => sibs.slice(n - 1).some(Boolean))) return { kind: 'err', msg: 'gap' };
-  return make.length ? { kind: 'go', make } : { kind: 'same' };
+  const mns = [...have, ...add];
+  const n = mns.length + 1;
+  const rank = op.rank && op.rank.length === n && [...op.rank].sort().join() === Array.from({ length: n }, (_, i) => i).join() ? op.rank : null;
+  if (!add.length) return rank && !same(cur.mrk, rank) ? { kind: 'write', update: { mrk: rank } } : { kind: 'same' };
+  if (mns.length > MNS_LIMIT) return { kind: 'err', msg: 'too_many' };
+  return { kind: 'write', update: { mns, ...(rank ? { mrk: rank } : {}), care: histWith(cur, { id, t, k: 'sense', old: { mns: have.length ? have : null, mrk: cur.mrk ?? null } }) } };
 }
+/** Höchstens so viele weitere Bedeutungen je Karte (`mns`; mit der Karte selbst 3). */
+export const MNS_LIMIT = 2;
 
 /** Eintrag einer Kartenliste (`wx`, `xEx`, `sb`, `col`) zu einem Satz: Index und Eintrag. Bei `col` zählt `ex` (sonst die Wendung `p`). */
 export function sentAt(cur: Doc, src: SentOp['src'], en: string): { i: number; e: Doc } | null {
@@ -234,42 +240,62 @@ export function sentAt(cur: Doc, src: SentOp['src'], en: string): { i: number; e
   return null;
 }
 
-/** Satz stilllegen (`sent`): `bad: 1` und `why` am Eintrag, nie gelöscht; schon stillgelegt → `same`. */
+/**
+ * Satz stilllegen (`sent`): `bad: 1` und `why` am Eintrag, nie gelöscht; schon stillgelegt → `same`. Mit `to` (`<p>~2` bzw. `<p>~3`, Emrah
+ * 30.11.2026: eine Karte je Wort) wandert der Satz zuerst in die weitere Bedeutung `mns[0]` bzw. `mns[1]` derselben Karte (`wx`, bei `col` als
+ * Wortpartner), dann wird er an der alten Stelle stillgelegt – ein Schreibschritt.
+ */
 export function sentStep(cur: Doc | undefined, op: SentOp, id: string, t: number): DocStep {
   if (!cur) return { kind: 'skip', msg: 'missing' };
   const hit = sentAt(cur, op.src, op.en);
+  let mn: { i: number; next: unknown[] } | null = null;
+  if (op.to) {
+    const m = /~([23])$/.exec(op.to);
+    if (!m || op.to.replace(/~[23]$/, '') !== op.p) return { kind: 'err', msg: 'not_sibling' };
+    const i = Number(m[1]) - 2;
+    const list: unknown[] = Array.isArray(cur.mns) ? [...(cur.mns as unknown[])] : [];
+    const target = list[i];
+    if (!isObj(target)) return { kind: 'skip', msg: 'missing:to' };
+    const e = hit?.e ?? null;
+    const moved = e ? moveInto(target, op.src, e, id, t) : null;
+    if (moved === 'full') return { kind: 'err', msg: 'to_full' };
+    if (moved) {
+      list[i] = moved;
+      mn = { i, next: list };
+    } else if (!hit) {
+      // Schon umgezogen und stillgelegt (zweiter Lauf): nichts mehr zu tun.
+      return { kind: 'skip', msg: 'missing:sent' };
+    }
+  }
   if (!hit) return { kind: 'skip', msg: 'missing:sent' };
-  if (hit.e.bad === 1 || hit.e.bad === true) return { kind: 'same' };
-  const list = [...(cur[op.src] as unknown[])];
-  list[hit.i] = { ...hit.e, bad: 1, why: (op.why ?? '').slice(0, 200), care: id };
-  return { kind: 'write', update: { [op.src]: list, care: histWith(cur, { id, t, k: 'sent', old: { src: op.src, i: hit.i } }) } };
+  const already = hit.e.bad === 1 || hit.e.bad === true;
+  if (already && !mn) return { kind: 'same' };
+  const update: Doc = { care: histWith(cur, { id, t, k: 'sent', old: { src: op.src, i: hit.i, ...(mn ? { to: mn.i } : {}) } }) };
+  if (!already) {
+    const list = [...(cur[op.src] as unknown[])];
+    list[hit.i] = { ...hit.e, bad: 1, why: (op.why ?? '').slice(0, 200), care: id };
+    update[op.src] = list;
+  }
+  if (mn) update.mns = mn.next;
+  return { kind: 'write', update };
 }
 
-/**
- * Satz zur Geschwister-Bedeutung `to` mitnehmen (`sent` mit `to`): als neuer Satz in `wx` (bei `col` als Wortpartner in `col`), nur wenn er dort noch
- * nicht steht. Die Zielkarte muss zur selben Gruppe gehören (gleiches Stichwort, Hauptkarte gleich). `src` = frischer Eintrag der Quelle.
- */
-export function sentMoveStep(target: Doc | undefined, source: Doc, op: SentOp & { to: string }, e: Doc, id: string, t: number): DocStep {
-  if (!target) return { kind: 'skip', msg: 'missing:to' };
-  // data-guard 30.11.2026: nie in eine pausierte oder zusammengeführte Karte (dort sieht den Satz niemand).
-  if (target.hidden === true || mergedInto(target)) return { kind: 'skip', msg: 'hidden:to' };
-  if (!sameBare(str(target.word), str(source.word))) return { kind: 'skip', msg: 'stale:to' };
-  const main = (p: string, d: Doc): string => (isObj(d.lex) && typeof d.lex.sense === 'string' && d.lex.sense ? d.lex.sense : p.replace(/~\d$/, ''));
-  if (main(op.to, target) !== main(op.p, source)) return { kind: 'err', msg: 'not_sibling' };
-  if (op.src === 'col') {
+/** Satz bzw. Wortpartner `e` in die Bedeutung `target` aufnehmen; `null` = steht schon dort, `full` = kein Platz. */
+function moveInto(target: Doc, src: SentOp['src'], e: Doc, id: string, t: number): Doc | 'full' | null {
+  if (src === 'col') {
     const col: unknown[] = Array.isArray(target.col) ? (target.col as unknown[]) : [];
     const p = str(e.p).toLowerCase();
-    if (col.some((c) => isObj(c) && str(c.p).toLowerCase() === p)) return { kind: 'same' };
+    if (col.some((c) => isObj(c) && str(c.p).toLowerCase() === p)) return null;
     const clean = Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'bad' && k !== 'why' && k !== 'care'));
-    return { kind: 'write', update: { col: [...col, { ...clean, care: id }] } };
+    return { ...target, col: [...col, { ...clean, care: id }] };
   }
   const en = str(e.en);
-  const have = [str(target.ex), ...(['wx', 'xEx', 'sb'] as const).flatMap((k) => (Array.isArray(target[k]) ? (target[k] as unknown[]).map((x) => (isObj(x) ? str(x.en) : '')) : []))].filter(Boolean).map(sentKey);
-  if (have.includes(sentKey(en))) return { kind: 'same' };
   const wx: unknown[] = Array.isArray(target.wx) ? (target.wx as unknown[]) : [];
-  if (wx.length >= WX_LIMIT) return { kind: 'err', msg: 'to_full' };
+  const have = [str(target.ex).replace(/\[([^\]]*)\]/g, '$1'), ...wx.map((x) => (isObj(x) ? str(x.en) : ''))].filter(Boolean).map(sentKey);
+  if (have.includes(sentKey(en))) return null;
+  if (wx.length >= WX_LIMIT) return 'full';
   const de = str(e.de);
-  return { kind: 'write', update: { wx: [...wx, { en, ...(de ? { de } : {}), sit: str(e.sit) || 'work', t, pv: `care:${id}`.slice(0, 60) }] } };
+  return { ...target, wx: [...wx, { en, ...(de ? { de } : {}), t, pv: `care:${id}`.slice(0, 60) }] };
 }
 /** Höchstens so viele Claude-Sätze `wx` je Karte, wenn die Pflege einen Satz dorthin mitnimmt. */
 export const WX_LIMIT = 8;

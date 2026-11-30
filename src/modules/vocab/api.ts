@@ -189,17 +189,17 @@ export async function addLexeme(writer: Writer, i: AddLexemeInput): Promise<stri
 }
 
 /**
- * Mehrere Bedeutungen je Wort (Emrah 30.11.2026, S3): nach dem Speichern eines NEUEN Worts im Hintergrund die wichtigen Bedeutungen holen und als
- * Geschwister-Karten anlegen (`ui/senses.ts`, nachgeladen). `mayCreate` = Dokument-Wächter des Aufrufers. Wirft nie; ohne Claude, mit
- * ausgeschalteter Wörter-App oder bei Fehlern passiert nichts Sichtbares (nur Protokoll).
+ * Mehrere Bedeutungen je Wort (Emrah 30.11.2026, eine Karte je Wort): nach dem Speichern eines NEUEN Worts im Hintergrund die wichtigen Bedeutungen
+ * holen und als `mns` an dieselbe Karte schreiben (`ui/senses.ts`, nachgeladen). Liefert die Zahl der ergänzten Bedeutungen. Wirft nie; ohne
+ * Claude, mit ausgeschalteter Wörter-App oder bei Fehlern passiert nichts Sichtbares (nur Protokoll).
  */
-export async function addWordSenses(path: string, ai: VocabAi, mayCreate: (n: number) => boolean): Promise<string[]> {
+export async function addWordSenses(path: string, ai: VocabAi): Promise<number> {
   try {
     const { startSenses } = await import('./ui/senses');
-    return (await startSenses(path, ai, mayCreate)).made;
+    return (await startSenses(path, ai)).added;
   } catch (err) {
     logWarn('vocab:senses', err, path);
-    return [];
+    return 0;
   }
 }
 
@@ -213,7 +213,7 @@ export async function startSession(kind: SessionKind, o: { docs: Iterable<readon
   let i = 0;
   for (const [path, doc] of o.docs) {
     const lex = lexOf(doc);
-    if (lex && doc.hidden !== true) items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, sw: typeof doc.sw === 'string' && doc.sw !== path ? doc.sw : null });
+    if (lex && doc.hidden !== true) items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++ });
   }
   const cat = new Catalog(items);
   const plan = o.dayDoc && o.dayDoc.d === dayKey(o.nowMs) ? (o.dayDoc as unknown as DayPlan) : null;

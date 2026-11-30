@@ -56,7 +56,7 @@ const startRound = async (page: Page) => {
 test.describe('Handy 390', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('Hinzufügen (Übersetzer): zweite Bedeutung als eigene Karte, wartet auf die erste; Wortseite zeigt beide', async ({ page }) => {
+  test('Hinzufügen (Übersetzer): zweite Bedeutung an DERSELBEN Karte; Liste ein Eintrag, Wortseite zeigt beide', async ({ page }) => {
     const { errors, external } = await boot(page, { fake: { patch: base() } });
     await screen(page, 'today');
     await page.getByTestId('open-companion').tap();
@@ -67,38 +67,56 @@ test.describe('Handy 390', () => {
     await expect(main).toContainText('We need to approve the budget.');
     await main.locator('button.lx-word', { hasText: 'approve' }).tap();
     await page.getByTestId('lk-save').tap();
-    await expect.poll(async () => (await dump(page))['vocab/approve~2']?.sw, { timeout: 15_000 }).toBe('vocab/approve');
+    await expect.poll(async () => ((await dump(page))['vocab/approve']?.mns as Doc[] | undefined)?.length, { timeout: 15_000 }).toBe(1);
     const d = await dump(page);
-    expect(d['vocab/approve~2']).toMatchObject({ word: 'approve', de: 'Anziehungskraft, Reiz', state: 'new', origin: { ref: 'word-senses@1' } });
-    expect((d['vocab/approve~2']!.lex as Doc).sense).toBe('vocab/approve');
-    expect(d['vocab/approve']).toMatchObject({ src: 'translate', sns: { pv: 'word-senses@1', n: 2 } });
+    expect(Object.keys(d).filter((p) => p.startsWith('vocab/approve'))).toEqual(['vocab/approve']);
+    expect(d['vocab/approve']).toMatchObject({ src: 'translate', sns: { pv: 'word-senses@1', n: 2 }, mrk: [0, 1] });
+    expect((d['vocab/approve']!.mns as Doc[])[0]).toMatchObject({ de: 'Anziehungskraft, Reiz', by: 'word-senses@1' });
     const calls = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: { id: string | null; tier: string; cache?: unknown }[] } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'word-senses'));
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ tier: 'default' });
     expect(calls[0]!.cache ?? false).toBeFalsy();
 
-    // Wortseite der zweiten Bedeutung: beide Bedeutungen, die zweite wartet auf die erste.
+    // Liste: EIN Eintrag mit allen Bedeutungen; die Suche findet auch die zweite.
     await page.keyboard.press('Escape');
     await openTab(page, 'vocab');
-    await page.getByTestId('vocab-search').fill('approve');
-    // Beide Bedeutungen stehen in der Liste, jede mit ihrer Bedeutung.
-    await expect(page.getByTestId('vw-word').filter({ hasText: 'approve' })).toHaveCount(2);
-    await page.locator('[data-testid="vw-word"][data-path="vocab/approve~2"]').tap();
+    await page.getByTestId('vocab-search').fill('Anziehungskraft');
+    const row = page.getByTestId('vw-word').filter({ hasText: 'approve' });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText('Anziehungskraft, Reiz');
+    await row.tap();
     await screen(page, 'vword');
     const items = page.getByTestId('vw-sense-item');
     await expect(items).toHaveCount(2);
-    await expect(items.nth(1)).toHaveAttribute('data-wait', 'vocab/approve');
-    await expect(items.nth(1)).toContainText('diese Karte');
-    await expect(items.nth(0)).toContainText('noch nicht gelernt');
+    await expect(items.nth(1)).toContainText('Anziehungskraft, Reiz');
+    await expect(items.nth(1).getByTestId('vw-sense-def')).toHaveAttribute('lang', 'en');
     expect(await layoutProblems(page)).toEqual([]);
-    await page.getByTestId('vw-sense-link').tap();
-    await expect(page.getByTestId('vword')).toHaveAttribute('data-path', 'vocab/approve');
-    await expect(page.getByTestId('vw-sense-item').nth(1)).toContainText('kommt, sobald');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   });
 
-  test('Wiederholung: „Welche Bedeutung ist hier gemeint?“ – Satz mit dem Wort, Auswahl, Warum bei richtig, gebucht als Bedeutung', async ({ page }) => {
+  test('Wörter-Reiter: ruhige Zeile „Neu ergänzt diese Woche“ für Bedeutungen aus der Pflege; Tippen öffnet das Wort', async ({ page }) => {
+    const patch = {
+      ...base(),
+      'vocab/draft': { id: 'draft', word: 'draft', de: 'Entwurf', pos: 'noun', ex: 'I sent the first [draft] to the client.', state: 'learning', lex: lexAt(4, { uDue: NOW + 9 * D, uN: 0 }), mns: [{ pos: 'verb', de: 'entwerfen', ex: 'Can you [draft] a reply to the vendor today?', exDe: 'Kannst du heute eine Antwort an den Anbieter entwerfen?', t: NOW - D, by: 'care:sense-draft' }] },
+    };
+    const { errors } = await boot(page, { fake: { patch } });
+    await screen(page, 'today');
+    await openTab(page, 'vocab');
+    const line = page.getByTestId('vw-fresh');
+    await expect(line).toContainText('Neu ergänzt diese Woche:');
+    await expect(line).toContainText('(entwerfen)');
+    // Liste auf das Wort gefiltert (die übrigen Startdaten haben eigene, lange Zeilen): ein Eintrag mit beiden Bedeutungen.
+    await page.getByTestId('vocab-search').fill('entwerfen');
+    await expect(page.getByTestId('vw-word')).toHaveCount(1);
+    await expect(page.getByTestId('vw-word')).toContainText('Entwurf · entwerfen');
+    expect(await layoutProblems(page)).toEqual([]);
+    await page.getByTestId('vw-fresh-word').tap();
+    await expect(page.getByTestId('vword')).toHaveAttribute('data-path', 'vocab/draft');
+    expect(errors).toEqual([]);
+  });
+
+  test('Wiederholung: „Welche Bedeutung ist hier gemeint?“ an EINER Karte – Satz der gewählten Bedeutung, Auswahl, Warum, gebucht als Bedeutung', async ({ page }) => {
     // Keine neuen Wörter heute (sonst stünden Einführungen vor der Wiederholung): nur die fällige Abfrage von „appeal“.
     const patch = {
       ...base(),
@@ -111,19 +129,20 @@ test.describe('Handy 390', () => {
         pos: 'noun',
         ex: 'The company filed an [appeal] against the court decision.',
         state: 'learning',
+        mns: [
+          {
+            pos: 'noun',
+            de: 'Reiz, Anziehungskraft',
+            def: 'the quality that makes something attractive',
+            ex: 'The [appeal] of the new office is the rooftop terrace.',
+            exDe: 'Der Reiz des neuen Büros ist die Dachterrasse.',
+            cue: 'terrace',
+            t: NOW - 3 * D,
+            by: 'word-senses@1',
+          },
+        ],
         // Zwei Verstehen-Abfragen bisher (je eine gehört); „Bedeutung lesen“ ist die schwächste Form → die dritte ist der Platz der Auswahl.
         lex: lexAt(5, { uDue: NOW - D, uN: 2, h: { meaning: [0, 0], tone_mean: [1, 1], listen: [1, 1] } }),
-      },
-      'vocab/appeal~2': {
-        id: 'appeal~2',
-        word: 'appeal',
-        de: 'Reiz, Anziehungskraft',
-        def: 'the quality that makes something attractive',
-        pos: 'noun',
-        ex: 'The [appeal] of the new office is the rooftop terrace.',
-        sw: 'vocab/appeal',
-        state: 'learning',
-        lex: lexAt(4, { uDue: NOW + 9 * D, uN: 0, sense: 'vocab/appeal' }),
       },
     };
     const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, fake: { patch } });
@@ -138,11 +157,14 @@ test.describe('Handy 390', () => {
     expect(await layoutProblems(page)).toEqual([]);
     // Antwort eine Minute nach dem Start (der Stand im Lexem gilt sonst als schon gebucht: gleiche Zeit wie `sync`).
     await page.clock.setFixedTime(new Date(NOW + 60_000));
-    await opts.filter({ hasText: 'Berufung' }).tap();
+    // Richtig ist die Bedeutung, deren Satz gezeigt wird (gewählt nach Rang); das Warum nennt die andere.
+    const shown = (await page.getByTestId('vm-sense-sentence').textContent()) ?? '';
+    const reiz = shown.includes('rooftop');
+    await opts.filter({ hasText: reiz ? 'Reiz' : 'Berufung' }).tap();
     await expect(card).toHaveAttribute('data-state', 'ok');
-    await expect(page.getByTestId('vm-why')).toContainText('Hier heißt „appeal“ „Berufung“');
-    await expect(page.getByTestId('vm-why')).toContainText('Die andere Bedeutung („Reiz, Anziehungskraft“) passt nicht');
-    await expect(page.getByTestId('vm-sense-def').locator('[lang="en"]')).toHaveText('a formal request to a court to change a decision');
+    await expect(page.getByTestId('vm-why')).toContainText(reiz ? 'Hier heißt „appeal“ „Reiz, Anziehungskraft“' : 'Hier heißt „appeal“ „Berufung“');
+    await expect(page.getByTestId('vm-why')).toContainText(reiz ? 'Die andere Bedeutung („Berufung“)' : 'Die andere Bedeutung („Reiz, Anziehungskraft“)');
+    await expect(page.getByTestId('vm-sense-def').locator('[lang="en"]')).toHaveText(reiz ? 'the quality that makes something attractive' : 'a formal request to a court to change a decision');
     expect(await layoutProblems(page)).toEqual([]);
     await page.getByTestId('vm-next').tap();
     // Die Auswahl zählt nicht in h.meaning; sie steht als letzte Form „choice“ (nie zweimal in Folge).

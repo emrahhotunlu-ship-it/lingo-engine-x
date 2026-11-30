@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { getWriter } from '../../data';
 import { readOnce } from '../../data/snapshot';
 import { cacheEntry, cachePatch, lookupKey } from '../../domain/lookup/cache';
-import { mayCreateDoc, mayCreateDocs } from '../../domain/capacity/docGuard';
+import { mayCreateDoc } from '../../domain/capacity/docGuard';
 import { cardUnitVerdict, isReadGroup } from '../../domain/lexicon/unitHeld';
 import { newVocabDoc, saveCardOp, type NewVocabInput } from '../../domain/srs/newCard';
 import type { WordLookupOut } from '../../prompts/wordLookup';
@@ -91,7 +91,7 @@ export async function saveLookupCard(input: NewVocabInput): Promise<SaveResult> 
     useLookupData.setState((s) => ({ saved: { ...s.saved, [made.id]: true } }));
     // Mehrere Bedeutungen (Emrah 30.11.2026, S3 „automatisch alle“): nur für ein NEU angelegtes Wort, im Hintergrund, ohne zu warten.
     // Ohne Claude oder bei Fehlern passiert nichts Sichtbares (Protokoll `vocab:senses`); `addWordSenses` wirft nie.
-    if (r === 'created') void addWordSenses(`vocab/${made.id}`, vocabAi, (n) => mayCreateDocs(n, 'vocab:senses'));
+    if (r === 'created') void addWordSenses(`vocab/${made.id}`, vocabAi);
     return r === 'created' ? 'saved' : r === 'updated' ? 'added' : 'exists';
   } catch (err) {
     logError('lookup:save', err, made.id);

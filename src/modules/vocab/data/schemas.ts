@@ -337,9 +337,8 @@ export const senseEntrySchema = z
   .strict();
 export type SenseEntry = z.infer<typeof senseEntrySchema>;
 /**
- * Neue Bedeutungen einer Karte (`sense`): Geschwister `p~2`, `p~3` in dieser Reihenfolge, jede wartet auf die vorige (`sw`). Die Hauptkarte selbst
- * passt ein `fix` an (`de`, `pos`, `def`). Idempotent: eine schon vorhandene Geschwister-Karte mit gleichem Stichwort und gleicher Bedeutung zählt
- * als erledigt, eine mit anderer Bedeutung lässt den ganzen Auftrag aus (`stale:~n`).
+ * Neue Bedeutungen einer Karte (`sense`, Emrah 30.11.2026: eine Karte je Wort): als `mns` an DIESELBE Karte, höchstens 3 Bedeutungen insgesamt.
+ * Die Karte selbst (Bedeutung 1) passt ein `fix` an (`de`, `pos`, `def`). Idempotent: eine Bedeutung mit gleicher `de` ist schon da.
  */
 export const careSenseSchema = z
   .object({
@@ -349,6 +348,8 @@ export const careSenseSchema = z
     /** Erwartetes Stichwort der Hauptkarte. */
     w: z.string().min(1).max(80),
     senses: z.array(senseEntrySchema).min(1).max(SENSE_NEW_MAX),
+    /** Optional: Reihenfolge nach Wichtigkeit danach (`mrk`; 0 = Karte, 1–2 = `mns`), z. B. `[1, 0, 2]`. */
+    rank: z.array(int.min(0).max(2)).min(2).max(3).optional(),
   })
   .strict();
 /** Wo der Satz einer Karte steht (`sent`): Claude-Sätze `wx`, gespeicherte Beispiele `xEx`, Satzbank `sb`, Wortpartner `col` (Satz `ex`). */

@@ -7,7 +7,8 @@ import { readVlogRange } from '../data/history';
 import { partnersOf } from '../domain/band';
 import { sentencesOf } from '../domain/card';
 import { famRows, headAt, mergedFrom, mergedInto, relRows } from '../domain/care';
-import { senseGroup } from '../domain/senses';
+import { type Meaning, meaningsOf, rankOf } from '../domain/senses';
+import { exDeKey as exDeKeyOf } from '../domain/card';
 import { needsKnow, reportPatch } from '../domain/know';
 import type { VocabAi } from '../aiPort';
 import { fillKnowOne } from './know';
@@ -298,39 +299,54 @@ function CareSection({ path, doc, head, cols }: { path: string; doc: Doc; head: 
 }
 
 /**
- * Mehrere Bedeutungen je Wort (Emrah 30.11.2026): alle Bedeutungen der Gruppe (Hauptkarte + Geschwister `~n`) mit Wortart und deutscher Bedeutung,
- * die anderen antippbar; eine wartende Bedeutung sagt, worauf sie wartet („kommt, sobald … sitzt“). Nur mit mindestens zwei Bedeutungen.
+ * Mehrere Bedeutungen je Wort (Emrah 30.11.2026, eine Karte je Wort): Abschnitt „Bedeutungen“ mit 1–3 nummerierten Einträgen in Rangfolge (`mrk`):
+ * deutsche Bedeutung und Wortart, englische Kurzdefinition (`lang="en"`), ein Satz mit Übersetzung und Wortpartner. Nur mit mindestens zwei.
  */
-function SensesSection({ path, vocab }: { path: string; vocab: ReadonlyMap<string, Doc> | undefined }) {
+function SensesSection({ doc }: { doc: Doc }) {
   const { t } = useT();
-  const group = useMemo(() => {
-    if (!vocab || !path.startsWith('vocab/')) return [];
-    const docs = new Map<string, Doc>();
-    for (const [id, d] of vocab) docs.set(`vocab/${id}`, d);
-    return senseGroup(path, docs, (d) => lexOf(d));
-  }, [vocab, path]);
-  if (group.length < 2) return null;
-  const deOf = (p: string | null) => group.find((m) => m.path === p)?.de ?? '';
+  const ms = useMemo(() => rankOf(doc, meaningsOf(doc)), [doc]);
+  if (ms.length < 2) return null;
+  const exDe = (m: Meaning): string => {
+    if (m.i > 0) return m.exDe;
+    const map = doc.exDe && typeof doc.exDe === 'object' ? (doc.exDe as Record<string, unknown>) : {};
+    const v = map[exDeKeyOf(m.ex.replace(/\[([^\]]*)\]/g, '$1'))];
+    return typeof v === 'string' ? v : '';
+  };
   return (
     <section className="flex flex-col gap-1.5" data-testid="vw-senses">
       <Label>{t('vmWpSenses')}</Label>
-      <ol className="m-0 flex list-none flex-col gap-1 p-0">
-        {group.map((m, i) => {
-          const isNew = !m.lex || m.lex.intro === null;
-          const note = m.path === path ? t('vmWpSenseHere') : isNew && m.wait ? t('vmWpSenseWaits', { de: deOf(m.wait) }) : isNew ? t('vmWpSenseNew') : null;
+      <ol className="m-0 flex list-none flex-col gap-3 p-0">
+        {ms.map((m, n) => {
           const pos = posLabel(m.pos, t);
+          const partners = partnersOf(m.col, 3);
+          const tr = exDe(m);
           return (
-            <li key={m.path} className="lx-t-body flex flex-wrap items-baseline gap-x-2" data-testid="vw-sense-item" data-path={m.path} data-wait={m.wait ?? ''}>
-              <span className="text-muted">{i + 1}.</span>
-              {m.path === path ? (
+            <li key={`${m.i}|${m.de}`} className="flex flex-col gap-0.5" data-testid="vw-sense-item" data-i={m.i}>
+              <span className="lx-t-body flex flex-wrap items-baseline gap-x-2">
+                <span className="text-muted">{n + 1}.</span>
                 <span className="font-medium">{m.de}</span>
-              ) : (
-                <button type="button" className="lx-link" onClick={() => useNav.getState().go({ name: 'vword', path: m.path })} data-testid="vw-sense-link">
-                  {m.de}
-                </button>
+                {pos && <span className="lx-t-meta text-muted">{pos}</span>}
+              </span>
+              {m.def && (
+                <span className="lx-t-support text-muted" lang="en" data-testid="vw-sense-def">
+                  {m.def}
+                </span>
               )}
-              {pos && <span className="lx-t-meta text-muted">{pos}</span>}
-              {note && <span className="lx-t-meta text-muted">· {note}</span>}
+              {m.ex && (
+                <span className="lx-t-support" lang="en" data-testid="vw-sense-ex">
+                  {m.ex.replace(/\[([^\]]*)\]/g, '$1')}
+                </span>
+              )}
+              {tr && (
+                <span className="lx-t-support text-muted" lang="de">
+                  {tr}
+                </span>
+              )}
+              {partners.length > 0 && (
+                <span className="lx-t-meta text-muted" lang="en">
+                  {partners.map((p) => p.p).join(' · ')}
+                </span>
+              )}
             </li>
           );
         })}
@@ -510,7 +526,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
         </p>
       )}
 
-      <SensesSection path={path} vocab={cols.vocab} />
+      <SensesSection doc={doc} />
 
       {/* Stand · Stufe N von 7 */}
       <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-stage" data-lv={lex.intro === null ? 0 : lex.lv}>

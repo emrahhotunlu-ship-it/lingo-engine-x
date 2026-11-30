@@ -70,7 +70,7 @@ export const wordSenses: PromptTemplate<SensesVars, SensesOut> = {
     const ctx = clip(vars.ctx, CTX_MAX);
     return [
       header({ id: ID, version: VERSION }),
-      'You are an experienced Business English teacher (CELTA/DELTA). A German-speaking business professional (CEFR B2, aiming for C1) has just saved a word card. List the IMPORTANT meanings of the word, so that each can be learned as its own card.',
+      'You are an experienced Business English teacher (CELTA/DELTA). A German-speaking business professional (CEFR B2, aiming for C1) has just saved a word card. List the IMPORTANT meanings of the word; they are all practiced on the same card.',
       'American English only: US spelling and US vocabulary.',
       ctx ? `Learner work context: ${ctx}` : 'Learner work context: (none, use general business life)',
       `Word: ${clip(vars.word, 60)}`,
