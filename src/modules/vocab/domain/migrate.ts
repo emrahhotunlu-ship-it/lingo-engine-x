@@ -26,6 +26,8 @@ export type Converted = {
 const PARTICLES = new Set(['up', 'down', 'out', 'off', 'on', 'in', 'over', 'back', 'away', 'through', 'around', 'along', 'ahead', 'across', 'apart', 'aside', 'forward']);
 /** Kern- oder Randwort (M21): eigene Funde, Lehrer, Beruf und Lesen sind Kern; Pakete und erzeugte Listen sind Rand. */
 const CORE_SRC = new Set(['lookup', 'teacher', 'preply', 'own', 'job', 'read', 'tap', 'reading', 'c1', 'phrase']);
+/** Rang eines Lexems nach der Herkunft der Karte (wie bei der Umrechnung). */
+export const priOfSrc = (src: unknown): Lex['pri'] => (CORE_SRC.has(typeof src === 'string' ? src : '') ? 'core' : 'edge');
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -116,7 +118,7 @@ export function convertDoc(path: string, doc: Record<string, unknown>, nowMs: nu
   if (isObj(doc.fsrs) && typeof doc.fsrs.v === 'number' && doc.fsrs.v > 1) return empty('future_fsrs');
 
   const k = kindOf(path, doc);
-  const pri: Lex['pri'] = CORE_SRC.has(typeof doc.src === 'string' ? doc.src : '') ? 'core' : 'edge';
+  const pri = priOfSrc(doc.src);
   const lex = emptyLex(k, pri, nowMs);
   const reps = num(doc.reps) ?? 0;
   const stage = Math.max(0, Math.min(5, num(doc.stage) ?? 0));

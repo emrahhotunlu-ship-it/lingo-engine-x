@@ -146,6 +146,8 @@ describe('Wörter-Modul: Isolation', () => {
       'src/features/c1x/lexWrite.ts',
       'src/features/learn/flow.ts',
       'src/features/learn/ui.tsx',
+      // Mehrere Bedeutungen (30.11.2026): neue Wörter aus Wort-Fenster und Übersetzer fragen über api.addWordSenses nach weiteren Bedeutungen.
+      'src/features/lookup/store.ts',
       'src/features/progress/WordsSegment.tsx',
       'src/features/progress/actionRoute.ts',
       'src/features/settings/LearningSection.tsx',
@@ -157,7 +159,11 @@ describe('Wörter-Modul: Isolation', () => {
       'src/features/today/wordsDay.ts',
       'src/features/vocab/autoSwitch.ts',
       'src/features/vocab/hub/VocabHome.tsx',
+      // Mehrere Bedeutungen (30.11.2026): eigenes Wort fragt über api.addWordSenses nach weiteren Bedeutungen.
+      'src/features/vocab/list/actions.ts',
       'src/features/vocab/vmod.slot.tsx',
+      // Claude-Anschluss des Moduls (nur Typ aus api), vorher in areas/wortschatz.tsx; jetzt auch für die Bedeutungen beim Speichern.
+      'src/features/vocab/vocabAi.ts',
       'src/modules/apply/sharedUi.ts',
       // Wörter-Pflege (25.11.2026): erfundene Pflege-Aufträge des Entwicklungs-Adapters (Pfad über registry, nie im Produktions-Build).
       'src/platform/dev/careSample.ts',

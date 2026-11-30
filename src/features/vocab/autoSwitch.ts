@@ -8,6 +8,7 @@ import { useClock } from '../../app/clock';
 import { loadWordsDay } from '../today/wordsDay';
 import { getDb, useCapabilities } from '../../platform/capabilities';
 import { logError, logWarn } from '../../platform/diagnostics';
+import { mayCreateDoc } from '../../domain/capacity/docGuard';
 import { quietPause } from '../../platform/inputQuiet';
 import { tryTabLock } from '../../platform/tabLock';
 import { dismissToast, toast } from '../../ui/Toast';
@@ -109,7 +110,7 @@ async function runCare(sw: Pick<AutoSwitch, 'startCare'>, writer: NonNullable<Re
     return;
   }
   try {
-    const r = await sw.startCare(writer, snap, Date.now(), { pause: () => quietPause(CARE_PAUSE_MS), keep: lock.renew });
+    const r = await sw.startCare(writer, snap, Date.now(), { pause: () => quietPause(CARE_PAUSE_MS), keep: lock.renew, mayCreate: mayCreateDoc });
     if (r?.halted) careStopped = true;
   } catch (err) {
     logError('vocab:care', err, 'Start');

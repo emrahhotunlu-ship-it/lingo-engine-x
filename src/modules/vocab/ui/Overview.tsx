@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { waitOf } from '../domain/senseWait';
 import { Disclosure, getDb, getWriter, Icon, readDoc, Segmented, Skeleton, Switch, toast, useClock, useLive, useT, type MessageKey } from '../sharedUi';
 import { dayMinutes, logError, normGoalMin } from '../shared';
 import { lexOf } from '../data/lex';
@@ -52,7 +53,7 @@ function useWords(): { items: Item[]; lexes: Lex[]; cfg: VocabCfg; ready: boolea
     ] as const) {
       for (const [id, doc] of m) {
         const lex = lexOf(doc);
-        if (lex && !lex.of && doc.hidden !== true) items.push({ path: `${kind}/${id}`, lex, order: typeof doc.order === 'number' ? doc.order : i++ });
+        if (lex && !lex.of && doc.hidden !== true) items.push({ path: `${kind}/${id}`, lex, order: typeof doc.order === 'number' ? doc.order : i++, sw: waitOf(doc, `${kind}/${id}`) });
       }
     }
     return { items, lexes: items.map((x) => x.lex), cfg: cfgOf(profile), ready };

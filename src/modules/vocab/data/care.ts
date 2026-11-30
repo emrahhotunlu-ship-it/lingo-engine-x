@@ -1,5 +1,12 @@
 import { logWarn, type Writer } from '../shared';
-import { type DocStep, famStep, fixStep, linkStep, mergeStep, type Op, opOrder } from '../domain/care';
+import { type DocStep, famStep, fixStep, histWith, linkStep, mergeStep, type Op, opOrder, senseCheck, sentAt, sentMoveStep, sentStep, type SenseOp } from '../domain/care';
+import { dayKey } from '../shared';
+import { lexOf } from './lex';
+import { lexWriteSchema } from './schemas';
+import { kindOf, priOfSrc } from '../domain/migrate';
+import { emptyLex } from '../domain/planner';
+import { type Sense, sensePath, sensePos, siblingDoc } from '../domain/senses';
+import type { Lex } from '../domain/types';
 import { VMOD_CARE_PATH } from '../registry';
 import { CARE_ID, careDocSchema, careOpSchema, type CareStatus } from './schemas';
 
@@ -58,8 +65,75 @@ async function step(writer: Writer, path: string, compute: (cur: Doc | undefined
 
 const verdictOf = (s: DocStep): Verdict => (s.kind === 'write' || s.kind === 'same' ? { st: 'done', msg: s.kind === 'same' ? 'same' : null } : { st: s.kind, msg: s.msg });
 
-async function applyOne(writer: Writer, id: string, op: Op, t: number): Promise<Verdict> {
+/** Neue Bedeutung aus dem Auftrag (Sätze ohne Klammern, Herkunft `care:<kennung>`). */
+function senseOf(e: SenseOp['senses'][number], id: string, t: number): Sense | null {
+  const pos = sensePos(e.pos);
+  if (!pos) return null;
+  const pv = `care:${id}`.slice(0, 60);
+  return {
+    pos,
+    de: e.de.trim(),
+    def: (e.def ?? '').trim(),
+    sents: e.sents.map((x) => ({ en: x.en.replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim(), de: x.de.trim(), sit: 'work', t, pv })),
+    col: (e.col ?? []).map((c) => ({ p: c.p.trim(), de: c.de.trim(), ...(c.ex ? { ex: c.ex.trim() } : {}), pv, t })),
+  };
+}
+
+/**
+ * Neue Bedeutungen (`sense`): erst alles frisch prüfen (Hauptkarte, `~2`, `~3`), dann – falls nötig – das Lexem der Hauptkarte anlegen und die
+ * fehlenden Geschwister in Reihenfolge (`createIfMissing`, nie ersetzen). Zuletzt der Pflege-Verlauf an der Hauptkarte.
+ */
+async function applySense(writer: Writer, id: string, op: SenseOp, t: number, mayCreate: (path: string) => boolean): Promise<Verdict> {
+  const main = await fresh(writer, op.p);
+  const sibs = await Promise.all(op.senses.map((_, i) => fresh(writer, sensePath(op.p, i + 2))));
+  const c = senseCheck(main, sibs, op);
+  if (c.kind === 'same') return { st: 'done', msg: 'same' };
+  if (c.kind !== 'go' || !main) return { st: c.kind === 'go' ? 'err' : c.kind, msg: c.kind === 'go' ? 'missing' : c.msg };
+  const lex0 = lexOf(main);
+  const k = lex0?.k ?? kindOf(op.p, main);
+  const pri = lex0?.pri ?? priOfSrc(main.src);
+  if (k === 'ch') return { st: 'err', msg: 'kind' };
+  const docs: { path: string; doc: Doc }[] = [];
+  for (const n of c.make) {
+    const sense = senseOf(op.senses[n - 2]!, id, t);
+    const lex = lexWriteSchema.safeParse({ ...emptyLex(k, pri, t), sense: op.p });
+    if (!sense || !lex.success) return { st: 'err', msg: `entry:~${n}` };
+    const sd = siblingDoc({ main: op.p, mainDoc: main, lex: lex.data as Lex, n, prev: sensePath(op.p, n - 1), sense, nowMs: t, today: dayKey(t), ref: `care:${id}` });
+    if (!sd) return { st: 'err', msg: `ex:~${n}` };
+    docs.push(sd);
+  }
+  if (docs.some((d) => !mayCreate(d.path))) return { st: 'err', msg: 'full' };
+  // Ohne Lexem der Hauptkarte fände der Katalog die vorige Bedeutung nicht (die zweite würde nicht warten): wie `addLexeme` ein leeres anlegen.
+  if (!lex0) {
+    const ml = lexWriteSchema.safeParse(emptyLex(k, pri, t));
+    if (ml.success) await writer.transform(op.p, (cur) => (cur && cur.lex === undefined ? { update: { lex: ml.data } } : null));
+  }
+  for (const d of docs) await writer.createIfMissing(d.path, d.doc);
+  await writer.transform(op.p, (cur) => (cur ? { update: { care: histWith(cur, { id, t, k: 'sense', old: { made: docs.map((d) => d.path) } }) } } : null));
+  return { st: 'done', msg: null };
+}
+
+/** Satz stilllegen (`sent`), mit `to` zuerst zur Geschwister-Bedeutung mitnehmen (so geht bei einem Abbruch nichts verloren), dann markieren. */
+async function applySent(writer: Writer, id: string, op: Extract<Op, { k: 'sent' }>, t: number): Promise<Verdict> {
+  if (op.to) {
+    const src = await fresh(writer, op.p);
+    if (!src) return { st: 'skip', msg: 'missing' };
+    const hit = sentAt(src, op.src, op.en);
+    if (!hit) return { st: 'skip', msg: 'missing:sent' };
+    const e = hit.e;
+    const to = op.to;
+    const mv = await step(writer, to, (cur) => sentMoveStep(cur, src, { ...op, to }, e, id, t));
+    if (mv.kind === 'skip' || mv.kind === 'err') return verdictOf(mv);
+  }
+  return verdictOf(await step(writer, op.p, (cur) => sentStep(cur, op, id, t)));
+}
+
+async function applyOne(writer: Writer, id: string, op: Op, t: number, mayCreate: (path: string) => boolean = () => true): Promise<Verdict> {
   switch (op.k) {
+    case 'sense':
+      return applySense(writer, id, op, t, mayCreate);
+    case 'sent':
+      return applySent(writer, id, op, t);
     case 'fix':
       return verdictOf(await step(writer, op.p, (cur) => fixStep(cur, op, id, t)));
     case 'fam':
@@ -98,6 +172,8 @@ export type CareOpts = {
   pause?: () => Promise<void>;
   /** Vor jeder weiteren Portion: `false` = aufhören (z. B. Sperre an einen anderen Tab verloren). Rest bleibt `open`. */
   keep?: () => boolean;
+  /** Dokument-Wächter (A6 Nr. 6) für neue Geschwister-Karten (`sense`); fehlt = erlaubt. */
+  mayCreate?: (path: string) => boolean;
 };
 
 const codeOf = (err: unknown): string => (isObj(err) && typeof err.code === 'string' ? err.code : 'write');
@@ -144,7 +220,7 @@ export async function applyCare(writer: Writer, raw: ReadonlyMap<string, Doc>, n
       let halted: string | null = null;
       for (const [id, op] of portion) {
         try {
-          st[id] = await applyOne(writer, id, op, nowMs);
+          st[id] = await applyOne(writer, id, op, nowMs, opts.mayCreate);
         } catch (err) {
           const code = codeOf(err);
           if (BUDGET.has(code)) {

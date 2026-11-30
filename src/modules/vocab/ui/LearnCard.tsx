@@ -992,7 +992,7 @@ function lineNode(t: T, line: Line): ReactNode {
   }
 }
 
-function whyText(t: T, why: Why): string {
+export function whyText(t: T, why: Why): string {
   if (why.kind === 'teach') return why.text;
   const vars: Record<string, string> = { ...why.vars };
   if (vars.pos) vars.pos = t(`vmPos_${vars.pos}` as MessageKey);
@@ -1000,7 +1000,7 @@ function whyText(t: T, why: Why): string {
   return t(why.key as MessageKey, vars);
 }
 
-function nextText(t: T, next: Next, dateShort: (ms: number) => string): string {
+export function nextText(t: T, next: Next, dateShort: (ms: number) => string): string {
   const today = dayKey(Date.now());
   const label = (day: string) => (day === today ? t('vmToday') : day === addDays(today, 1) ? t('vmTomorrow') : dateShort(new Date(`${day}T12:00:00`).getTime()));
   switch (next.kind) {

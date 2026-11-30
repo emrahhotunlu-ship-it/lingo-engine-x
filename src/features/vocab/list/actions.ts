@@ -8,6 +8,8 @@ import { editOp, tomorrowOp } from '../../../domain/srs/cardOps';
 import { GEN_KNOWN_MAX, type GenWord } from '../../../prompts/wordGen';
 import type { TrainCard } from '../../../domain/srs/types';
 import { logError } from '../../../platform/diagnostics';
+import { addWordSenses } from '../../../modules/vocab/api';
+import { vocabAi } from '../vocabAi';
 
 // Schreibwege des Wortschatz-Bereichs (M1/M2): jeweils ein `transform` auf dem frischen Stand.
 // Nie gelöscht; ungültige oder ausgeblendete Dokumente bleiben unberührt (vocabList.ts).
@@ -94,6 +96,9 @@ export async function addWord(w: { word: string; de: string; pos?: string | null
       outcome = !op ? 'exists' : 'set' in op ? 'created' : 'extended';
       return op;
     });
+    // Mehrere Bedeutungen (Emrah 30.11.2026, S3): eigenes oder Lehrer-Wort neu angelegt → im Hintergrund die wichtigen Bedeutungen holen
+    // (wirft nie, ohne Claude nur Protokoll). Von Claude erzeugte Listen (`ai`/`job`) nicht: die tragen ihre Bedeutung schon.
+    if ((outcome as AddOutcome) === 'created' && (src === 'user' || src === 'teacher')) void addWordSenses(path, vocabAi, mayCreateDoc);
     return outcome;
   } catch (err) {
     logError('vocab:add', err, path);

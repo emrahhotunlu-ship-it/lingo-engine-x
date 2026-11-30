@@ -12,6 +12,7 @@ import type { BridgeLex, BridgeUseInput, BridgeUseResult } from './data/bridge';
 import type { VlogTuple } from './domain/vlog';
 export type { RoundReport } from './domain/session';
 export type { VocabAi } from './aiPort';
+import type { VocabAi } from './aiPort';
 
 // Wörter-Modul, Tür nach außen (plan.md §2.2). Andere Bereiche nutzen NUR diese Funktionen; sie planen nie selbst.
 // V1: unsichtbar, hinter dem Schalter `app/profile.vcfg.mod` (Standard 0 = aus). Der alte Wörter-Bereich bleibt bis V5 aktiv und ist der Rückweg.
@@ -140,14 +141,20 @@ export type LexemeRef = { path: string; head: string };
 export function findLexeme(text: string, docs: Iterable<readonly [string, Doc]>): LexemeRef | null {
   const want = headwordOf(text);
   if (!want) return null;
+  // Mehrere Bedeutungen (S1): gleiches Stichwort in mehreren Karten → die erste Bedeutung (Hauptkarte, ohne `~n`) gewinnt.
+  let sib: LexemeRef | null = null;
   for (const [path, doc] of docs) {
     if (!/^(vocab|chunk)\//.test(path)) continue;
     const head = path.startsWith('chunk/') ? doc.en : doc.word;
     if (typeof head !== 'string' || headwordOf(head) !== want) continue;
     const lex = lexOf(doc);
+    if (/~\d$/.test(path) || lex?.sense) {
+      sib ??= { path: lex?.of ?? lex?.sense ?? path, head };
+      continue;
+    }
     return { path: lex?.of ?? path, head };
   }
-  return null;
+  return sib;
 }
 
 export type AddLexemeInput = { word: string; de: string; ex: string; pos?: string; src: string; kind?: 'vocab' | 'chunk'; core?: boolean; nowMs: number };
@@ -181,6 +188,21 @@ export async function addLexeme(writer: Writer, i: AddLexemeInput): Promise<stri
   return r === 'created' || r === 'exists' ? path : null;
 }
 
+/**
+ * Mehrere Bedeutungen je Wort (Emrah 30.11.2026, S3): nach dem Speichern eines NEUEN Worts im Hintergrund die wichtigen Bedeutungen holen und als
+ * Geschwister-Karten anlegen (`ui/senses.ts`, nachgeladen). `mayCreate` = Dokument-Wächter des Aufrufers. Wirft nie; ohne Claude, mit
+ * ausgeschalteter Wörter-App oder bei Fehlern passiert nichts Sichtbares (nur Protokoll).
+ */
+export async function addWordSenses(path: string, ai: VocabAi, mayCreate: (path: string) => boolean): Promise<string[]> {
+  try {
+    const { startSenses } = await import('./ui/senses');
+    return (await startSenses(path, ai, mayCreate)).made;
+  } catch (err) {
+    logWarn('vocab:senses', err, path);
+    return [];
+  }
+}
+
 /** Arten der Runde (`startSession`): Pflicht, „Noch 5“, freies Üben, Abend-Check, Wochen-Check, „Dieses Wort üben“, Fehlwörter. */
 export type { SessionKind };
 
@@ -191,7 +213,7 @@ export async function startSession(kind: SessionKind, o: { docs: Iterable<readon
   let i = 0;
   for (const [path, doc] of o.docs) {
     const lex = lexOf(doc);
-    if (lex && doc.hidden !== true) items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++ });
+    if (lex && doc.hidden !== true) items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, sw: typeof doc.sw === 'string' && doc.sw !== path ? doc.sw : null });
   }
   const cat = new Catalog(items);
   const plan = o.dayDoc && o.dayDoc.d === dayKey(o.nowMs) ? (o.dayDoc as unknown as DayPlan) : null;

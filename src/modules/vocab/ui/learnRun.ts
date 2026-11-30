@@ -31,6 +31,10 @@ import { planMed } from '../domain/pace';
 import { capToday, readPace, writePace } from '../data/shrink';
 import { sentencesOf, usableSentences } from '../domain/card';
 import { famAsked, famOf } from '../domain/care';
+import { waitOf } from '../domain/senseWait';
+import { senseChoice, senseGroup, senseSlot } from '../domain/senses';
+import { FORM_SPEC } from '../domain/grade';
+import { hash32 as senseHash } from '../domain/rand';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
 import { type Form, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
@@ -475,6 +479,8 @@ export class LearnRun {
         // Wortfamilie (Emrah 25.11.2026): nur mit geprüfter Familie an der Karte (`famx`).
         av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
         src: srcOf(doc.src),
+        // Mehrere Bedeutungen (S2): wartet auf die vorige Bedeutung.
+        sw: waitOf(doc, path),
       });
     }
     // Großpaket A S7: Vor dem ersten Pflicht-Plan des Lerntags fehlende neue Wörter aus den Quellen anlegen (Wortpartner, Beruf, Häufigkeitsliste).
@@ -489,7 +495,7 @@ export class LearnRun {
         const lex = lexOf(doc);
         if (!lex) continue;
         this.docs.set(path, doc);
-        items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, trap: null, av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) }, src: srcOf(doc.src) });
+        items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, trap: null, av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) }, src: srcOf(doc.src), sw: waitOf(doc, path) });
       }
     }
     const cat = new Catalog(items);
@@ -752,7 +758,37 @@ export class LearnRun {
     const lex = this.cat?.get(task.path)?.lex;
     if (!doc || !lex) return null;
     const head = task.path.startsWith('chunk/') ? doc.en : doc.word;
-    return cardOf({ task, doc, lex, teach: teachOf(typeof head === 'string' ? head : ''), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null });
+    return cardOf({ task, doc, lex, teach: teachOf(typeof head === 'string' ? head : ''), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null, sense: this.senseFor(task, lex) });
+  }
+
+  /**
+   * Mehrere Bedeutungen (S4): Ist diese Verstehen-Abfrage der Platz für „Welche Bedeutung ist hier gemeint?“ (`senseSlot`: ab Stufe 3, jede
+   * 3. Verstehen-Abfrage des Worts), und sind mindestens zwei Bedeutungen der Gruppe eingeführt? Dann die Auswahl (Reihenfolge je Lerntag fest).
+   */
+  private senseFor(task: Task, lex: Lex): ReturnType<typeof senseChoice> {
+    if (task.intro || task.step !== 0 || !task.path.startsWith('vocab/') || task.form === 'flip' || FORM_SPEC[task.form].track !== 'u' || !senseSlot(lex)) return null;
+    const group = senseGroup(task.path, this.docs, (d, p) => this.cat?.get(p)?.lex ?? lexOf(d));
+    return senseChoice(task.path, group, senseHash(`${task.path}|${dayKey(this.env.now())}|sense`));
+  }
+
+  /** Bedeutungs-Auswahl (S4): Möglichkeit `i` gewählt. Gebucht als `meaning` (Verstehen) mit `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“). */
+  senseChoose(i: number, m?: Measured): void {
+    const v = this.view;
+    const cat = this.cat;
+    if (v.k !== 'card' || !v.card.sense || !cat) return;
+    const opt = v.card.sense.options[i];
+    const before = cat.get(v.task.path)?.lex;
+    if (opt === undefined || !before) return;
+    const t = this.env.now();
+    // Ohne Messung der Oberfläche: Zeit seit dem Erscheinen der Karte (eine Auswahl hat kein „erstes Zeichen“).
+    const ms = m ? m.ms : this.shownAt !== null ? Math.max(0, t - this.shownAt) : 0;
+    const f: Frozen = { t, ms: Math.max(0, Math.round(ms)), fk: Math.max(0, Math.round(m ? m.fk : ms)), hint: 0 };
+    const check: Check = { outcome: i === v.card.sense.right ? 'ok' : 'wrong' };
+    const a0 = answerOf(v.card, check, f);
+    const a: Answer = { ...a0, speed: null, flags: (a0.flags ?? 0) | FLAG.sense };
+    this.pending = { task: v.task, card: v.card, kind: 'answer', before, given: opt, check, f, choice: null, a, result: this.compute('answer', v.card, v.task, before, a), committed: false };
+    if (v.card.sentence) this.lastSent.set(v.task.path, v.card.sentence.sent.key);
+    this.showBand(v.n, v.left);
   }
 
   private lookup = (path: string) => {
@@ -1382,7 +1418,7 @@ export class LearnRun {
   choose(choice: Choice): void {
     const v = this.view;
     const p = this.pending;
-    if (v.k !== 'band' || !p || p.kind !== 'answer' || p.committed) return;
+    if (v.k !== 'band' || !p || p.kind !== 'answer' || p.committed || p.card.sense) return;
     if (choice === 'knewIt' && !v.band.knewIt && p.choice !== 'knewIt') return;
     if (choice === 'later' && !v.band.alsoRight && p.choice !== 'later') return;
     const a = answerOf(p.card, p.check, p.f, { ...(choice === 'knewIt' ? { override: true } : {}), ...(choice === 'later' ? { later: true } : {}), step: p.task.step > 0 });

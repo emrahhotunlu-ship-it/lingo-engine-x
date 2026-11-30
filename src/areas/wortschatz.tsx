@@ -31,13 +31,10 @@ import { openCompanion } from '../features/companion/store';
 import { Skeleton } from '../ui/Skeleton';
 import { Disclosure } from '../ui/Disclosure';
 import { ExerciseTop } from '../features/learn/ui';
-import { askJson } from '../ai/gate';
-import { selectAiAvailable } from '../ai/scope';
-import { isAiFailure } from '../ai/types';
 import { getDb, useCapabilities } from '../platform/capabilities';
 import { loadSnapshot } from '../data/snapshot';
 import { exportAll } from '../features/settings/exportData';
-import type { VocabAi } from '../modules/vocab/api';
+import { vocabAi } from '../features/vocab/vocabAi';
 import { useT } from '../i18n';
 import { useToday } from '../features/today/state';
 import { stepNextLabel } from '../ui/exercise/runCtx';
@@ -175,23 +172,6 @@ function onVlearnFinish(): void {
   if (run.block === 1 && run.duty === 'review') unitDone(1);
   else useNav.getState().switchTab('today');
 }
-
-/**
- * Claude für Anwenden und eigenen Satz (Großpaket A S5c): das Wörter-Modul kennt das KI-Tor nicht (Isolation), es bekommt Fragen, Bereitschaft
- * und die Einordnung der Fehler von hier. Claude fehlt, keine Anmeldung oder Ablehnung → Muster und Selbstvergleich; sonst „Erneut versuchen“.
- */
-const vocabAi: VocabAi = {
-  ready: () => selectAiAvailable(useCapabilities.getState()),
-  ask: async (template, vars, signal) => (await askJson({ template, vars, signal, priority: 'user' })).data,
-  // Großpaket W2: Wortpartner und Sätze im Hintergrund (Tagesdeckel der Vorlage, still).
-  bg: async (template, vars, signal) => (await askJson({ template, vars, signal, priority: 'background' })).data,
-  fail: (err) => {
-    if (!isAiFailure(err)) return { kind: 'retry', key: null };
-    if (err.kind === 'cancelled') return { kind: 'cancelled', key: null };
-    if (err.kind === 'unavailable' || err.kind === 'signin' || err.kind === 'refused') return { kind: 'noai', key: null };
-    return { kind: 'retry', key: err.messageKey };
-  },
-};
 
 function VlearnPage({ route }: ScreenProps<'vlearn'>) {
   const { t } = useT();

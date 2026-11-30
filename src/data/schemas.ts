@@ -396,6 +396,12 @@ export const vocabSchema = z.looseObject({
   rel: loose,
   merged: loose,
   care: loose,
+  /**
+   * Neu (Mehrere Bedeutungen 30.11.2026, docs/umbau/vokabeln/bedeutungen.md, nur ergänzend, tolerant gelesen im Wörter-Modul): `sw` (wartet auf)
+   * = Pfad der vorigen Bedeutung einer Geschwister-Karte (Kennung `<kennung>~<n>`); `sns` `{t, pv, n}` = Bedeutungen geprüft (Zeit, Vorlage, Anzahl).
+   */
+  sw: loose,
+  sns: loose,
   ...schedulingFields,
 });
 

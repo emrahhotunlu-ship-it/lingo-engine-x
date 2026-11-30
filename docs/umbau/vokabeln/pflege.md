@@ -42,11 +42,11 @@ Nach dem Anwenden setzt die App je Auftrag `st` (`done` · `skip` · `err`), `at
 | Feld | Bedeutung |
 |---|---|
 | Kennung | `^[a-z0-9][a-z0-9_-]{0,47}$`, eindeutig über alle Teile |
-| `k` | `fix`, `merge`, `link`, `fam` |
+| `k` | `fix`, `merge`, `link`, `fam`, `sense`, `sent` (Abschnitt 6) |
 | `t` | Zeitpunkt des Auftrags (ms); angewendet wird nach `t`, dann Kennung |
 | `st` | `open` wartet; nur `open` wird angewendet |
 | `why`, `by` | Begründung des Lehrers (≤ 200 Zeichen), Absender |
-| `fix.p`, `fix.set` | Karte und Felder `de`, `pos`, `ex`, `word` (nur `vocab/`) bzw. `en` (nur `chunk/`), je `{from, to}`; `from: null` = Feld fehlt/leer |
+| `fix.p`, `fix.set` | Karte und Felder `de`, `pos`, `ex`, `def` (englische Kurzdefinition), `word` (nur `vocab/`) bzw. `en` (nur `chunk/`), je `{from, to}`; `from: null` = Feld fehlt/leer |
 | `merge.keep`, `.drop`, `.kw`, `.dw`, `.ok` | Gewinner, Verlierer, ihre erwarteten Stichwörter, Emrahs OK (Tag). Ohne `ok` ist der Auftrag ungültig |
 | `link.hs` | 2–6 Karten mit erwartetem Stichwort; `sm` = Lehrer-Hinweis „eigentlich ein Doppel“ (ohne Wirkung) |
 | `fam.p`, `.w`, `.from`, `.fam` | Karte, erwartetes Stichwort, erwarteter bisheriger Stand von `famx` (`null` = keiner), neue Liste (1–6 Formen) |
@@ -97,3 +97,60 @@ Abschnitte „Wortfamilie“ (Form, Wortart, Bedeutung) und „Gehört zusammen 
 5. Beim nächsten App-Start wendet die App an; das Ergebnis steht in `st`/`msg` und im Diagnose-Protokoll (`vocab:care`).
 
 Testdaten: `src/platform/dev/careSample.ts` (erfunden; Dev-Server `?fake=care`), Tests `tests/unit/vocab/care.test.ts` (auch Portionen, Abbruch, Budget-Fehler, Fortsetzen), `tests/unit/vocab/careStart.test.ts` (Start im Hintergrund, Sperre, Pause), `tests/e2e/vcare.spec.ts`.
+
+## 6. Mehrere Bedeutungen (Emrah 30.11.2026, `docs/umbau/vokabeln/bedeutungen.md` S5)
+
+Zwei weitere Arten für die Bestandsprüfung (S6). Die Hauptkarte selbst (falsche oder gemischte Bedeutung, fehlende Wortart/Erklärung) passt ein `fix` an (`de`, `pos`, `def`).
+
+### `sense`: neue Bedeutungen als Geschwister-Karten
+
+```json
+"sense-2026-12-01-treat": {
+  "k": "sense", "t": 1796100000000, "st": "open", "by": "pflege@1", "why": "Nomen-Bedeutung fehlt.",
+  "p": "vocab/treat", "w": "to treat",
+  "senses": [
+    { "pos": "noun", "de": "Vergnügen, Genuss", "def": "something special that gives pleasure",
+      "sents": [
+        { "en": "The free coffee on Fridays is a small treat for the whole office.", "de": "Der kostenlose Kaffee freitags ist ein kleiner Genuss fürs ganze Büro." },
+        { "en": "As a treat, the manager booked a boat trip for the team.", "de": "Als besonderes Vergnügen buchte die Managerin eine Bootsfahrt fürs Team." }
+      ],
+      "col": [ { "p": "a real treat", "de": "ein echter Genuss" },
+               { "p": "a special treat", "de": "ein besonderes Vergnügen", "ex": "The bonus was [a special treat] for the team." } ] }
+  ]
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `p` | Hauptkarte (`vocab/<kennung>`, ohne `~`); muss die erste Bedeutung sein (keine Geschwister-Karte) |
+| `w` | erwartetes Stichwort der Hauptkarte (sonst `skip`/`stale:head`) |
+| `senses` | 1–2 neue Bedeutungen in Lernreihenfolge: Eintrag 1 → `p~2`, Eintrag 2 → `p~3` |
+| `pos` | `noun`, `verb`, `adj`/`adjective`, `adv`/`adverb`, `phrasal verb`, `phrase`, `preposition`, `conjunction` |
+| `de`, `def` | deutsche Bedeutung (1–60 Zeichen), englische Kurzdefinition (optional, 3–160) |
+| `sents` | 1–3 Sätze `{en, de}` mit genau dieser Bedeutung; im ERSTEN muss das Stichwort (auch gebeugt) stehen, er wird der Ankersatz `ex` (Klammern setzt die App), die übrigen gehen nach `wx` (sofort für Abfragen) |
+| `col` | 0–4 Wortpartner `{p, de, ex?}`; `ex` mit genau einer `[Wendung]`. Ohne `ex` nur gespeichert und auf der Wortseite gezeigt, nie geübt |
+
+Anwenden (`modules/vocab/data/care.ts` `applySense`): erst alles frisch prüfen (`domain/care.ts` `senseCheck`), dann die fehlenden Geschwister mit `createIfMissing` anlegen. Jede neue Karte: gleiches `word`, eigene `de`/`pos`/`def`/Sätze/Wortpartner, eigenes leeres Lexem mit `lex.sense = p`, `sw` = vorige Bedeutung (`p` bzw. `p~2`), Herkunft `origin.ref = care:<kennung>`. Hat die Hauptkarte noch kein Lexem, bekommt sie ein leeres (wie `addLexeme`). Am Ende ein Eintrag im Pflege-Verlauf der Hauptkarte (`k: 'sense'`, `old.made`).
+
+Status: `done` (angelegt) · `done`/`same` (alle schon da mit gleicher Bedeutung) · `skip` mit `missing`, `stale:head`, `merged`, `stale:~2`/`stale:~3` (dort steht schon eine ANDERE Bedeutung) · `err` mit `not_main` (Pfad ist selbst eine Geschwister-Karte), `gap` (`~3` da, `~2` fehlt), `ex:~n` (Stichwort im ersten Satz nicht gefunden), `entry:~n`, `kind` (Wendung), `full` (Dokument-Wächter, A6 Nr. 6). Eine dritte Bedeutung später: denselben Auftrag mit beiden Einträgen schicken; der vorhandene `~2` zählt als erledigt, `~3` wird angelegt.
+
+### `sent`: einen Satz stilllegen (optional zur Geschwister-Bedeutung mitnehmen)
+
+```json
+"sent-2026-12-01-treat-1": {
+  "k": "sent", "t": 1796100000000, "st": "open", "by": "pflege@1", "why": "Nomen-Bedeutung, gehört zu „Vergnügen“.",
+  "p": "vocab/treat", "src": "wx", "en": "The team lunch was a real treat after the long launch week.",
+  "to": "vocab/treat~2"
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `p` | Karte mit dem Satz |
+| `src` | `wx` (Claude-Sätze), `xEx` (gespeicherte Beispiele), `sb` (Satzbank), `col` (Wortpartner) |
+| `en` | genauer Satztext; bei `col` der `ex`-Text samt Klammern (ohne `ex`: die Wendung `p`). Verglichen ohne Groß/klein, Klammern und Satzzeichen |
+| `to` | optional: Geschwister-Bedeutung derselben Gruppe, zu der der Satz als neuer Satz wandert (`wx` mit seiner Übersetzung, bei `col` als Wortpartner) |
+
+Wirkung: am passenden Eintrag `bad: 1`, `why`, `care: <kennung>` (nie gelöscht; die vorhandene Melde-Mechanik: stillgelegte Sätze und Wortpartner erscheinen in keiner Abfrage und auf keiner Seite mehr). Mit `to` wird zuerst die Zielkarte ergänzt, dann die Quelle stillgelegt. Der Ankersatz `ex` wird so nicht stillgelegt, dafür `fix` mit `ex`. Status: `done`, `done`/`same` (schon stillgelegt bzw. schon am Ziel), `skip` mit `missing`, `missing:sent`, `missing:to`, `stale:to` (anderes Stichwort), `err` mit `not_sibling` (Ziel gehört nicht zur Gruppe), `to_full` (Ziel hat schon 8 `wx`).
+
+Tests: `tests/unit/vocab/careSense.test.ts`.

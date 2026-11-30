@@ -7,6 +7,7 @@ import { readVlogRange } from '../data/history';
 import { partnersOf } from '../domain/band';
 import { sentencesOf } from '../domain/card';
 import { famRows, headAt, mergedFrom, mergedInto, relRows } from '../domain/care';
+import { senseGroup } from '../domain/senses';
 import { needsKnow, reportPatch } from '../domain/know';
 import type { VocabAi } from '../aiPort';
 import { fillKnowOne } from './know';
@@ -296,6 +297,48 @@ function CareSection({ path, doc, head, cols }: { path: string; doc: Doc; head: 
   );
 }
 
+/**
+ * Mehrere Bedeutungen je Wort (Emrah 30.11.2026): alle Bedeutungen der Gruppe (Hauptkarte + Geschwister `~n`) mit Wortart und deutscher Bedeutung,
+ * die anderen antippbar; eine wartende Bedeutung sagt, worauf sie wartet („kommt, sobald … sitzt“). Nur mit mindestens zwei Bedeutungen.
+ */
+function SensesSection({ path, vocab }: { path: string; vocab: ReadonlyMap<string, Doc> | undefined }) {
+  const { t } = useT();
+  const group = useMemo(() => {
+    if (!vocab || !path.startsWith('vocab/')) return [];
+    const docs = new Map<string, Doc>();
+    for (const [id, d] of vocab) docs.set(`vocab/${id}`, d);
+    return senseGroup(path, docs, (d) => lexOf(d));
+  }, [vocab, path]);
+  if (group.length < 2) return null;
+  const deOf = (p: string | null) => group.find((m) => m.path === p)?.de ?? '';
+  return (
+    <section className="flex flex-col gap-1.5" data-testid="vw-senses">
+      <Label>{t('vmWpSenses')}</Label>
+      <ol className="m-0 flex list-none flex-col gap-1 p-0">
+        {group.map((m, i) => {
+          const isNew = !m.lex || m.lex.intro === null;
+          const note = m.path === path ? t('vmWpSenseHere') : isNew && m.wait ? t('vmWpSenseWaits', { de: deOf(m.wait) }) : isNew ? t('vmWpSenseNew') : null;
+          const pos = posLabel(m.pos, t);
+          return (
+            <li key={m.path} className="lx-t-body flex flex-wrap items-baseline gap-x-2" data-testid="vw-sense-item" data-path={m.path} data-wait={m.wait ?? ''}>
+              <span className="text-muted">{i + 1}.</span>
+              {m.path === path ? (
+                <span className="font-medium">{m.de}</span>
+              ) : (
+                <button type="button" className="lx-link" onClick={() => useNav.getState().go({ name: 'vword', path: m.path })} data-testid="vw-sense-link">
+                  {m.de}
+                </button>
+              )}
+              {pos && <span className="lx-t-meta text-muted">{pos}</span>}
+              {note && <span className="lx-t-meta text-muted">· {note}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 function Label({ children }: { children: ReactNode }) {
   return <div className="lx-t-label text-muted">{children}</div>;
 }
@@ -466,6 +509,8 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
           {merged && <LinkTo p={merged} head={headAt(cols, merged)} testId="vw-merged-link" />}
         </p>
       )}
+
+      <SensesSection path={path} vocab={cols.vocab} />
 
       {/* Stand · Stufe N von 7 */}
       <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-stage" data-lv={lex.intro === null ? 0 : lex.lv}>

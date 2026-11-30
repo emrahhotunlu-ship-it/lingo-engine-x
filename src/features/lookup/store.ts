@@ -8,6 +8,8 @@ import { newVocabDoc, saveCardOp, type NewVocabInput } from '../../domain/srs/ne
 import type { WordLookupOut } from '../../prompts/wordLookup';
 import { getDb } from '../../platform/capabilities';
 import { logError, logWarn } from '../../platform/diagnostics';
+import { addWordSenses } from '../../modules/vocab/api';
+import { vocabAi } from '../vocab/vocabAi';
 
 // Daten des Nachschlagens: `app/lookup` wird einmal je Seitenaufruf gelesen (kein Abo) und
 // nach eigenen Schreibvorgängen lokal nachgeführt. Geschrieben wird nur über den Writer.
@@ -87,6 +89,9 @@ export async function saveLookupCard(input: NewVocabInput): Promise<SaveResult> 
     });
     if (blocked) return 'failed';
     useLookupData.setState((s) => ({ saved: { ...s.saved, [made.id]: true } }));
+    // Mehrere Bedeutungen (Emrah 30.11.2026, S3 „automatisch alle“): nur für ein NEU angelegtes Wort, im Hintergrund, ohne zu warten.
+    // Ohne Claude oder bei Fehlern passiert nichts Sichtbares (Protokoll `vocab:senses`); `addWordSenses` wirft nie.
+    if (r === 'created') void addWordSenses(`vocab/${made.id}`, vocabAi, mayCreateDoc);
     return r === 'created' ? 'saved' : r === 'updated' ? 'added' : 'exists';
   } catch (err) {
     logError('lookup:save', err, made.id);

@@ -19,3 +19,11 @@ Befund `vocab/appeal` (live): nur „Berufung“, ein Gerichtssatz, `pos` und `d
 
 ## Prüftore
 Unit-Tests je Baustein, E2E Hinzufügen → Geschwister, Wartezeit, Übung; `test:ui`; learning-scientist (S2/S4), data-guard (S1/S5), english-teacher (Inhalte S3/S6). Ein Test-Link am Ende.
+
+## Umsetzung (S1–S5, 30.11.2026)
+- **Kennung:** Geschwister `vocab/<kennung>~2`, `~3` (Zeichen `~` erlaubt laut `contract/db.d.ts`). Gruppe = Hauptkarte + Karten mit `lex.sense` = Hauptkarte (`domain/senses.ts` `senseGroup`). Neue Felder am Kartendokument: `sw` (wartet auf, Pfad der vorigen Bedeutung) und `sns` `{t, pv, n}` (Bedeutungen geprüft), tolerant in `src/data/schemas.ts`.
+- **„Sitzt“ (S2, `domain/senseWait.ts`):** eingeführt UND (Stufe ≥ 4 ODER Stabilität der führenden Spur ≥ 7 Tage). Stufe 3 reicht nicht, weil die Lernschritte sie schon am Einführungstag erreichen. Solange die vorige nicht sitzt, ist die wartende Karte nicht im Bestand des Planers (`Catalog.waiting`): kein neues Wort des Tages, kein Vorrat, keine Vorschau. Fehlt die vorige (pausiert, zusammengeführt), wartet nichts. Planversion bleibt 1, keine neue Regelversion (`u.rv`): es gibt noch keine Geschwister, an bestehenden Plänen ändert sich nichts.
+- **Anlegen beim Hinzufügen (S3):** `saveLookupCard` (Wort-Fenster, Übersetzer, Leser, Druck) und „Eigenes Wort“/Lehrer-Feedback (`addWord`) rufen nach dem NEU-Anlegen `api.addWordSenses` (Hintergrund, `word-senses@1`, Stufe `default`, nie Cache, Hintergrund-Budget 8/Tag innerhalb des gemeinsamen Deckels). Prüfung `acceptSenses`; Zuordnung der Karte `matchCard`; die Hauptkarte bekommt fehlende `pos`/`def`, ein leeres Lexem (falls noch keins) und `sns`. Nur bei eingeschalteter Wörter-App.
+- **Übung (S4):** an jeder 3. Verstehen-Abfrage eines Worts ab Stufe 3 (`senseSlot`), wenn ≥ 2 Bedeutungen der Gruppe eingeführt sind: Satz mit dem Wort markiert, Auswahl unter den deutschen Bedeutungen (`ui/SenseCard.tsx`), Warum mit englischer Kurzdefinition (bei falsch auch der gewählten). Gebucht als `meaning` mit `FLAG.sense` (256), ohne Zeit-Urteil (höchstens „Gut“) – keine neue Form, damit der Rückweg Lexem und Verlauf weiter liest.
+- **Pflege (S5):** `sense`, `sent` und `fix.def`, siehe `pflege.md` Abschnitt 6.
+- Tests: `tests/unit/vocab/senses.test.ts`, `tests/unit/vocab/careSense.test.ts`, `tests/e2e/senses.spec.ts`.

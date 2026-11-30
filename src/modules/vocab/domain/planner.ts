@@ -29,7 +29,8 @@ export const STEP_B_GAP = 8; // Schritt B nach ≥ 8 Karten …
 export const STEP_B_MS = 3 * 60_000; // … und ≥ 3 Minuten
 
 /** Flags im Verlauf (Bitmaske, plan.md §3.4). */
-export const FLAG = { step: 1, override: 2, unfair: 4, anki: 8, ext: 16, noAi: 32, mig: 64, later: 128 } as const;
+/** `sense` (Mehrere Bedeutungen, S4): Verstehen-Abfrage als Auswahl „Welche Bedeutung ist hier gemeint?“ (gebucht als `meaning`, höchstens Gut). */
+export const FLAG = { step: 1, override: 2, unfair: 4, anki: 8, ext: 16, noAi: 32, mig: 64, later: 128, sense: 256 } as const;
 /** V3: Wiederkehr nach „Das wusste ich eigentlich“ (20) bzw. „Später prüfen lassen“ (21): neuer Satz, höchstens Hard, kein Beleg, kein Aufstieg. */
 export const STEP_OVERRIDE = 20;
 export const STEP_LATER = 21;

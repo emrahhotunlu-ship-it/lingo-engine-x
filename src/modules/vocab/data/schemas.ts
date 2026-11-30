@@ -264,8 +264,8 @@ export const careFixSchema = z
     ...opBase,
     k: z.literal('fix'),
     p: cardPath,
-    /** Felder: `de`, `pos`, `ex` und `word` (Vokabel) bzw. `en` (Wendung). */
-    set: z.partialRecord(z.enum(['de', 'word', 'en', 'pos', 'ex']), fixField).refine((s) => Object.keys(s).length > 0, { message: 'mindestens ein Feld' }),
+    /** Felder: `de`, `pos`, `ex`, `def` (englische Kurzdefinition, Mehrere Bedeutungen 30.11.2026) und `word` (Vokabel) bzw. `en` (Wendung). */
+    set: z.partialRecord(z.enum(['de', 'word', 'en', 'pos', 'ex', 'def']), fixField).refine((s) => Object.keys(s).length > 0, { message: 'mindestens ein Feld' }),
   })
   .strict();
 export const careMergeSchema = z
@@ -304,7 +304,70 @@ export const careFamSchema = z
     fam: famListSchema,
   })
   .strict();
-export const careOpSchema = z.union([careFixSchema, careMergeSchema, careLinkSchema, careFamSchema]);
+/** Höchstens so viele neue Bedeutungen je `sense`-Auftrag (Hauptkarte + 2 Geschwister = 3 Bedeutungen, docs/umbau/vokabeln/bedeutungen.md). */
+export const SENSE_NEW_MAX = 2;
+/** Wortarten einer Bedeutung (wie `word-senses@1`, kurz oder lang). */
+const sensePosEnum = z.enum(['noun', 'verb', 'adj', 'adv', 'adjective', 'adverb', 'phrasal verb', 'phrase', 'preposition', 'conjunction']);
+/** Satz einer neuen Bedeutung: englisch mit dem Stichwort (Fundstelle sucht die App, Klammern erlaubt), deutsche Übersetzung. */
+const senseSent = z.object({ en: z.string().trim().min(12).max(300), de: z.string().trim().min(4).max(300) }).strict();
+/** Wortpartner einer neuen Bedeutung: Wendung, Deutsch, optional ein Satz mit genau einer `[Wendung]` (ohne Satz nur gespeichert, nie geübt). */
+const senseCol = z
+  .object({
+    p: z.string().trim().min(2).max(60),
+    de: z.string().trim().min(1).max(80),
+    ex: z
+      .string()
+      .trim()
+      .min(8)
+      .max(220)
+      .refine((x) => (x.match(/\[[^\]]+\]/g) ?? []).length === 1, { message: 'genau eine [Wendung]' })
+      .optional(),
+  })
+  .strict();
+export const senseEntrySchema = z
+  .object({
+    pos: sensePosEnum,
+    de: z.string().trim().min(1).max(60),
+    def: z.string().trim().min(3).max(160).optional(),
+    sents: z.array(senseSent).min(1).max(3),
+    col: z.array(senseCol).max(4).optional(),
+  })
+  .strict();
+export type SenseEntry = z.infer<typeof senseEntrySchema>;
+/**
+ * Neue Bedeutungen einer Karte (`sense`): Geschwister `p~2`, `p~3` in dieser Reihenfolge, jede wartet auf die vorige (`sw`). Die Hauptkarte selbst
+ * passt ein `fix` an (`de`, `pos`, `def`). Idempotent: eine schon vorhandene Geschwister-Karte mit gleichem Stichwort und gleicher Bedeutung zählt
+ * als erledigt, eine mit anderer Bedeutung lässt den ganzen Auftrag aus (`stale:~n`).
+ */
+export const careSenseSchema = z
+  .object({
+    ...opBase,
+    k: z.literal('sense'),
+    p: z.string().regex(/^vocab\/[^/~]{1,76}$/),
+    /** Erwartetes Stichwort der Hauptkarte. */
+    w: z.string().min(1).max(80),
+    senses: z.array(senseEntrySchema).min(1).max(SENSE_NEW_MAX),
+  })
+  .strict();
+/** Wo der Satz einer Karte steht (`sent`): Claude-Sätze `wx`, gespeicherte Beispiele `xEx`, Satzbank `sb`, Wortpartner `col` (Satz `ex`). */
+export const SENT_SRC = ['xEx', 'wx', 'sb', 'col'] as const;
+/**
+ * Einen Satz einer Karte stilllegen (`sent`): beim passenden Eintrag `bad: 1` und `why` (nie gelöscht; stillgelegte Sätze und Wortpartner kommen
+ * in keiner Übung und auf keiner Seite mehr). `to`: Geschwister-Bedeutung derselben Gruppe, zu der der Satz als neuer Satz wandert.
+ */
+export const careSentSchema = z
+  .object({
+    ...opBase,
+    k: z.literal('sent'),
+    p: z.string().regex(/^vocab\/[^/]{1,80}$/),
+    src: z.enum(SENT_SRC),
+    /** Genauer Satztext (bei `col` der `ex` mit Klammern; ohne `ex` die Wendung `p`). Verglichen ohne Groß/klein, Satzzeichen und Klammern. */
+    en: z.string().trim().min(2).max(300),
+    to: z.string().regex(/^vocab\/[^/]{1,80}$/).optional(),
+  })
+  .strict()
+  .refine((o) => o.to !== o.p, { message: 'to und p verschieden' });
+export const careOpSchema = z.union([careFixSchema, careMergeSchema, careLinkSchema, careFamSchema, careSenseSchema, careSentSchema]);
 export type CareOp = z.infer<typeof careOpSchema>;
 export type CareStatus = CareOp['st'];
 

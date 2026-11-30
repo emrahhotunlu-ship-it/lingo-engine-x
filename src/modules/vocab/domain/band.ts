@@ -73,6 +73,11 @@ export type BandIn = {
   soon?: boolean;
   /** Wortfamilie (Emrah 25.11.2026): Stammwort und gesuchte Form; `pos`/`de` sind dann die der Form. Eigene Warum-Sätze `vmWhyFam…`. */
   family?: { stem: string; form: string };
+  /**
+   * Mehrere Bedeutungen (S4, Auswahl „Welche Bedeutung ist hier gemeint?“): Kurzdefinition der richtigen Bedeutung und – bei falscher Wahl –
+   * die gewählte Bedeutung mit ihrer Definition. Eigene Warum-Sätze `vmWhySense…` (auch bei richtig, Kap. 2 Nr. 4).
+   */
+  sense?: { def: string; other: string | null; otherDef: string | null };
 };
 
 const HARD_GRADE = 2;
@@ -132,7 +137,7 @@ const rule = (key: string, vars: Record<string, string>): Why => ({ kind: 'rule'
  * falscher Freund → Lehrer-Zeile der Charge, wenn vorhanden (nur Deutsch); anderes Wort → was das getippte Wort heißt (Kap. 5 Nr. 11);
  * sonst Bedeutungszeile.
  */
-export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos' | 'teach' | 'lang' | 'meaningOf' | 'meaning' | 'family'>): Why {
+export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos' | 'teach' | 'lang' | 'meaningOf' | 'meaning' | 'family' | 'sense'>): Why {
   const { check, answer, de, pos, teach } = x;
   const given = check.hit ?? x.given.trim();
   const v = { answer, de, given, ...(pos ? { pos } : {}) };
@@ -143,6 +148,12 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
     if (check.outcome === 'ok') return rule('vmWhyFamOk', fv);
     if (check.outcome === 'pos') return rule('vmWhyFamPos', fv);
     if (check.outcome === 'wrong' || check.outcome === 'other' || check.outcome === 'dunno') return rule('vmWhyFamWrong', fv);
+  }
+  // Bedeutungs-Auswahl (S4): was das Wort in DIESEM Satz heißt, mit englischer Kurzdefinition; bei falsch auch, was die gewählte Bedeutung wäre.
+  if (x.sense) {
+    const sv = { word: de, de: answer, def: x.sense.def, given: x.sense.other ?? given, gdef: x.sense.otherDef ?? '' };
+    if (check.outcome === 'ok') return rule(x.sense.def ? 'vmWhySenseOk' : 'vmWhySenseOkNoDef', sv);
+    return rule(x.sense.other && x.sense.otherDef ? 'vmWhySenseWrong' : 'vmWhySenseWrongNoDef', sv);
   }
   // Bedeutungskarte (Emrah 05.11.2026 „Erklärung und Logik schlecht“): kein „passt nicht in diesen Satz“ – ein deutsches Wort gehört nie in
   // den englischen Satz. Gesagt wird, was das englische Wort hier bedeutet.
@@ -261,7 +272,8 @@ export function bandOf(x: BandIn): Band | null {
     why: whyOf(x),
     partners: partnersOf(x.col),
     next: nextOf(x.result, x.planned, x.t, x.moreSentences, x.soon ?? true),
-    alsoRight: verdict !== 'ok' && verdict !== 'syn' && verdict !== 'dunno' && verdict !== 'evade',
-    knewIt: notYet && x.planned && mayVoid(x.before, x.t),
+    // Bedeutungs-Auswahl: kein „War das auch richtig?“ (die Wahl ist eindeutig) und kein „Das wusste ich eigentlich“ (keine Tippfehler möglich).
+    alsoRight: !x.sense && verdict !== 'ok' && verdict !== 'syn' && verdict !== 'dunno' && verdict !== 'evade',
+    knewIt: !x.sense && notYet && x.planned && mayVoid(x.before, x.t),
   };
 }

@@ -109,8 +109,45 @@ export function wordKnowReply(input: string): string {
   return JSON.stringify({ items });
 }
 
+/**
+ * Feste Antwort für `word-senses@1` (Mehrere Bedeutungen, S3): die Bedeutung der Karte, je 2 Sätze mit dem Wort und Wortpartner; `card: 1`.
+ * Eine zweite Bedeutung („Anziehungskraft, Reiz“) nur für die Testwörter `appeal`, `approve`, `treat` und Wörter mit `zztwo` (sonst legten alle
+ * anderen E2E-Tests, die Wörter speichern, Geschwister an). `zzmix` → zweite Bedeutung, deren Sätze in der Übersetzung die erste tragen
+ * (Mischung, fällt bei der Prüfung weg → keine Geschwister).
+ */
+export function wordSensesReply(input: string): string {
+  const w = line(input, 'Word').replace(/^to\s+/i, '') || 'word';
+  const de = line(input, 'Card meaning \\(German\\)') || 'Bedeutung';
+  const pos0 = line(input, 'Card part of speech');
+  const pos = pos0 && pos0 !== '-' ? pos0 : 'noun';
+  const first = {
+    pos,
+    de,
+    def: 'the meaning that the saved card uses in a business setting',
+    sents: [
+      { en: `Our legal team will discuss the ${w} with the client on Monday morning.`, de: `Unser Rechtsteam bespricht ${de} am Montagmorgen mit dem Kunden.`, sit: 'client call' },
+      { en: `The board asked for a short note about the ${w} before the next meeting.`, de: `Der Vorstand bat vor der nächsten Sitzung um eine kurze Notiz zu ${de}.`, sit: 'board meeting' },
+    ],
+    col: [{ p: `formal ${w}`, de: 'formell', ex: `They sent a [formal ${w}] to the authority last week.` }],
+  };
+  const mix = /zzmix/i.test(w);
+  const second = {
+    pos: 'noun',
+    de: 'Anziehungskraft, Reiz',
+    def: 'the quality that makes something attractive or interesting',
+    sents: [
+      { en: `For many young engineers, the ${w} of a small startup is the freedom to try new ideas.`, de: mix ? `Für viele junge Ingenieure ist der Reiz und zugleich ${de} eines Start-ups die Freiheit.` : 'Für viele junge Ingenieure ist der Reiz eines kleinen Start-ups die Freiheit, Neues auszuprobieren.', sit: 'hiring' },
+      { en: `The ${w} of the cheaper plan faded once the clients saw the missing features.`, de: mix ? `Die Anziehungskraft und ${de} des günstigeren Tarifs verschwanden schnell.` : 'Die Anziehungskraft des günstigeren Tarifs verschwand, als die Kunden die fehlenden Funktionen sahen.', sit: 'sales review' },
+    ],
+    col: [{ p: `broad ${w}`, de: 'breite Anziehungskraft', ex: `The new service has [broad ${w}] among small firms.` }],
+  };
+  const two = mix || /zztwo/i.test(w) || ['appeal', 'approve', 'treat'].includes(w.toLowerCase());
+  return JSON.stringify({ card: 1, senses: two ? [first, second] : [first] });
+}
+
 export function registerVocabReplies(): void {
   registerCannedReply('word-know', wordKnowReply);
+  registerCannedReply('word-senses', wordSensesReply);
   registerCannedReply('vocab-transfer', transferReply);
   registerCannedReply('vocab-own-sentence', ownSentenceReply);
   registerCannedReply('vocab-meaning', meaningReply);

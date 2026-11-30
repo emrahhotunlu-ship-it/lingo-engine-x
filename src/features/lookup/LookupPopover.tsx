@@ -53,7 +53,9 @@ function useCardIndex(): { byLemma: ReadonlyMap<string, CardInfo>; byId: Readonl
       const info: CardInfo = { id, word, de: str(doc.de), def: str(doc.def), pos: str(doc.pos), stage: stageOf(doc), hidden: doc.hidden === true };
       byId.set(id, info);
       const k = normalizeWord(lemmaOf(word));
-      if (!byLemma.has(k)) byLemma.set(k, info);
+      // Mehrere Bedeutungen: die Hauptkarte (Kennung ohne `~n`) steht für das Stichwort, nie eine Geschwister-Karte.
+      const prev = byLemma.get(k);
+      if (!prev || (/~\d$/.test(prev.id) && !/~\d$/.test(id))) byLemma.set(k, info);
     }
     return { byLemma, byId };
   }, [vocab, invalid]);

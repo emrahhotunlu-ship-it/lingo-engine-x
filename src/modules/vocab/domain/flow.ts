@@ -10,6 +10,7 @@ import { meaningBare } from './forms';
 import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeKnown } from './planner';
 import type { UseInput } from './apply';
 import type { Task } from './session';
+import type { SenseChoice } from './senses';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
 // Wörter-Modul V3 Schritt 2b: Ablauf EINER Lernkarte, rein gerechnet (v3-bau.md §1–3). Was die Karte zeigt (`cardOf`), wie eine Antwort
@@ -74,6 +75,13 @@ export type CardModel = {
    * Stammwort in Klammern hinter der Lücke. `answer` ist die Form, wie sie im Satz steht.
    */
   fam?: { stem: string; form: string; pos: FamPos; de: string };
+  /**
+   * Mehrere Bedeutungen (Emrah 30.11.2026, S4): „Welche Bedeutung ist hier gemeint?“ – Auswahl unter den deutschen Bedeutungen der eingeführten
+   * Geschwister (`options`, richtig = `right`, englische Kurzdefinitionen `defs` für das Warum). Das Wort steht markiert im Satz (nicht verdeckt).
+   * Gebucht als `meaning` (Verstehen) mit Kennzeichen `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“): keine neue Form, damit ältere Fassungen
+   * (Rückweg) Lexem, Verlauf und Statistik weiter lesen.
+   */
+  sense?: { options: string[]; right: number; defs: string[] };
 };
 
 /** Formen ohne Lernkarte: Anwenden und eigener Satz haben eine eigene Karte (`use.ts`, S5c); die übrigen kommen mit späteren Schritten. */
@@ -91,7 +99,7 @@ export const baseAnswer = (head: string): string => headShown(head) || head.trim
  * Was zeigt die Karte zu dieser Aufgabe? `null` = diese Form hat noch keine Karte (die Runde geht weiter, ohne zu buchen).
  * `avoid` = zuletzt gezeigter Satz dieses Lexems (Wiederkehr nie im selben Satz).
  */
-export function cardOf(x: { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbGate: unknown; avoid?: string | null }): CardModel | null {
+export function cardOf(x: { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbGate: unknown; avoid?: string | null; sense?: SenseChoice | null }): CardModel | null {
   const { task, doc, lex, teach } = x;
   if (LATER.has(task.form)) return null;
   const head = headOf(task.path, doc);
@@ -142,6 +150,12 @@ export function cardOf(x: { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs:
   // Verstehen-Spur: „Bedeutung lesen“ (Wort markiert im Satz) oder – mit Ton – eine der Hör-Formen (Politur P2, E3). Formen ohne eigene
   // Karte (Diktat, Bausteine) fallen auf „Bedeutung lesen“ zurück und werden so gebucht.
   if (spec.track === 'u') {
+    // Mehrere Bedeutungen (S4): an ihrem Platz (`senseSlot`, der Aufrufer prüft) ersetzt die Auswahl „Welche Bedeutung ist hier gemeint?“
+    // die Verstehen-Abfrage – im Satz, das Wort markiert. Ohne nutzbaren Satz bleibt es bei der normalen Abfrage.
+    if (x.sense && de && task.step === 0) {
+      const s = chooseSentence(lex, usable, day, { avoid: x.avoid ?? null, unseen });
+      if (s) return { ...base, mode: 'meaning', form: 'meaning', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false, sense: { options: x.sense.options, right: x.sense.right, defs: x.sense.defs } };
+    }
     // Hören → Bedeutung: nur das Wort als Klang, ohne Satz und ohne Text.
     if (task.form === 'tone_mean' && de) return noSentence('tone_mean', 'tone_mean');
     const s = chooseSentence(lex, usable, day, { avoid: x.avoid ?? null, unseen });
@@ -358,11 +372,19 @@ export function previewOf(x: {
     col: m.col,
     ...(x.meaningOf && !meaning ? { meaningOf: x.meaningOf } : {}),
     ...(meaning ? { meaning: true } : {}),
+    ...(m.sense ? { sense: senseWhyOf(m.sense, x.given) } : {}),
     ...(x.soon === false ? { soon: false } : {}),
   });
   // Hören → Bedeutung und Probe: dieselben Warum-Sätze, aber ohne „hier“ (es gab keinen Satz) – eigene Texte `vmWhyBare…`.
   if (band && bareMeaning(m) && band.why.kind === 'rule' && band.why.key.startsWith('vmWhyMean')) return { ...band, why: { ...band.why, key: band.why.key.replace(/^vmWhyMean/, 'vmWhyBare') } };
   return band;
+}
+
+/** Warum-Werte der Bedeutungs-Auswahl: Kurzdefinition der richtigen Bedeutung und – bei falsch – was die gewählte bedeutet. */
+function senseWhyOf(sc: NonNullable<CardModel['sense']>, given: string): { def: string; other: string | null; otherDef: string | null } {
+  const i = sc.options.indexOf(given);
+  const wrong = i >= 0 && i !== sc.right;
+  return { def: sc.defs[sc.right] ?? '', other: wrong ? (sc.options[i] ?? null) : null, otherDef: wrong ? (sc.defs[i] ?? null) : null };
 }
 
 /**

@@ -76,14 +76,14 @@ const sameStem = (a0: string, b0: string): boolean => {
   return sa.length >= 3 && (b.startsWith(sa) || a.startsWith(sb)) && Math.abs(a.length - b.length) <= 4;
 };
 /** Fünf gleiche Wörter in Folge (Abschreiben aus Beispielantwort, Wortpartner-Satz oder vorhandenen Sätzen). */
-function sharesRun(a: string, b: string, n = 5): boolean {
+export function sharesRun(a: string, b: string, n = 5): boolean {
   const x = words(a);
   const y = ` ${words(b).join(' ')} `;
   for (let i = 0; i + n <= x.length; i++) if (y.includes(` ${x.slice(i, i + n).join(' ')} `)) return true;
   return false;
 }
 /** Wortstämme der gelernten Bedeutung (erste 5 Buchstaben je Teil, „Einwand, Bedenken“ → einwa, beden). */
-function senseStems(de: string): string[] {
+export function senseStems(de: string): string[] {
   return de
     .toLowerCase()
     .split(/[,;/()]|\boder\b/)
@@ -103,7 +103,7 @@ function hasHead(text: string, head: string): boolean {
   return core.every((c) => tw.has(c) || [...tw].some((w) => w.startsWith(c.replace(/e$/, '')) && w.length - c.length <= 3));
 }
 
-function colFault(raw: Obj, card: KnowCard, slotUsed: boolean): KnowReject | null {
+export function colFault(raw: Obj, card: KnowCard, slotUsed: boolean): KnowReject | null {
   const p = str(raw.p);
   const de = str(raw.de);
   const ex = str(raw.ex);

@@ -10,6 +10,7 @@ import { makeUseAi } from './aiCheck';
 import { deviceId } from './device';
 import { LearnCard } from './LearnCard';
 import { PickCard } from './PickCard';
+import { SenseCard } from './SenseCard';
 import { sitKey, UseCard } from './UseCard';
 import { type DoneSummary, LearnRun, type DraftStore, type StartInfo } from './learnRun';
 import { tempoText } from '../domain/tempo';
@@ -267,6 +268,8 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
     case 'card':
     case 'band':
       // K11/K12/K13: einzelne Wörter aus dem eingefrorenen Tagesplan (dieselbe Quelle wie Heute), nie Karten; Fehler erhöhen die Gesamtzahl nicht.
+      // Mehrere Bedeutungen (S4): „Welche Bedeutung ist hier gemeint?“ ist eine Auswahl mit eigener Karte.
+      if (run && view.card.sense) return frame(run.progress(), <SenseCard view={view} run={run} />);
       return run ? frame(run.progress(), <LearnCard view={view} run={run} />) : null;
     case 'use':
       return run ? frame(run.progress(), <UseCard view={view} run={run} />) : null;

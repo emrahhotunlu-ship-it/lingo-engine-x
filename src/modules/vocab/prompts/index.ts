@@ -2,6 +2,7 @@ import type { PromptTemplate } from '../shared';
 import { wordKnow } from './know';
 import { meaning } from './meaning';
 import { ownSentence } from './ownSentence';
+import { wordSenses } from './senses';
 import { transfer } from './transfer';
 
 // Die drei Vorlagen des Wörter-Moduls (plan.md §7). Die Einspruch-Fassungen (`transferRecheck`, `ownSentenceRecheck`) tragen dieselbe Kennung und
@@ -11,6 +12,7 @@ export const VOCAB_TEMPLATES: ReadonlyArray<PromptTemplate<never, unknown>> = [
   ownSentence,
   meaning,
   wordKnow,
+  wordSenses,
 ];
 
 // P4 „Anwenden als Brücke“ (13.11.2026), rein ergänzend: die Urteilsregeln und die lokale Gegenprüfung je Zielwort für die Vorlage

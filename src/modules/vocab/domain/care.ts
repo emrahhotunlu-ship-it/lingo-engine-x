@@ -39,6 +39,8 @@ export const famAsked = (f: Fam): f is Fam & { pos: FamPos } => f.pos === 'noun'
 export const cardHead = (path: string, doc: Doc | undefined): string => (doc ? str(path.startsWith('chunk/') ? doc.en : doc.word) : '');
 /** Vergleich der Stichwörter: klein, Leerraum vereinheitlicht, typografische Apostrophe gleich. */
 export const sameHead = (a: string, b: string): boolean => norm(a) === norm(b);
+/** Gleiches Stichwort ohne Infinitiv-„to“ (Geschwister-Bedeutungen tragen die Form ihrer Wortart: „to treat“ ↔ Nomen „treat“). */
+const sameBare = (a: string, b: string): boolean => norm(a).replace(/^to /, '') === norm(b).replace(/^to /, '');
 const norm = (s: string): string => s.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
 /** Genau eine `[Form]` im Satz, keine weitere Klammer. */
@@ -78,18 +80,21 @@ export function mergedInto(doc: Doc | undefined): string | null {
 
 // ---------------------------------------------------------------- Operationen
 
-type Base = { t: number; st: string };
-export type FixOp = Base & { k: 'fix'; p: string; set: Partial<Record<'de' | 'word' | 'en' | 'pos' | 'ex', { from: string | null; to: string }>> };
+type Base = { t: number; st: string; why?: string };
+export type FixOp = Base & { k: 'fix'; p: string; set: Partial<Record<'de' | 'word' | 'en' | 'pos' | 'ex' | 'def', { from: string | null; to: string }>> };
 export type MergeOp = Base & { k: 'merge'; keep: string; drop: string; kw: string; dw: string; ok: string };
 export type LinkOp = Base & { k: 'link'; hs: Record<string, string> };
 export type FamOp = Base & { k: 'fam'; p: string; w: string; from: Fam[] | null; fam: Fam[] };
-export type Op = FixOp | MergeOp | LinkOp | FamOp;
+export type SenseEntryOp = { pos: string; de: string; def?: string; sents: { en: string; de: string }[]; col?: { p: string; de: string; ex?: string }[] };
+export type SenseOp = Base & { k: 'sense'; p: string; w: string; senses: SenseEntryOp[] };
+export type SentOp = Base & { k: 'sent'; p: string; src: 'xEx' | 'wx' | 'sb' | 'col'; en: string; to?: string };
+export type Op = FixOp | MergeOp | LinkOp | FamOp | SenseOp | SentOp;
 
 /** Ergebnis für EIN Dokument: schreiben (`update`), schon so (`same`), übersprungen bzw. Fehler mit Grund. */
 export type DocStep = { kind: 'write'; update: Doc } | { kind: 'same' } | { kind: 'skip'; msg: string } | { kind: 'err'; msg: string };
 
 /** Pflege-Verlauf der Karte um einen Eintrag ergänzen (neueste zuletzt, höchstens HIST_LIMIT; der volle Auftrag bleibt in `vmod/care`). */
-function histWith(cur: Doc, e: { id: string; t: number; k: Op['k']; old: Doc }): unknown[] {
+export function histWith(cur: Doc, e: { id: string; t: number; k: Op['k']; old: Doc }): unknown[] {
   const prev: unknown[] = Array.isArray(cur.care) ? (cur.care as unknown[]).filter((x) => !(isObj(x) && x.id === e.id)) : [];
   return [...prev, e].slice(-HIST_LIMIT);
 }
@@ -180,6 +185,92 @@ export function famStep(cur: Doc | undefined, op: FamOp, id: string, t: number):
   if (!same(now, op.from)) return { kind: 'skip', msg: 'stale:fam' };
   return { kind: 'write', update: { famx: op.fam, care: histWith(cur, { id, t, k: 'fam', old: { famx: now } }) } };
 }
+
+// ---------------------------------------------------------------- Mehrere Bedeutungen (Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md S5)
+
+/** Vergleichsschlüssel eines Satzes: klein, ohne Klammern und Satzzeichen (wie `exampleKey` in card.ts). */
+const sentKey = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Prüfung eines `sense`-Auftrags auf dem frischen Stand (Hauptkarte und ihre Geschwister `~2`, `~3`): `go` mit den Nummern, die neu anzulegen
+ * sind; `same` = alle schon da (gleiches Stichwort, gleiche Bedeutung); sonst übersprungen bzw. Fehler mit Grund. Nichts wird überschrieben.
+ */
+export function senseCheck(main: Doc | undefined, sibs: readonly (Doc | undefined)[], op: SenseOp): { kind: 'go'; make: number[] } | { kind: 'same' } | { kind: 'skip' | 'err'; msg: string } {
+  if (!main) return { kind: 'skip', msg: 'missing' };
+  if (!sameHead(cardHead(op.p, main), op.w)) return { kind: 'skip', msg: 'stale:head' };
+  if (main.hidden === true || mergedInto(main)) return { kind: 'skip', msg: 'merged' };
+  if (futureLex(main)) return { kind: 'skip', msg: 'future' };
+  if (isObj(main.lex) && typeof main.lex.sense === 'string' && main.lex.sense) return { kind: 'err', msg: 'not_main' };
+  const make: number[] = [];
+  for (const [i, s] of op.senses.entries()) {
+    const n = i + 2;
+    const cur = sibs[i];
+    if (!cur) {
+      make.push(n);
+      continue;
+    }
+    if (!sameBare(str(cur.word), op.w) || str(cur.de) !== s.de.trim()) return { kind: 'skip', msg: `stale:~${n}` };
+  }
+  // Eine Lücke in der Kette (z. B. `~3` da, `~2` fehlt) wird nicht geflickt: lieber melden als eine Bedeutung falsch einreihen.
+  if (make.some((n) => sibs.slice(n - 1).some(Boolean))) return { kind: 'err', msg: 'gap' };
+  return make.length ? { kind: 'go', make } : { kind: 'same' };
+}
+
+/** Eintrag einer Kartenliste (`wx`, `xEx`, `sb`, `col`) zu einem Satz: Index und Eintrag. Bei `col` zählt `ex` (sonst die Wendung `p`). */
+export function sentAt(cur: Doc, src: SentOp['src'], en: string): { i: number; e: Doc } | null {
+  const list: unknown[] = Array.isArray(cur[src]) ? (cur[src] as unknown[]) : [];
+  const key = sentKey(en);
+  for (const [i, e] of list.entries()) {
+    if (!isObj(e)) continue;
+    const text = src === 'col' ? str(e.ex) || str(e.p) : str(e.en);
+    if (text && sentKey(text) === key) return { i, e };
+  }
+  return null;
+}
+
+/** Satz stilllegen (`sent`): `bad: 1` und `why` am Eintrag, nie gelöscht; schon stillgelegt → `same`. */
+export function sentStep(cur: Doc | undefined, op: SentOp, id: string, t: number): DocStep {
+  if (!cur) return { kind: 'skip', msg: 'missing' };
+  const hit = sentAt(cur, op.src, op.en);
+  if (!hit) return { kind: 'skip', msg: 'missing:sent' };
+  if (hit.e.bad === 1 || hit.e.bad === true) return { kind: 'same' };
+  const list = [...(cur[op.src] as unknown[])];
+  list[hit.i] = { ...hit.e, bad: 1, why: (op.why ?? '').slice(0, 200), care: id };
+  return { kind: 'write', update: { [op.src]: list, care: histWith(cur, { id, t, k: 'sent', old: { src: op.src, i: hit.i } }) } };
+}
+
+/**
+ * Satz zur Geschwister-Bedeutung `to` mitnehmen (`sent` mit `to`): als neuer Satz in `wx` (bei `col` als Wortpartner in `col`), nur wenn er dort noch
+ * nicht steht. Die Zielkarte muss zur selben Gruppe gehören (gleiches Stichwort, Hauptkarte gleich). `src` = frischer Eintrag der Quelle.
+ */
+export function sentMoveStep(target: Doc | undefined, source: Doc, op: SentOp & { to: string }, e: Doc, id: string, t: number): DocStep {
+  if (!target) return { kind: 'skip', msg: 'missing:to' };
+  if (!sameBare(str(target.word), str(source.word))) return { kind: 'skip', msg: 'stale:to' };
+  const main = (p: string, d: Doc): string => (isObj(d.lex) && typeof d.lex.sense === 'string' && d.lex.sense ? d.lex.sense : p.replace(/~\d$/, ''));
+  if (main(op.to, target) !== main(op.p, source)) return { kind: 'err', msg: 'not_sibling' };
+  if (op.src === 'col') {
+    const col: unknown[] = Array.isArray(target.col) ? (target.col as unknown[]) : [];
+    const p = str(e.p).toLowerCase();
+    if (col.some((c) => isObj(c) && str(c.p).toLowerCase() === p)) return { kind: 'same' };
+    const clean = Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'bad' && k !== 'why' && k !== 'care'));
+    return { kind: 'write', update: { col: [...col, { ...clean, care: id }] } };
+  }
+  const en = str(e.en);
+  const have = [str(target.ex), ...(['wx', 'xEx', 'sb'] as const).flatMap((k) => (Array.isArray(target[k]) ? (target[k] as unknown[]).map((x) => (isObj(x) ? str(x.en) : '')) : []))].filter(Boolean).map(sentKey);
+  if (have.includes(sentKey(en))) return { kind: 'same' };
+  const wx: unknown[] = Array.isArray(target.wx) ? (target.wx as unknown[]) : [];
+  if (wx.length >= WX_LIMIT) return { kind: 'err', msg: 'to_full' };
+  const de = str(e.de);
+  return { kind: 'write', update: { wx: [...wx, { en, ...(de ? { de } : {}), sit: str(e.sit) || 'work', t, pv: `care:${id}`.slice(0, 60) }] } };
+}
+/** Höchstens so viele Claude-Sätze `wx` je Karte, wenn die Pflege einen Satz dorthin mitnimmt. */
+export const WX_LIMIT = 8;
 
 /** Anwendungsreihenfolge: nach Auftragszeit, dann Kennung. */
 export const opOrder = (a: [string, Op], b: [string, Op]): number => a[1].t - b[1].t || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
