@@ -1188,3 +1188,8 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Anlass „appeal“ (nur „Berufung“). Emrahs Entscheidungen: automatisch alle wichtigen Bedeutungen (≤ 3), nacheinander lernen, Bestand komplett prüfen. App-Bau S1–S5 läuft (Helfer).
 - Bestandsprüfung (348 Wörter + 43 Wendungen, drei english-teacher + unabhängige Gegenlesung): 65 Wörter mit 79 neuen Bedeutungen (warten auf S1–S5, Daten in Sitzungs-Notizen), 68 unpassende Sätze, 200 fehlende/falsche Angaben. Emrahs OK (A/A/A).
 - Live geschrieben (direkt, versionsgesichert, Lernstand unberührt): 141 Karten (pos/de/def ergänzt oder korrigiert, Sätze in `xEx`/`wx`/`sb` mit `bad`), dazu 23 Karten (15 Wortpartner-Sätze `bad`, 8 Ursprungssätze ersetzt). `appeal` ergänzt (pos, def, de).
+
+## 30.11.2026 – Test-Link „Mehrere Bedeutungen“
+- Prüfer-Befunde (learning-scientist 1–10, data-guard 11–13) behoben in `1aa1a828`; Tests grün (7.998 Unit, senses.spec 2/2, check:platform FREIGABE).
+- Test-Link `AXHkh6…` v118 `1796044245-b4a3` (Rückweg v117 `1795977548-fd69`). Noch nicht live.
+- Nach Live: 65 `sense`-Aufträge (79 Bedeutungen) plus `sent`/`fix` aus `sense-audit` nach `vmod/care` schreiben, nicht vorher (alte App markiert sie sonst `err`/`shape`).
