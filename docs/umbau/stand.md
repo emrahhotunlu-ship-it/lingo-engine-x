@@ -1199,3 +1199,8 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Code `3a8b43b0` + Prüfer-Befunde `9740ce8b` (learning-scientist 8, data-guard 3). Test-Link `AXHkh6…` v119 `1796057632-64f9` (Rückweg v118 `1796044245-b4a3`).
 - Test-Daten: Geschwister `~2/~3` gelöscht (78), `mns`/`mrk` für 64 Wörter direkt geschrieben (Probelauf `applyCare` im Speicher, Updates mit `if_version`). Rang der Bedeutungen: english-teacher.
 - Live-Weg (data-guard): erst neue Version live, dann je Karte nur `mns`/`mrk` als gepinntes `update` aus frischem Probelauf + Aufträge in `vmod/care` als `done`. Offen: Wortpartner mit Deutsch, `squeeze into` (getrennte Form), weitere stillzulegende Sätze (`bad-later`).
+
+## 30.11.2026 – LIVE „Eine Karte je Wort“
+- Emrahs „live nehmen“: `JLL8…` v128 `1796058302-5669` (Rückweg v127 `1795977903-23a2`; `keptFromPrevious` = v127-Teile, beim nächsten Live entfernen).
+- Live-Daten: `mns`/`mrk` für 64 Wörter als gepinnte `update` (Probelauf `applyCare` auf frischen Live-Kopien), 64 `sense`-Aufträge als `done` in `vmod/care` (v17). Keine Geschwister-Karten live.
+- Offen: wöchentliche Bedeutungs-Routine, Wortpartner mit Deutsch nachliefern, `squeeze into`, stillzulegende Sätze (`bad-later`).
