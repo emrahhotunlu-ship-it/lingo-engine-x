@@ -105,6 +105,13 @@ describe('sense (eine Karte je Wort: mns)', () => {
     expect(await applyCare(createWriter(h2.db), raw(h2), NOW)).toEqual({ done: 0, skip: 0, err: 1 });
     expect(ops(h2)['two']).toMatchObject({ st: 'err', msg: 'too_many' });
   });
+
+  it('rank ändert ein vorhandenes mrk nur, wenn der Auftrag Bedeutungen hinzufügt (data-guard Nr. 9)', async () => {
+    const h = createMemoryDb({ seed: { 'vocab/treat': { ...TREAT, mns: [{ de: 'Vergnügen, Genuss', ex: 'A small [treat] for all.' }], mrk: [0, 1] }, [VMOD_CARE_PATH]: { v: 1, ops: { again: senseOp({ rank: [1, 0] }) } } } });
+    expect(await applyCare(createWriter(h.db), raw(h), NOW)).toEqual({ done: 1, skip: 0, err: 0 });
+    expect(ops(h)['again']).toMatchObject({ st: 'done', msg: 'same' });
+    expect(h.dump()['vocab/treat']!.mrk).toEqual([0, 1]);
+  });
 });
 
 describe('sent', () => {
@@ -143,6 +150,10 @@ describe('sent', () => {
     expect(ops(h)['sent-other']).toMatchObject({ st: 'err', msg: 'not_sibling' });
     expect(ops(h)['sent-3']).toMatchObject({ st: 'skip', msg: 'missing:to' });
     expect((card.col as Doc[])[0]!.bad).toBeUndefined();
+    // Wortpartner höchstens 6 je Bedeutung (data-guard Nr. 11).
+    const fullCol = { ...MN, col: Array.from({ length: 6 }, (_, k) => ({ p: `p${k}`, de: 'd' })) };
+    const r6 = sentStep({ ...TREAT, mns: [fullCol] }, sent({ src: 'col', en: 'The bonus was [a special treat] for the team.', to: 'vocab/treat~2' }) as unknown as SentOp, 'col-6', NOW);
+    expect(r6).toEqual({ kind: 'err', msg: 'to_full' });
     // Die Übung nimmt den Satz jetzt bei der weiteren Bedeutung.
     expect(meaningsOf(card)[1]!.wx.map((x) => x.en)).toEqual(['The team lunch was a real treat after the long launch week.']);
   });

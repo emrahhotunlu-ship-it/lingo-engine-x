@@ -58,6 +58,10 @@ export type Answer = {
   /** V2, M41: getroffenes Ausweichwort (für „zweites gleiches → Hard“). */
   hit?: string | null;
   flags?: number;
+  /** Mehrere Bedeutungen: Index der gefragten Bedeutung (0 = Karte, 1–2 = `mns`). */
+  mi?: number;
+  /** … und sie ist nicht die wichtigste (Rang 1): ein Fehler bucht „Schwer“ statt „Nochmal“, ohne Abstieg und Fehlerzähler (learning-scientist Nr. 5). */
+  side?: boolean;
 };
 
 /** V2: Zeitbasis je Form (Median der Zeit bis zum ersten Zeichen und Zahl der Antworten, `vmod/stats`). */
@@ -225,7 +229,10 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
   const speed = a.speed !== undefined ? a.speed : ctx.fk ? speedOf(a.fk, ctx.fk.med[a.form], ctx.fk.n[a.form]) : null;
   const evadeRepeat = a.outcome === 'evade' && !!a.hit && !!lex.fq?.ew.includes(a.hit);
   const g0 = gradeOf({ form: a.form, outcome: a.outcome, hint: a.hint, speed, self: a.self, k: lex.k, evadeRepeat, first: a.first, easyOk: easyAllowed(formLevel(lex), dueNow, age) });
-  const g = voidRetry && g0 !== null ? (Math.min(g0, VOID_RETRY_MAX) as Grade) : g0;
+  // Fehler in einer Nebenbedeutung: „Schwer“ statt „Nochmal“; heute kommt dieselbe Bedeutung noch einmal (Lernschritt, senses.ts `meaningFor`).
+  const sideMiss = !!a.side && g0 === 1;
+  const g1 = sideMiss ? 2 : g0;
+  const g = voidRetry && g1 !== null ? (Math.min(g1, VOID_RETRY_MAX) as Grade) : g1;
   const wrong = g === 1;
   const booked: TrackKey[] = [];
   if (a.outcome === 'infl') events.push('grammar');
@@ -321,7 +328,7 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
     const st = curStep;
     if (g === null) {
       lex.step = { n: st.n, at: a.t, gap: RETRY_GAP };
-    } else if (wrong) {
+    } else if (wrong || sideMiss) {
       const tries = st.n >= 10 && st.n < STEP_OVERRIDE ? st.n - 10 + 1 : 1;
       lex.step = tries >= RETRY_MAX ? null : { n: 10 + tries, at: a.t, gap: RETRY_GAP };
     } else if (st.n === 1) {
@@ -332,7 +339,7 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
       // Formfehler mit Hard in Schritt B: die richtige Form am selben Tag noch einmal selbst abrufen (M53, Nachprüfung 2).
       lex.step = FORM_ERRORS.has(a.outcome) ? { n: 10, at: a.t, gap: RETRY_GAP } : null;
     } else lex.step = null;
-  } else if (wrong || g === null) {
+  } else if (wrong || sideMiss || g === null) {
     lex.step = { n: g === null ? 10 : 11, at: a.t, gap: RETRY_GAP };
   } else if (FORM_ERRORS.has(a.outcome)) {
     // Formfehler mit Hard (Rechtschreibliste, Beugung, Bindestrich, Muster/Plural/Stellung, Partner am Einzelwort): die richtige Form nach

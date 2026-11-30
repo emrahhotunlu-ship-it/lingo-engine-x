@@ -77,7 +77,7 @@ export type BandIn = {
    * Mehrere Bedeutungen (S4, Auswahl „Welche Bedeutung ist hier gemeint?“): Kurzdefinition der richtigen Bedeutung und – bei falscher Wahl –
    * die gewählte Bedeutung mit ihrer Definition. Eigene Warum-Sätze `vmWhySense…` (auch bei richtig, Kap. 2 Nr. 4).
    */
-  sense?: { def: string; other: string | null; otherDef: string | null; others: string; cue: string | null };
+  sense?: { def: string; other: string | null; otherDef: string | null; others: string; n: number; cue: string | null; pat: string | null };
 };
 
 const HARD_GRADE = 2;
@@ -152,10 +152,11 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
   // Bedeutungs-Auswahl (S4): was das Wort in DIESEM Satz heißt, mit englischer Kurzdefinition; bei falsch auch, was die gewählte Bedeutung wäre.
   // Die englische Kurzdefinition steht nicht im Satz, sondern eigens (Oberfläche, `lang="en"`); hier nur Hinweiswort und andere Bedeutung.
   if (x.sense) {
-    const sv = { word: de, de: answer, def: x.sense.def, given: x.sense.other ?? given, gdef: x.sense.otherDef ?? '', other: x.sense.others, cue: x.sense.cue ?? '' };
-    const cue = x.sense.cue ? 'Cue' : '';
-    if (check.outcome === 'ok') return rule(`vmWhySenseOk${cue}`, sv);
-    return rule(`vmWhySenseWrong${cue}`, sv);
+    const sv = { word: de, de: answer, def: x.sense.def, given: x.sense.other ?? given, gdef: x.sense.otherDef ?? '', other: x.sense.others, cue: x.sense.cue ?? '', pat: x.sense.pat ?? '' };
+    // Hinweiswort im Satz, sonst das typische Muster der gemeinten Bedeutung (learning-scientist Nr. 8); bei 3 Bedeutungen Mehrzahl (Nr. 7).
+    const hint = x.sense.cue ? 'Cue' : x.sense.pat ? 'Pat' : '';
+    if (check.outcome === 'ok') return rule(`vmWhySenseOk${hint}${x.sense.n > 1 ? 'Pl' : ''}`, sv);
+    return rule(`vmWhySenseWrong${hint}`, sv);
   }
   // Bedeutungskarte (Emrah 05.11.2026 „Erklärung und Logik schlecht“): kein „passt nicht in diesen Satz“ – ein deutsches Wort gehört nie in
   // den englischen Satz. Gesagt wird, was das englische Wort hier bedeutet.

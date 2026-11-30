@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createWriter } from '../../../src/data/writer';
 import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 import { lexOf } from '../../../src/modules/vocab/data/lex';
-import { emptyLex, FLAG } from '../../../src/modules/vocab/domain/planner';
+import { applyAnswer, emptyLex, FLAG } from '../../../src/modules/vocab/domain/planner';
 import { acceptSenses, deAll, freshMeanings, lastMeaning, matchCard, meaningFor, meaningsOf, mnOf, mnsPatch, pickMeaning, rankFrom, rankOf, senseChoice, senseSlot, SENSE_EVERY, viewOf } from '../../../src/modules/vocab/domain/senses';
 import { sentenceKey } from '../../../src/modules/vocab/domain/card';
 import type { Lex } from '../../../src/modules/vocab/domain/types';
@@ -172,13 +172,73 @@ describe('Karte: Satz, „Gesucht“ und Wertung aus der gewählten Bedeutung', 
     expect(evaluate(c, 'Reiz', dict).outcome).toBe('ok');
   });
 
-  it('Einführung: die Karte selbst, dazu alle Bedeutungen in Rangfolge (deutsch und ein Satz)', () => {
+  it('Einführung: groß die wichtigste Bedeutung (Rang 1 laut mrk), darunter die übrigen ohne Wiederholung', () => {
     const c = cardOf({ task: task('intro', { intro: true }), doc: { ...APPEAL, mrk: [1, 0] }, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!;
-    expect(c.de).toBe('Berufung');
-    expect(c.meanings).toEqual([
-      { de: 'Reiz, Anziehungskraft', en: 'The appeal of the new office is the rooftop terrace.' },
-      { de: 'Berufung', en: 'The company filed an appeal against the court decision.' },
-    ]);
+    expect(c.de).toBe('Reiz, Anziehungskraft');
+    expect(c.meanings).toEqual([{ de: 'Berufung', en: 'The company filed an appeal against the court decision.' }]);
+    const d = cardOf({ task: task('intro', { intro: true }), doc: APPEAL, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!;
+    expect(d.de).toBe('Berufung');
+    expect(d.meanings).toEqual([{ de: 'Reiz, Anziehungskraft', en: 'The appeal of the new office is the rooftop terrace.' }]);
+  });
+});
+
+describe('Prüfer-Befunde (Lernwissenschaft 1–8, Daten 9–11)', () => {
+  /** Lexem mit offenem Wiederholungsschritt von heute: die Bedeutung des zuletzt gezeigten Satzes kommt noch einmal (Nr. 4). */
+  const retry = (sn: string): Lex => ({ ...learnt(3, 9, { sn }), step: { n: 11, at: T0 - 60_000, gap: 3 } });
+  const REIZ_EN = 'The appeal of the new office is the rooftop terrace.';
+
+  it('Nr. 4: nach einem Fehler heute dieselbe Bedeutung, ohne Losen', () => {
+    expect(meaningFor('vocab/appeal', retry(sentenceKey(REIZ_EN)), APPEAL, T0)?.i).toBe(1);
+    expect(meaningFor('vocab/appeal', retry('a'), APPEAL, T0)?.i).toBe(0);
+  });
+
+  it('Nr. 1 (Blocker): Bedeutung 0 nimmt nur sichere Sätze (Ankersatz, geprüfte wx); sonst ohne Satz', () => {
+    const risky: Doc = { ...APPEAL, ex: '', xEx: [{ en: 'The appeal of remote work is clear to everyone here.' }], sb: [{ en: 'Its appeal grew among the young staff last spring.', src: 'read' }] };
+    const c = cardOf({ task: task('gap'), doc: risky, lex: retry('a'), teach: {}, nowMs: T0, sbGate: null })!;
+    expect(c.meaning).toBe(0);
+    expect(c.sentence).toBeNull();
+    const ok = cardOf({ task: task('gap'), doc: { ...risky, wx: [{ en: 'Our lawyer filed an appeal with the federal court.', de: 'x', pv: 'word-know@1' }] }, lex: retry('a'), teach: {}, nowMs: T0, sbGate: null })!;
+    expect(ok.sentence?.sent.en).toBe('Our lawyer filed an appeal with the federal court.');
+  });
+
+  it('Nr. 2: im Satz mit mehreren Bedeutungen kein Wörterbuch-Ausweg', () => {
+    const dictS: CheckDict = { ...dict, senses: () => [{ pos: 'noun', de: 'Berufung, Anziehung, Appell', def: '' }] };
+    const c = cardOf({ task: task('meaning'), doc: APPEAL, lex: retry(sentenceKey(REIZ_EN)), teach: {}, nowMs: T0, sbGate: null })!;
+    expect(c.sentence).not.toBeNull();
+    expect(evaluate(c, 'Appell', dictS).outcome).toBe('wrong');
+  });
+
+  it('Nr. 3: Nebenbedeutung nimmt nur britische Formen aus den Lehrer-Angaben, kein gr.var', () => {
+    const lex = { ...retry(sentenceKey(REIZ_EN)), gr: { var: ['attraction'] } };
+    const c = cardOf({ task: task('gap'), doc: APPEAL, lex, teach: { syn: ['charm'], why: 'Hauptbedeutung', uk: ['appeal'] }, nowMs: T0, sbGate: null })!;
+    expect(c.meaning).toBe(1);
+    expect(c.teach).toEqual({ uk: ['appeal'] });
+    expect(c.target.syn).toBeUndefined();
+    expect(c.side).toBe(true);
+  });
+
+  it('Nr. 5: Fehler in einer Nebenbedeutung bucht „Schwer“ ohne Abstieg und Fehlerzähler; Wiederholung heute', () => {
+    const lex = { ...learnt(5, 9, { uDue: T0 - D }), lc: 0 };
+    const ctx = { cfg: { min: 15, ret: 0.9, newPerDay: 5, mod: 1 as const, restDow: null }, path: 'vocab/appeal', planned: true, load: () => 0, siblings: new Set<number>() };
+    const side = applyAnswer(lex, { t: T0, form: 'meaning', outcome: 'wrong', hint: 0, ms: 5000, fk: 2000, sentence: 'h1', mi: 1, side: true }, ctx);
+    expect([side.grade, side.lex.lv, side.lex.lc, side.lex.step?.n]).toEqual([2, 5, 0, 11]);
+    const main = applyAnswer(lex, { t: T0, form: 'meaning', outcome: 'wrong', hint: 0, ms: 5000, fk: 2000, sentence: 'a', mi: 0 }, ctx);
+    expect([main.grade, main.lex.lv, main.lex.lc]).toEqual([1, 4, 1]);
+  });
+
+  it('Nr. 7/8: Warum in der Mehrzahl bei 3 Bedeutungen; ohne Hinweiswort das typische Muster', () => {
+    const base = { check: { outcome: 'ok' as const }, given: 'Reiz', answer: 'Reiz', de: 'appeal', pos: null, teach: {}, lang: 'de' as const, meaning: true };
+    const w1 = whyOf({ ...base, sense: { def: '', other: null, otherDef: null, others: 'Berufung / Appell', n: 2, cue: null, pat: 'the appeal of sth' } });
+    expect(w1).toMatchObject({ key: 'vmWhySenseOkPatPl', vars: { pat: 'the appeal of sth', other: 'Berufung / Appell' } });
+    const w2 = whyOf({ ...base, check: { outcome: 'wrong' }, sense: { def: '', other: 'Berufung', otherDef: null, others: 'Berufung', n: 1, cue: 'terrace', pat: 'x' } });
+    expect(w2.kind === 'rule' && w2.key).toBe('vmWhySenseWrongCue');
+  });
+
+  it('Nr. 10: mnsPatch kürzt nie und verwirft nichts Vorhandenes', () => {
+    const a = acceptSenses(cannedRaw(), card, T0);
+    const m = mnOf(a.senses[1]!, 'appeal', false, 'word-senses@1', T0)!;
+    expect(mnsPatch({ de: 'Berufung', mns: ['kaputt'] }, [m])!.mns).toEqual(['kaputt', m]);
+    expect(mnsPatch({ de: 'Berufung', mns: [{ de: 'A' }, { de: 'B' }, { de: 'C' }] }, [m])).toBeNull();
   });
 });
 

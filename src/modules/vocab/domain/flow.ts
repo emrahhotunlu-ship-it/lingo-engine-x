@@ -82,7 +82,9 @@ export type CardModel = {
    * Gebucht als `meaning` (Verstehen) mit Kennzeichen `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“): keine neue Form, damit ältere Fassungen
    * (Rückweg) Lexem, Verlauf und Statistik weiter lesen.
    */
-  sense?: { options: string[]; right: number; defs: string[]; cue: string | null };
+  sense?: { options: string[]; right: number; defs: string[]; cue: string | null; pat: string | null };
+  /** Die gefragte Bedeutung ist nicht die wichtigste (Rang 1): ein Fehler wiegt milder (planner.ts, learning-scientist Nr. 5). */
+  side?: boolean;
   /**
    * Mehrere Bedeutungen (learning-scientist 30.11.2026, Blocker 1): deutsche Bedeutungen der ANDEREN Bedeutungen desselben Worts. Im Satz ist eine
    * davon falsch („die andere Bedeutung“), ohne Satz zählt sie als „stimmt auch“.
@@ -119,12 +121,20 @@ type CardIn = { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbG
  */
 export function cardOf(x: CardIn): CardModel | null {
   const ms = x.task.path.startsWith('vocab/') ? meaningsOf(x.doc) : [];
-  if (ms.length < 2) return cardOfDoc({ ...x, sense: null, safe: safeSenseKeys(x.doc) });
+  if (ms.length < 2) return cardOfDoc({ ...x, sense: null, only: null, safe: safeSenseKeys(x.doc) });
   const ranked = rankOf(x.doc, ms);
+  // Einführung, Probe, Wortfamilie und Kontrast: die wichtigste Bedeutung (Rang 1 laut `mrk`, learning-scientist 30.11.2026 Nr. 6).
   const fixed = x.task.intro || x.task.form === 'probe' || x.task.form === 'family' || x.task.form === 'contrast';
-  const m = (fixed ? null : meaningFor(x.task.path, x.lex, x.doc)) ?? ms[0]!;
+  const m = (fixed ? null : meaningFor(x.task.path, x.lex, x.doc, x.nowMs)) ?? ranked[0]!;
+  const side = m.i !== ranked[0]!.i;
   const choice = !x.task.intro && x.task.step === 0 && x.task.form === 'meaning' && senseSlot(x.lex) ? senseChoice(ranked, m.i, hash32(`${x.task.path}|${dayKey(x.nowMs)}|sense`)) : null;
-  const card = cardOfDoc({ ...x, doc: viewOf(x.doc, m), sense: choice, safe: m.i === 0 ? safeSenseKeys(x.doc) : meaningKeys(m) });
+  // Nur sichere Sätze (learning-scientist Nr. 1, Blocker): bei Bedeutung 0 der Ankersatz und geprüfte Claude-Sätze; ungeprüfte Quellen (`xEx`,
+  // Satzbank, sonstige `wx`) können das Wort in einer anderen Bedeutung zeigen – dann würde die richtige Antwort als „andere Bedeutung“ falsch.
+  const only = m.i === 0 ? safeSenseKeys(x.doc) : meaningKeys(m);
+  // Nebenbedeutung (Nr. 3): Lehrer-Angaben (Synonyme, Warum, falscher Freund) und `gr.var` gehören zur Hauptbedeutung; nur britische Formen gelten.
+  const teach: Teach = m.i === 0 ? x.teach : x.teach.uk ? { uk: x.teach.uk } : {};
+  const lex = m.i !== 0 && x.lex.gr?.var ? { ...x.lex, gr: { ...x.lex.gr, var: [] } } : x.lex;
+  const card = cardOfDoc({ ...x, lex, teach, doc: viewOf(x.doc, m), sense: choice, only, safe: only });
   if (!card) return null;
   const others = ranked.filter((o) => o.i !== m.i && o.de).map((o) => o.de);
   const all = ranked.map((o) => o.de).filter(Boolean);
@@ -133,12 +143,14 @@ export function cardOf(x: CardIn): CardModel | null {
     ...card,
     otherSenses: others,
     meaning: m.i,
+    ...(side ? { side: true } : {}),
     ...(bareMeaning(card) ? { de: all.join('; ') } : {}),
-    ...(x.task.intro ? { meanings: ranked.map((o) => ({ de: o.de, en: plain(o.ex) })) } : {}),
+    // Einführung: die große Zeile ist die wichtigste Bedeutung; darunter die übrigen, ohne sie zu wiederholen.
+    ...(x.task.intro ? { meanings: ranked.filter((o) => o.i !== m.i).map((o) => ({ de: o.de, en: plain(o.ex) })) } : {}),
   };
 }
 
-function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<string> }): CardModel | null {
+function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<string>; only: ReadonlySet<string> | null }): CardModel | null {
   const { task, doc, lex, teach } = x;
   if (LATER.has(task.form)) return null;
   const head = headOf(task.path, doc);
@@ -146,7 +158,10 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   const de = str(doc.de);
   const pos = posOf(doc.pos);
   const day = dayKey(x.nowMs);
-  const { ok: usable } = usableSentences(sentencesOf(doc, x.nowMs, x.sbGate), head, lex.k === 'pv');
+  const { ok: usable0 } = usableSentences(sentencesOf(doc, x.nowMs, x.sbGate), head, lex.k === 'pv');
+  // Mehrere Bedeutungen: nur die sicheren Sätze der gewählten Bedeutung (ohne sicheren Satz läuft die Abfrage ohne Satz).
+  const only = x.only;
+  const usable = only ? usable0.filter((u) => u.sent.key === 'a' || only.has(exampleKey(u.sent.en))) : usable0;
   // Offener Kontrast bei einer fälligen Abfrage (die Kontrastkarte entfällt dann): das Band nennt die Falle trotzdem.
   const open = lex.ct ? { contrast: { w: lex.ct.w ?? null, ff: teach.ff ?? null, pair: teach.pair ?? null } } : {};
   const base = { path: task.path, head, de, def: str(doc.def), pos, teach, moreSentences: usable.length > 1, col: doc.col, ...open };
@@ -195,7 +210,7 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
     // Pflege-Auftrag) – keine ungeprüften Quellen, in denen das Wort vielleicht in der anderen Bedeutung steht.
     if (x.sense && de && task.step === 0) {
       const s = chooseSentence(lex, usable.filter((u) => u.sent.key === 'a' || x.safe.has(exampleKey(u.sent.en))), day, { avoid: x.avoid ?? null, unseen });
-      if (s) return { ...base, mode: 'meaning', form: 'meaning', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false, sense: { options: x.sense.options, right: x.sense.right, defs: x.sense.defs, cue: cueAt(doc, s.sent.en, head) } };
+      if (s) return { ...base, mode: 'meaning', form: 'meaning', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false, sense: { options: x.sense.options, right: x.sense.right, defs: x.sense.defs, cue: cueAt(doc, s.sent.en, head), pat: str(doc.pat) || null } };
     }
     // Hören → Bedeutung: nur das Wort als Klang, ohne Satz und ohne Text.
     if (task.form === 'tone_mean' && de) return noSentence('tone_mean', 'tone_mean');
@@ -307,6 +322,8 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
       }
     }
     if (own.outcome !== 'wrong' || !dict.senses) return own;
+    // Im Satz mit mehreren Bedeutungen kein Wörterbuch-Ausweg (Nr. 2): das Wörterbuch kennt auch die anderen Bedeutungen.
+    if (m.sentence && m.otherSenses?.length) return own;
     const pos = m.pos ? POS_DICT[m.pos] : null;
     const extra = dict.senses(baseAnswer(m.head)).filter((s) => !pos || s.pos.toLowerCase().startsWith(pos)).map((s) => s.de);
     if (!extra.length) return own;
@@ -371,6 +388,8 @@ export function answerOf(m: CardModel, c: Check, f: Frozen, o: { override?: bool
     sentence: m.form === 'family' ? null : (m.sentence?.sent.key ?? null),
     anchor: m.sentence && m.form !== 'family' ? m.sentence.sent.key === 'a' : null,
     hit: c.hit ?? null,
+    ...(m.meaning !== undefined ? { mi: m.meaning } : {}),
+    ...(m.side ? { side: true } : {}),
     ...(flags ? { flags } : {}),
   };
 }
@@ -431,14 +450,14 @@ export function previewOf(x: {
 }
 
 /** Warum-Werte der Bedeutungs-Auswahl: Kurzdefinition der richtigen Bedeutung, die anderen Bedeutungen, das Hinweiswort und – bei falsch – die gewählte. */
-function senseWhyOf(sc: NonNullable<CardModel['sense']>, given: string): { def: string; other: string | null; otherDef: string | null; others: string; cue: string | null } {
+function senseWhyOf(sc: NonNullable<CardModel['sense']>, given: string): { def: string; other: string | null; otherDef: string | null; others: string; n: number; cue: string | null; pat: string | null } {
   const i = sc.options.indexOf(given);
   const wrong = i >= 0 && i !== sc.right;
-  const others = sc.options.filter((_, k) => k !== sc.right).join(' / ');
-  return { def: sc.defs[sc.right] ?? '', other: wrong ? (sc.options[i] ?? null) : null, otherDef: wrong ? (sc.defs[i] ?? null) : null, others, cue: sc.cue };
+  const rest = sc.options.filter((_, k) => k !== sc.right);
+  return { def: sc.defs[sc.right] ?? '', other: wrong ? (sc.options[i] ?? null) : null, otherDef: wrong ? (sc.defs[i] ?? null) : null, others: rest.join(' / '), n: rest.length, cue: sc.cue, pat: sc.pat };
 }
 
-/** Sätze, die für die Bedeutungs-Übung sicher sind: geprüfte Sätze dieser Bedeutung in `wx` (Herkunft word-senses@1 oder Pflege-Auftrag). */
+/** Sätze, die bei mehreren Bedeutungen sicher zur Karte (Bedeutung 0) gehören: geprüfte Sätze in `wx` (word-senses@, Pflege `care:`, word-know@). */
 function safeSenseKeys(doc: Doc): Set<string> {
   const out = new Set<string>();
   if (Array.isArray(doc.wx))
@@ -446,7 +465,7 @@ function safeSenseKeys(doc: Doc): Set<string> {
       if (!x || typeof x !== 'object') continue;
       const r = x as Doc;
       const pv = typeof r.pv === 'string' ? r.pv : '';
-      if (r.bad !== 1 && typeof r.en === 'string' && (pv.startsWith('word-senses@') || pv.startsWith('care:'))) out.add(exampleKey(r.en));
+      if (r.bad !== 1 && typeof r.en === 'string' && (pv.startsWith('word-senses@') || pv.startsWith('care:') || pv.startsWith('word-know@'))) out.add(exampleKey(r.en));
     }
   return out;
 }

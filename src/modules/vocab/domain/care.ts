@@ -221,7 +221,8 @@ export function senseStep(cur: Doc | undefined, op: SenseOp, id: string, t: numb
   const mns = [...have, ...add];
   const n = mns.length + 1;
   const rank = op.rank && op.rank.length === n && [...op.rank].sort().join() === Array.from({ length: n }, (_, i) => i).join() ? op.rank : null;
-  if (!add.length) return rank && !same(cur.mrk, rank) ? { kind: 'write', update: { mrk: rank } } : { kind: 'same' };
+  // `rank` nur zusammen mit neuen Bedeutungen (data-guard Nr. 9): ein vorhandenes `mrk` bleibt sonst unverändert.
+  if (!add.length) return { kind: 'same' };
   if (mns.length > MNS_LIMIT) return { kind: 'err', msg: 'too_many' };
   return { kind: 'write', update: { mns, ...(rank ? { mrk: rank } : {}), care: histWith(cur, { id, t, k: 'sense', old: { mns: have.length ? have : null, mrk: cur.mrk ?? null } }) } };
 }
@@ -286,6 +287,7 @@ function moveInto(target: Doc, src: SentOp['src'], e: Doc, id: string, t: number
     const col: unknown[] = Array.isArray(target.col) ? (target.col as unknown[]) : [];
     const p = str(e.p).toLowerCase();
     if (col.some((c) => isObj(c) && str(c.p).toLowerCase() === p)) return null;
+    if (col.length >= COL_LIMIT) return 'full';
     const clean = Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'bad' && k !== 'why' && k !== 'care'));
     return { ...target, col: [...col, { ...clean, care: id }] };
   }
@@ -297,6 +299,8 @@ function moveInto(target: Doc, src: SentOp['src'], e: Doc, id: string, t: number
   const de = str(e.de);
   return { ...target, wx: [...wx, { en, ...(de ? { de } : {}), t, pv: `care:${id}`.slice(0, 60) }] };
 }
+/** Höchstens so viele Wortpartner je Bedeutung, wenn die Pflege einen dorthin mitnimmt (data-guard Nr. 11). */
+export const COL_LIMIT = 6;
 /** Höchstens so viele Claude-Sätze `wx` je Karte, wenn die Pflege einen Satz dorthin mitnimmt. */
 export const WX_LIMIT = 8;
 

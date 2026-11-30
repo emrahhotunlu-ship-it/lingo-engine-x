@@ -1,4 +1,4 @@
-import { isWrongLang, toUSText } from '../shared';
+import { dayKey as dayKeyOf, isWrongLang, toUSText } from '../shared';
 import { bracketed, exampleKey, exDeKey, locateGap, sentenceKey } from './card';
 import { acceptKnow, type KnowCol, senseStems, sharesRun } from './know';
 import { hash32 } from './rand';
@@ -244,9 +244,9 @@ const sameDe = (a: string, b: string): boolean => a.trim().toLowerCase() === b.t
  * SENSE_MAX Bedeutungen insgesamt. `null` = nichts zu tun. `added` = Indizes der neuen Einträge in `mns`.
  */
 export function mnsPatch(cur: Doc, add: readonly Mn[]): { mns: Mn[]; added: number[] } | null {
-  const have = rawMns(cur);
-  const des = [str(cur.de), ...have.map((m) => str(m.de))].filter(Boolean);
-  const next: unknown[] = [...have];
+  // Vorhandenes bleibt genau so stehen (data-guard Nr. 10: nie kürzen, nie verwerfen); neue Einträge nur hinten an, bis höchstens 2.
+  const next: unknown[] = Array.isArray(cur.mns) ? [...(cur.mns as unknown[])] : [];
+  const des = [str(cur.de), ...next.map((m) => (isObj(m) ? str(m.de) : ''))].filter(Boolean);
   const added: number[] = [];
   for (const m of add) {
     if (next.length >= SENSE_MAX - 1) break;
@@ -377,10 +377,17 @@ export function lastMeaning(lex: Lex, ms: readonly Meaning[]): number | null {
   return 0;
 }
 
-/** Bedeutung für die nächste Abfrage dieses Lexems (fester Zufall je Wort und Zahl der bisherigen Abrufe). */
-export function meaningFor(path: string, lex: Lex, doc: Doc): Meaning | null {
+/**
+ * Bedeutung für die nächste Abfrage dieses Lexems (fester Zufall je Wort und Zahl der bisherigen Abrufe). Ist heute ein Wiederholungsschritt offen
+ * (`lex.step.n ≥ 10`, nach einem Fehler), kommt dieselbe Bedeutung noch einmal – ohne Losen und ohne Sperre (learning-scientist Nr. 4).
+ */
+export function meaningFor(path: string, lex: Lex, doc: Doc, nowMs?: number): Meaning | null {
   const ms = meaningsOf(doc);
   if (ms.length < 2) return null;
+  if (nowMs !== undefined && lex.step && lex.step.n >= 10 && dayKeyOf(lex.step.at) === dayKeyOf(nowMs)) {
+    const hit = ms.find((m) => m.i === lastMeaning(lex, ms));
+    if (hit) return hit;
+  }
   const ranked = rankOf(doc, ms).map((m) => m.i);
   const n = lex.u.reps + (lex.b?.reps ?? 0) + (lex.fq?.h ? Object.values(lex.fq.h).reduce((a, x) => a + (x?.[0] ?? 0), 0) : 0);
   const r = (hash32(`${path}|${n}|mn`) % 10_000) / 10_000;

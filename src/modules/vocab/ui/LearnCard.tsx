@@ -252,15 +252,16 @@ function IntroTeach({ card }: { card: CardModel }) {
           {card.de}
         </p>
       )}
-      {card.meanings && card.meanings.length > 1 && (
-        // Mehrere Bedeutungen (Emrah 30.11.2026): alle Bedeutungen der Karte in Rangfolge, je Deutsch und ein Satz; geübt werden alle sofort.
+      {card.meanings && card.meanings.length > 0 && (
+        // Mehrere Bedeutungen (Emrah 30.11.2026): die übrigen Bedeutungen der Karte in Rangfolge (die wichtigste steht groß darüber), je Deutsch
+        // und ein Satz; geübt werden alle sofort.
         <div className="lx-kintro-sec" data-testid="vm-intro-senses">
-          <p className="lx-kintro-k">{t('vmIntroSenses', { n: String(card.meanings.length) })}</p>
+          <p className="lx-kintro-k">{t('vmIntroSenses')}</p>
           <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
             {card.meanings.map((m, i) => (
               <li key={m.de} data-testid="vm-intro-sense">
                 <span className="font-medium" lang="de">
-                  {i + 1}. {m.de}
+                  {i + 2}. {m.de}
                 </span>
                 {m.en && (
                   <span className="lx-kintro-tr block" lang="en">
