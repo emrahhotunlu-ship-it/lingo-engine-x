@@ -2,7 +2,7 @@ import { getWriter } from '../../../data';
 import { invalidIdsOf, useLive } from '../../../data/live';
 import { keysOf, knownRows, newestWords, wordKey } from '../../../domain/srs/known';
 import { hiddenOp, knownOp, resetOp, type CardOp } from '../../../domain/srs/vocabList';
-import { mayCreateDoc } from '../../../domain/capacity/docGuard';
+import { mayCreateDoc, mayCreateDocs } from '../../../domain/capacity/docGuard';
 import { newVocabDoc, saveCardOp } from '../../../domain/srs/newCard';
 import { editOp, tomorrowOp } from '../../../domain/srs/cardOps';
 import { GEN_KNOWN_MAX, type GenWord } from '../../../prompts/wordGen';
@@ -98,7 +98,7 @@ export async function addWord(w: { word: string; de: string; pos?: string | null
     });
     // Mehrere Bedeutungen (Emrah 30.11.2026, S3): eigenes oder Lehrer-Wort neu angelegt → im Hintergrund die wichtigen Bedeutungen holen
     // (wirft nie, ohne Claude nur Protokoll). Von Claude erzeugte Listen (`ai`/`job`) nicht: die tragen ihre Bedeutung schon.
-    if ((outcome as AddOutcome) === 'created' && (src === 'user' || src === 'teacher')) void addWordSenses(path, vocabAi, mayCreateDoc);
+    if ((outcome as AddOutcome) === 'created' && (src === 'user' || src === 'teacher')) void addWordSenses(path, vocabAi, (n) => mayCreateDocs(n, 'vocab:senses'));
     return outcome;
   } catch (err) {
     logError('vocab:add', err, path);

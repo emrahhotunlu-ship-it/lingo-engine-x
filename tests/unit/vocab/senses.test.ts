@@ -7,6 +7,8 @@ import { buildDayPlan } from '../../../src/modules/vocab/domain/day';
 import { emptyLex, FLAG } from '../../../src/modules/vocab/domain/planner';
 import { acceptSenses, mainOf, matchCard, senseChoice, senseGroup, senseNo, sensePath, senseSits, senseSlot, siblingDoc, waits, SENSE_EVERY } from '../../../src/modules/vocab/domain/senses';
 import { DEFAULT_CFG, type Lex } from '../../../src/modules/vocab/domain/types';
+import { evaluate } from '../../../src/modules/vocab/domain/flow';
+import { whyOf } from '../../../src/modules/vocab/domain/band';
 import { SENSES_EXAMPLE, wordSenses } from '../../../src/modules/vocab/prompts/senses';
 import { fillSenses } from '../../../src/modules/vocab/ui/senses';
 import { LearnRun } from '../../../src/modules/vocab/ui/learnRun';
@@ -116,16 +118,47 @@ describe('S3 Prüfung word-senses@1', () => {
     expect(p).toContain('Learner work context: IT sales');
   });
 
-  it('Beispielantwort: Kopf und Wortpartner bestehen, ihre Sätze gelten als abgeschrieben', () => {
-    const a = acceptSenses(JSON.parse(SENSES_EXAMPLE), card, T0);
+  it('Beispielantwort (charge, nicht das Testwort appeal): Kopf und Wortpartner bestehen, ihre Sätze gelten als abgeschrieben', () => {
+    const charge = { head: 'charge', pv: false, de: 'Gebühr', pos: 'noun', ex: 'The hotel added a cleaning charge to our bill.' };
+    const raw = JSON.parse(SENSES_EXAMPLE) as { senses: { col: unknown[] }[] };
+    const a = acceptSenses(raw, charge, T0);
     expect(a.senses).toEqual([]);
     expect(a.rejected.filter((r) => r === 'copy')).toHaveLength(4);
+    expect(a.rejected).not.toContain('def');
+    // Ohne die Abschrift-Sperre bestünde das Beispiel ganz: zwei Bedeutungen, je 2 Wortpartner, Hinweiswort und Muster.
+    const fresh2 = [
+      [
+        { en: 'Our bank takes a monthly charge for each business card we order.', de: 'Unsere Bank verlangt eine monatliche Gebühr für jede Firmenkarte, die wir bestellen.', sit: 'finance', cue: 'bank' },
+        { en: 'Shipping costs nothing, yet the hotel lists a charge for parking.', de: 'Der Versand kostet nichts, doch das Hotel verlangt eine Gebühr fürs Parken.', sit: 'travel', cue: 'hotel' },
+      ],
+      [
+        { en: 'Local police filed a charge of theft against two young men.', de: 'Die örtliche Polizei erhob gegen zwei junge Männer Anklage wegen Diebstahls.', sit: 'news', cue: 'police' },
+        { en: 'His lawyer says the charge will not hold up in court.', de: 'Sein Anwalt sagt, die Anklage wird vor Gericht nicht standhalten.', sit: 'news', cue: 'court' },
+      ],
+    ];
+    const ex2 = JSON.parse(SENSES_EXAMPLE) as { senses: Record<string, unknown>[] };
+    ex2.senses.forEach((x, i) => (x.sents = fresh2[i]));
+    const own = acceptSenses(ex2, charge, T0);
+    expect(own.senses.map((x) => [x.de, x.col.length, x.pat])).toEqual([
+      ['Gebühr, Kosten', 2, 'a charge for sth'],
+      ['Anklage, Vorwurf', 2, 'a charge of sth'],
+    ]);
+    expect(own.senses[1]!.sents.map((x) => x.cue)).toEqual(['police', 'court']);
+    expect(own.card).toBe(0);
+  });
+
+  it('cardConflict: der Kartensatz passt zu keiner Bedeutung → keine Zuordnung (keine Geschwister)', () => {
+    const raw = { ...(cannedRaw() as object), card: null, cardConflict: 'The card uses a rare meaning.' };
+    const a = acceptSenses(raw, card, T0);
+    expect(a.conflict).toBe('The card uses a rare meaning.');
+    expect(matchCard(a, card)).toBeNull();
   });
 
   it('Testantwort: zwei Bedeutungen mit Sätzen (Wort enthalten, Übersetzung trägt die Bedeutung) und Wortpartnern; Karte = erste', () => {
     const a = acceptSenses(cannedRaw(), card, T0);
     expect(a.senses.map((s) => s.de)).toEqual(['Berufung', 'Anziehungskraft, Reiz']);
     expect(a.senses.every((s) => s.sents.length === 2 && s.col.length >= 1)).toBe(true);
+    expect(a.senses.map((s) => s.sents[0]!.cue)).toEqual(['legal', 'freedom']);
     expect(a.card).toBe(0);
     expect(matchCard(a, card)).toBe(0);
   });
@@ -221,12 +254,16 @@ describe('S3 Anlegen beim Hinzufügen (fillSenses)', () => {
 });
 
 describe('S4 „Welche Bedeutung ist hier gemeint?“', () => {
-  it('Platz: ab Stufe 3, jede 3. Verstehen-Abfrage, nie zweimal in Folge', () => {
+  it('Platz: ab Stufe 3 jede 3. Verstehen-Abfrage, nie zweimal in Folge; weitere Bedeutung gleich bei der ersten Verstehen-Abfrage', () => {
     expect(SENSE_EVERY).toBe(3);
     expect(senseSlot(learnt(5, 9, { uN: 2 }))).toBe(true);
     expect(senseSlot(learnt(5, 9, { uN: 3 }))).toBe(false);
     expect(senseSlot(learnt(5, 9, { uN: 5 }))).toBe(true);
     expect(senseSlot(learnt(2, 9, { uN: 2 }))).toBe(false);
+    const after = learnt(5, 9, { uN: 2 });
+    expect(senseSlot({ ...after, fq: { ...after.fq!, l: 'choice' } })).toBe(false);
+    expect(senseSlot(learnt(2, 1, { uN: 0, sense: 'vocab/appeal' }))).toBe(true);
+    expect(senseSlot(learnt(2, 1, { uN: 1, sense: 'vocab/appeal' }))).toBe(false);
   });
 
   it('Auswahl nur mit mindestens zwei EINGEFÜHRTEN Bedeutungen, Reihenfolge je Startwert fest', () => {
@@ -280,7 +317,7 @@ describe('S4 „Welche Bedeutung ist hier gemeint?“', () => {
   });
 
   it('falsch gewählt → Warum nennt die gewählte und die gemeinte Bedeutung', async () => {
-    const mainDoc: Doc = { word: 'appeal', de: 'Berufung', def: 'a formal request to a court', pos: 'noun', ex: 'The company filed an [appeal] against the court decision.', lex: learnt(5, 9, { uDue: T0 - D, uN: 2 }) };
+    const mainDoc: Doc = { word: 'appeal', de: 'Berufung', def: 'a formal request to a court', pos: 'noun', ex: 'The company filed an [appeal] against the court decision.', lex: { ...learnt(5, 9, { uDue: T0 - D, uN: 2 }), ev: { f: ['2026-11-10', '2026-11-12', '2026-11-14'], o: 0, s: 0 } } };
     const sibDoc: Doc = { word: 'appeal', de: 'Reiz', def: 'attractiveness', pos: 'noun', ex: 'The [appeal] of the new office is the rooftop terrace.', sw: 'vocab/appeal', lex: learnt(4, 9, { sense: 'vocab/appeal' }) };
     const h = createMemoryDb({ seed: { 'vocab/appeal': mainDoc, 'vocab/appeal~2': sibDoc } });
     let now = T0;
@@ -294,7 +331,76 @@ describe('S4 „Welche Bedeutung ist hier gemeint?“', () => {
     const b = run.get();
     if (b.k !== 'band') throw new Error('kein Band');
     expect(b.check.outcome).toBe('wrong');
-    expect(b.band.why).toMatchObject({ key: 'vmWhySenseWrong', vars: { given: 'Reiz', gdef: 'attractiveness', de: 'Berufung' } });
+    expect(b.band.why).toMatchObject({ key: 'vmWhySenseWrong', vars: { given: 'Reiz', gdef: 'attractiveness', de: 'Berufung', other: 'Reiz' } });
+    // Mild (learning-scientist Nr. 2): „Nochmal“ für Verstehen, aber Stufe, Fehlerzähler und Beleg-Tage bleiben; nicht in h.meaning gezählt.
+    run.next();
+    await run.settled();
+    const lex = lexOf(h.dump()['vocab/appeal'])!;
+    expect(lex.lv).toBe(5);
+    expect(lex.lc).toBe(0);
+    expect(lex.ev.f).toHaveLength(3);
+    expect(lex.fq?.h.meaning).toEqual([2, 2]);
+    expect(lex.fq?.l).toBe('choice');
+    expect(lex.u.due).toBeLessThan(T0 + 2 * D);
+  });
+
+  it('richtig, aber langsam (über 15 s) → nur „Schwer“', async () => {
+    const mainDoc: Doc = { word: 'appeal', de: 'Berufung', pos: 'noun', ex: 'The company filed an [appeal] against the court decision.', lex: learnt(5, 9, { uDue: T0 - D, uN: 2 }) };
+    const sibDoc: Doc = { word: 'appeal', de: 'Reiz', pos: 'noun', ex: 'The [appeal] of the new office is the rooftop terrace.', sw: 'vocab/appeal', lex: learnt(4, 9, { sense: 'vocab/appeal' }) };
+    const h = createMemoryDb({ seed: { 'vocab/appeal': mainDoc, 'vocab/appeal~2': sibDoc } });
+    let now = T0;
+    const store = { v: null as string | null, get: () => store.v, set: (x: string) => void (store.v = x), remove: () => void (store.v = null) };
+    const run = new LearnRun({ deps: { writer: createWriter(h.db), device: 'phone' }, dict, lang: () => 'de', drafts: store, readDay: () => Promise.resolve(null), now: () => (now += 1000) });
+    await run.start({ kind: 'pflicht', docs: [['vocab/appeal', mainDoc], ['vocab/appeal~2', sibDoc]], profile: PROFILE, schema: SCHEMA });
+    if (run.get().k === 'start') run.begin();
+    const v = run.get();
+    if (v.k !== 'card' || !v.card.sense) throw new Error('keine Auswahl');
+    run.senseChoose(v.card.sense.right, { ms: 20_000, fk: 20_000 });
+    run.next();
+    await run.settled();
+    const tuples = Object.entries(h.dump())
+      .filter(([p]) => p.startsWith('vlog/'))
+      .flatMap(([, d]) => Object.values(d.e as Doc)) as unknown[][];
+    expect(tuples[0]![4]).toBe(2);
+  });
+});
+
+describe('Einführung einer weiteren Bedeutung', () => {
+  it('die Einführungskarte kennt die schon gelernte Bedeutung („du kennst … schon als …“)', async () => {
+    const mainDoc: Doc = { word: 'appeal', de: 'Berufung', pos: 'noun', ex: 'The company filed an [appeal] against the court decision.', lex: learnt(4, 9) };
+    const sibDoc: Doc = { word: 'appeal', de: 'Reiz', pos: 'noun', ex: 'The [appeal] of the new office is the rooftop terrace.', sw: 'vocab/appeal', order: 1, lex: fresh('vocab/appeal') };
+    const h = createMemoryDb({ seed: { 'vocab/appeal': mainDoc, 'vocab/appeal~2': sibDoc } });
+    let now = T0;
+    const store = { v: null as string | null, get: () => store.v, set: (x: string) => void (store.v = x), remove: () => void (store.v = null) };
+    const run = new LearnRun({ deps: { writer: createWriter(h.db), device: 'phone' }, dict, lang: () => 'de', drafts: store, readDay: () => Promise.resolve(null), now: () => (now += 1000) });
+    await run.start({ kind: 'new5', docs: [['vocab/appeal', mainDoc], ['vocab/appeal~2', sibDoc]], profile: PROFILE, schema: SCHEMA });
+    const v = run.get();
+    if (v.k !== 'card') throw new Error(`keine Karte: ${v.k}`);
+    expect(v.card.path).toBe('vocab/appeal~2');
+    expect(v.card.known).toEqual({ head: 'appeal', de: 'Berufung' });
+    expect(v.card.otherSenses).toEqual(['Berufung']);
+  });
+});
+
+describe('Blocker 1: im Satz zählt nur die gemeinte Bedeutung', () => {
+  const dictS: CheckDict = { ...dict, senses: () => [{ pos: 'noun', de: 'Berufung, Reiz, Appell', def: '' }] };
+  const base = { path: 'vocab/appeal~2', head: 'appeal', de: 'Reiz, Anziehungskraft', pos: 'noun' as const, teach: {}, answer: 'appeal', target: { answer: 'appeal', k: 'w' as const }, cue: null, firstLetters: false, moreSentences: false, col: [], otherSenses: ['Berufung'] };
+  const sentence = { sent: { key: 'a', en: 'The main appeal of the dashboard is the clear layout.', de: null, src: 'ex' as const }, gap: { segs: [], answer: 'appeal', split: false } };
+
+  it('„Berufung“ für appeal im Reiz-Satz: falsch, mit Hinweis auf die andere Bedeutung (auch wenn das Wörterbuch sie kennt)', () => {
+    const m = { ...base, mode: 'meaning' as const, form: 'meaning' as const, sentence };
+    const c = evaluate(m, 'Berufung', dictS);
+    expect(c).toEqual({ outcome: 'wrong', note: 'sense', hit: 'Berufung' });
+    const w = whyOf({ check: c, given: 'Berufung', answer: m.de, de: 'appeal', pos: 'noun', teach: {}, lang: 'de', meaning: true });
+    expect(w.kind === 'rule' && w.key).toBe('vmWhyMeanSense');
+    expect(w.kind === 'rule' && [w.vars.given, w.vars.word, w.vars.de]).toEqual(['Berufung', 'appeal', 'Reiz, Anziehungskraft']);
+    expect(evaluate(m, 'Reiz', dictS).outcome).toBe('ok');
+  });
+
+  it('ohne Satz (Wort → Bedeutung): die andere Bedeutung ist fair „stimmt auch“', () => {
+    const m = { ...base, mode: 'meaning' as const, form: 'meaning' as const, sentence: null };
+    expect(evaluate(m, 'Berufung', dictS)).toMatchObject({ outcome: 'ok', note: 'dict' });
+    expect(evaluate({ ...m, mode: 'tone_mean' as const }, 'Berufung', dictS)).toMatchObject({ outcome: 'ok', note: 'dict' });
   });
 });
 
@@ -305,5 +411,6 @@ describe('S1 Dokument einer Geschwister-Karte', () => {
     expect(sd.path).toBe('vocab/appeal~2');
     expect(sd.doc).toMatchObject({ word: 'appeal', de: 'Anziehungskraft, Reiz', level: 'C1', src: 'lookup', order: 5.2, sw: 'vocab/appeal', added: DAY });
     expect(Object.values(sd.doc.exDe as Doc)).toHaveLength(1);
+    expect(Object.values(sd.doc.scue as Doc)).toEqual(['freedom']);
   });
 });

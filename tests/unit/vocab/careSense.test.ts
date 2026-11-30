@@ -47,7 +47,7 @@ const senseOp = (over: Partial<SenseOp> = {}): Doc => ({
       de: 'Vergnügen, Genuss',
       def: 'something special that gives pleasure',
       sents: [
-        { en: 'The free coffee on Fridays is a small treat for the whole office.', de: 'Der kostenlose Kaffee freitags ist ein kleiner Genuss fürs ganze Büro.' },
+        { en: 'The free coffee on Fridays is a small treat for the whole office.', de: 'Der kostenlose Kaffee freitags ist ein kleiner Genuss fürs ganze Büro.', cue: 'coffee' },
         { en: 'As a treat, the manager booked a boat trip for the team.', de: 'Als besonderes Vergnügen buchte die Managerin eine Bootsfahrt fürs Team.' },
       ],
       col: [{ p: 'a real treat', de: 'ein echter Genuss' }],
@@ -80,6 +80,7 @@ describe('sense', () => {
     expect(sib).toMatchObject({ word: 'treat', de: 'Vergnügen, Genuss', pos: 'noun', def: 'something special that gives pleasure', sw: 'vocab/treat', origin: { ref: 'care:sense-treat' } });
     expect(sib.ex).toBe('The free coffee on Fridays is a small [treat] for the whole office.');
     expect(sib.col).toEqual([expect.objectContaining({ p: 'a real treat', de: 'ein echter Genuss' })]);
+    expect(Object.values(sib.scue as Doc)).toEqual(['coffee']);
     expect(lexOf(sib)).toMatchObject({ sense: 'vocab/treat', intro: null });
     expect(lexOf(d['vocab/treat'])).not.toBeNull();
     expect(d['vocab/treat']!.care).toEqual([expect.objectContaining({ id: 'sense-treat', k: 'sense' })]);
@@ -107,7 +108,11 @@ describe('sense', () => {
     await applyCare(createWriter(h.db), raw(h), NOW);
     expect(h.dump()['vocab/treat~3']).toMatchObject({ sw: 'vocab/treat~2', de: 'einladen, spendieren' });
     const h2 = world({ two });
-    expect(await applyCare(createWriter(h2.db), raw(h2), NOW, { mayCreate: () => false })).toEqual({ done: 0, skip: 0, err: 1 });
+    let asked = 0;
+    expect(await applyCare(createWriter(h2.db), raw(h2), NOW, { mayCreate: (n) => ((asked = n), false) })).toEqual({ done: 0, skip: 1, err: 0 });
+    // Alle neuen Karten zusammen geprüft (data-guard): zwei auf einmal.
+    expect(asked).toBe(2);
+    expect(ops(h2)['two']).toMatchObject({ st: 'skip', msg: 'full' });
     expect(Object.keys(h2.dump()).filter((p) => p.includes('~'))).toEqual([]);
   });
 });
@@ -142,6 +147,16 @@ describe('sent', () => {
     expect((d['vocab/treat']!.wx as Doc[])[0]).toMatchObject({ bad: 1 });
     expect(ops(h)['sent-other']).toMatchObject({ st: 'err', msg: 'not_sibling' });
     expect((d['vocab/treat']!.col as Doc[])[0]!.bad).toBeUndefined();
+  });
+
+  it('mit `to` auf eine pausierte oder zusammengeführte Karte: übersprungen, Quelle bleibt unverändert', async () => {
+    for (const extra of [{ hidden: true }, { merged: { into: 'vocab/treat', t: 1, id: 'x', h: 0 } }]) {
+      const sib: Doc = { id: 'treat~2', word: 'treat', de: 'Vergnügen', ex: 'A small [treat] for everyone.', sw: 'vocab/treat', lex: { v: 1, sense: 'vocab/treat' }, ...extra };
+      const h = world({ 'sent-move': sent({ to: 'vocab/treat~2' }) }, { 'vocab/treat~2': sib });
+      expect(await applyCare(createWriter(h.db), raw(h), NOW)).toEqual({ done: 0, skip: 1, err: 0 });
+      expect(ops(h)['sent-move']).toMatchObject({ st: 'skip', msg: 'hidden:to' });
+      expect((h.dump()['vocab/treat']!.wx as Doc[])[0]!.bad).toBeUndefined();
+    }
   });
 });
 

@@ -402,6 +402,9 @@ export const vocabSchema = z.looseObject({
    */
   sw: loose,
   sns: loose,
+  /** Mehrere Bedeutungen: Hinweiswort je Satz `{<exDe-Schlüssel>: wort}` und typisches Muster `pat` einer Bedeutung (nur ergänzend). */
+  scue: loose,
+  pat: loose,
   ...schedulingFields,
 });
 

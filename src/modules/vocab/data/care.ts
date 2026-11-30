@@ -74,7 +74,13 @@ function senseOf(e: SenseOp['senses'][number], id: string, t: number): Sense | n
     pos,
     de: e.de.trim(),
     def: (e.def ?? '').trim(),
-    sents: e.sents.map((x) => ({ en: x.en.replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim(), de: x.de.trim(), sit: 'work', t, pv })),
+    ...(e.pat ? { pat: e.pat.trim() } : {}),
+    sents: e.sents.map((x) => {
+      const en = x.en.replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim();
+      // Hinweiswort nur, wenn es als ganzes Wort im Satz steht.
+      const cue = x.cue && ` ${en.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ')} `.includes(` ${x.cue.toLowerCase()} `) ? x.cue : undefined;
+      return { en, de: x.de.trim(), sit: 'work', t, pv, ...(cue ? { cue } : {}) };
+    }),
     col: (e.col ?? []).map((c) => ({ p: c.p.trim(), de: c.de.trim(), ...(c.ex ? { ex: c.ex.trim() } : {}), pv, t })),
   };
 }
@@ -83,7 +89,7 @@ function senseOf(e: SenseOp['senses'][number], id: string, t: number): Sense | n
  * Neue Bedeutungen (`sense`): erst alles frisch prüfen (Hauptkarte, `~2`, `~3`), dann – falls nötig – das Lexem der Hauptkarte anlegen und die
  * fehlenden Geschwister in Reihenfolge (`createIfMissing`, nie ersetzen). Zuletzt der Pflege-Verlauf an der Hauptkarte.
  */
-async function applySense(writer: Writer, id: string, op: SenseOp, t: number, mayCreate: (path: string) => boolean): Promise<Verdict> {
+async function applySense(writer: Writer, id: string, op: SenseOp, t: number, mayCreate: (n: number) => boolean): Promise<Verdict> {
   const main = await fresh(writer, op.p);
   const sibs = await Promise.all(op.senses.map((_, i) => fresh(writer, sensePath(op.p, i + 2))));
   const c = senseCheck(main, sibs, op);
@@ -102,7 +108,8 @@ async function applySense(writer: Writer, id: string, op: SenseOp, t: number, ma
     if (!sd) return { st: 'err', msg: `ex:~${n}` };
     docs.push(sd);
   }
-  if (docs.some((d) => !mayCreate(d.path))) return { st: 'err', msg: 'full' };
+  // data-guard 30.11.2026: alle neuen Dokumente zusammen prüfen; Datenbank voll → übersprungen (kein Fehler), die Routine öffnet ihn später neu.
+  if (!mayCreate(docs.length)) return { st: 'skip', msg: 'full' };
   // Ohne Lexem der Hauptkarte fände der Katalog die vorige Bedeutung nicht (die zweite würde nicht warten): wie `addLexeme` ein leeres anlegen.
   if (!lex0) {
     const ml = lexWriteSchema.safeParse(emptyLex(k, pri, t));
@@ -128,7 +135,7 @@ async function applySent(writer: Writer, id: string, op: Extract<Op, { k: 'sent'
   return verdictOf(await step(writer, op.p, (cur) => sentStep(cur, op, id, t)));
 }
 
-async function applyOne(writer: Writer, id: string, op: Op, t: number, mayCreate: (path: string) => boolean = () => true): Promise<Verdict> {
+async function applyOne(writer: Writer, id: string, op: Op, t: number, mayCreate: (n: number) => boolean = () => true): Promise<Verdict> {
   switch (op.k) {
     case 'sense':
       return applySense(writer, id, op, t, mayCreate);
@@ -172,8 +179,8 @@ export type CareOpts = {
   pause?: () => Promise<void>;
   /** Vor jeder weiteren Portion: `false` = aufhören (z. B. Sperre an einen anderen Tab verloren). Rest bleibt `open`. */
   keep?: () => boolean;
-  /** Dokument-Wächter (A6 Nr. 6) für neue Geschwister-Karten (`sense`); fehlt = erlaubt. */
-  mayCreate?: (path: string) => boolean;
+  /** Dokument-Wächter (A6 Nr. 6) für `n` neue Geschwister-Karten zusammen (`sense`); fehlt = erlaubt. */
+  mayCreate?: (n: number) => boolean;
 };
 
 const codeOf = (err: unknown): string => (isObj(err) && typeof err.code === 'string' ? err.code : 'write');

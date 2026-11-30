@@ -85,7 +85,7 @@ export type FixOp = Base & { k: 'fix'; p: string; set: Partial<Record<'de' | 'wo
 export type MergeOp = Base & { k: 'merge'; keep: string; drop: string; kw: string; dw: string; ok: string };
 export type LinkOp = Base & { k: 'link'; hs: Record<string, string> };
 export type FamOp = Base & { k: 'fam'; p: string; w: string; from: Fam[] | null; fam: Fam[] };
-export type SenseEntryOp = { pos: string; de: string; def?: string; sents: { en: string; de: string }[]; col?: { p: string; de: string; ex?: string }[] };
+export type SenseEntryOp = { pos: string; de: string; def?: string; pat?: string; sents: { en: string; de: string; cue?: string }[]; col?: { p: string; de: string; ex?: string }[] };
 export type SenseOp = Base & { k: 'sense'; p: string; w: string; senses: SenseEntryOp[] };
 export type SentOp = Base & { k: 'sent'; p: string; src: 'xEx' | 'wx' | 'sb' | 'col'; en: string; to?: string };
 export type Op = FixOp | MergeOp | LinkOp | FamOp | SenseOp | SentOp;
@@ -251,6 +251,8 @@ export function sentStep(cur: Doc | undefined, op: SentOp, id: string, t: number
  */
 export function sentMoveStep(target: Doc | undefined, source: Doc, op: SentOp & { to: string }, e: Doc, id: string, t: number): DocStep {
   if (!target) return { kind: 'skip', msg: 'missing:to' };
+  // data-guard 30.11.2026: nie in eine pausierte oder zusammengeführte Karte (dort sieht den Satz niemand).
+  if (target.hidden === true || mergedInto(target)) return { kind: 'skip', msg: 'hidden:to' };
   if (!sameBare(str(target.word), str(source.word))) return { kind: 'skip', msg: 'stale:to' };
   const main = (p: string, d: Doc): string => (isObj(d.lex) && typeof d.lex.sense === 'string' && d.lex.sense ? d.lex.sense : p.replace(/~\d$/, ''));
   if (main(op.to, target) !== main(op.p, source)) return { kind: 'err', msg: 'not_sibling' };

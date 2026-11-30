@@ -77,12 +77,15 @@ export const sensePos = (raw: unknown): SensePos | null => POS[str(raw).toLowerC
 const POS_CARD: Readonly<Record<SensePos, string>> = { noun: 'noun', verb: 'verb', adjective: 'adj', adverb: 'adv', 'phrasal verb': 'phrasal verb', phrase: 'phrase', preposition: 'preposition', conjunction: 'conjunction' };
 export const cardPos = (p: SensePos): string => POS_CARD[p];
 
-export type SenseSent = { en: string; de: string; sit: string; t: number; pv: string };
+/** `cue` (optional): das Wort des Satzes, das die Bedeutung verrät (steht im Satz, ist nicht das Stichwort). */
+export type SenseSent = { en: string; de: string; sit: string; t: number; pv: string; cue?: string };
 /** Eine geprüfte Bedeutung: Wortart, deutsche Bedeutung, englische Kurzdefinition, 1–2 Sätze (genau diese Bedeutung), 0–3 Wortpartner. */
 /** `col`: Wortpartner wie `word-know` (`{p, de, ex, ai, pv, t}`); aus Pflege-Aufträgen auch ohne Satz (`ex` fehlt: nur gezeigt, nie geübt). */
-export type Sense = { pos: SensePos; de: string; def: string; sents: SenseSent[]; col: (KnowCol | { p: string; de: string; ex?: string; pv: string; t: number })[] };
+/** `pat` (optional): typisches Muster dieser Bedeutung (2–5 Wörter). */
+export type Sense = { pos: SensePos; de: string; def: string; pat?: string; sents: SenseSent[]; col: (KnowCol | { p: string; de: string; ex?: string; pv: string; t: number })[] };
 export type SenseReject = 'shape' | 'pos' | 'de' | 'def' | 'sents' | 'mix' | 'dup' | 'copy' | 'max';
-export type SensesAccepted = { senses: Sense[]; card: number | null; rejected: SenseReject[] };
+/** `conflict`: Claude sagt, der Kartensatz passt zu keiner Bedeutung (`cardConflict`); dann entstehen keine Geschwister. */
+export type SensesAccepted = { senses: Sense[]; card: number | null; conflict: string | null; rejected: SenseReject[] };
 
 /** Was die Prüfung von der gespeicherten Karte wissen muss. */
 export type SenseCard = { head: string; pv: boolean; de: string; pos: string; ex: string; wrong?: readonly string[]; known?: readonly string[] };
@@ -91,11 +94,18 @@ const BAD = /["„“”[\]{}<>]/;
 
 /** Sätze der Beispielantwort der Vorlage (prompts/senses.ts): wer sie übernimmt, hat abgeschrieben. */
 export const SENSES_EXAMPLE_SENTENCES: readonly string[] = [
-  'Our lawyer thinks an appeal against the court ruling has a good chance of success.',
-  'The supplier filed an appeal after the procurement committee rejected its bid.',
-  'The main appeal of the new dashboard is that managers can see every risk at a glance.',
-  'Remote work has lost some of its appeal for younger staff who miss the office.',
+  'The bank adds a small charge for every transfer to a foreign account.',
+  'Delivery is free, but there is an extra charge for weekend service.',
+  'The police dropped the charge against the driver after they watched the video.',
+  'The former manager now faces a charge of fraud in a federal court.',
 ];
+
+const plainKey = (s: string): string => s.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Steht das Hinweiswort als ganzes Wort im Satz (und ist es nicht das Stichwort)? */
+function cueIn(en: string, cue: string, head: string): boolean {
+  const w = plainKey(cue);
+  return !!w && w !== plainKey(head.replace(/^to\s+/i, '')) && ` ${plainKey(en)} `.includes(` ${w} `);
+}
 
 /** Stämme einer deutschen Bedeutung, die in KEINER anderen vorkommen (Unterscheidungsmerkmal gegen Mischung). */
 function ownStems(de: string, others: readonly string[]): string[] {
@@ -110,7 +120,7 @@ function ownStems(de: string, others: readonly string[]): string[] {
  * `card` = 0-basierter Index der Bedeutung des Kartensatzes (aus `card` 1-basiert der Antwort), `null` wenn unbrauchbar.
  */
 export function acceptSenses(raw: unknown, c: SenseCard, nowMs: number, pv = SENSES_PV): SensesAccepted {
-  const out: SensesAccepted = { senses: [], card: null, rejected: [] };
+  const out: SensesAccepted = { senses: [], card: null, conflict: null, rejected: [] };
   const list = isObj(raw) && Array.isArray(raw.senses) ? raw.senses : Array.isArray(raw) ? raw : null;
   if (!list) return (out.rejected.push('shape'), out);
   const t = Math.floor(nowMs);
@@ -155,6 +165,14 @@ export function acceptSenses(raw: unknown, c: SenseCard, nowMs: number, pv = SEN
     const a = acceptKnow({ id: 's', col: h.raw.col, sents: h.raw.sents }, { id: 's', head: c.head, pv: c.pv, wrong: c.wrong ?? [], known: [...known, ...taken], de: h.de, pos: h.pos }, t, pv);
     // Mischung: die Übersetzung trägt das Merkmal einer anderen Bedeutung (z. B. „Reiz“ im Gerichtssatz) → der Satz fällt weg.
     const foreign = heads.filter((o) => o !== h).flatMap((o) => ownStems(o.de, [h.de]));
+    // Hinweiswort je Satz (`cue`, optional): nur ein Wort, das im Satz steht und nicht das Stichwort ist.
+    const cues = new Map<string, string>();
+    for (const r of Array.isArray(h.raw.sents) ? h.raw.sents : []) {
+      if (!isObj(r)) continue;
+      const cue = str(r.cue);
+      const en = toUSText(str(r.en));
+      if (cue && cue.length <= 30 && !/\s/.test(cue) && cueIn(en, cue, c.head)) cues.set(plainKey(en), cue);
+    }
     const sents: SenseSent[] = [];
     for (const s of a.sb) {
       const en = toUSText(s.en);
@@ -170,7 +188,8 @@ export function acceptSenses(raw: unknown, c: SenseCard, nowMs: number, pv = SEN
         out.rejected.push('sents');
         continue;
       }
-      sents.push({ en, de: s.de, sit: s.sit, t, pv });
+      const cue = cues.get(plainKey(en));
+      sents.push({ en, de: s.de, sit: s.sit, t, pv, ...(cue ? { cue } : {}) });
     }
     if (!sents.length) {
       out.rejected.push('sents');
@@ -178,10 +197,13 @@ export function acceptSenses(raw: unknown, c: SenseCard, nowMs: number, pv = SEN
     }
     taken.push(...sents.map((s) => s.en));
     idx.set(h.i, out.senses.length);
-    out.senses.push({ pos: h.pos, de: h.de, def: h.def, sents, col: a.col });
+    const pat = str(h.raw.pat);
+    out.senses.push({ pos: h.pos, de: h.de, def: h.def, ...(pat && pat.length <= 60 && !BAD.test(pat) && pat.split(' ').length <= 6 ? { pat } : {}), sents, col: a.col });
   }
   const n = isObj(raw) && typeof raw.card === 'number' && Number.isInteger(raw.card) ? idx.get(raw.card - 1) : undefined;
   out.card = n ?? null;
+  const conflict = isObj(raw) && typeof raw.cardConflict === 'string' ? raw.cardConflict.trim() : '';
+  if (conflict) out.conflict = conflict.slice(0, 200);
   return out;
 }
 
@@ -191,6 +213,8 @@ export function acceptSenses(raw: unknown, c: SenseCard, nowMs: number, pv = SEN
  * Karte trägt. Sonst `null` (dann entstehen keine Geschwister: lieber keine als ein Doppel der eigenen Bedeutung).
  */
 export function matchCard(a: SensesAccepted, c: Pick<SenseCard, 'de' | 'pos'>): number | null {
+  // Claude sagt ausdrücklich: der Kartensatz passt zu keiner Bedeutung → nichts zuordnen (keine Geschwister, nur Protokoll).
+  if (a.conflict) return null;
   const own = senseStems(c.de);
   const hits = a.senses.map((s, i) => ({ i, hit: senseStems(s.de).some((x) => own.includes(x)) })).filter((x) => x.hit);
   if (a.card !== null) {
@@ -249,6 +273,9 @@ export function siblingDoc(i: SiblingInput): { path: string; doc: Doc } | null {
       def: i.sense.def,
       ex,
       exDe: { [exDeKey(first.en)]: first.de },
+      // Hinweiswörter je Satz (Schlüssel wie `exDe`), für das Warum der Bedeutungs-Übung.
+      ...(i.sense.sents.some((x) => x.cue) ? { scue: Object.fromEntries(i.sense.sents.filter((x) => x.cue).map((x) => [exDeKey(x.en), x.cue])) } : {}),
+      ...(i.sense.pat ? { pat: i.sense.pat } : {}),
       // Der zweite Satz geht wie die Claude-Sätze schwacher Wörter in `wx` (sofort für Abfragen, gemeldet → nie mehr gezeigt).
       wx: rest.map((s) => ({ en: s.en, de: s.de, sit: s.sit, t: s.t, pv: s.pv })),
       col: i.sense.col,
@@ -320,11 +347,17 @@ export const SENSE_EVERY = 3;
 /** Verstehen-Formen, die eine Bedeutungs-Auswahl ersetzen darf (alle mit Antwort „Bedeutung“ bzw. Hören; nie das Aufdecken). */
 const U_FORMS = ['meaning', 'tone_mean', 'listen', 'tiles', 'dictation'] as const;
 
-/** Ist die nächste Verstehen-Abfrage dieses Worts der Platz für die Bedeutungs-Auswahl? Gezählt über alle Verstehen-Abfragen in `fq.h`. */
+/**
+ * Ist die nächste Verstehen-Abfrage dieses Worts der Platz für die Bedeutungs-Auswahl? Gezählt über die Verstehen-Abfragen in `fq.h` (die Auswahl
+ * selbst zählt dort nicht, sie setzt nur `fq.l = 'choice'`: nie zweimal in Folge). Ab Stufe 3 jede 3.; bei einer weiteren Bedeutung (`lex.sense`)
+ * ist schon die ERSTE Verstehen-Abfrage nach der Einführung die Auswahl (learning-scientist 30.11.2026, Nr. 3: gleich unterscheiden lernen).
+ */
 export function senseSlot(l: Lex): boolean {
-  if (l.lv < SENSE_MIN_LV || isNewLex(l)) return false;
+  if (isNewLex(l) || l.fq?.l === 'choice') return false;
   const h = l.fq?.h ?? {};
   const n = U_FORMS.reduce((a, f) => a + (h[f]?.[0] ?? 0), 0);
+  if (l.sense && n === 0) return true;
+  if (l.lv < SENSE_MIN_LV) return false;
   return n % SENSE_EVERY === SENSE_EVERY - 1;
 }
 

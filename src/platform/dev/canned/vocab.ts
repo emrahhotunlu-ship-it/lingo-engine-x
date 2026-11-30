@@ -125,7 +125,7 @@ export function wordSensesReply(input: string): string {
     de,
     def: 'the meaning that the saved card uses in a business setting',
     sents: [
-      { en: `Our legal team will discuss the ${w} with the client on Monday morning.`, de: `Unser Rechtsteam bespricht ${de} am Montagmorgen mit dem Kunden.`, sit: 'client call' },
+      { en: `Our legal team will discuss the ${w} with the client on Monday morning.`, de: `Unser Rechtsteam bespricht ${de} am Montagmorgen mit dem Kunden.`, sit: 'client call', cue: 'legal' },
       { en: `The board asked for a short note about the ${w} before the next meeting.`, de: `Der Vorstand bat vor der nächsten Sitzung um eine kurze Notiz zu ${de}.`, sit: 'board meeting' },
     ],
     col: [{ p: `formal ${w}`, de: 'formell', ex: `They sent a [formal ${w}] to the authority last week.` }],
@@ -136,13 +136,13 @@ export function wordSensesReply(input: string): string {
     de: 'Anziehungskraft, Reiz',
     def: 'the quality that makes something attractive or interesting',
     sents: [
-      { en: `For many young engineers, the ${w} of a small startup is the freedom to try new ideas.`, de: mix ? `Für viele junge Ingenieure ist der Reiz und zugleich ${de} eines Start-ups die Freiheit.` : 'Für viele junge Ingenieure ist der Reiz eines kleinen Start-ups die Freiheit, Neues auszuprobieren.', sit: 'hiring' },
+      { en: `For many young engineers, the ${w} of a small startup is the freedom to try new ideas.`, de: mix ? `Für viele junge Ingenieure ist der Reiz und zugleich ${de} eines Start-ups die Freiheit.` : 'Für viele junge Ingenieure ist der Reiz eines kleinen Start-ups die Freiheit, Neues auszuprobieren.', sit: 'hiring', cue: 'freedom' },
       { en: `The ${w} of the cheaper plan faded once the clients saw the missing features.`, de: mix ? `Die Anziehungskraft und ${de} des günstigeren Tarifs verschwanden schnell.` : 'Die Anziehungskraft des günstigeren Tarifs verschwand, als die Kunden die fehlenden Funktionen sahen.', sit: 'sales review' },
     ],
     col: [{ p: `broad ${w}`, de: 'breite Anziehungskraft', ex: `The new service has [broad ${w}] among small firms.` }],
   };
   const two = mix || /zztwo/i.test(w) || ['appeal', 'approve', 'treat'].includes(w.toLowerCase());
-  return JSON.stringify({ card: 1, senses: two ? [first, second] : [first] });
+  return JSON.stringify({ card: 1, cardConflict: null, senses: two ? [first, second] : [first] });
 }
 
 export function registerVocabReplies(): void {

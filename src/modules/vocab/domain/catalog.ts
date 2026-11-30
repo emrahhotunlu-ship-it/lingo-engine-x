@@ -86,6 +86,8 @@ export class Catalog {
       link(it.path, it.lex.pair);
       link(it.path, it.lex.core);
       link(it.path, it.lex.sense);
+      // Mehrere Bedeutungen: auch mit der vorigen Bedeutung verbunden (`~3` ↔ `~2`), damit Termine der Geschwister auseinander liegen.
+      link(it.path, it.sw ?? null);
     }
   }
   items(): Item[] {

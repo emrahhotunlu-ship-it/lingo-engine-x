@@ -252,6 +252,11 @@ function IntroTeach({ card }: { card: CardModel }) {
           {card.de}
         </p>
       )}
+      {card.known && (
+        <p className="lx-kintro-tr" data-testid="vm-intro-sense">
+          {t('vmSenseNew', { w: card.known.head.replace(/^to /, ''), de: card.known.de })}
+        </p>
+      )}
       {card.def && (
         <div className="lx-kintro-sec" data-testid="vm-intro-def">
           <p className="lx-kintro-k">{t('kernInEnglish')}</p>

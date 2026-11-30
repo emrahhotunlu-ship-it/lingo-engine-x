@@ -309,7 +309,7 @@ export const SENSE_NEW_MAX = 2;
 /** Wortarten einer Bedeutung (wie `word-senses@1`, kurz oder lang). */
 const sensePosEnum = z.enum(['noun', 'verb', 'adj', 'adv', 'adjective', 'adverb', 'phrasal verb', 'phrase', 'preposition', 'conjunction']);
 /** Satz einer neuen Bedeutung: englisch mit dem Stichwort (Fundstelle sucht die App, Klammern erlaubt), deutsche Übersetzung. */
-const senseSent = z.object({ en: z.string().trim().min(12).max(300), de: z.string().trim().min(4).max(300) }).strict();
+const senseSent = z.object({ en: z.string().trim().min(12).max(300), de: z.string().trim().min(4).max(300), cue: z.string().trim().min(2).max(30).optional() }).strict();
 /** Wortpartner einer neuen Bedeutung: Wendung, Deutsch, optional ein Satz mit genau einer `[Wendung]` (ohne Satz nur gespeichert, nie geübt). */
 const senseCol = z
   .object({
@@ -329,6 +329,8 @@ export const senseEntrySchema = z
     pos: sensePosEnum,
     de: z.string().trim().min(1).max(60),
     def: z.string().trim().min(3).max(160).optional(),
+    /** Typisches Muster dieser Bedeutung (optional). */
+    pat: z.string().trim().min(2).max(60).optional(),
     sents: z.array(senseSent).min(1).max(3),
     col: z.array(senseCol).max(4).optional(),
   })

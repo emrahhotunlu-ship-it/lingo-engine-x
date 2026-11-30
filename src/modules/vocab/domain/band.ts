@@ -77,7 +77,7 @@ export type BandIn = {
    * Mehrere Bedeutungen (S4, Auswahl „Welche Bedeutung ist hier gemeint?“): Kurzdefinition der richtigen Bedeutung und – bei falscher Wahl –
    * die gewählte Bedeutung mit ihrer Definition. Eigene Warum-Sätze `vmWhySense…` (auch bei richtig, Kap. 2 Nr. 4).
    */
-  sense?: { def: string; other: string | null; otherDef: string | null };
+  sense?: { def: string; other: string | null; otherDef: string | null; others: string; cue: string | null };
 };
 
 const HARD_GRADE = 2;
@@ -150,16 +150,20 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
     if (check.outcome === 'wrong' || check.outcome === 'other' || check.outcome === 'dunno') return rule('vmWhyFamWrong', fv);
   }
   // Bedeutungs-Auswahl (S4): was das Wort in DIESEM Satz heißt, mit englischer Kurzdefinition; bei falsch auch, was die gewählte Bedeutung wäre.
+  // Die englische Kurzdefinition steht nicht im Satz, sondern eigens (Oberfläche, `lang="en"`); hier nur Hinweiswort und andere Bedeutung.
   if (x.sense) {
-    const sv = { word: de, de: answer, def: x.sense.def, given: x.sense.other ?? given, gdef: x.sense.otherDef ?? '' };
-    if (check.outcome === 'ok') return rule(x.sense.def ? 'vmWhySenseOk' : 'vmWhySenseOkNoDef', sv);
-    return rule(x.sense.other && x.sense.otherDef ? 'vmWhySenseWrong' : 'vmWhySenseWrongNoDef', sv);
+    const sv = { word: de, de: answer, def: x.sense.def, given: x.sense.other ?? given, gdef: x.sense.otherDef ?? '', other: x.sense.others, cue: x.sense.cue ?? '' };
+    const cue = x.sense.cue ? 'Cue' : '';
+    if (check.outcome === 'ok') return rule(`vmWhySenseOk${cue}`, sv);
+    return rule(`vmWhySenseWrong${cue}`, sv);
   }
   // Bedeutungskarte (Emrah 05.11.2026 „Erklärung und Logik schlecht“): kein „passt nicht in diesen Satz“ – ein deutsches Wort gehört nie in
   // den englischen Satz. Gesagt wird, was das englische Wort hier bedeutet.
   if (x.meaning) {
     const mv = { word: de, de: answer, given, ...(pos ? { pos } : {}) };
     if (check.outcome === 'dunno') return rule('vmWhyMeanDunno', mv);
+    // Mehrere Bedeutungen: im Satz die Bedeutung eines Geschwisters genannt („Berufung“ statt „Reiz“).
+    if (check.note === 'sense') return rule('vmWhyMeanSense', { ...mv, given: check.hit ?? given });
     if (check.outcome === 'wrong' || check.outcome === 'other') return rule(pos ? 'vmWhyMeanWrong' : 'vmWhyMeanWrongNoPos', mv);
     if (check.note === 'dict') return rule('vmWhyMeanAlt', mv);
     return rule(pos ? 'vmWhyMeanOk' : 'vmWhyMeanOkNoPos', mv);

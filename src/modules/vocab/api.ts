@@ -193,7 +193,7 @@ export async function addLexeme(writer: Writer, i: AddLexemeInput): Promise<stri
  * Geschwister-Karten anlegen (`ui/senses.ts`, nachgeladen). `mayCreate` = Dokument-Wächter des Aufrufers. Wirft nie; ohne Claude, mit
  * ausgeschalteter Wörter-App oder bei Fehlern passiert nichts Sichtbares (nur Protokoll).
  */
-export async function addWordSenses(path: string, ai: VocabAi, mayCreate: (path: string) => boolean): Promise<string[]> {
+export async function addWordSenses(path: string, ai: VocabAi, mayCreate: (n: number) => boolean): Promise<string[]> {
   try {
     const { startSenses } = await import('./ui/senses');
     return (await startSenses(path, ai, mayCreate)).made;

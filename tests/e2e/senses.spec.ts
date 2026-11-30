@@ -16,7 +16,7 @@ const base = (): Record<string, Doc> => ({
 });
 
 /** Eingeführtes Lexem: Stufe `lv`, Verstehen fällig (`uDue`), Benutzen in 20 Tagen; `uN` bisherige Verstehen-Abfragen. */
-function lexAt(lv: number, o: { uDue: number; uN: number; sense?: string | null }): Doc {
+function lexAt(lv: number, o: { uDue: number; uN: number; sense?: string | null; h?: Record<string, [number, number]> }): Doc {
   const t = NOW - 30 * D;
   const day = new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
   const fs = { s: 12, d: 3, st: 2, reps: 4, lapses: 0, last: t, sd: 5, ls: 0 };
@@ -43,7 +43,7 @@ function lexAt(lv: number, o: { uDue: number; uN: number; sense?: string | null 
     sync: NOW,
     mig: null,
     intro: day,
-    fq: { l: 'gap', c: 0, h: { meaning: [o.uN, o.uN] }, nb: 0, ak: null, ew: [] },
+    fq: { l: 'gap', c: 0, h: o.h ?? { meaning: [o.uN, o.uN] }, nb: 0, ak: null, ew: [] },
   };
 }
 
@@ -111,7 +111,8 @@ test.describe('Handy 390', () => {
         pos: 'noun',
         ex: 'The company filed an [appeal] against the court decision.',
         state: 'learning',
-        lex: lexAt(5, { uDue: NOW - D, uN: 2 }),
+        // Zwei Verstehen-Abfragen bisher (je eine gehört); „Bedeutung lesen“ ist die schwächste Form → die dritte ist der Platz der Auswahl.
+        lex: lexAt(5, { uDue: NOW - D, uN: 2, h: { meaning: [0, 0], tone_mean: [1, 1], listen: [1, 1] } }),
       },
       'vocab/appeal~2': {
         id: 'appeal~2',
@@ -140,12 +141,12 @@ test.describe('Handy 390', () => {
     await opts.filter({ hasText: 'Berufung' }).tap();
     await expect(card).toHaveAttribute('data-state', 'ok');
     await expect(page.getByTestId('vm-why')).toContainText('Hier heißt „appeal“ „Berufung“');
-    await expect(page.getByTestId('vm-why')).toContainText('a formal request to a court');
+    await expect(page.getByTestId('vm-why')).toContainText('Die andere Bedeutung („Reiz, Anziehungskraft“) passt nicht');
+    await expect(page.getByTestId('vm-sense-def').locator('[lang="en"]')).toHaveText('a formal request to a court to change a decision');
     expect(await layoutProblems(page)).toEqual([]);
     await page.getByTestId('vm-next').tap();
-    await expect
-      .poll(async () => (((await dump(page))['vocab/appeal']?.lex as Doc | undefined)?.fq as Doc | undefined)?.h as Doc | undefined)
-      .toMatchObject({ meaning: [3, 3] });
+    // Die Auswahl zählt nicht in h.meaning; sie steht als letzte Form „choice“ (nie zweimal in Folge).
+    await expect.poll(async () => (((await dump(page))['vocab/appeal']?.lex as Doc | undefined)?.fq as Doc | undefined)?.l).toBe('choice');
     const d = await dump(page);
     const tuples = Object.entries(d)
       .filter(([p]) => p.startsWith('vlog/'))

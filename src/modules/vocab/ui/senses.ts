@@ -31,8 +31,8 @@ export type SensesRun = {
   paths: Iterable<string>;
   ctx: string;
   nowMs: number;
-  /** Dokument-Wächter (A6 Nr. 6): darf ein neues Dokument angelegt werden? */
-  mayCreate: (path: string) => boolean;
+  /** Dokument-Wächter (A6 Nr. 6): dürfen `n` neue Dokumente zusammen angelegt werden? */
+  mayCreate: (n: number) => boolean;
   signal?: AbortSignal;
 };
 
@@ -89,10 +89,17 @@ export async function fillSenses(r: SensesRun): Promise<SensesResult> {
     if (a.senses.length < 2 || own === null) {
       await markMain(r, own === null ? null : (a.senses[own] ?? null), a.senses.length);
       const why = a.senses.length < 2 ? 'single' : 'nomatch';
+      if (a.conflict) logWarn('vocab:senses', { message: 'cardConflict' }, `${r.path}: ${a.conflict}`);
       logWarn('vocab:senses', { message: why }, `${r.path}: ${a.senses.length} Bedeutung(en)${a.rejected.length ? `, verworfen: ${a.rejected.join(',')}` : ''}`);
       return { made: [], why };
     }
     const others = a.senses.filter((_, i) => i !== own).slice(0, SENSE_MAX - 1);
+    // Alle neuen Karten zusammen prüfen (data-guard 30.11.2026): lieber keine als eine halbe Kette.
+    if (!r.mayCreate(others.length)) {
+      await markMain(r, a.senses[own] ?? null, a.senses.length);
+      logWarn('vocab:senses', { message: 'full' }, r.path);
+      return { made: [], why: 'full' };
+    }
     const pri = lex0?.pri ?? priOfSrc(doc.src);
     // Die Hauptkarte bekommt ihr Lexem sofort (sonst erst bei der nächsten Übernahme neuer Karten): ohne es fände der Katalog die vorige
     // Bedeutung nicht, und die zweite würde nicht warten. Wie `addLexeme`: leeres Lexem, nur wenn noch keins da ist.
@@ -116,10 +123,6 @@ export async function fillSenses(r: SensesRun): Promise<SensesResult> {
       const sd = siblingDoc({ main: r.path, mainDoc: doc, lex: lex.data as Lex, n, prev, sense: s, nowMs: r.nowMs, today, ref: SENSES_PV_RUN });
       if (!sd) {
         why = 'fail';
-        break;
-      }
-      if (!r.mayCreate(path)) {
-        why = 'full';
         break;
       }
       const res = await r.writer.createIfMissing(path, sd.doc);
@@ -146,7 +149,7 @@ export async function fillSenses(r: SensesRun): Promise<SensesResult> {
  * Start aus der Tür (`api.addWordSenses`): Schreibweg und Bestand aus den Live-Daten, Berufsumfeld aus `app/profile.ctx`. Nur mit eingeschalteter
  * Wörter-App (sonst legte der alte Bereich Geschwister als gewöhnliche Karten an).
  */
-export async function startSenses(path: string, ai: VocabAi, mayCreate: (path: string) => boolean, nowMs: number = Date.now()): Promise<SensesResult> {
+export async function startSenses(path: string, ai: VocabAi, mayCreate: (n: number) => boolean, nowMs: number = Date.now()): Promise<SensesResult> {
   const writer = getWriter();
   if (!writer) return { made: [], why: 'skip' };
   const s = useLive.getState();

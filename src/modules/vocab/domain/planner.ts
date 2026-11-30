@@ -341,7 +341,11 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
   }
 
   // V2: Formen-Statistik (Formwahl, jeder 3. ohne Satz, Satzbindung, Ausweichwort). Gezählt wird für „jeder 3.“ nur ein Abruf mit Planwirkung.
-  if (spec.track !== null && a.form !== 'flip') {
+  if (a.flags && a.flags & FLAG.sense) {
+    // Mehrere Bedeutungen (learning-scientist 30.11.2026, Nr. 10): die Bedeutungs-Auswahl zählt nicht in `h.meaning` (sie ist kein freier Abruf
+    // der Bedeutung). Als letzte Form steht `choice`: so kommt sie nie zweimal in Folge, und der Zähler der Verstehen-Abfragen läuft weiter.
+    lex.fq = { ...fqOf({ ...lex, fq: fqBefore }), l: 'choice' };
+  } else if (spec.track !== null && a.form !== 'flip') {
     const error = a.outcome === 'prep' ? 'prep' : a.outcome === 'plural' ? 'plural' : a.outcome === 'order' ? 'order' : null;
     lex.fq = updateFq({ ...lex, fq: fqBefore }, { form: a.form, track: spec.track, correct: (a.outcome === 'ok' || a.outcome === 'typo') && a.hint === 0 && !second, anchor: a.anchor ?? null, wrong, evadeHit: a.outcome === 'evade' ? (a.hit ?? null) : null, counted: booked.includes('b'), error });
     if ((lex.fq.nb ?? 0) > (fqBefore?.nb ?? 0)) events.push('bound');

@@ -35,6 +35,9 @@ export function SenseCard({ view, run }: { view: View; run: LearnRun }) {
   const pick = (i: number) => run.senseChoose(i);
   const answer = <Choices options={sc.options} chosen={chosen !== null && chosen >= 0 ? chosen : null} correct={band ? sc.right : null} revealed={!!band} onPick={pick} lang="de" label={t('vmSenseLabel', { w: head })} testId="vm-sense-choices" />;
   const why = band ? whyText(t, band.band.why) : null;
+  // Englische Kurzdefinition der gemeinten Bedeutung (eigens, `lang="en"`) und – wenn gespeichert – der Satz auf Deutsch.
+  const def = sc.defs[sc.right] ?? '';
+  const sentDe = view.card.sentence?.sent.de ?? null;
   const sub = band ? `${t('vmSenseNext')} ${nextText(t, band.band.next, dateShort)}` : null;
   return (
     <div data-testid="vm-sense" data-state={band ? (ok ? 'ok' : 'wrong') : 'open'}>
@@ -54,9 +57,21 @@ export function SenseCard({ view, run }: { view: View; run: LearnRun }) {
                 depth: 'min',
                 choice: { you: chosen !== null && chosen >= 0 ? (LETTERS[chosen] ?? null) : null, right: LETTERS[sc.right] ?? 'A', text: sc.options[sc.right] ?? '' },
                 why: why ? (
-                  <p className="lx-t-support m-0" data-testid="vm-why">
-                    {why}
-                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    <p className="lx-t-support m-0" data-testid="vm-why">
+                      {why}
+                    </p>
+                    {def && (
+                      <p className="lx-t-support m-0 text-muted" data-testid="vm-sense-def">
+                        {t('vmSenseDef')}: <span lang="en">{def}</span>
+                      </p>
+                    )}
+                    {sentDe && (
+                      <p className="lx-t-support m-0 text-muted" lang="de" data-testid="vm-sense-de">
+                        {sentDe}
+                      </p>
+                    )}
+                  </div>
                 ) : null,
               }
             : null

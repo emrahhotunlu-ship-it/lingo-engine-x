@@ -39,3 +39,13 @@ export function mayCreateDoc(what: string): boolean {
   reportDocBlocked(what);
   return false;
 }
+
+/**
+ * Dürfen `n` neue Dokumente zusammen angelegt werden (Mehrere Bedeutungen: Geschwister-Karten, data-guard 30.11.2026)? Gesamtzahl + `n` muss unter
+ * der Sperre bleiben; unbekannte Gesamtzahl (0) gilt wie bei `mayCreateDoc` als frei. Sonst gemeldet und protokolliert.
+ */
+export function mayCreateDocs(n: number, what: string): boolean {
+  if (n <= 0 || known === 0 || known + n < DOC_BLOCK_TOTAL) return true;
+  reportDocBlocked(what);
+  return false;
+}
