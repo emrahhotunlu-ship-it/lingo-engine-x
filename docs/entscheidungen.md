@@ -889,3 +889,8 @@ Auftrag: „einmal komplett polieren … UI/UX, Design für Laptop und iPhone Du
 - **Wortformen (A):** Wortfamilien (Verb/Nomen/Adjektiv/Adverb) kommen in der normalen Wörter-Wiederholung ab Stufe 3 als Abfrageart „Wortfamilie“ (Lücke mit Stammwort in Klammern), ohne Extra-Zeit. Familien werden von Claude erstellt und vom english-teacher gegengelesen.
 - **Pflege (A):** wöchentlicher Lehrer-Durchgang über neue/geänderte Wörter; eindeutige Übersetzungsfehler direkt korrigieren, Zusammenführen von Doppelten nur nach Emrahs „OK“; Lernstand bleibt immer erhalten. Zusammengehörige Wörter (decide/decision) werden verknüpft, nicht zusammengeführt.
 - **Erster Pflege-Durchgang (25.11.2026, Emrahs Antworten):** 9 sichere Doppelte zusammenführen (A; Verlierer stilllegen, nicht löschen, Antworten bleiben), 19 ähnliche Paare verknüpfen statt zusammenführen (A; reine Erweiterungen ohne Lernwert nur nach Vorzeigen), 26 Übersetzungsfehler + 4 Schreibfehler + 11 Grundformen + 8 kaputte Beispielsätze korrigieren nach Gegenlesung (A). Bericht (echte Daten, nicht im Repo): Scratchpad `live-audit/bericht.md`.
+
+## 30.11.2026 – Mehrere Bedeutungen je Wort (Auslöser „appeal“)
+- Neue Wörter mit mehreren wichtigen Bedeutungen: **automatisch alle** (höchstens 3) als eigene, verknüpfte Karten anlegen, ohne Nachfrage (B).
+- Lernen **nacheinander**: die nächste Bedeutung erst, wenn die vorige sitzt; danach Übung „Welche Bedeutung ist hier gemeint?“ (A).
+- Bestand **komplett prüfen** (fehlende wichtige Bedeutungen, unpassende Sätze), Lehrer-Gegenlesung, Liste an Emrah, Schreiben nach seinem OK; danach wöchentliche Pflege (A). Plan: `docs/umbau/vokabeln/bedeutungen.md`.

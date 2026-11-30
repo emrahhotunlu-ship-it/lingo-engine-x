@@ -1,0 +1,21 @@
+# Mehrere Bedeutungen je Wort (Großpaket „Bedeutungen“, 30.11.2026)
+
+Auslöser: Emrah 30.11.2026 – „appeal hat mehrere Bedeutungen … oft wird nur eine gelernt … oder eine Bedeutung in falschem Beispielsatz … ich will mehrere (wirklich wichtige) Definitionen im richtigen Kontext und richtige Übungen dazu“.
+
+Befund `vocab/appeal` (live): nur „Berufung“, ein Gerichtssatz, `pos` und `def` leer. Über den Übersetzer angelegt (`saveLookupCard`, `src: translate`). Weitere Sinne gibt es im Datenmodell schon (M62: jeder Sinn ein eigenes, über `lex.sense` verknüpftes Lexem, `Catalog.siblingsOf`), angelegt wird aber nie einer.
+
+## Emrahs Entscheidungen (Auswahlfenster 30.11.2026)
+1. **Hinzufügen: B – automatisch alle** wichtigen Bedeutungen (höchstens 3) als Karten, ohne Nachfrage.
+2. **Lernen: A – nacheinander.** Zuerst die häufigste Bedeutung; die nächste wird erst eingeführt, wenn die vorige sitzt. Danach mischt die Übung „Welche Bedeutung ist hier gemeint?“ die Geschwister.
+3. **Bestand: A – komplett prüfen.** Alle Wörter einmal durchsehen (fehlende wichtige Bedeutungen, Sätze, die nicht zur gelernten Bedeutung passen wie bei „treat“), Lehrer-Gegenlesung, Liste an Emrah, Schreiben erst nach seinem OK; danach Teil der wöchentlichen Pflege.
+
+## Bausteine
+- **S1 Datenmodell:** Geschwister-Karte = eigenes Dokument `vocab/<slug>~<n>` (n = 2, 3), `lex.sense` → Pfad der ersten Bedeutung, Feld `sw` (wartet auf) = Pfad der vorigen Bedeutung. `word` bleibt das Stichwort. Eigene `de`, `pos`, `def`, `ex`, Sätze, Wortpartner, eigener Lernstand.
+- **S2 Wartezeit (nacheinander):** Eine Karte mit `sw` wird nicht eingeführt, solange die vorige nicht „sitzt“ (Stabilität ≥ 7 Tage oder Stufe ≥ 3, wie im Code festgelegt und getestet). Zählt nicht als „neues Wort“ des Tages, solange sie wartet.
+- **S3 Anlegen beim Hinzufügen:** Vorlage `word-senses@1` (Claude, Stufe `default`): bis zu 3 wichtige Bedeutungen (B2–C1, Beruf/Alltag), je Wortart, deutsche Bedeutung, englische Kurzdefinition, 2 Sätze mit genau dieser Bedeutung, 2–3 Wortpartner. Prüfung wie `acceptKnow` (Satz enthält das Wort, keine Mischung). Die bereits angelegte Karte wird der passenden Bedeutung zugeordnet (Satz des Nutzers), die übrigen werden Geschwister.
+- **S4 Übung „Welche Bedeutung?“:** Satz mit dem Wort (nicht verdeckt), Auswahl unter den deutschen Bedeutungen der Geschwister. Nur, wenn ≥ 2 Geschwister eingeführt sind; mit Erklärung (Kap. 2 Nr. 4).
+- **S5 Pflege-Auftrag `sense`:** neue Art in `vmod/care` (`k: "sense"`, Pfad der Hauptkarte, Liste der neuen Bedeutungen) – legt Geschwister wie S1/S2 an. Dazu `sent` (Satz stilllegen mit Grund) über die vorhandene `bad`-Markierung.
+- **S6 Bestandsprüfung:** alle Karten, Vorschläge in Portionen, Gegenlesung `english-teacher`, Liste an Emrah, danach Aufträge nach `vmod/care`.
+
+## Prüftore
+Unit-Tests je Baustein, E2E Hinzufügen → Geschwister, Wartezeit, Übung; `test:ui`; learning-scientist (S2/S4), data-guard (S1/S5), english-teacher (Inhalte S3/S6). Ein Test-Link am Ende.
