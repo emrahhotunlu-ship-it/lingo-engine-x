@@ -1183,3 +1183,8 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Fix (`627bafdc`): Hintergrund-Rechner nach 30 Sätzen in einer Ruhepause frisch starten (`RECYCLE_AFTER`), am Handy höchstens 120 Vorab-Sätze je Sitzung, Tonvorrat 60 statt 150 MB. **Test-Link v117 `1795977548-fd69`** (Rückweg v116 `1795700014-8ed7`).
 - Emrahs „A: Direkt live“ → **live `JLL8…` v127 `1795977903-23a2`** (Rückweg v126 `1795701190-a2ab`). Alte v125-Teil-Dateien entfernt, v126-Dateien bleiben eine Runde stehen.
 - Kommentare 29.11.: „Unfaire Aufgabenstellung“ = alter Fehlersatz vom 31.10. („We have to cope with each other …“ → Inhaltsänderung), von Emrah schon mit „Kann ich nicht nachvollziehen“ abgeschaltet; ein zweiter Eintrag gleicher Art (`r5vyk1z`, Satz 3 durch anderen Inhalt ersetzt) mit Emrahs OK in `app/repair` stillgelegt (`held`, Version 166). „assumed responsibility“ ist richtig (assume = übernehmen) – beantwortet.
+
+## 30.11.2026 – Mehrere Bedeutungen je Wort (Plan `docs/umbau/vokabeln/bedeutungen.md`)
+- Anlass „appeal“ (nur „Berufung“). Emrahs Entscheidungen: automatisch alle wichtigen Bedeutungen (≤ 3), nacheinander lernen, Bestand komplett prüfen. App-Bau S1–S5 läuft (Helfer).
+- Bestandsprüfung (348 Wörter + 43 Wendungen, drei english-teacher + unabhängige Gegenlesung): 65 Wörter mit 79 neuen Bedeutungen (warten auf S1–S5, Daten in Sitzungs-Notizen), 68 unpassende Sätze, 200 fehlende/falsche Angaben. Emrahs OK (A/A/A).
+- Live geschrieben (direkt, versionsgesichert, Lernstand unberührt): 141 Karten (pos/de/def ergänzt oder korrigiert, Sätze in `xEx`/`wx`/`sb` mit `bad`), dazu 23 Karten (15 Wortpartner-Sätze `bad`, 8 Ursprungssätze ersetzt). `appeal` ergänzt (pos, def, de).
