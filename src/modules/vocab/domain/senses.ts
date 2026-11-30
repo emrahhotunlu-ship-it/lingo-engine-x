@@ -92,8 +92,8 @@ const BAD = /["„“”[\]{}<>]/;
 /** Sätze der Beispielantwort der Vorlage (prompts/senses.ts): wer sie übernimmt, hat abgeschrieben. */
 export const SENSES_EXAMPLE_SENTENCES: readonly string[] = [
   'Our lawyer thinks an appeal against the court ruling has a good chance of success.',
-  'The supplier filed an appeal after the tender committee rejected its offer.',
-  'The main appeal of the new dashboard is that managers see every risk at a glance.',
+  'The supplier filed an appeal after the procurement committee rejected its bid.',
+  'The main appeal of the new dashboard is that managers can see every risk at a glance.',
   'Remote work has lost some of its appeal for younger staff who miss the office.',
 ];
 
