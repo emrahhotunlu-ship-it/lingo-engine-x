@@ -1204,3 +1204,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Emrahs „live nehmen“: `JLL8…` v128 `1796058302-5669` (Rückweg v127 `1795977903-23a2`; `keptFromPrevious` = v127-Teile, beim nächsten Live entfernen).
 - Live-Daten: `mns`/`mrk` für 64 Wörter als gepinnte `update` (Probelauf `applyCare` auf frischen Live-Kopien), 64 `sense`-Aufträge als `done` in `vmod/care` (v17). Keine Geschwister-Karten live.
 - Offen: wöchentliche Bedeutungs-Routine, Wortpartner mit Deutsch nachliefern, `squeeze into`, stillzulegende Sätze (`bad-later`).
+- Wöchentliche Bedeutungs-Routine `trig_01SUpMkxxp2BGnJKsXDDxSrn` (sonntags 19:37 Berlin, neue Sitzung): prüft Wörter der letzten 8 Tage, schreibt nur `sense`-Aufträge (`by: woche@1`) nach `vmod/care`, Lehrer-Gegenlesung; die App wendet sie an, Zeile „Neu ergänzt diese Woche“.
