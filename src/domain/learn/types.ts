@@ -110,6 +110,11 @@ export type GrammarAnswer = {
   override?: boolean;
   /** „Auch richtig“ (Art `other`): grammatisch richtig, aber nicht das geübte Muster. Richtig gewertet, kein Fehler, aber kein Beleg für das Muster (kein BKT-Schritt, kein `pats`). */
   alt?: boolean;
+  /**
+   * Satzkorrektur (Emrah 01.12.2026, Option A): Zielfehler richtig verbessert, Abweichung nur woanders, ohne Ja von Claude. Bleibt falsch gewertet,
+   * aber ohne BKT-Schritt, ohne Musterbeleg (`pats`, `recent`) und ohne Fehlersatz zum Zielfehler – die Abweichung wird nur angezeigt.
+   */
+  aside?: true;
   /** Erster, falscher Versuch vor dem Hinweis (Selbstkorrektur): zählt für Beherrschung und Fehler als falsch. */
   firstWrong?: string;
   /** Eingabeprofil der Runde: Touch oder Tastatur (Lernplattform 2.0 §3.1). */

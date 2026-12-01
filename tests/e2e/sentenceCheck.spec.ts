@@ -53,6 +53,9 @@ test('Satzkorrektur ohne Zustimmung: Zielfehler verbessert, Abweichung woanders 
   await expect(item.locator('[data-testid="hint-line"][data-tone="near"]')).toHaveCount(0);
   await expect(card.getByTestId('mistake-target')).toContainText('hast du richtig verbessert');
   await expect(card.getByTestId('mistake-target')).toContainText('„zzno“ statt');
+  // Ohne Claudes Prüfung: der feste Satz zur Musterlösung mit dem Hinweis auf Claude.
+  await expect(card.getByTestId('mistake-target')).toContainText('Die Musterlösung sagt hier „');
+  await expect(card.getByTestId('mistake-target')).toContainText('frag Claude, ob deine Form auch geht.');
   await expect(item.getByTestId('sentence-diff')).toContainText('zzno');
   await expect(item.getByTestId('diff-given').locator('[data-op="sub"]')).toContainText('zzno');
   // Das Regel-Warum steht weiter darunter.
@@ -62,8 +65,19 @@ test('Satzkorrektur ohne Zustimmung: Zielfehler verbessert, Abweichung woanders 
   await card.getByTestId('mistake-ask').click();
   await expect(card.getByTestId('mistake-ai')).toContainText('zzno');
   expect(await calls(page)).toEqual(['mistake-why:quick']);
-  await expect(page.getByTestId('verdict')).not.toHaveAttribute('data-verdict', 'ok');
+  // Claudes Nein: aus „unsicher“ wird „falsch“; der Hinweis „frag Claude“ entfällt, „Kommt morgen wieder“ nicht (kein Fehlersatz).
+  await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'wrong');
+  await expect(card.getByTestId('mistake-target')).not.toContainText('frag Claude');
   await expect(card.getByTestId('mistake-ask')).toHaveCount(0);
+  // „Satz nochmal tippen“: freiwillig, ohne Leitfrage, zählt nicht.
+  await card.getByTestId('mistake-retype').click();
+  await item.getByTestId('copy-input').fill(first!.answer.toLowerCase().replace(/[.,]/g, ''));
+  await expect(item.getByTestId('copy-ok')).toBeVisible();
+  // Gebucht ohne Fehlersatz zum Zielfehler (Abweichung woanders, kein Ja von Claude).
+  await nextItem(page);
+  await expect.poll(async () => ((await dump(page))['grammar/c1-participle']?.seen as string[] | undefined)?.length ?? 0).toBeGreaterThan(0);
+  const errs = ((await dump(page))['grammar/c1-participle']?.errors ?? []) as Array<{ q?: string }>;
+  expect(errs.map((e) => e.q)).not.toContain(first!.prompt);
   expect(errors).toEqual([]);
 });
 
@@ -103,8 +117,12 @@ test('Satzkorrektur mit Zustimmung: Claude prüft von selbst, ein Ja zählt als 
   await expect(verdict).toContainText('Auch richtig');
   expect((await calls(page)).length).toBe(n0 + 1);
   await expect(page.getByTestId('mistake-card')).toHaveCount(0);
+  // Ziel getroffen: voll richtig, ohne „Als richtig werten“.
+  await expect(page.getByTestId('counts')).toHaveCount(0);
+  const c0 = Number((await dump(page))['grammar/c1-participle']?.c ?? 0);
   await nextItem(page);
   await expect.poll(async () => JSON.stringify((await dump(page))['grammar/c1-participle']?.fitAlt ?? {})).toContain('zzok');
+  expect(Number((await dump(page))['grammar/c1-participle']?.c)).toBe(c0 + 1);
   const fa = JSON.stringify((await dump(page))['grammar/c1-participle']?.fitAlt);
   expect(fa).toContain('"by":"ai"');
   expect(fa).toContain('mistake-why@2');

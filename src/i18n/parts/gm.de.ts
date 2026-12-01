@@ -47,6 +47,9 @@ export const gmDe = {
   dxDevMissing: '„{richtig}“ fehlt',
   dxDevExtra: '„{du}“ zu viel',
   dxChecking: 'Claude prüft deine Antwort …',
+  dxTargetAsk: 'Die Musterlösung sagt hier {x}; frag Claude, ob deine Form auch geht.',
+  dxQuote: '„{w}“',
+  dxRetype: 'Satz nochmal tippen',
   // Politur P3 (Emrah E1 „A“ 13.11.2026): Fokus-Thema – eine Runde = ein Thema über mehrere Tage, vier Stufen, vorn kurzes Aufwärmen.
   gfStage1: 'Verstehen',
   gfStage2: 'Bilden',

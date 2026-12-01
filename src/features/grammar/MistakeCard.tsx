@@ -47,9 +47,11 @@ export type MistakeCardProps = {
   lead?: string | null;
   /** Claudes Prüfung aus der Aufgabe (statt der eigenen Anfrage der Karte). */
   check?: MistakeCheckView | null;
+  /** „Satz nochmal tippen“: freiwillig, ohne Leitfrage, zählt nicht (Satz-Antwort, Kap. 5 Nr. 2). */
+  onRetype?: (() => void) | null;
 };
 
-export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null, ai: aiAllowed = true, onUnfair = null, lead = null, check = null }: MistakeCardProps) {
+export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null, ai: aiAllowed = true, onUnfair = null, lead = null, check = null, onRetype = null }: MistakeCardProps) {
   const { t, lang } = useT();
   const aiOn = useAiAvailable() && aiAllowed;
   const own = useAsk(mistakeWhy);
@@ -109,6 +111,11 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
       {/* Die Links tragen 44 px Tippfläche mit negativem Rand (`.lx-vu-link`); beim Umbruch (Außendisplay) überlappten die Zeilen. Deshalb sitzt
           der negative Rand an der Zeile, die Links selbst haben keinen: eine Zeile bleibt so flach wie bisher, umbrochene Zeilen überlappen nicht. */}
       <div className="flex flex-wrap items-center gap-x-5" style={{ margin: '-8px 0 -10px' }} data-testid="mistake-actions">
+        {onRetype && (
+          <button type="button" className="lx-vu-link" style={LINK} onClick={onRetype} data-testid="mistake-retype">
+            {t('dxRetype')}
+          </button>
+        )}
         {again && (
           <button type="button" className="lx-vu-link" style={LINK} aria-expanded={open === 'again'} onClick={() => setOpen(open === 'again' ? null : 'again')} data-testid="mistake-again-open">
             {t('dxAgain')}

@@ -4,7 +4,7 @@ import { registerCannedReply } from '../fakeSample';
 const line = (input: string, label: string): string => new RegExp(`^${label}: (.*)$`, 'm').exec(input)?.[1]?.trim() ?? '';
 
 /**
- * Satzform (`Learner sentence:`): `zzok` in der Antwort → `ok: true` („Auch richtig“); sonst nennt die Antwort die erste Abweichung, die die App
+ * Satzform (`Learner sentence:`): `zzok` in der Antwort oder customer/client → `ok: true` („Auch richtig“); sonst nennt die Antwort die erste Abweichung, die die App
  * mitgeschickt hat. `zzjson` → kein JSON.
  */
 function sentenceReply(input: string): string {
@@ -13,7 +13,9 @@ function sentenceReply(input: string): string {
   const first = /"([^"]*)" instead of "([^"]*)"/.exec(line(input, 'Differences from the model answer'));
   const du = first?.[1] ?? given.split(/\s+/)[0] ?? '';
   const richtig = first?.[2] ?? '';
-  if (/zzok/i.test(given)) {
+  // Lehrer 01.12.2026: customer/client ist ein gleichwertiges Synonym (Bedeutung und Register bleiben) → Ja.
+  const pair = `${du}|${richtig}`.toLowerCase();
+  if (/zzok/i.test(given) || pair === 'client|customer' || pair === 'customer|client') {
     return JSON.stringify({ ok: true, fitsGoal: true, warum: { de: `„${du}“ ist hier auch gutes Englisch und sagt dasselbe.`, en: `“${du}” is also good English here and means the same.` }, nochmal: null });
   }
   return JSON.stringify({

@@ -47,6 +47,9 @@ export const gmEn = {
   dxDevMissing: '“{richtig}” is missing',
   dxDevExtra: '“{du}” is extra',
   dxChecking: 'Claude is checking your answer …',
+  dxTargetAsk: 'The model answer says {x} here; ask Claude whether your version works too.',
+  dxQuote: '“{w}”',
+  dxRetype: 'Type the sentence again',
   // Polish P3 (Emrah E1 “A”, 13.11.2026): focus topic – one round = one topic over several days, four stages, a short warm-up first.
   gfStage1: 'Understand',
   gfStage2: 'Build',

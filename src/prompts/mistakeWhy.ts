@@ -125,7 +125,8 @@ const fewSentences = (lang: 'de' | 'en') =>
     .min(10)
     .max(480)
     .superRefine((s, ctx) => {
-      if (words(s) > 66) ctx.addIssue({ code: 'custom', message: 'at most 60 words' });
+      // Prompt: höchstens 50 Wörter; das Schema lässt Puffer (wie 22/26 in der Lückenform).
+      if (words(s) > 66) ctx.addIssue({ code: 'custom', message: 'at most 50 words' });
       if (sentences(s) > 3 || s.includes('\n')) ctx.addIssue({ code: 'custom', message: 'one to three sentences, no line breaks' });
       if (isWrongLang(s, lang)) ctx.addIssue({ code: 'custom', message: lang === 'de' ? 'must be written in German' : 'must be written in English' });
     });
@@ -176,7 +177,7 @@ function buildSentence(v: MistakeWhyVars, s: NonNullable<MistakeWhyVars['sentenc
   return [
     header({ id: ID, version: VERSION }),
     'You check ONE answer of a German-speaking learner (B2, aiming for C1, business English) to a grammar exercise with a whole sentence. The app graded it as wrong because it differs from the model answer.',
-    'Decide whether the learner sentence is nevertheless correct AND equivalent: fully grammatical, natural in American or British English, and saying the same thing as the model answer (a synonym or small rewording is fine; a different fact, time, person, number or polarity is not; an unnatural word choice or a German calque is not).',
+    'Decide whether the learner sentence is nevertheless correct AND equivalent: fully grammatical, natural in American or British English, and saying the same thing as the model answer. A synonym is fine only if it keeps meaning AND register in this business context, e.g. customer/client, agreement/contract; not fine: a different action, time, person, number, article, modal or polarity, an informal word in a formal sentence, a German calque.',
     'Then explain in German and English exactly the differences listed below: what is wrong with the learner words and what fits instead, or why they also work. Do not explain the grammar point of the exercise unless the target mistake is still in the learner sentence.',
     line('Task', clip(v.task, 300)),
     line('Learner sentence', clip(v.given, 300)),
@@ -191,7 +192,7 @@ function buildSentence(v: MistakeWhyVars, s: NonNullable<MistakeWhyVars['sentenc
     'Rules:',
     '- ok: true only if you have no real doubt that the learner sentence is correct and equivalent. Do not be generous: when in doubt, false.',
     '- fitsGoal: true if the learner sentence still uses the practiced grammar point correctly (for a correction task: the target mistake is fixed); otherwise false.',
-    '- warum: German "de" and English "en", one to three short sentences each, at most 50 words. Quote the learner words in „…“ (de) and “…” (en). If ok is false, say for each difference what is wrong and what fits; if a difference is fine, say so in a few words. If ok is true, say briefly why the learner version also works. No general rules, no grammar terms beyond tense names, no abbreviations.',
+    '- warum: German "de" and English "en", one to three short sentences each, at most 50 words. Quote the learner words in „…“ (de) and “…” (en). If the target mistake is fixed, confirm it first in a few words. Explain the most important difference first: what is wrong and what fits instead; group small ones in a few words; if a difference is fine, say so in a few words. If ok is true, say briefly why the learner version also works; if the words differ in nuance or register, name it in one short clause (e.g. client = rather a client of a service or consultancy, customer = a buyer; both fit here). Name the German habit only if it is a real transfer; never invent one. No general rules, no grammar terms beyond tense names, no abbreviations.',
     '- nochmal: always null.',
     '- Never invent grammar rules. Never use the straight double quote character inside text values.',
   ]

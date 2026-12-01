@@ -715,12 +715,12 @@ export function commitGrammar(a0: GrammarAnswer): 'typed' | 'choice' | null {
     ...(a.xt ? { xt: true as const } : {}),
   };
   const results = repeating || voided ? s.results : [...s.results, row];
-  const patLog = repeating || voided || !a.task.pat || a.alt ? s.patLog : [...s.patLog, { pat: a.task.pat, ok: row.ok, help: row.help ?? false, t: a.t }];
+  const patLog = repeating || voided || !a.task.pat || a.alt || a.aside ? s.patLog : [...s.patLog, { pat: a.task.pat, ok: row.ok, help: row.help ?? false, t: a.t }];
   const pos = s.pos + 1;
   let repeatAt = s.repeatAt;
   // Fokus-Runde: nur Antworten auf Fokus-Aufgaben (`task.fo`) bewegen den Lauf; „Auch richtig“ ist kein Beleg (wie beim Speichern).
   let focus = s.focus ?? null;
-  if (focus && !repeating && !voided && a.task.fo && a.task.topic === focus.topic && !a.alt) {
+  if (focus && !repeating && !voided && a.task.fo && a.task.topic === focus.topic && !a.alt && !a.aside) {
     const fa = focusAnswer(s, focus, a, tasks, pos);
     focus = fa.focus;
     tasks = fa.tasks;

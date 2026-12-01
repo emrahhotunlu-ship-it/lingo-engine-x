@@ -51,6 +51,16 @@ function patchFor(cur: Doc, a: GrammarAnswer): { patch: Doc; overflow?: NewRepai
   const claude = a.task.c1?.src === 'ai';
   const patch: Doc = {};
   // „Auch richtig“ (`alt`, 19.10.2026): richtig und nie ein Fehler, aber kein Beleg für das geübte Muster: kein BKT-Schritt, kein `pats`, kein `recent`.
+  // Satzkorrektur, Zielfehler verbessert, Abweichung woanders (`aside`, Option A 01.12.2026): wie `noBktPatch` gezählt, aber ohne Musterbeleg und
+  // `recent` (das geübte Muster war ja richtig) und ohne Fehlersatz (in `finishPatch`).
+  if (!claude && a.aside === true && a.alt !== true) {
+    const pNow = displayP(num(cur.p, p0), p0, typeof cur.last === 'number' && cur.last > 0 ? cur.last : null, t);
+    if (typeof cur.last === 'number' && cur.last > 0 && Math.abs(pNow - num(cur.p, p0)) > 1e-6) patch.p = pNow;
+    patch.n = num(cur.n, 0) + 1;
+    patch.last = t;
+    patch.seenText = [...arr(cur.seenText), a.task.prompt].slice(-SEEN_TEXT_MAX);
+    return finishPatch(cur, a, ok, patch);
+  }
   if (!claude && a.alt !== true) {
     const pNow = displayP(num(cur.p, p0), p0, typeof cur.last === 'number' && cur.last > 0 ? cur.last : null, t);
     // M0: Antwort aus Tempo/c1x-Praxis (`ext`) ohne BKT-Wirkung (Deckel erreicht, nur angetippt, Tempo falsch nach der Zielzeit): wie `alt` kein
@@ -158,6 +168,8 @@ function finishPatch(cur: Doc, a: GrammarAnswer, ok: boolean, patch: Doc): { pat
   } else if (a.task.errorT !== null) {
     const next = reviewError(errors, a.task.errorT, { ok, given: a.dontKnow ? '' : a.given, grade: a.grade, t, variant: a.task.src !== 'review' });
     if (next) patch.errors = next;
+  } else if (!ok && a.aside === true) {
+    // Satzkorrektur mit verbessertem Zielfehler (Option A): die Abweichung woanders legt keinen Fehlersatz zum Zielfehler an.
   } else if (!ok && a.ext === 'tempo' && !a.late) {
     // M0 Tempo ehrlich: ein schneller Fehler (innerhalb der Zielzeit) legt keinen Fehlersatz an.
   } else if (!ok) {
