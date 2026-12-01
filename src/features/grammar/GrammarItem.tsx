@@ -16,7 +16,10 @@ import { grammarExplanation } from '../../domain/grammar/explain';
 import { patternOf } from '../../domain/grammar/patterns';
 import { mistakeSpot } from '../../domain/grammar/mistakeSpot';
 import { againFromPool } from '../../domain/grammar/again';
-import { MistakeCard } from './MistakeCard';
+import { MistakeCard, type MistakeCheckView } from './MistakeCard';
+import { sameSentence, sentenceFix, type Deviation } from '../../domain/grammar/sentenceFix';
+import { mistakeAskable, mistakeAutoOk, useMistakeCheck } from './mistakeCheck';
+import { MISTAKE_WHY_PV, type MistakeWhyOut, type MistakeWhyVars } from '../../prompts/mistakeWhy';
 import { topicState } from '../../domain/grammar/path';
 import { formHint } from '../../domain/grammar/rules';
 import { RuleSide, RuleSteps, hasRule } from './RuleSide';
@@ -169,6 +172,11 @@ type Fb = {
   how?: 'me' | 'counts';
   /** Einspruch bei eindeutigem Formfehler: erst „Sicher?“ (und, mit Zustimmung, Claude prüfen lassen), dann speichern. */
   sure?: boolean;
+  /**
+   * Satz-Antwort (Satzkorrektur, Umformung als ganzer Satz; Emrah 01.12.2026, Option A): Claude prüft bzw. prüfte diese Antwort mit
+   * `mistake-why@2` (von selbst oder über „Claude fragen, warum“). Die Fehler-Karte zeigt dann Claudes Erklärung; ein Ja bucht „Auch richtig“.
+   */
+  sc?: boolean;
 };
 
 /** Eindeutiger Formfehler (Diagnose): vor einem Einspruch fragt die App „Sicher?“. */
@@ -256,6 +264,9 @@ function LegacyGrammarItem({
   const findTask = type === 'find';
   const err = task.x?.kind === 'find' ? task.x.err : null;
   const whole = wholeSentence(task);
+  // Freie Satz-Antwort mit Claude-Prüfung (Option A): Satzkorrektur und Umformung als ganzer Satz, nur neue Grammatik, nie im Test ohne Hilfe
+  // oder in der Klausur. Lücken nicht: dort zeigt die Lücke selbst „Du → richtig“, und „Claude fragen, warum“ bleibt der Weg auf Tipp.
+  const sentTask = mod && whole && !noHelp && !blind;
   const wordsOfPrompt = useMemo(() => (findTask ? splitWords(task.prompt) : []), [findTask, task.prompt]);
 
   const [fb, setFb] = useState<Fb | null>(null);
@@ -277,6 +288,8 @@ function LegacyGrammarItem({
   const film = filmEnabled() ? filmFor(task.topic, patId) : null;
   const firstWrong = useRef<string | null>(null);
   const fit = useFitJudge();
+  // Satz-Antwort (Option A, 01.12.2026): Claude prüft eine falsche Antwort von selbst und erklärt genau die Abweichung (nur neue Grammatik).
+  const mc = useMistakeCheck();
   const typed = useRef('');
   const shownAt = useRef(0);
   const firstKeyAt = useRef<number | null>(null);
@@ -372,15 +385,17 @@ function LegacyGrammarItem({
 
   // ------------------------------------------------------------------ Prüfen
 
-  const finishCheck = (verdict: Verdict, check: GrammarCheck | null, given: string, extra: Partial<Fb> = {}) => {
+  /** `true`: die Rückmeldung steht (sonst kam erst die Leitfrage für den zweiten Versuch). */
+  const finishCheck = (verdict: Verdict, check: GrammarCheck | null, given: string, extra: Partial<Fb> = {}, opts: { noRetry?: boolean } = {}): boolean => {
     // Erster Versuch falsch → Leitfrage statt Lösung; die Eingabe bleibt stehen. Nicht bei Auswahl, nicht im Wochen-Check, nicht bei „nicht sicher prüfbar“.
-    if (verdict === 'wrong' && !retry && !noHelp && !choiceType && !extra.unsure) {
+    // Satzkorrektur mit richtig verbessertem Zielfehler (Option A): keine Leitfrage – sie fragte nur nach der Regel, die er richtig angewandt hat.
+    if (verdict === 'wrong' && !retry && !noHelp && !choiceType && !extra.unsure && !opts.noRetry) {
       firstWrong.current = given;
       setRetry(grammarRetryHint(task, tp ? topicLabel : null, hintVisible, { task, given, lang, ...(extra.tapped ? { tapped: extra.tapped } : {}) }));
       // Großpaket T: am Touch-Gerät kein automatisches Öffnen der Tastatur (`focusNow` tut dort ebenfalls nichts).
       if ((whole || type === 'correct') && profile === 'keys') root.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
       else api.focusNow();
-      return;
+      return false;
     }
     // Zeit: Gesamtzeit ab dem Einblenden über beide Versuche; bei „Fehler finden“ ab dem Fund der Stelle (§4.10).
     const ms = elapsed();
@@ -409,6 +424,7 @@ function LegacyGrammarItem({
       ...extra,
     });
     if ((gapKind || findTask) && profile === 'touch') api.blur();
+    return true;
   };
 
   /** Felder der Rückmeldung aus dem Urteil der Tutor-Engine. */
@@ -433,6 +449,66 @@ function LegacyGrammarItem({
     aiMsg: null,
     fit: { by: 'ai', pv: GRAMMAR_FIT_PV, a: given.trim() },
   });
+
+  /** Claudes Ja zur Satz-Antwort (`mistake-why@2`, `ok`): derselbe Weg „Auch richtig“ wie `aiYes`, gemerkt in `fitAlt` beim Buchen. */
+  const mwYes = (out: MistakeWhyOut, given: string): Partial<Fb> => ({
+    judged: 'ai',
+    aiWhy: lang === 'de' ? out.warum.de : out.warum.en,
+    tv: 'alt_ok',
+    by: 'ai',
+    fitsGoal: out.fitsGoal,
+    unsure: false,
+    ask: false,
+    aiMsg: null,
+    fit: { by: 'ai', pv: MISTAKE_WHY_PV, a: given.trim() },
+  });
+
+  /** Eingaben für `mistake-why@2` (Satzform) zu einer Satz-Antwort: Zielfehler und Abweichungen rechnet die App selbst. */
+  const checkVars = (given: string): MistakeWhyVars => {
+    const f = type === 'correct' ? sentenceFix(task.prompt, solution, given) : null;
+    const spot = mistakeSpot(given, solution);
+    const known = (task.why ? task.why.ok.de : task.expl.de) || null;
+    return {
+      task: task.prompt,
+      given: given.trim(),
+      answer: solution,
+      accepted: task.accepted,
+      du: spot?.du ?? '',
+      richtig: spot?.richtig ?? solution,
+      known,
+      pattern: pattern ? { name: pattern.name.en, form: pattern.form.en } : null,
+      sentence: {
+        target: f?.target && f.fixed !== null ? { ...f.target, fixed: f.fixed } : null,
+        // Umformung ohne Fehlersatz: jede Abweichung von der Lösung (Lösung gegen sich selbst = kein Zielfehler).
+        devs: (f ?? sentenceFix(solution, solution, given)).elsewhere,
+      },
+      uiLang: lang,
+    };
+  };
+
+  /**
+   * Claude prüft die Satz-Antwort (ein Aufruf). Ein Ja macht aus „falsch“/„unsicher“ „Auch richtig“ – solange die Antwort noch nicht gebucht
+   * ist; „Weiter“ während der Prüfung bricht sie ab und bucht das Urteil der App (eine gebuchte Antwort lässt sich nicht nachträglich ändern).
+   */
+  const startCheck = (given: string): void => {
+    void mc.run(checkVars(given)).then((r) => {
+      const out = r.out;
+      // Nach „Weiter“ kommt kein Ergebnis mehr an (`mc.cancel` verwirft es).
+      if (!out?.ok) return;
+      setFb((cur) =>
+        cur && cur.sc && !cur.override && !cur.dontKnow && cur.verdict !== 'correct' && legacyNorm(cur.given) === legacyNorm(given)
+          ? { ...cur, verdict: 'correct', check: asAlsoRight(cur.check ?? { verdict: 'wrong', ops: [], needsJudge: false }), ...mwYes(out, given) }
+          : cur,
+      );
+    });
+  };
+
+  /** „Claude fragen, warum“ an einer Satz-Antwort (ohne Zustimmung kein Selbststart; nach einem Fehler der Neuversuch des Nutzers). */
+  const askCheck = (): void => {
+    if (!fb || mc.busy || fb.dontKnow) return;
+    setFb({ ...fb, sc: true });
+    startCheck(fb.given);
+  };
 
   /** Kein Ja von Claude: Meldung je Fehlerart (§6.4). `null` = übersprungen oder abgebrochen (das lokale Urteil bleibt, der Knopf auch). */
   const aiNotYes = (r: FitResult | null, wasAsk: boolean): Partial<Fb> => {
@@ -500,8 +576,22 @@ function LegacyGrammarItem({
       finishCheck('near', res, given, { ...jx, ...at });
       return;
     }
+    // Satz-Antwort (Option A): die Rückmeldung steht sofort, Claude prüft danach von selbst (nur mit Zustimmung, nicht bei unverändertem Satz).
+    const autoCheck = sentTask && mistakeAutoOk() && !sameSentence(given, task.prompt);
     if (j.v === 'unsure') {
-      const local = (r: FitResult | null): void => finishCheck('near', res, given, { ...jx, ...at, judged: 'noai', unsure: true, ...aiNotYes(r, j.askAi !== 'no') });
+      const local = (r: FitResult | null): void => {
+        finishCheck('near', res, given, { ...jx, ...at, judged: 'noai', unsure: true, ...aiNotYes(r, j.askAi !== 'no') });
+      };
+      if (autoCheck) {
+        attempt.send(elapsed(), promptChars(root.current));
+        if (finishCheck('near', res, given, { ...jx, ...at, judged: 'noai', unsure: true, ask: false, sc: true })) startCheck(given);
+        return;
+      }
+      // Satz-Antwort ohne Zustimmung: dieselbe Fehler-Karte; „Claude fragen, warum“ dort ersetzt den Knopf „Claude fragen“ (prüft und erklärt).
+      if (sentTask && j.askAi !== 'auto') {
+        finishCheck('near', res, given, { ...jx, ...at, judged: 'noai', unsure: true, ask: false });
+        return;
+      }
       if (j.askAi === 'auto' && !blind) {
         // S1-ZEIT (P4-Nacharbeit): Antwortzeit beim Tippen auf „Prüfen“, ohne das Warten auf Claude.
         attempt.send(elapsed(), promptChars(root.current));
@@ -511,7 +601,13 @@ function LegacyGrammarItem({
       finishCheck('near', res, given, { ...jx, ...at, judged: 'noai', unsure: true });
       return;
     }
-    finishCheck('wrong', res, given, { ...jx, ...at });
+    const fixedHere = sentTask && type === 'correct' && sentenceFix(task.prompt, solution, given).fixed === true;
+    if (autoCheck) {
+      attempt.send(elapsed(), promptChars(root.current));
+      if (finishCheck('wrong', res, given, { ...jx, ...at, ask: false, sc: true }, { noRetry: fixedHere })) startCheck(given);
+      return;
+    }
+    finishCheck('wrong', res, given, { ...jx, ...at }, { noRetry: fixedHere });
   };
 
   /** „Claude fragen“ nach der Rückmeldung (Knopf, auch „Erneut versuchen“): stuft nur hoch, nie herunter. */
@@ -664,6 +760,7 @@ function LegacyGrammarItem({
       abandonFit(fit.ctl);
       fit.cancel();
     }
+    mc.cancel();
     setFb({
       ...fb,
       verdict: 'correct',
@@ -685,6 +782,7 @@ function LegacyGrammarItem({
   /** „Als richtig werten“ (Claude: das Zielmuster in anderer Form): wie „Ich lag richtig“, dann voll gebucht. */
   const counts = () => {
     if (!fb) return;
+    mc.cancel();
     setFb({
       ...fb,
       verdict: 'correct',
@@ -776,7 +874,7 @@ function LegacyGrammarItem({
     try {
       if (!onLeave || !fb || done.current) return;
       // Claude prüft die Antwort gerade nach („Claude fragen“): offen lassen, nichts buchen.
-      const aiOpen = fit.busy && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow;
+      const aiOpen = (fit.busy || (!!fb.sc && mc.busy)) && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow;
       if (mode === 'stay') {
         if (booked.current || aiOpen) return;
         booked.current = answerOf(fb);
@@ -819,6 +917,8 @@ function LegacyGrammarItem({
       abandonFit(fit.ctl);
       fit.cancel();
     }
+    // Satz-Antwort: Claude prüft noch → abbrechen, gebucht wird das Urteil der App (Option A, die einfache Lösung).
+    if (mc.busy) mc.cancel();
     done.current = true;
     // Beim Verbergen schon gespeichert: dieselbe Antwort (Zeitstempel) geht weiter, gespeichert wird nicht noch einmal.
     const a = booked.current ?? answerOf(fb);
@@ -930,7 +1030,7 @@ function LegacyGrammarItem({
 
   // UX-Audit U1: Während Claude eine schon bewertete Antwort nachprüft („Claude fragen“), steht das Urteil neutral auf „Wird geprüft …“ –
   // nie erst rot und dann grün. Die Lücke zeigt dabei nur die eigene Antwort, ohne Strich und ohne Lösung.
-  const checking = !!fb && fit.busy && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow;
+  const checking = !!fb && (fit.busy || (!!fb.sc && mc.busy)) && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow;
   const judged: ResultVerdict = !fb ? 'ok' : fb.dontKnow ? 'dontKnow' : fb.override ? 'ok' : fb.verdict === 'correct' ? 'ok' : fb.verdict === 'near' ? 'near' : 'wrong';
   const rv: ResultVerdict = checking ? 'unchecked' : judged;
   const depth: ExplainDepth = explainDepth({ verdict: judged, p, learning });
@@ -1192,6 +1292,17 @@ function LegacyGrammarItem({
     );
   }
 
+  // ------------------------------------------------------------------ Satz-Antwort (Option A, 01.12.2026)
+
+  const devText = (d: Deviation): string => (d.du && d.richtig ? t('dxDevSub', { du: d.du, richtig: d.richtig }) : d.du ? t('dxDevExtra', { du: d.du }) : t('dxDevMissing', { richtig: d.richtig }));
+  /** „Den Fehler (sign → signed) hast du richtig verbessert. Abweichung woanders: …“ – nur Satzkorrektur, Zielfehler verbessert, Abweichung woanders. */
+  const targetLine = (given: string): string | null => {
+    if (type !== 'correct') return null;
+    const f = sentenceFix(task.prompt, solution, given);
+    if (!f.fixed || !f.target || !f.elsewhere.length) return null;
+    return t('dxTargetFixed', { from: f.target.du || '–', to: f.target.richtig || '–', devs: f.elsewhere.slice(0, 4).map(devText).join(', ') });
+  };
+
   // ------------------------------------------------------------------ Rückmeldung
 
   let feedback: ShellFeedback | null = null;
@@ -1243,7 +1354,8 @@ function LegacyGrammarItem({
     // Großpaket G3 (neue Grammatik): bei falsch oder „Weiß ich nicht“ sagt eine Zeile, dass der Satz morgen wiederkommt (Fehlersatz, Box 0).
     // Kern: die Zeile steht wie in der Vorschau unter der Karte (`nextIn`), nicht mehr im Untertitel.
     const comeBack = mod && !noHelp && !fb.override && !lesson && (fb.verdict === 'wrong' || fb.dontKnow) ? t('gmComesBack') : null;
-    const subLine = sub;
+    // Während Claude eine Satz-Antwort prüft, steht nur „Wird geprüft …“ (kein „Zählt nicht gegen dich“ vor dem Urteil).
+    const subLine = checking && fb.sc ? null : sub;
     const hasYours = model.lines.some((l) => l.k === 'yours' && !!l.given.trim());
     // Neustart E1 (Emrah 08.11.2026): bei klar falscher, eigener Antwort steht oben „Du → richtig“, EIN Satz warum und „Gleich nochmal“;
     // Muster, Regel, Falle und Beispiele stehen unter „Mehr“ bzw. hinter „Regel ansehen“. Nie bei „Fast“, „Weiß ich nicht“, „Auch richtig“,
@@ -1256,7 +1368,8 @@ function LegacyGrammarItem({
       !held &&
       !fb.override &&
       !fb.sure &&
-      (fb.verdict === 'wrong' || fb.dontKnow) &&
+      // Satz-Antwort (Option A): auch bei „unsicher“ die Fehler-Karte – dort stehen Zielfehler-Zeile, Claudes Prüfung und Erklärung.
+      (fb.verdict === 'wrong' || fb.dontKnow || (sentTask && fb.unsure && fb.verdict === 'near')) &&
       variantModel === null &&
       c?.kind !== 'other' &&
       // „Claude fragen, ob deine Antwort auch richtig ist“ (askAi) bleibt als Einspruch darunter stehen; gerade dann fehlte bisher jede Erklärung.
@@ -1271,7 +1384,8 @@ function LegacyGrammarItem({
     // Vergleich nur, wo Lücke und Optionen die Lösung nicht schon zeigen (§5.2).
     let comparison: ShellFeedback['comparison'] = null;
     // Mit der Fehler-Karte steht die Lösung genau einmal: im Satz (Lücke, Auswahl, korrigierter Satz). Nur ganze Sätze brauchen den Vergleich.
-    if (cardOn && fb.verdict === 'wrong' && !fb.dontKnow && (type === 'correct' || (type === 'transform' && whole))) comparison = { given: fb.given, ops: c?.ops ?? alignWords(fb.given, task.answer) };
+    // Satz-Antwort (Option A): „Du / Richtig“ mit markierter Abweichung sofort, auch bei „unsicher“ und während Claude prüft.
+    if (cardOn && (fb.verdict === 'wrong' || fb.unsure) && !fb.dontKnow && (type === 'correct' || whole)) comparison = { given: fb.given, ops: c?.ops ?? alignWords(fb.given, task.answer) };
     if (!cardOn && fb.verdict === 'wrong' && !fb.dontKnow && !fb.override) {
       if (type === 'correct' || (type === 'transform' && whole)) comparison = { given: fb.given, ops: c?.ops ?? alignWords(fb.given, task.answer) };
       else if (type === 'kwt' && (c?.ops ?? []).filter((o) => o.op !== 'eq').length > 1) comparison = { given: fb.given, ops: c?.ops ?? [] };
@@ -1433,6 +1547,14 @@ function LegacyGrammarItem({
     const unsureHead = fb.unsure && !fb.override && fb.verdict === 'near' && !lesson;
     let dxNode: ReactNode = null;
     if (cardOn) {
+      // Satz-Antwort (Option A): Claudes Prüfung für die Karte – Warten, Erklärung, Fehler und „Claude fragen, warum“ (erster Aufruf bzw. Neuversuch).
+      const scRes = fb.sc ? mc.res : null;
+      const scErr = !mc.busy ? (scRes?.err ?? null) : null;
+      const scAgain = scErr === 'busy' || scErr === 'signin' || scErr === 'retry';
+      const checkView: MistakeCheckView | null =
+        sentTask && !fb.dontKnow
+          ? { waiting: !!fb.sc && mc.busy, data: scRes?.out ?? null, failed: !!scErr && scErr !== 'off', onAsk: (!fb.sc || scAgain) && !mc.busy && mistakeAskable() ? askCheck : null }
+          : null;
       // Geprüfter Text zuerst: die hinterlegte Erklärung zu genau dieser Antwort (`why.wrong`, Zeile „Deine Antwort“), sonst die Begründung der
       // Lösung (`why.ok`). Claude fragt nur, wer tippt.
       const yoursLine = fb.dontKnow ? undefined : shown.lines.find((l): l is Extract<ExplainLine, { k: 'yours' }> => l.k === 'yours');
@@ -1466,6 +1588,8 @@ function LegacyGrammarItem({
           again={noHelp ? null : again}
           rule={!!pattern || hasRule(task.topic, lang) ? <RuleSide topic={task.topic} pattern={pattern} onWhole={() => setSheet(true)} /> : null}
           onUnfair={!noHelp && !fb.void ? () => setReportOpen(true) : null}
+          lead={sentTask && !fb.dontKnow ? targetLine(fb.given) : null}
+          check={checkView}
         />
       );
       // Alles Allgemeine (Muster, Begründung der Lösung, Falle, Kontrast, Beispiele) unter „Mehr“; die Karte zeigt nur den eigenen Fehler.

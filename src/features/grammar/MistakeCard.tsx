@@ -4,7 +4,7 @@ import { useAsk } from '../../ai/useAsk';
 import { sameGapAnswer, type MistakeSpot } from '../../domain/grammar/mistakeSpot';
 import { EnglishText } from '../../engine/EnglishText';
 import { useT } from '../../i18n';
-import { mistakeWhy, type MistakeWhyVars } from '../../prompts/mistakeWhy';
+import { mistakeWhy, type MistakeWhyOut, type MistakeWhyVars } from '../../prompts/mistakeWhy';
 import { Button } from '../../ui/Button';
 
 // Die EINE Fehler-Karte der Grammatik (Politur P3, 13.11.2026; vorher Neustart E1 vom 08.11.): für jede Aufgabenart dieselbe, flache Karte.
@@ -12,9 +12,17 @@ import { Button } from '../../ui/Button';
 //   darunter eine ruhige Zeile mit Wegen auf Tipp: „Gleich nochmal“ (neuer Lückensatz aus dem Vorrat) · „Regel ansehen“ · „Claude fragen, warum“
 // Die Lösung steht genau einmal: im Satz (Lücke, Auswahl, korrigierter Satz) – die Karte wiederholt sie nicht. Claude fragt nur, wer tippt;
 // von selbst läuft nichts (kein Warten, keine springende Karte). Keine Kästen in der Karte: am Außendisplay (375×700) bleibt „Weiter“ im Bild.
+// Ausnahme Satzkorrektur (Emrah 01.12.2026, Option A): die Aufgabe lässt Claude die Antwort von selbst prüfen (`check`), oben steht dann die
+// Zeile zum Zielfehler (`lead`) und eine ruhige Zeile „Claude prüft deine Antwort …“, bis Claudes Erklärung da ist.
 
 /** Links der Wege-Zeile: ohne eigenen negativen Rand (den trägt die Zeile). */
 const LINK = { margin: 0 } as const;
+
+/**
+ * Claudes Prüfung, die die Aufgabe selbst führt (Satzkorrektur, Emrah 01.12.2026): von selbst nach der Antwort oder über „Claude fragen, warum“
+ * (`onAsk`, `null` = schon gefragt). Ein `ok` bucht die Aufgabe als „Auch richtig“ – dann steht die Karte nicht mehr da.
+ */
+export type MistakeCheckView = { waiting: boolean; data: MistakeWhyOut | null; failed: boolean; onAsk: (() => void) | null };
 
 /** `hint`: Stichwort der Vorrat-Aufgabe (z. B. „(sign)“), wenn es nicht im Satz steht. `expl`: geprüftes Warum der Vorrat-Aufgabe. */
 export type MistakeAgain = { en: string; answer: string; accepted: readonly string[]; hint?: string | null; expl?: { de: string | null; en: string | null } | null };
@@ -35,12 +43,16 @@ export type MistakeCardProps = {
   ai?: boolean;
   /** Leiser Weg „Aufgabe war unfair?“ in derselben Zeile. */
   onUnfair?: (() => void) | null;
+  /** Erste Zeile über dem Warum (Satzkorrektur: „Den Fehler (sign → signed) hast du richtig verbessert. Abweichung woanders: …“). */
+  lead?: string | null;
+  /** Claudes Prüfung aus der Aufgabe (statt der eigenen Anfrage der Karte). */
+  check?: MistakeCheckView | null;
 };
 
-export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null, ai: aiAllowed = true, onUnfair = null }: MistakeCardProps) {
+export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null, ai: aiAllowed = true, onUnfair = null, lead = null, check = null }: MistakeCardProps) {
   const { t, lang } = useT();
   const aiOn = useAiAvailable() && aiAllowed;
-  const ask = useAsk(mistakeWhy);
+  const own = useAsk(mistakeWhy);
   const [open, setOpen] = useState<null | 'again' | 'rule'>(null);
   const [asked, setAsked] = useState(false);
   const full: MistakeWhyVars = useMemo(
@@ -52,10 +64,10 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
   const askNow = (): void => {
     if (asked) return;
     setAsked(true);
-    void ask.run(full);
+    void own.run(full);
   };
 
-  const data = ask.data;
+  const data = check ? check.data : own.data;
   const richtig = spot?.richtig ?? vars.answer;
   const fallback = !spot?.du
     ? form
@@ -64,22 +76,28 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
     : form
       ? t('dxFallbackForm', { du: spot.du, richtig, form })
       : t('dxFallback', { du: spot.du, richtig });
-  const waiting = asked && !data && (ask.phase === 'queued' || ask.phase === 'thinking' || ask.phase === 'streaming' || ask.phase === 'slow');
-  const failed = asked && !data && !waiting;
+  const waiting = check ? check.waiting : asked && !data && (own.phase === 'queued' || own.phase === 'thinking' || own.phase === 'streaming' || own.phase === 'slow');
+  const failed = check ? check.failed : asked && !data && !waiting;
+  const askLink = check ? check.onAsk : asked ? null : askNow;
 
   return (
     <div className="flex flex-col gap-2" data-testid="mistake-card">
+      {lead && (
+        <p className="lx-t-body m-0" lang={lang} data-testid="mistake-target">
+          {lead}
+        </p>
+      )}
       <p className="lx-t-body m-0" lang={lang} data-testid="mistake-why" data-src={why ? why.src : 'fallback'}>
         {why ? why.text : fallback}
       </p>
       {waiting && (
         <p className="lx-t-support m-0 text-muted" role="status" data-testid="mistake-thinking">
-          {t('dxThinking')}
+          {t(check ? 'dxChecking' : 'dxThinking')}
         </p>
       )}
       {data && (
-        <p className="lx-t-support m-0" lang={lang} data-testid="mistake-ai" data-also={data.alsoOk ? '1' : undefined}>
-          {data.alsoOk && <span className="font-semibold">{t('dxAlsoOk')} </span>}
+        <p className="lx-t-support m-0" lang={lang} data-testid="mistake-ai" data-also={data.ok ? '1' : undefined}>
+          {data.ok && <span className="font-semibold">{t('dxAlsoOk')} </span>}
           {data.warum[lang]} <span className="text-muted">· {t('exAiNote')}</span>
         </p>
       )}
@@ -101,8 +119,8 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
             {open === 'rule' ? t('dxRuleHide') : t('dxRule')}
           </button>
         )}
-        {aiOn && !asked && (
-          <button type="button" className="lx-vu-link" style={LINK} onClick={askNow} data-testid="mistake-ask">
+        {aiOn && askLink && !waiting && (
+          <button type="button" className="lx-vu-link" style={LINK} onClick={askLink} data-testid="mistake-ask">
             {t('dxAskClaude')}
           </button>
         )}

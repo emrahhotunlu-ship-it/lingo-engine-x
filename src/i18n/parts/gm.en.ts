@@ -41,6 +41,12 @@ export const gmEn = {
   dxFallbackSol: 'The right answer is “{richtig}”.',
   dxFallbackSolForm: 'The right answer is “{richtig}”. Form: {form}.',
   dxAskFailed: 'Claude cannot be reached right now. The explanation above stands.',
+  // Sentence correction (Emrah 01.12.2026, option A): target mistake fixed, difference elsewhere; Claude checks on its own.
+  dxTargetFixed: 'You fixed the mistake ({from} → {to}) correctly. The difference is elsewhere: {devs}.',
+  dxDevSub: '“{du}” instead of “{richtig}”',
+  dxDevMissing: '“{richtig}” is missing',
+  dxDevExtra: '“{du}” is extra',
+  dxChecking: 'Claude is checking your answer …',
   // Polish P3 (Emrah E1 “A”, 13.11.2026): focus topic – one round = one topic over several days, four stages, a short warm-up first.
   gfStage1: 'Understand',
   gfStage2: 'Build',

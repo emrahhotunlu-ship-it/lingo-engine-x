@@ -41,6 +41,12 @@ export const gmDe = {
   dxFallbackSol: 'Richtig ist „{richtig}“.',
   dxFallbackSolForm: 'Richtig ist „{richtig}“. Form: {form}.',
   dxAskFailed: 'Claude ist gerade nicht erreichbar. Die Erklärung oben gilt.',
+  // Satzkorrektur (Emrah 01.12.2026, Option A): Zielfehler verbessert, Abweichung woanders; Claude prüft von selbst.
+  dxTargetFixed: 'Den Fehler ({from} → {to}) hast du richtig verbessert. Abweichung woanders: {devs}.',
+  dxDevSub: '„{du}“ statt „{richtig}“',
+  dxDevMissing: '„{richtig}“ fehlt',
+  dxDevExtra: '„{du}“ zu viel',
+  dxChecking: 'Claude prüft deine Antwort …',
   // Politur P3 (Emrah E1 „A“ 13.11.2026): Fokus-Thema – eine Runde = ein Thema über mehrere Tage, vier Stufen, vorn kurzes Aufwärmen.
   gfStage1: 'Verstehen',
   gfStage2: 'Bilden',

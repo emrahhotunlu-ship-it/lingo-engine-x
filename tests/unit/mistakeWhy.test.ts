@@ -45,10 +45,10 @@ describe('mistakeSpot', () => {
   });
 });
 
-describe('mistake-why@1', () => {
+describe('mistake-why@2 (Lückenform)', () => {
   it('Kopfzeile und Stellen im Prompt', () => {
     const p = mistakeWhy.build(vars);
-    expect(p.startsWith('[mistake-why@1]')).toBe(true);
+    expect(p.startsWith('[mistake-why@2]')).toBe(true);
     expect(p).toContain('Wrong part (learner): will sign');
     expect(p).toContain('Correct part: signs');
     expect(p).not.toContain('Known explanation');
@@ -58,7 +58,7 @@ describe('mistake-why@1', () => {
   });
   const ok = {
     warum: { de: '„will sign“ nennt die Zukunft, aber nach „if“ steht im Bedingungsteil die einfache Form „signs“.', en: '“will sign” marks the future, but after “if” the condition takes the simple form “signs”.' },
-    alsoOk: false,
+    ok: false,
     nochmal: { en: 'If the demo ___ (go) well, they will ask for a quote.', answer: 'goes', accepted: [] },
   };
   it('gültige Antwort', () => {
@@ -84,10 +84,14 @@ describe('mistake-why@1', () => {
     expect(r.success).toBe(true);
   });
   it('auch richtig: kein erfundener Grund nötig, kein Gleich nochmal', () => {
-    const r = mistakeWhySchema(vars).safeParse({ warum: { de: '„will sign“ ist hier auch möglich.', en: '“will sign” is also possible here.' }, alsoOk: true, nochmal: ok.nochmal });
+    const r = mistakeWhySchema(vars).safeParse({ warum: { de: '„will sign“ ist hier auch möglich.', en: '“will sign” is also possible here.' }, ok: true, nochmal: ok.nochmal });
     expect(r.success).toBe(true);
-    expect(r.success && r.data.alsoOk).toBe(true);
+    expect(r.success && r.data.ok).toBe(true);
     expect(r.success && r.data.nochmal).toBeNull();
+  });
+  it('Altname alsoOk (@1) wird als ok gelesen', () => {
+    const r = mistakeWhySchema(vars).safeParse({ warum: { de: '„will sign“ ist hier auch möglich.', en: '“will sign” is also possible here.' }, alsoOk: true, nochmal: null });
+    expect(r.success && r.data.ok).toBe(true);
   });
   it('allgemeine Regel ohne eigene Form → Schemafehler (genau ein Neuversuch)', () => {
     const r = mistakeWhySchema(vars).safeParse({ ...ok, warum: { de: 'Im Bedingungssatz steht das Präsens.', en: 'The if-clause takes the present.' } });
