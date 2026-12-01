@@ -1205,3 +1205,9 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Live-Daten: `mns`/`mrk` für 64 Wörter als gepinnte `update` (Probelauf `applyCare` auf frischen Live-Kopien), 64 `sense`-Aufträge als `done` in `vmod/care` (v17). Keine Geschwister-Karten live.
 - Offen: wöchentliche Bedeutungs-Routine, Wortpartner mit Deutsch nachliefern, `squeeze into`, stillzulegende Sätze (`bad-later`).
 - Wöchentliche Bedeutungs-Routine `trig_01SUpMkxxp2BGnJKsXDDxSrn` (sonntags 19:37 Berlin, neue Sitzung): prüft Wörter der letzten 8 Tage, schreibt nur `sense`-Aufträge (`by: woche@1`) nach `vmod/care`, Lehrer-Gegenlesung; die App wendet sie an, Zeile „Neu ergänzt diese Woche“.
+
+## 01.12.2026 – Grammatik: Satz-Antwort mit markierter Abweichung + automatische Claude-Prüfung
+- Live-Kommentar Emrah (Thread `52cd0160`): Warum erklärte nur die Regel, nicht seinen Fehler. Entscheidung Option A (`docs/entscheidungen.md`).
+- Code `31f1d975` + Prüfer-Befunde `3de76599` (learning-scientist: Ja zählt voll `alt`, `aside` ohne BKT/Fehlersatz, unsicher→falsch, Verlassen bucht; english-teacher: `mistake-why@2` Synonym/Register, Nuance, Reihenfolge).
+- Test-Link `AXHkh6…` v120 `1796143869-f574` (Rückweg v119 `1796057632-64f9`).
+- Offen: Live-Daten `grammar/c1-participle` „access data“ → „login credentials“ (erst mit Emrahs OK).
