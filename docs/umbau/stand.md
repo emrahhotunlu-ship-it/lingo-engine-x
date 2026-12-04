@@ -1212,3 +1212,7 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Test-Link `AXHkh6…` v120 `1796143869-f574` (Rückweg v119 `1796057632-64f9`).
 - Offen: Live-Daten `grammar/c1-participle` „access data“ → „login credentials“ (erst mit Emrahs OK).
 - **LIVE** 01.12.2026 (Emrahs „Live“): `JLL8…` v129 `1796144853-c875` (Rückweg v128 `1796058302-5669`; `keptFromPrevious` = v128-Teile). Live-Daten: `grammar/c1-participle` „the access data“ → „their login credentials“ (errors, seen, seenText; v32).
+
+## 04.12.2026 – Stimme Safari am Mac
+- Laptop-Protokoll: WebGPU im Hintergrund-Rechner verliert den Grafikchip nach Sekunden, App wartete 2× 20 s auf Hänger; Merkung `lx:voice-device` von Safari geräumt.
+- `3f1750fb`: Verlust sofort → Prozessor; Desktop-Safari startet auf dem Prozessor; Einstellungen zeigen „rechnet auf“. Test-Link `AXHkh6…` v121 `1796424899-f033` (Rückweg v120 `1796143869-f574`).
