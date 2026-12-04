@@ -36,6 +36,11 @@ if (ensureStreamAsyncIterator()) post({ t: 'log', scope: 'voice:compat', msg: 'R
 
 let engine: Engine | null = null;
 let lostSent = false;
+const sendLost = (): void => {
+  if (lostSent) return;
+  lostSent = true;
+  post({ t: 'lost' });
+};
 
 scope.onmessage = (ev: MessageEvent<In>) => {
   const m = ev.data;
@@ -49,7 +54,8 @@ scope.onmessage = (ev: MessageEvent<In>) => {
     void (async () => {
       try {
         const mod = await import('./engine');
-        engine = await mod.loadEngine((p) => post({ t: 'progress', phase: p.phase, pct: p.pct }), { base: m.base, ...(m.device ? { device: m.device } : {}) });
+        // Grafikchip verloren: sofort melden, nicht erst nach dem nächsten Satz (der kommt dann oft nie zurück – Safari am Mac 04.12.2026).
+        engine = await mod.loadEngine((p) => post({ t: 'progress', phase: p.phase, pct: p.pct }), { base: m.base, onLost: sendLost, ...(m.device ? { device: m.device } : {}) });
         post({ t: 'ready', id: m.id, device: engine.device, version: engine.version, fromCache: engine.fromCache, loadMs: engine.loadMs });
       } catch (err) {
         post({ t: 'fail', id: m.id, error: errText(err) });
@@ -65,18 +71,12 @@ scope.onmessage = (ev: MessageEvent<In>) => {
     }
     e.generate(m.text, m.voice, m.speed).then(
       (out) => {
-        if (e.lost() && !lostSent) {
-          lostSent = true;
-          post({ t: 'lost' });
-        }
+        if (e.lost()) sendLost();
         // Übergeben statt kopieren (kein doppelter Speicher).
         post({ t: 'audio', id: m.id, audio: out.audio, rate: out.rate }, [out.audio.buffer]);
       },
       (err: unknown) => {
-        if (e.lost() && !lostSent) {
-          lostSent = true;
-          post({ t: 'lost' });
-        }
+        if (e.lost()) sendLost();
         post({ t: 'fail', id: m.id, error: errText(err) });
       },
     );

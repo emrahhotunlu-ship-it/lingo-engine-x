@@ -49,6 +49,8 @@ export function VoiceSection() {
   const neuralMs = useNeuralVoice((s) => s.loadMs);
   const neuralCache = useNeuralVoice((s) => s.fromCache);
   const neuralWorker = useNeuralVoice((s) => s.worker);
+  // Worauf gerechnet wird (Safari am Mac 04.12.2026: Grafikchip verloren → Prozessor); ruhig, zur Einordnung von Wartezeiten.
+  const neuralDevice = useNeuralVoice((s) => s.device);
   // Stimme 2.0: Tonvorrat (Sätze, Größe) und wie oft heute sofort aus Gedächtnis/Vorrat gespielt wurde.
   const clips = useClipStore();
   const neuralOn = neural === 'ready' || neural === 'loading';
@@ -126,6 +128,11 @@ export function VoiceSection() {
               : `${t('voiceNeuralLoading')}${neuralPct > 0 ? ` ${neuralPct} %` : ''}`}
             {neural === 'ready' ? ` · ${t(neuralWorker ? 'voiceNeuralWorker' : 'voiceNeuralMain')}` : ''}
           </p>
+          {neural === 'ready' && neuralDevice && (
+            <p className="text-sm text-muted" data-testid="voice-neural-device">
+              {t('voiceNeuralDevice', { d: t(neuralDevice === 'webgpu' ? 'voiceNeuralGpu' : 'voiceNeuralCpu') })}
+            </p>
+          )}
           {clips.ready && (
             <p className="text-sm text-muted" data-testid="voice-clips">
               {clips.on

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { logWarn } from './diagnostics';
+import { isAppleTouch } from './inputCore';
 import { isNeuralVoice, neuralWanted, planAccepts, planNeural, prefetchNeural, scheduleNeuralVoice, speakNeural, stopNeural, unlockNeural } from './voice/neural';
 
 // Sprachausgabe (A7.4, Kap. 15 „Sprachausgabe am Handy abgehackt", Architektur-Entwurf §10.3).
@@ -357,12 +358,7 @@ export function setSpeechPrefs(p: SpeechPrefs): void {
  * Tempo-Leiter) griff der Wecker mitten im Satz. Auf iOS gibt es das Chrome-Pausieren nicht,
  * deshalb bleibt der Wecker dort ganz aus.
  */
-function isIOS(): boolean {
-  const n = typeof navigator === 'undefined' ? null : navigator;
-  if (!n) return false;
-  if (/iPad|iPhone|iPod/.test(n.userAgent ?? '')) return true;
-  return n.platform === 'MacIntel' && (n.maxTouchPoints ?? 0) > 1;
-}
+const isIOS = isAppleTouch;
 
 function stopWake(): void {
   if (wakeTimer !== null) clearInterval(wakeTimer);

@@ -6,8 +6,9 @@ import type * as NeuralNs from '../../src/platform/voice/neural';
 // Dazu der Hintergrund-Rechner selbst (`workerHost.ts`): Start, Rückfall bei Sperre, Grafikchip nur im Hauptfaden.
 
 type Gen = { text: string; resolve: (v: { audio: Float32Array; rate: number }) => void };
-type State = { gens: Gen[]; worker: boolean; device: 'webgpu' | 'wasm' };
-const state = vi.hoisted((): State => ({ gens: [], worker: true, device: 'webgpu' }));
+type Made = { lost: boolean; cbs: (() => void)[] };
+type State = { gens: Gen[]; worker: boolean; device: 'webgpu' | 'wasm'; made: Made[]; devices: string[] };
+const state = vi.hoisted((): State => ({ gens: [], worker: true, device: 'webgpu', made: [], devices: [] }));
 
 vi.mock('../../src/platform/voice/engine', () => ({
   loadEngine: () =>
@@ -23,20 +24,31 @@ vi.mock('../../src/platform/voice/engine', () => ({
     }),
 }));
 vi.mock('../../src/platform/voice/workerHost', () => ({
-  loadWorkerEngine: () =>
-    state.worker
-      ? Promise.resolve({
-          device: state.device,
-          version: 'v1',
-          worker: true,
-          fromCache: true,
-          loadMs: 1,
-          lost: () => false,
-          dispose: () => Promise.resolve(),
-          generate: (text: string) => new Promise((resolve) => state.gens.push({ text, resolve })),
-        })
-      : Promise.reject(new Error('blocked')),
+  loadWorkerEngine: (_p: unknown, opts?: { device?: 'webgpu' | 'wasm' }) => {
+    if (!state.worker) return Promise.reject(new Error('blocked'));
+    const f: Made = { lost: false, cbs: [] };
+    const device = opts?.device ?? state.device;
+    state.made.push(f);
+    state.devices.push(device);
+    return Promise.resolve({
+      device,
+      version: 'v1',
+      worker: true,
+      fromCache: true,
+      loadMs: 1,
+      lost: () => f.lost,
+      onLost: (cb: () => void) => (f.lost ? cb() : f.cbs.push(cb)),
+      dispose: () => Promise.resolve(),
+      generate: (text: string) => new Promise((resolve) => state.gens.push({ text, resolve })),
+    });
+  },
 }));
+/** Der Hintergrund-Rechner meldet: Grafikchip verloren. */
+const lose = (f: Made | undefined) => {
+  if (!f) return;
+  f.lost = true;
+  for (const cb of f.cbs.splice(0)) cb();
+};
 
 class FakeDoc extends EventTarget {
   visibilityState: 'visible' | 'hidden' = 'visible';
@@ -72,6 +84,8 @@ describe('Aufwärmen nach dem Zurückkehren', () => {
     state.gens = [];
     state.worker = true;
     state.device = 'webgpu';
+    state.made = [];
+    state.devices = [];
     m = await import('../../src/platform/voice/neural');
     m.resetNeural();
   });
@@ -80,6 +94,7 @@ describe('Aufwärmen nach dem Zurückkehren', () => {
     delete g.document;
     delete g.window;
     delete g.Worker;
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -129,5 +144,47 @@ describe('Aufwärmen nach dem Zurückkehren', () => {
     show();
     await flush();
     expect(state.gens).toHaveLength(0);
+  });
+
+  // 04.12.2026: Grafikchip-Verlust im Hintergrund-Rechner wird sofort behandelt – am Laptop Prozessor, am iPhone/iPad nach dem Minimieren
+  // wie bisher Neuaufbau auf dem Grafikchip.
+  it('iPad nach dem Minimieren: Verlust im Hintergrund → bei der Rückkehr neu auf dem Grafikchip, kein Prozessor', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 5 });
+    await ready();
+    hide();
+    lose(state.made[0]);
+    await flush();
+    // Solange die Seite versteckt ist, wird nicht neu geladen.
+    expect(state.devices).toEqual(['webgpu']);
+    await vi.advanceTimersByTimeAsync(6_000);
+    show();
+    await flush();
+    expect(state.devices).toEqual(['webgpu', 'webgpu']);
+    expect(m.wantedDevice()).toBeUndefined();
+  });
+
+  it('iPhone: Verlust kurz nach der Rückkehr (sichtbar) → sofort neu auf dem Grafikchip', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1', platform: 'iPhone', maxTouchPoints: 5 });
+    await ready();
+    hide();
+    await vi.advanceTimersByTimeAsync(2_000);
+    show();
+    await flush();
+    lose(state.made[0]);
+    await flush();
+    expect(state.devices).toEqual(['webgpu', 'webgpu']);
+    expect(m.wantedDevice()).toBeUndefined();
+  });
+
+  it('Laptop: Verlust (auch nach Verstecken) → sofort auf den Prozessor', async () => {
+    await ready();
+    hide();
+    await vi.advanceTimersByTimeAsync(2_000);
+    show();
+    await flush();
+    lose(state.made[0]);
+    await flush();
+    expect(state.devices).toEqual(['webgpu', 'wasm']);
+    expect(m.wantedDevice()).toBe('wasm');
   });
 });

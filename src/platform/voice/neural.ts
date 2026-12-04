@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { ensureStreamAsyncIterator } from '../compat';
 import { logInfo, logWarn } from '../diagnostics';
 import { inputQuietLeft, resetInputQuiet, whenIdle } from '../inputQuiet';
-import { inputProfile } from '../inputCore';
+import { inputProfile, isAppleTouch, isDesktopSafari } from '../inputCore';
 import { local } from '../storage';
 import { clipStoreKey, clipStored, dropOtherVersions, knownVoiceVersion, noteClipUse, openClipStore, readClip, writeClip, type Clip } from './clipStore';
 import type { Engine, EngineDevice } from './engine';
@@ -84,8 +84,14 @@ let noWorker = false;
 /** Die neue Stimme hängt auch auf dem Prozessor bzw. zu oft: in dieser Sitzung nicht mehr laden, es spricht die Gerätestimme. */
 let gaveUp = false;
 
-function wantedDevice(): EngineDevice | undefined {
-  return forceWasm || local.get(VOICE_DEVICE_KEY) === 'wasm' ? 'wasm' : undefined;
+/**
+ * Worauf soll die neue Stimme rechnen? `'wasm'` = Prozessor, sonst Grafikchip, wenn es einen gibt.
+ * Safari am Mac startet immer auf dem Prozessor: der Grafikchip ist dort zweimal gescheitert (23.11.2026: `generate` kam nie zurück;
+ * 04.12.2026: Grafikchip nach wenigen Sekunden verloren, der Knopf pulsierte rund 45 s), und die Merkung `lx:voice-device` hilft dort nicht –
+ * Safari räumt den Browser-Speicher des eingebetteten Artefakts. iPad/iPhone (melden sich teils als Mac) behalten den Grafikchip.
+ */
+export function wantedDevice(): EngineDevice | undefined {
+  return forceWasm || isDesktopSafari() || local.get(VOICE_DEVICE_KEY) === 'wasm' ? 'wasm' : undefined;
 }
 
 function workerWanted(): boolean {
@@ -147,12 +153,15 @@ export function loadNeuralVoice(): Promise<Engine | null> {
   const run: Promise<Engine | null> = startEngine(device)
     .then((e) => {
       engine = e;
+      engineSince = Date.now();
       engineOk = 0;
       failures = 0;
       if (loading === run) loading = null;
       useNeuralVoice.setState({ status: 'ready', device: e.device, worker: e.worker === true, fromCache: e.fromCache, loadMs: e.loadMs, pct: 100 });
       logInfo('voice:ready', `${e.device}${e.worker ? ' im Hintergrund' : ''}, ${e.fromCache ? 'aus dem Speicher' : 'heruntergeladen'}, ${(e.loadMs / 1000).toFixed(1)} s`);
       void openClipStore().then(() => dropOtherVersions(e.version));
+      // Grafikchip-Verlust im Hintergrund-Rechner sofort behandeln (nicht erst 20 s auf den Hänger warten).
+      e.onLost?.(() => onEngineLost(e));
       // Im Hintergrund-Rechner gleich still aufwärmen (Grafikchip-Programme bauen), dann das Vorab-Rechnen anstoßen.
       if (e.worker) void warmUp(e, 'ready');
       kickPlan(0);
@@ -196,6 +205,29 @@ export function neuralWanted(): boolean {
 /** Die App war im Hintergrund (iPhone: App minimiert): die Tonausgabe danach im nächsten Tipp frisch aufbauen. */
 let wasHidden = false;
 let hiddenAt = 0;
+/** Seit wann die aktuelle Maschine bereit ist (war die App seitdem im Hintergrund?). */
+let engineSince = 0;
+
+/**
+ * Der Hintergrund-Rechner meldet: Grafikchip verloren (Safari am Mac 04.12.2026: wenige Sekunden nach dem Laden, danach kam kein Satz mehr
+ * zurück; die App wartete jedes Mal 20 s auf den Hänger und baute wieder auf dem Grafikchip auf – rund 45 s pulsierte der Knopf).
+ * Jetzt sofort: laufende und wartende Sätze enden (`detach` in `rebuild`, wartende Tipps warten auf die neue Maschine) und es geht
+ * auf dem Prozessor weiter, gemerkt. Ausnahme iPhone/iPad nach dem Minimieren: dort ist der Verlust normal, es bleibt beim bisherigen
+ * Neuaufbau auf dem Grafikchip – während die Seite versteckt ist, gar nicht (das erledigt die Rückkehr bzw. der nächste Tipp, `e.lost()`).
+ */
+function onEngineLost(e: Engine): void {
+  if (engine !== e || e.device !== 'webgpu') return;
+  const hiddenNow = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  const mobile = isAppleTouch() || inputProfile() === 'touch';
+  if (mobile && (hiddenNow || wasHidden || hiddenAt >= engineSince)) {
+    if (!hiddenNow) void rebuild(e, 'gpu lost');
+    return;
+  }
+  forceWasm = true;
+  local.set(VOICE_DEVICE_KEY, 'wasm');
+  logInfo('voice:device', 'Grafikchip verloren – die neue Stimme rechnet ab jetzt auf dem Prozessor');
+  void rebuild(e, 'gpu lost');
+}
 /**
  * Ab so langer Abwesenheit wird nach dem Zurückkehren still aufgewärmt: im Hintergrund-Rechner schon nach 5 s (kostet die App nichts), im
  * Hauptfaden wie bisher nach 20 s und nur auf dem Grafikchip (auf dem Prozessor hielte der Mini-Satz die App sekundenlang an).
@@ -1027,6 +1059,9 @@ export function resetNeural(): void {
   forceWasm = false;
   noWorker = false;
   gaveUp = false;
+  wasHidden = false;
+  hiddenAt = 0;
+  engineSince = 0;
   plan.length = 0;
   if (planTimer) clearTimeout(planTimer);
   planTimer = null;

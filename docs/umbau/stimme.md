@@ -35,3 +35,15 @@ Plan und Umsetzung:
 6. **Diagnose**: Einstellungen › Stimme zeigt „rechnet im Hintergrund / in der App“, „Vorrat: n Sätze, x MB · sofort gespielt heute: y % von z“. Protokoll knapp: keine Zeile je Satz (Vorab-Plan höchstens alle 10 min eine Zeile, Aufwärmen nur, wenn es > 3 s dauert).
 
 Tests: `tests/unit/clipStore.test.ts`, `neuralVoice.test.ts` (Politik, Vorrat, Vorab-Plan, Worker-Rückfall), `neuralVoiceReturn.test.ts` (Aufwärmen), `voiceWorkerHost.test.ts`; E2E `tests/e2e/voiceWait.spec.ts` mit nachgebildeter Stimme (`src/platform/dev/fakeNeural.ts`, `__lxVoiceEngine`).
+
+## Safari am Mac: Grafikchip-Verlust (04.12.2026)
+Protokoll Laptop nach App-Neustart: `voice:ready webgpu im Hintergrund` → 4 s später `voice:gpu-lost` → 20 s `voice:hang` → Neuaufbau wieder auf dem Grafikchip → erneut `gpu-lost` + 20 s `hang` → erst dann Prozessor. Emrah: „er muss sehr oft sehr lange nachrechnen und der Lautsprecherknopf pulsiert extrem lange“ (rund 45 s). Ursachen: Safari räumt den Browser-Speicher des eingebetteten Artefakts (die Merkung `lx:voice-device = wasm` vom 23.11. war weg); der Hintergrund-Rechner meldete den Verlust erst nach dem nächsten fertigen Satz, der nie kam; ein Verlust baute wieder auf dem Grafikchip auf.
+
+Umsetzung:
+- **Verlust sofort melden:** `engine.ts` ruft `onLost` auf, sobald `device.lost` eintritt; `worker.ts` schickt dann gleich `{ t: 'lost' }`; `workerHost.ts` gibt das über `Engine.onLost` an `neural.ts` weiter (`onEngineLost`). Dort enden laufende und wartende Sätze sofort (`StaleError`, wartende Tipps warten auf die neue Maschine), die Stimme wechselt auf den Prozessor (`forceWasm`, `lx:voice-device = wasm`) und baut neu auf – kein 20-s-Hänger mehr.
+- **Ausnahme iPhone/iPad nach dem Minimieren** (Touch-Gerät und die Seite war seit dem Laden versteckt): wie bisher Neuaufbau auf dem Grafikchip; solange die Seite versteckt ist, gar nicht (das erledigen Rückkehr bzw. nächster Tipp über `e.lost()`).
+- **Safari am Mac startet gleich auf dem Prozessor** (`wantedDevice()`, `isDesktopSafari()` in `inputCore.ts`; iPad meldet sich als Mac, erkannt an `maxTouchPoints > 1` → `isAppleTouch()`).
+- **Vorab-Rechnen** auf dem Prozessor im Hintergrund-Rechner war schon voll offen (`planScope` = `all`: `now`, `next`, `later`; 1,2 s Pause, 150 je Sitzung) – per Test abgesichert.
+- **Einstellungen › Stimme:** neue Zeile „rechnet auf: Grafikchip / Prozessor“.
+
+Tests: `neuralVoice.test.ts` (Verlust → sofort Prozessor, Desktop-Safari → `wasm`, iPad/iPhone/Chrome nicht, Vorab-Plan auf dem Prozessor im Worker), `neuralVoiceReturn.test.ts` (iPad/iPhone nach dem Minimieren bleiben auf dem Grafikchip, Laptop → Prozessor), `voiceWorkerHost.test.ts` (`lost` sofort an `onLost`).

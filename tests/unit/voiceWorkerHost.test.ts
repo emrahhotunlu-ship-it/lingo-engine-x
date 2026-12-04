@@ -106,4 +106,19 @@ describe('Hintergrund-Rechner (workerHost)', () => {
     await check;
     expect(e.lost()).toBe(true);
   });
+
+  it('Worker meldet „Grafikchip verloren“: sofort an den Hauptfaden (onLost), nicht erst nach dem nächsten Satz', async () => {
+    use(happy(true));
+    const p = loadWorkerEngine(() => undefined, { base: 'https://x.invalid/' });
+    await vi.advanceTimersByTimeAsync(10);
+    const e = await p;
+    const seen: string[] = [];
+    e.onLost?.(() => seen.push('lost'));
+    last?.emit({ t: 'lost' });
+    expect(seen).toEqual(['lost']);
+    expect(e.lost()).toBe(true);
+    // Wer sich danach anmeldet, hört es gleich.
+    e.onLost?.(() => seen.push('late'));
+    expect(seen).toEqual(['lost', 'late']);
+  });
 });

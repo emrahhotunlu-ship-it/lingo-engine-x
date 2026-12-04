@@ -30,6 +30,8 @@ export type EngineOptions = {
   device?: EngineDevice;
   /** Adresse, gegen die Paket und Rechenkern-Lader aufgelöst werden (Stimme 2.0: im Hintergrund-Rechner gibt es kein `document`). */
   base?: string;
+  /** Wird aufgerufen, sobald der Grafikchip verloren geht (Hintergrund-Rechner meldet das sofort an den Hauptfaden, 04.12.2026). */
+  onLost?: () => void;
 };
 
 export type Engine = {
@@ -43,6 +45,11 @@ export type Engine = {
   loadMs: number;
   /** Grafikchip verloren (iPhone: nach dem Minimieren möglich) – dann neu laden. */
   lost(): boolean;
+  /**
+   * Meldet einen Grafikchip-Verlust sofort (nur der Hintergrund-Rechner; ist er schon verloren, gleich). Safari am Mac 04.12.2026: nach dem
+   * Verlust kam `generate` nie zurück – ohne diese Meldung wartete die App jedes Mal 20 s auf den Hänger.
+   */
+  onLost?(cb: () => void): void;
   generate(text: string, voice: string, speed: number): Promise<{ audio: Float32Array; rate: number }>;
   dispose(): Promise<void>;
 };
@@ -244,6 +251,7 @@ export async function loadEngine(onProgress: EngineProgress, opts: EngineOptions
       void d?.lost?.then((info) => {
         lost = true;
         logWarn('voice:gpu-lost', info);
+        opts.onLost?.();
       });
     } catch (err) {
       logWarn('voice:gpu-watch', err);

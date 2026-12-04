@@ -62,6 +62,7 @@ export async function loadWorkerEngine(onProgress: EngineProgress, opts: WorkerE
   let lost = false;
   let dead: Error | null = null;
   let heard = false;
+  const lostCbs: (() => void)[] = [];
   const failAll = (err: Error): void => {
     dead = err;
     for (const x of waits.values()) x.reject(err);
@@ -72,8 +73,11 @@ export async function loadWorkerEngine(onProgress: EngineProgress, opts: WorkerE
     const m = ev.data as Out;
     if (m.t === 'progress') return onProgress({ phase: m.phase, pct: m.pct });
     if (m.t === 'lost') {
+      if (lost) return;
       lost = true;
       logWarn('voice:gpu-lost', new Error('Grafikchip im Hintergrund-Rechner verloren'));
+      // Sofort melden: `neural.ts` beendet laufende und wartende Sätze und baut neu auf, statt auf den Hänger zu warten.
+      for (const cb of lostCbs.splice(0)) cb();
       return;
     }
     if (m.t === 'log') {
@@ -139,6 +143,10 @@ export async function loadWorkerEngine(onProgress: EngineProgress, opts: WorkerE
     fromCache: ready.fromCache,
     loadMs: ready.loadMs,
     lost: () => lost || dead !== null,
+    onLost(cb) {
+      if (lost) cb();
+      else lostCbs.push(cb);
+    },
     async generate(text, voice, speed) {
       const m = (await ask({ t: 'gen', text, voice, speed })) as Extract<Out, { t: 'audio' }>;
       return { audio: m.audio, rate: m.rate };

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 type Gen = { text: string; resolve: (v: { audio: Float32Array; rate: number }) => void; reject: (e: Error) => void };
 
 type WorkerMode = 'absent' | 'ok' | 'fail';
-type State = { loads: number; disposed: number; lost: boolean; gens: Gen[]; log: string[]; devices: string[]; loadDelay: number; loadFail: boolean; worker: WorkerMode; workerLoads: number };
+type State = { loads: number; disposed: number; lost: boolean; gens: Gen[]; log: string[]; devices: string[]; loadDelay: number; loadFail: boolean; worker: WorkerMode; workerLoads: number; lostCbs: (() => void)[] };
 const state = vi.hoisted((): State => ({
   loads: 0,
   disposed: 0,
@@ -21,6 +21,7 @@ const state = vi.hoisted((): State => ({
   loadFail: false,
   worker: 'absent',
   workerLoads: 0,
+  lostCbs: [] as (() => void)[],
 }));
 
 function fakeEngine(device: 'webgpu' | 'wasm', worker: boolean) {
@@ -35,6 +36,8 @@ function fakeEngine(device: 'webgpu' | 'wasm', worker: boolean) {
     fromCache: true,
     loadMs: 10,
     lost: () => state.lost,
+    // Nur der Hintergrund-Rechner meldet einen Grafikchip-Verlust sofort (workerHost.ts).
+    ...(worker ? { onLost: (cb: () => void) => state.lostCbs.push(cb) } : {}),
     dispose: () => {
       state.disposed += 1;
       state.log.push(`dispose${n}`);
@@ -61,7 +64,7 @@ vi.mock('../../src/platform/voice/workerHost', () => ({
 }));
 
 import { type ClipBackend, clipStoreKey, openClipStore, resetClipStore, writeClip } from '../../src/platform/voice/clipStore';
-import { loadNeuralVoice, neuralWanted, noteInputActivity, PLAN_SESSION_MAX, RECYCLE_AFTER, planNeural, planState, prefetchNeural, resetNeural, speakNeural, useNeuralVoice, VOICE_DEVICE_KEY, VOICE_WORKER_KEY } from '../../src/platform/voice/neural';
+import { loadNeuralVoice, neuralWanted, wantedDevice, noteInputActivity, PLAN_SESSION_MAX, RECYCLE_AFTER, planNeural, planState, prefetchNeural, resetNeural, speakNeural, useNeuralVoice, VOICE_DEVICE_KEY, VOICE_WORKER_KEY } from '../../src/platform/voice/neural';
 
 class FakeSource {
   buffer: unknown = null;
@@ -150,7 +153,7 @@ describe('neue Stimme', () => {
     vi.useFakeTimers();
     store = new FakeStorage();
     g.window = { indexedDB: {}, DecompressionStream: function D() {}, AudioContext: FakeCtx, localStorage: store };
-    Object.assign(state, { loads: 0, disposed: 0, lost: false, gens: [], log: [], devices: [], loadDelay: 0, loadFail: false, worker: 'absent', workerLoads: 0 });
+    Object.assign(state, { loads: 0, disposed: 0, lost: false, gens: [], log: [], devices: [], loadDelay: 0, loadFail: false, worker: 'absent', workerLoads: 0, lostCbs: [] });
     waits.length = 0;
     PLAN_SESSION_MAX.gpu = 400;
     PLAN_SESSION_MAX.cpu = 150;
@@ -165,6 +168,7 @@ describe('neue Stimme', () => {
     resetClipStore();
     delete g.window;
     delete g.Worker;
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -450,6 +454,79 @@ describe('neue Stimme', () => {
       await fresh({ worker: 'ok' });
       await flush();
       expect(state.gens.map((x) => x.text)).toEqual(['Hi.']);
+    });
+
+    // Safari am Mac 04.12.2026: Grafikchip nach wenigen Sekunden verloren, danach kam kein Satz mehr zurück; die App wartete jedes Mal 20 s auf
+    // den Hänger und baute wieder auf dem Grafikchip auf (rund 45 s pulsierte der Knopf).
+    it('Hintergrund-Rechner meldet Grafikchip verloren: sofort Prozessor (gemerkt), ohne 20 s Hänger – der Tipp spielt die gute Stimme', async () => {
+      await fresh({ worker: 'ok' });
+      await flush();
+      for (const g0 of state.gens.splice(0)) g0.resolve(clip());
+      await flush();
+      const t0 = Date.now();
+      const p = run(['Hello there.']);
+      await flush();
+      expect(state.gens.map((x) => x.text)).toEqual(['Hello there.']);
+      for (const cb of state.lostCbs.splice(0)) cb();
+      await flush();
+      expect(state.devices.slice(-2)).toEqual(['webgpu', 'wasm']);
+      expect(store.getItem(VOICE_DEVICE_KEY)).toBe('wasm');
+      expect(useNeuralVoice.getState()).toMatchObject({ status: 'ready', device: 'wasm', worker: true });
+      // Die neue Maschine rechnet (Aufwärmen + derselbe Satz); der alte, hängende Auftrag ist schon beendet.
+      for (let i = 0; i < 4; i++) {
+        for (const g0 of state.gens.splice(0)) g0.resolve(clip());
+        await flush();
+      }
+      await vi.advanceTimersByTimeAsync(50);
+      await expect(p).resolves.toBe('done');
+      expect(Date.now() - t0).toBeLessThan(2_000);
+      expect(state.workerLoads).toBe(2);
+    });
+
+    it('Prozessor im Hintergrund-Rechner: Vorab-Plan rechnet sichtbare, nächste und spätere Karten', async () => {
+      await fresh({ worker: 'ok', device: 'wasm' });
+      await flush();
+      for (const g0 of state.gens.splice(0)) g0.resolve(clip());
+      await flush();
+      planNeural(['Later card.'], 'af_heart', 1, 'later');
+      planNeural(['Next card.'], 'af_heart', 1, 'next');
+      prefetchNeural(['Visible card.'], 'af_heart', 1);
+      const done: string[] = [];
+      for (let i = 0; i < 10; i++) {
+        await vi.advanceTimersByTimeAsync(1_000);
+        for (const g0 of state.gens.splice(0)) {
+          done.push(g0.text);
+          g0.resolve(clip());
+        }
+      }
+      expect(done).toEqual(['Visible card.', 'Next card.', 'Later card.']);
+    });
+  });
+
+  describe('Safari am Mac startet auf dem Prozessor', () => {
+    const SAFARI_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15';
+    const CHROME_MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+    const nav = (userAgent: string, platform: string, maxTouchPoints: number) => vi.stubGlobal('navigator', { userAgent, platform, maxTouchPoints });
+
+    it('Desktop-Safari: wasm, auch ohne Merkung im Browser-Speicher; der Worker startet gleich auf dem Prozessor', async () => {
+      nav(SAFARI_MAC, 'MacIntel', 0);
+      expect(store.getItem(VOICE_DEVICE_KEY)).toBeNull();
+      expect(wantedDevice()).toBe('wasm');
+      await fresh({ worker: 'ok' });
+      expect(useNeuralVoice.getState()).toMatchObject({ status: 'ready', device: 'wasm', worker: true });
+    });
+
+    it('iPad (meldet sich als Mac, mit Touch) und iPhone: nicht', () => {
+      nav(SAFARI_MAC, 'MacIntel', 5);
+      expect(wantedDevice()).toBeUndefined();
+      nav(IPHONE, 'iPhone', 5);
+      expect(wantedDevice()).toBeUndefined();
+    });
+
+    it('Chrome am Mac: nicht', () => {
+      nav(CHROME_MAC, 'MacIntel', 0);
+      expect(wantedDevice()).toBeUndefined();
     });
   });
 

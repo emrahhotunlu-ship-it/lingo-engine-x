@@ -84,3 +84,24 @@ export function measureKeyboard(): KeyboardProbe {
   const vv = window.visualViewport ?? null;
   return { iframe, innerHeight: window.innerHeight, viewportHeight: vv ? Math.round(vv.height) : null, inset: vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : null };
 }
+
+// ---------------------------------------------------------------- Gerät (nur Technik, nie planwirksam)
+
+type Nav = { userAgent?: string; platform?: string; maxTouchPoints?: number };
+const nav = (): Nav | null => (typeof navigator === 'undefined' ? null : navigator);
+
+/** iPhone/iPad, auch iPadOS ≥ 13 (meldet sich als „MacIntel“, aber mit Touch). */
+export function isAppleTouch(): boolean {
+  const n = nav();
+  if (!n) return false;
+  if (/iPad|iPhone|iPod/.test(n.userAgent ?? '')) return true;
+  return (n.platform === 'MacIntel' || /Macintosh/.test(n.userAgent ?? '')) && (n.maxTouchPoints ?? 0) > 1;
+}
+
+/** Safari am Mac (nicht iPhone/iPad, nicht Chrome/Firefox/Edge am Mac). */
+export function isDesktopSafari(): boolean {
+  const n = nav();
+  const ua = n?.userAgent ?? '';
+  if (!n || isAppleTouch() || !/Macintosh|Mac OS X/.test(ua)) return false;
+  return /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Firefox|Edg\/|OPR\//.test(ua);
+}
