@@ -1216,3 +1216,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 ## 04.12.2026 – Stimme Safari am Mac
 - Laptop-Protokoll: WebGPU im Hintergrund-Rechner verliert den Grafikchip nach Sekunden, App wartete 2× 20 s auf Hänger; Merkung `lx:voice-device` von Safari geräumt.
 - `3f1750fb`: Verlust sofort → Prozessor; Desktop-Safari startet auf dem Prozessor; Einstellungen zeigen „rechnet auf“. Test-Link `AXHkh6…` v121 `1796424899-f033` (Rückweg v120 `1796143869-f574`).
+- **LIVE** 05.12.2026 (Emrahs „Live“): `JLL8…` v130 `1796429729-6c07` (Rückweg v129 `1796144853-c875`; `keptFromPrevious` = v129-Teile).
