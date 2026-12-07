@@ -1217,3 +1217,8 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Laptop-Protokoll: WebGPU im Hintergrund-Rechner verliert den Grafikchip nach Sekunden, App wartete 2× 20 s auf Hänger; Merkung `lx:voice-device` von Safari geräumt.
 - `3f1750fb`: Verlust sofort → Prozessor; Desktop-Safari startet auf dem Prozessor; Einstellungen zeigen „rechnet auf“. Test-Link `AXHkh6…` v121 `1796424899-f033` (Rückweg v120 `1796143869-f574`).
 - **LIVE** 05.12.2026 (Emrahs „Live“): `JLL8…` v130 `1796429729-6c07` (Rückweg v129 `1796144853-c875`; `keptFromPrevious` = v129-Teile).
+
+## 07.12.2026 – Anwenden „Eigener Satz“: Muster verständlich + Hilfe
+- Live-Kommentar Emrah (Thread `b8d7db7e`): „3. Form passiver Sinn … viel zu komplex und ohne Hilfe“.
+- `5b02e1ac` + Prüfer-Befunde `176a333b`: Erklärung `pat.use`, immer ein Beispiel mit Übersetzung und Hervorhebung (`mark`), Knopf „Hilfe – Beispiel mit meinem Wort“ (`apply-bridge-help@1`, klappt beim Tippen ein, Abschreib-Schutz), Muster nur nach geübt (≥1 richtig oder ≥3 Antworten).
+- Test-Link `AXHkh6…` v122 `1796668378-f9cd` (Rückweg v121 `1796424899-f033`).
