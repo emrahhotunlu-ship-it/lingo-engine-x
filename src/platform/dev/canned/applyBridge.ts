@@ -65,3 +65,20 @@ export function applyBridgeReply(input: string): string {
     keep: de ? keepDe : keepEn,
   });
 }
+
+/**
+ * Feste Antwort für apply-bridge-help@1 („Hilfe – Beispiel mit meinem Wort“, Live-Kommentar 07.12.2026): ein Satz mit dem Zielwort (wörtlich eingesetzt)
+ * und einer Partizip-Gruppe am Satzanfang als Musterteil. Zielwort `zzjson` → kein JSON (Fehlerzustand mit „Erneut versuchen“).
+ */
+export function applyBridgeHelpReply(input: string): string {
+  const word = /^Target word: (.+?) \(/m.exec(input)?.[1]?.trim() ?? 'plan';
+  if (/\bzzjson\b/i.test(word)) return NOT_JSON;
+  const de = /^German$/i.test(line(input, 'Explanation language'));
+  const at = 'Reviewed by the whole team';
+  return JSON.stringify({
+    sentence: `${at} last week, the new plan helps us ${word} our goals.`,
+    de: 'Vom ganzen Team letzte Woche geprüft, hilft uns der neue Plan bei unseren Zielen.',
+    why: de ? `Das Muster steckt am Satzanfang: „${at}“ – mit dem Plan wird etwas gemacht.` : `The pattern is at the start: “${at}” – something is done to the plan.`,
+    at,
+  });
+}

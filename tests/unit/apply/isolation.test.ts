@@ -24,6 +24,8 @@ const ALLOWED_SHARED: RegExp[] = [
   /^src\/domain\/(apply\/(bridge|bridgeTime)|answer\/align)$/,
   /^src\/content\/apply\/frames$/,
   /^src\/prompts\/applyBridge$/,
+  // Live-Kommentar 07.12.2026: Hilfe „Beispiel mit meinem Wort“ (apply-bridge-help@1).
+  /^src\/prompts\/applyBridgeHelp$/,
 ];
 const ALLOWED_SHARED_UI: RegExp[] = [
   /^src\/app\/(registry|nav|clock|unit\/done)$/,

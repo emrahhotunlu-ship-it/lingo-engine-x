@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
+  AiMark,
   AiRunPanel,
   Button,
   ExerciseShell,
@@ -26,8 +27,9 @@ import {
   type ScreenProps,
   type ShellFeedback,
 } from '../sharedUi';
-import { alignWords, applyBridge, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, patternById, tutorCtx } from '../shared';
-import type { BridgeOut, BridgeTarget, PatVerdict, PatWhy, WordWhy } from '../shared';
+import { alignWords, applyBridge, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, patternById, spanOf, tutorCtx } from '../shared';
+import type { BridgeHelpOut, BridgeOut, BridgeTarget, PatVerdict, PatWhy, WordWhy } from '../shared';
+import { bridgeExample, splitMark } from '../domain/bridgeExample';
 import { bridgeVerdict, hasFix, patMark, starterUsed, wordMark, type Mark } from '../domain/bridgeResult';
 import { useBridgeTargets } from './bridgeData';
 import { saveBridge, type BridgeSaved } from './bridgeSave';
@@ -39,6 +41,10 @@ import { startOrderRound } from './route';
 // Die vier Pflichtfragen stehen an fester Stelle (Kap. 2 Nr. 4): Was soll ich tun (Aufgabe) · Wozu (Zweck unter der Aufgabe) · Was hatte ich, was
 // ist richtig (Vergleich „Du → besser“, nur bei Fehler) · Warum (je Element ein Satz, auch bei richtig).
 // Bei Fehler erst „Nochmal selbst schreiben“, dann die bessere Fassung; die Profi-Fassung ist aufklappbar.
+// Live-Kommentar 07.12.2026 (`cp.pp`: „viel zu komplex und ohne Hilfe“): unter dem Musternamen steht immer, was das Muster bedeutet (`use`), darunter
+// IMMER ein Musterbeispiel mit Übersetzung (auch mit Satzanfang), und der ruhige Knopf „Hilfe – Beispiel mit meinem Wort“ (`apply-bridge-help@1`,
+// ein Claude-Aufruf, nur mit Claude sichtbar). Der Hilfe-Satz wird nur gezeigt, nie ins Feld übernommen; nach der Hilfe zählt das Muster nicht als
+// „frei verwendet“ (wie beim übernommenen Satzanfang), die Urteile bleiben gleich.
 // Ziele, Position und Ergebnisse dieses Lerntags stehen im Browser-Speicher (Fortsetzen nach Verlassen; Kap. 15: nichts würfelt sich neu);
 // Ergebnis, Fehlersatz und Belege stehen in der Datenbank (`bridgeSave.ts`).
 
@@ -74,6 +80,40 @@ function readStored(key: string): Stored | null {
     return !!tg && !!tg.word && isStr(tg.word.key) && isStr(tg.word.word) && isStr(tg.pat) && isStr(tg.topic) && !!patternById(tg.pat);
   });
   return ok ? { targets: v.targets as BridgeTarget[], pos: v.pos, results: v.results as Done[] } : null;
+}
+
+/** Text mit hervorgehobener Stelle (Musterwörter). */
+function Marked({ text, mark, testId }: { text: string; mark: readonly [number, number] | null; testId: string }) {
+  const p = splitMark(text, mark);
+  return (
+    <span lang="en" className="lx-t-body" data-testid={testId}>
+      {p.before}
+      {p.mid && (
+        <mark className="lx-mark text-fg" data-testid={`${testId}-mark`}>
+          {p.mid}
+        </mark>
+      )}
+      {p.after}
+    </span>
+  );
+}
+
+/** Immer ein Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, mit Übersetzung darunter. */
+function PatternExample({ pat, seed }: { pat: Parameters<typeof bridgeExample>[0]; seed: string }) {
+  const { t } = useT();
+  const example = bridgeExample(pat, seed);
+  if (!example) return null;
+  return (
+    <div className="flex flex-col gap-0.5" data-testid="bx-example" data-mark={example.mark ? 'true' : 'false'}>
+      <span className="text-muted">{t('axBExample')}</span>
+      <Marked text={example.en} mark={example.mark} testId="bx-example-en" />
+      {example.de && (
+        <span lang="de" className="lx-t-meta text-muted" data-testid="bx-example-de">
+          {example.de}
+        </span>
+      )}
+    </div>
+  );
 }
 
 /** Aufklapper der Profi-Fassung (wie `Fold` der Schreibübungen; eigene Abschrift, damit beide Bildschirme getrennte Stücke bleiben). */
@@ -169,6 +209,12 @@ type Res = { out: BridgeOut; given: string; now: number };
 function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   const { t, lang } = useT();
   const ask = useAsk(applyBridge);
+  const help = useAsk(applyBridgeHelp);
+  const ai = useAiAvailable();
+  /** Hilfe „Beispiel mit meinem Wort“: Satz der Runde (`pos`), für den sie angefragt bzw. geliefert wurde; ein anderer Satz zeigt nichts davon. */
+  const [helpPos, setHelpPos] = useState<number | null>(null);
+  const [helpOut, setHelpOut] = useState<{ pos: number; out: BridgeHelpOut } | null>(null);
+  const [helpLimited, setHelpLimited] = useState(false);
   const [pos, setPos] = useState(() => stored?.pos ?? 0);
   const [results, setResults] = useState<Done[]>(() => stored?.results ?? []);
   const [text, setText] = useState('');
@@ -200,6 +246,9 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   const pat = cur ? patternById(cur.pat) : null;
   const finished = pos >= targets.length;
   const busy = isBusy(ask.phase);
+  const helpHere = helpPos === pos;
+  const helpBusy = helpHere && isBusy(help.phase);
+  const helpShown = helpOut && helpOut.pos === pos ? helpOut.out : null;
   const inText = !!cur && bridgeWordInText(text, { word: cur.word.word, kind: cur.word.kind });
   const situation = cur?.frame ? (lang === 'en' ? cur.frame.en : cur.frame.de) : null;
   // Satzanfang zum Übernehmen: nur, wenn er als Ganzes vorne steht (ein „…“ mitten im Satzanfang lässt sich nicht einsetzen).
@@ -239,12 +288,34 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
     setResults((l) => [...l, { w: wordMark(out.word.v), p: patMark(out.pat.v), ok: bridgeVerdict(out) === 'ok' }]);
     setSaved(null);
     // Übernommener Satzanfang: das Muster stand schon im vorgegebenen Teil – kein Beleg „frei verwendet“ (Prüfbefund 13.11.2026).
-    const s = await saveBridge({ day: useClock.getState().today, now, target: cur, sentence: given, out, ms }, situation ?? pat.name[lang], { starterUsed: starterUsed(given, starterHead) });
+    const s = await saveBridge({ day: useClock.getState().today, now, target: cur, sentence: given, out, ms, helped: !!helpShown }, situation ?? pat.name[lang], { starterUsed: starterUsed(given, starterHead) });
     setSaved((prev) => prev ?? s);
+  };
+
+  // „Hilfe – Beispiel mit meinem Wort“: genau ein Aufruf auf Antippen (Stufe quick); ein Fehler zeigt „Erneut versuchen“, nie automatisch wiederholt.
+  const runHelp = async (): Promise<void> => {
+    if (!cur || !pat || res || busy || helpBusy || helpShown) return;
+    if (!takeTutorCall()) {
+      setHelpPos(pos);
+      setHelpLimited(true);
+      return;
+    }
+    setHelpLimited(false);
+    const at = pos;
+    setHelpPos(at);
+    const out = await help.run({
+      word: { word: cur.word.word, meaning: cur.word.de, kind: cur.word.kind },
+      pat: { id: pat.id, name: pat.name.en, form: pat.form.en, use: pat.use.en, example: pat.ex[0]?.en ?? '' },
+      ...(cur.frame ? { situation: cur.frame.en, starter: cur.frame.starter } : {}),
+      uiLang: lang,
+    });
+    if (out) setHelpOut({ pos: at, out });
   };
 
   const next = (): void => {
     const last = pos + 1 >= targets.length;
+    help.stop();
+    setHelpLimited(false);
     // Nur geprüfte Sätze sind eine Messung; die Zeit läuft vom Zeigen der Aufgabe bis „Weiter“ (Schreiben, Prüfung, Rückmeldung lesen).
     if (res) durations.current.push(Math.round(performance.now() - shownAt.current));
     setPos((p) => p + 1);
@@ -284,7 +355,6 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
 
   const o = res?.out ?? null;
   const fix = !!res && !!o && hasFix(o, res.given);
-  const example = !cur.frame ? (pat.ex[0]?.en ?? null) : null;
 
   const row = (mark: Mark, title: ReactNode, label: string, why: string, testId: string, v: string): ReactNode => (
     <li className="flex items-start gap-3" data-testid={testId} data-mark={mark} data-v={v}>
@@ -454,13 +524,53 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                     ({pat.form[lang]})
                   </span>
                 </span>
+                <span className="text-fg" lang={lang} data-testid="bx-pat-use">
+                  {pat.use[lang]}
+                </span>
                 <span className="lx-t-meta text-muted" data-testid="bx-pat-why" data-why={cur.whyPat}>
                   {t(PAT_WHY[cur.whyPat])}
                 </span>
               </li>
             </ul>
           </div>
-          {starter ? (
+          <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} />
+          {ai && (
+            <div className="flex flex-col gap-2" data-testid="bx-help" data-state={helpShown ? 'shown' : helpBusy ? 'busy' : 'idle'}>
+              {!helpShown && !helpBusy && !(helpHere && help.error) && (
+                <Button variant="quiet" className="self-start" icon="lightbulb" onClick={() => void runHelp()} disabled={busy} data-testid="bx-help-ask">
+                  {t('axBHelp')}
+                </Button>
+              )}
+              {helpBusy && <AiRunPanel phase={help.phase} error={null} onStop={help.stop} skeleton={false} />}
+              {!helpBusy && !helpShown && helpHere && help.error && <AiRunPanel phase="error" error={help.error} onRetry={() => void runHelp()} skeleton={false} />}
+              {!helpShown && helpHere && helpLimited && (
+                <p className="m-0 text-muted" role="status" data-testid="bx-help-limit">
+                  {t('axLimit')}
+                </p>
+              )}
+              {helpShown && (
+                <div className="flex flex-col gap-1 rounded-[var(--radius-control)] border border-line p-3" data-testid="bx-help-out">
+                  <span className="text-muted">{t('axBHelpTitle', { word: cur.word.word })}</span>
+                  <Marked text={helpShown.sentence} mark={spanOf(helpShown.sentence, helpShown.at)} testId="bx-help-en" />
+                  {helpShown.de && (
+                    <span lang="de" className="lx-t-meta text-muted" data-testid="bx-help-de">
+                      {helpShown.de}
+                    </span>
+                  )}
+                  {helpShown.why && (
+                    <span lang={lang} data-testid="bx-help-why">
+                      {helpShown.why}
+                    </span>
+                  )}
+                  <strong className="font-semibold" data-testid="bx-help-own">
+                    {t('axBHelpOwn')}
+                  </strong>
+                  <AiMark variant="explain" tpl={`${applyBridgeHelp.id}@${applyBridgeHelp.version}`} />
+                </div>
+              )}
+            </div>
+          )}
+          {starter && (
             <div className="flex flex-col gap-1" data-testid="bx-starter">
               <span className="text-muted">{t(starterHead && !res ? 'axBStarterTap' : 'axBStarter')}</span>
               {starterHead && !res ? (
@@ -471,11 +581,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                 <span lang="en">{starter}</span>
               )}
             </div>
-          ) : example ? (
-            <p className="m-0" data-testid="bx-example">
-              <span className="text-muted">{t('axBExample')}</span> <span lang="en">{example}</span>
-            </p>
-          ) : null}
+          )}
         </>
       )}
     </div>

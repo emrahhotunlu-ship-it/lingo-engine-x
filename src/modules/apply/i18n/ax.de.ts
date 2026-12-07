@@ -188,6 +188,10 @@ export const axDe = {
   axBStarter: 'So kannst du anfangen:',
   axBStarterTap: 'So kannst du anfangen (antippen übernimmt):',
   axBExample: 'So sieht das Muster aus:',
+  // Live-Kommentar 07.12.2026 („ohne Hilfe“): Beispiel mit dem eigenen Wort auf Wunsch (ein Claude-Aufruf), nur zum Anschauen.
+  axBHelp: 'Hilfe – Beispiel mit meinem Wort',
+  axBHelpTitle: 'Beispiel mit „{word}“:',
+  axBHelpOwn: 'Nur zum Anschauen: Schreib jetzt deinen eigenen Satz, nicht diesen abschreiben.',
   axBWordWhy_today: 'heute geübt – jetzt selbst benutzen',
   axBWordWhy_yesterday: 'gestern geübt – jetzt selbst benutzen',
   axBWordWhy_learning: 'lernst du gerade',

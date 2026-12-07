@@ -41,6 +41,8 @@ export type BridgeRun = {
   out: BridgeOut;
   /** Schreibzeit bis zum Prüfen in ms. */
   ms: number;
+  /** Vorher „Hilfe – Beispiel mit meinem Wort“ angesehen (wird im Ergebnis als `fb.h = 1` vermerkt). */
+  helped?: boolean;
 };
 
 /** Eintrag für `out/<Monat>`: idempotent über die Kennung (Art + Zeit der Prüfung). */
@@ -51,6 +53,7 @@ export function bridgeOutItem(r: BridgeRun): OutItem {
   if (o.fixed.trim()) fb.fixed = o.fixed.trim();
   if (o.keep.trim()) fb.keep = o.keep.trim();
   if (o.extra) fb.x = [o.extra.from, o.extra.to];
+  if (r.helped) fb.h = 1;
   return { id: outId('bridge', r.now), k: 'bridge', d: r.day, t: r.now, theme: r.target.word.key, ok: bridgeVerdict(o) === 'ok', text: r.sentence.trim(), fb, ms: r.ms };
 }
 
@@ -102,5 +105,8 @@ export function starterUsed(given: string, starterHead: string | null | undefine
   return !!head && given.trim().toLowerCase().startsWith(head.toLowerCase());
 }
 
-/** Zählt der Satz für „frei verwendet“ beim Muster (`grammar/<thema>.fu`)? Nur ein richtig benutztes Muster ohne übernommenen Satzanfang. */
-export const countsFreeUse = (o: Pick<BridgeOut, 'pat'>, opts: { starterUsed?: boolean } = {}): boolean => o.pat.v === 'ok' && !opts.starterUsed;
+/**
+ * Zählt der Satz für „frei verwendet“ beim Muster (`grammar/<thema>.fu`)? Nur ein richtig benutztes Muster ohne Hilfe: ohne übernommenen Satzanfang
+ * und ohne vorher angesehenes Beispiel mit dem eigenen Wort (Hilfe zählt wie der Satzanfang, Live-Kommentar 07.12.2026). Die Urteile bleiben gleich.
+ */
+export const countsFreeUse = (o: Pick<BridgeOut, 'pat'>, opts: { starterUsed?: boolean; helped?: boolean } = {}): boolean => o.pat.v === 'ok' && !opts.starterUsed && !opts.helped;

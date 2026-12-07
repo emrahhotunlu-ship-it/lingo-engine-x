@@ -58,6 +58,8 @@ function emrah(profile: Doc = {}, plan: Doc = twPlan()): Record<string, Doc> {
     'vocab/achieve': { lex: lex(3, { day: TUE }) },
     'vocab/affect': { lex: lex(6, { own: 1 }) },
     'grammar/reported': { pats: { 'rs.backshift': { n: 4, c: 4, last: Date.parse('2026-09-12T10:00:00+02:00'), h: 0, r: 7, k: 3, dd: ['2026-09-10', '2026-09-12'], s: '2026-09-12', i: '2026-09-01' } } },
+    // Das Muster des heutigen Grammatik-Schritts ist schon geübt (Live-Kommentar 07.12.2026: ein nie geübtes Muster kommt nicht als „heute“).
+    'grammar/conditionals': { pats: { 'cn.third': { n: 2, c: 1, last: Date.parse('2026-09-21T10:00:00+02:00'), h: 0, r: 1, k: 2, dd: ['2026-09-21'], i: '2026-09-21' } } },
   };
 }
 
@@ -198,6 +200,73 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(vlog.map((r) => [r[1], r[3], r[5]]).sort()).toEqual([['vocab/achieve', 'own', 'ok'], ['vocab/affect', 'own', 'ok']]);
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
+  });
+
+  // Live-Kommentar Emrah 07.12.2026 („3. Form passiver Sinn..? ich verstehe die Aufgabenform gar nicht … ohne Hilfe“).
+  test('Muster verständlich: Bedeutung und immer ein Beispiel mit Übersetzung (auch mit Satzanfang); „Hilfe – Beispiel mit meinem Wort“ zeigt einen Satz, übernimmt ihn nicht', async ({ page }) => {
+    const { errors, external } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    const task = page.getByTestId('bx-task');
+    await expect(task).toHaveAttribute('data-pat', 'cn.third');
+    await expect(page.getByTestId('bx-starter')).toBeVisible();
+    // Unter dem Musternamen in einfachem Deutsch, was es bedeutet – ungekürzt.
+    await expect(page.getByTestId('bx-pat-use')).toHaveText('Spricht über eine Vergangenheit, die sich nicht mehr ändern lässt: Was wäre passiert, wenn früher etwas anders gewesen wäre? Gut für Bedauern und Ursachenanalyse.');
+    // Beispiel trotz Satzanfang: aus dem Berufsalltag, Musterteil hervorgehoben, darunter die Übersetzung.
+    await expect(page.getByTestId('bx-example')).toContainText('So sieht das Muster aus:');
+    await expect(page.getByTestId('bx-example-en')).toHaveText('If we had flagged the risk in March, we would have avoided the delay.');
+    await expect(page.getByTestId('bx-example-en-mark')).toHaveText('would have');
+    await expect(page.getByTestId('bx-example-de')).toHaveText('Hätten wir das Risiko im März gemeldet, hätten wir die Verzögerung vermieden.');
+    await expect(page.getByTestId('bx-help-ask')).toHaveText('Hilfe – Beispiel mit meinem Wort');
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(await axe(page)).toEqual([]);
+
+    // Hilfe: ein Aufruf (quick), ein Satz mit „achieve“, Übersetzung, Erklärung und der Hinweis, selbst zu schreiben; das Feld bleibt leer.
+    await page.getByTestId('bx-help-ask').click();
+    await expect(page.getByTestId('bx-help-out')).toBeVisible();
+    await expect(page.getByTestId('bx-help-en')).toContainText('achieve');
+    await expect(page.getByTestId('bx-help-en-mark')).toHaveText('Reviewed by the whole team');
+    await expect(page.getByTestId('bx-help-de')).toContainText('Vom ganzen Team');
+    await expect(page.getByTestId('bx-help-why')).toContainText('Satzanfang');
+    await expect(page.getByTestId('bx-help-own')).toContainText('Schreib jetzt deinen eigenen Satz');
+    await expect(page.getByTestId('bx-help-ask')).toHaveCount(0);
+    await expect(page.getByTestId('bx-input')).toHaveValue('');
+    expect(await calls(page)).toEqual(['apply-bridge-help:quick']);
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(await axe(page)).toEqual([]);
+
+    // Wertung wie bisher; nach der Hilfe zählt das Muster nicht als „frei verwendet“, das Ergebnis vermerkt die Hilfe.
+    await page.getByTestId('bx-input').fill('If our team had planned better, we would have achieved the target in May.');
+    await page.getByTestId('bx-check').click();
+    await expect(page.getByTestId('bx-row-pat')).toHaveAttribute('data-mark', 'ok');
+    await expect(page.getByTestId('bx-row-word')).toHaveAttribute('data-mark', 'ok');
+    await expect(page.getByTestId('bx-help')).toHaveCount(0);
+    await expect(page.getByTestId('bx-pat-counted')).toHaveCount(0);
+    await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
+    expect(((await bridgeItems(page))[0]?.fb as Doc).h).toBe(1);
+    expect((await doc(page, 'grammar/conditionals')).fu).toBeUndefined();
+    // Satz 2: eigenes Beispiel, Hilfe wieder frisch angeboten.
+    await page.getByTestId('bx-next').click();
+    await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
+    await expect(page.getByTestId('bx-example')).toBeVisible();
+    await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
+    await expect(page.getByTestId('bx-help-ask')).toBeVisible();
+    expect(errors).toEqual([]);
+    expect(external).toEqual([]);
+  });
+
+  test('Hilfe ohne Erlaubnis für Claude (not_granted): der Knopf verschwindet, kein Satz wird gezeigt', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }), sampleFail: { 'apply-bridge-help': 'not_granted' } } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await page.getByTestId('bx-help-ask').click();
+    await expect(page.getByTestId('bx-help-ask')).toHaveCount(0);
+    await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 
   test('Kurzer Tag: ein eigener Satz; überspringen erledigt den Schritt, zählt aber nicht als Anwenden-Tag', async ({ page }) => {

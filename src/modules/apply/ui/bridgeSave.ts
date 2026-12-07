@@ -10,7 +10,7 @@ import { bridgeOutItem, bridgeRepair, countsFreeUse, flowbackOn, reportsWord, ty
 //  - Fehlersatz über den Satz selbst (`repairId`),
 //  - Wort-Beleg über die Zeit der Prüfung (`sync ≥ t`) und „höchstens ein eigener Satz je Wort und Lerntag“ (Wörter-App, `writeBridgeUse`),
 //  - Muster-Beleg über den Lerntag (`fu[muster].d`); nie, wenn der vorgeschlagene Satzanfang übernommen wurde (`starterUsed`, das Muster stand
-//    dann schon im vorgegebenen Teil).
+//    dann schon im vorgegebenen Teil) oder vorher die Hilfe „Beispiel mit meinem Wort“ angesehen wurde (`run.helped`).
 // Der Rückfluss ist abschaltbar (`app/profile.acfg.rf = 0`); Ergebnis und Fehlersatz bleiben dann.
 
 export type BridgeSaved = {
@@ -39,7 +39,7 @@ export async function saveBridge(run: BridgeRun, ctx: string | null, o: { starte
         logError('apply:bridge-word', err, w.path);
       }
     }
-    if (countsFreeUse(run.out, o)) pat = await saveFreeUse(run.target.topic, run.target.pat, run.day);
+    if (countsFreeUse(run.out, { ...o, helped: !!run.helped })) pat = await saveFreeUse(run.target.topic, run.target.pat, run.day);
   }
   return { out, repair, word, pat };
 }

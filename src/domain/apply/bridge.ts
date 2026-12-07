@@ -125,6 +125,23 @@ export function knownPatterns(grammarDocs: Iterable<readonly [string, Doc]>, tod
   return out.sort((a, b) => b.ratio - a.ratio || hash32(`${today}|${a.id}`) - hash32(`${today}|${b.id}`)).map(({ id, topic }) => ({ id, topic }));
 }
 
+/**
+ * Hat Emrah das Muster im Grammatik-Teil schon geübt? Live-Kommentar 07.12.2026 („3. Form passiver Sinn..? ich verstehe die Aufgabenform gar
+ * nicht“): das Muster des heutigen Grammatik-Schritts kann noch NEU sein (Buch-Seite, Plan oder Fokus-Schritt nennen es, bevor er es geübt hat).
+ * Geübt heißt: mindestens eine Antwort auf genau dieses Muster (`grammar/<thema>.pats[muster].n ≥ 1`), oder das Thema wurde vor den Musterzählern
+ * als Ganzes geübt (Thema-Dokument mit Antworten `n > 0`, aber noch ohne `pats`, alte App). Der Einführungstag `i` allein reicht nicht: er wird
+ * für alle Muster eines schon begonnenen Themas auf einmal gesetzt.
+ */
+export function patternPracticed(grammarDocs: Iterable<readonly [string, Doc]>, id: string, topic: string): boolean {
+  for (const [t, doc] of grammarDocs) {
+    if (t !== topic) continue;
+    const pats = patsOf(doc);
+    if ((pats[id]?.n ?? 0) >= 1) return true;
+    if (!Object.keys(pats).length && typeof doc.n === 'number' && doc.n > 0) return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- Verlauf (14-Tage-Sperre)
 
 export type BridgeHistory = {
