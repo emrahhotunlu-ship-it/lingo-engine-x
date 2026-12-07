@@ -41,8 +41,11 @@ export type BridgeRun = {
   out: BridgeOut;
   /** Schreibzeit bis zum Prüfen in ms. */
   ms: number;
-  /** Vorher „Hilfe – Beispiel mit meinem Wort“ angesehen (wird im Ergebnis als `fb.h = 1` vermerkt). */
-  helped?: boolean;
+  /**
+   * Vorher „Hilfe – Beispiel mit meinem Wort“ angesehen: `n` = 1 gesehen, 2 nach dem Einklappen noch einmal aufgeklappt (im Ergebnis `fb.h`);
+   * `text` = der Hilfesatz (Vergleich mit dem eigenen Satz, `helpCopied`).
+   */
+  help?: { n: 1 | 2; text: string } | null;
 };
 
 /** Eintrag für `out/<Monat>`: idempotent über die Kennung (Art + Zeit der Prüfung). */
@@ -53,7 +56,7 @@ export function bridgeOutItem(r: BridgeRun): OutItem {
   if (o.fixed.trim()) fb.fixed = o.fixed.trim();
   if (o.keep.trim()) fb.keep = o.keep.trim();
   if (o.extra) fb.x = [o.extra.from, o.extra.to];
-  if (r.helped) fb.h = 1;
+  if (r.help) fb.h = r.help.n;
   return { id: outId('bridge', r.now), k: 'bridge', d: r.day, t: r.now, theme: r.target.word.key, ok: bridgeVerdict(o) === 'ok', text: r.sentence.trim(), fb, ms: r.ms };
 }
 
@@ -104,6 +107,34 @@ export function starterUsed(given: string, starterHead: string | null | undefine
   const head = starterHead?.trim();
   return !!head && given.trim().toLowerCase().startsWith(head.toLowerCase());
 }
+
+const tokens = (s: string): string[] => s.toLowerCase().replace(/[’‘`]/g, "'").match(/[a-z0-9']+/g) ?? [];
+
+/** Ab diesem Anteil eigener Wörter, die auch im Hilfesatz stehen, gilt der Satz als (fast) abgeschrieben. */
+export const HELP_COPY_SHARE = 0.6;
+
+/**
+ * Anteil der Wörter des eigenen Satzes, die auch im Hilfesatz stehen (jedes Wort des Hilfesatzes zählt höchstens so oft, wie es dort steht).
+ * Lernwissenschaft 07.12.2026: wie beim Kartensatz zählt ein Satz nah am Hilfesatz nicht als eigener Satz mit dem Wort.
+ */
+export function helpOverlap(sentence: string, help: string): number {
+  const own = tokens(sentence);
+  if (!own.length) return 0;
+  const pool = new Map<string, number>();
+  for (const w of tokens(help)) pool.set(w, (pool.get(w) ?? 0) + 1);
+  let hit = 0;
+  for (const w of own) {
+    const n = pool.get(w) ?? 0;
+    if (n > 0) {
+      hit++;
+      pool.set(w, n - 1);
+    }
+  }
+  return hit / own.length;
+}
+
+/** Ist der eigene Satz zu nah am Hilfesatz (mindestens 60 % seiner Wörter)? Dann kein Wort-Beleg. */
+export const helpCopied = (sentence: string, help: string | null | undefined): boolean => !!help?.trim() && helpOverlap(sentence, help) >= HELP_COPY_SHARE;
 
 /**
  * Zählt der Satz für „frei verwendet“ beim Muster (`grammar/<thema>.fu`)? Nur ein richtig benutztes Muster ohne Hilfe: ohne übernommenen Satzanfang

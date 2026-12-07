@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { patternPracticed } from '../../../src/domain/apply/bridge';
 import { patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
-import { bridgeExample, signalSpan, splitMark } from '../../../src/modules/apply/domain/bridgeExample';
-import { bridgeOutItem, countsFreeUse, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
+import { bridgeExample, exampleMark, signalSpan, splitMark } from '../../../src/modules/apply/domain/bridgeExample';
+import { bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import { applyBridgeHelpReply } from '../../../src/platform/dev/canned/applyBridge';
 import type { BridgeOut } from '../../../src/prompts/applyBridge';
 import { applyBridgeHelp, BRIDGE_HELP_EXAMPLE, spanOf, type BridgeHelpVars } from '../../../src/prompts/applyBridgeHelp';
@@ -38,6 +38,13 @@ describe('apply-bridge-help@1', () => {
     expect(p).toContain("example: Based on last year's data, the forecast looks realistic.");
     expect(p).toContain('8 to 18 words');
     expect(p).toContain('American business English');
+    // Lehrer-Befund 07.12.2026: Partizip mit dem Subjekt des Hauptsatzes, keine festen Wendungen, Wort am Muster, kurze Fundstelle, wer handelt.
+    expect(p).toContain('its implied subject must be the subject of the main clause');
+    expect(p).toContain('Do not use fixed prepositional participles (based on, given, according to, considering) as the pattern.');
+    expect(p).toContain('Put the target word inside or right next to the pattern words whenever natural.');
+    expect(p).toContain('the shortest exact stretch that carries the pattern (max 6 words');
+    expect(p).toContain('for participles say who does the action');
+    expect(p).toContain('keep the participle structure if German allows it');
     expect(p).toContain('Explanation language: German');
     expect(p).toContain(BRIDGE_HELP_EXAMPLE);
     // Situation und Satzanfang nur als „nicht vorwegnehmen“.
@@ -66,6 +73,9 @@ describe('apply-bridge-help@1', () => {
     expect(applyBridgeHelp.schema(v).safeParse({ ...good, de: 'Revised after the call, the schedule lets us postpone the launch.' }).success).toBe(false);
     expect(applyBridgeHelp.schema(v).safeParse({ ...good, at: 'Built in 1920' }).success).toBe(false);
     expect(applyBridgeHelp.schema(v).safeParse({ ...good, at: '' }).success).toBe(false);
+    // Fundstelle höchstens 6 Wörter.
+    expect(applyBridgeHelp.schema(v).safeParse({ ...good, at: 'Revised after the call, the schedule lets us' }).success).toBe(false);
+    expect(applyBridgeHelp.lenient?.(v).parse({ ...good, at: 'Revised after the call, the schedule lets us' }).at).toBe('');
     // Neuversuch-Fassung: unbelegte Fundstelle und Erklärung in der falschen Sprache fallen weg; ohne Zielwort bleibt es ein Fehler.
     const len = applyBridgeHelp.lenient?.(v);
     expect(len?.parse({ ...good, at: 'Built in 1920', why: 'The pattern is the participle group at the start of the sentence.' })).toEqual({ ...good, at: '', why: '' });
@@ -80,27 +90,42 @@ describe('apply-bridge-help@1', () => {
 });
 
 describe('Musterbeispiel der Brücken-Sätze', () => {
-  it('cp.pp: Beispiel aus dem Berufsalltag mit Übersetzung, das Signalwort „Based on“ ist hervorgehoben; fest je Wort und Muster', () => {
+  it('cp.pp: Beispiel aus dem Berufsalltag ohne feste Wendung („Based on“ zuletzt), Musterstelle aus dem Inhalt hervorgehoben, mit Übersetzung; fest je Wort und Muster', () => {
     const ex = bridgeExample(cpPP, 'vocab/achieve|cp.pp');
-    expect(ex).toEqual({ en: "Based on last year's data, the forecast looks realistic.", de: 'Auf Basis der Daten vom letzten Jahr wirkt die Prognose realistisch.', mark: [0, 8] });
-    expect(bridgeExample(cpPP, 'vocab/achieve|cp.pp')).toEqual(ex);
-    expect(splitMark(ex?.en ?? '', ex?.mark ?? null)).toEqual({ before: '', mid: 'Based on', after: " last year's data, the forecast looks realistic." });
+    expect(ex).toEqual({ en: 'Revised after your feedback, the schedule is now attached.', de: 'Nach Ihrem Feedback überarbeitet, ist der Zeitplan jetzt angehängt.', mark: [0, 27] });
+    expect(bridgeExample(cpPP, 'other|cp.pp')).toEqual(ex);
+    expect(splitMark(ex?.en ?? '', ex?.mark ?? null)).toEqual({ before: '', mid: 'Revised after your feedback', after: ', the schedule is now attached.' });
   });
 
-  it('jedes Muster mit Beispielen hat ein Beispiel; ohne Signalwort im Satz keine Hervorhebung; Alltag nur, wenn es nichts aus dem Beruf gibt', () => {
+  it('Hervorhebung: `mark` aus dem Inhalt; sonst bei Partizip-Mustern bis zum ersten Komma; sonst ein Signalwort', () => {
+    expect(exampleMark('cp.pp', { en: 'Built in 1920, the factory is now a cafe.' }, ['given'])).toEqual([0, 13]);
+    expect(exampleMark('cp.pp', { en: 'Built in 1920, the factory is now a cafe.', mark: 'built in 1920' }, [])).toEqual([0, 13]);
+    expect(exampleMark('cn.third', { en: 'If we had known, we would have called.' }, ['would have'])).toEqual([20, 30]);
+    expect(exampleMark('cn.third', { en: 'If we had known, we called.' }, ['would have'])).toBeNull();
+    // `cp.within` gehört zu den Präzisions-Mustern, nicht zu den Partizipien: kein Komma-Rückfall.
+    expect(exampleMark('cp.within', { en: 'We respond within, say, four hours.' }, [])).toBeNull();
+    // Feste Wendungen kommen bei Partizip-Mustern nur, wenn es nichts anderes gibt.
+    const fixedOnly = { id: 'cp.pp', ex: [{ en: 'Given the delay, we wait.', de: 'Wegen der Verzögerung warten wir.', ctx: 'meeting' as const }, { en: 'Raised in Ohio, she likes snow.', ctx: 'talk' as const }], signals: [] };
+    expect(bridgeExample(fixedOnly, 'x')?.en).toBe('Raised in Ohio, she likes snow.');
+  });
+
+  it('jedes Muster hat ein Beispiel; ein Beispiel aus dem Beruf geht vor; jede `mark` steht im Satz; alle Partizip-Beispiele haben eine `mark`', () => {
     let n = 0;
     for (const topic of topicsWithPatterns())
       for (const p of patternsOf(topic)?.patterns ?? []) {
         const ex = bridgeExample(p, `w|${p.id}`);
         expect(ex, p.id).not.toBeNull();
-        if (ex?.mark) expect(p.signals.some((s) => ex.en.slice(ex.mark?.[0], ex.mark?.[1]).toLowerCase() === s.toLowerCase().replace(/’/g, "'")), p.id).toBe(true);
-        if (p.ex.some((e) => e.ctx !== 'talk')) expect(p.ex.find((e) => e.en === ex?.en)?.ctx, p.id).not.toBe('talk');
+        if (p.ex.some((e) => e.ctx !== 'talk' && !/^(based on|given|according to|considering)\b/i.test(e.en))) expect(p.ex.find((e) => e.en === ex?.en)?.ctx, p.id).not.toBe('talk');
+        for (const e of p.ex) {
+          if (e.mark) expect(e.en.toLowerCase().includes(e.mark.toLowerCase()), `${p.id}: ${e.mark}`).toBe(true);
+          if (topic === 'c1-participle') expect(e.mark, `${p.id}: ${e.en}`).toBeTruthy();
+        }
         n++;
       }
     expect(n).toBeGreaterThan(20);
-    const plain = { ex: [{ en: 'Raised in a small town, she found the city loud.', ctx: 'talk' as const }, { en: 'We talked.', de: 'Wir sprachen.', ctx: 'talk' as const }], signals: ['given'] };
+    const plain = { id: 'xx.plain', ex: [{ en: 'Raised in a small town, she found the city loud.', ctx: 'talk' as const }, { en: 'We talked.', de: 'Wir sprachen.', ctx: 'talk' as const }], signals: ['given'] };
     expect(bridgeExample(plain, 'x')).toEqual({ en: 'We talked.', de: 'Wir sprachen.', mark: null });
-    expect(bridgeExample({ ex: [], signals: [] }, 'x')).toBeNull();
+    expect(bridgeExample({ id: 'xx.none', ex: [], signals: [] }, 'x')).toBeNull();
   });
 
   it('Signalwort nur als ganzes Wort', () => {
@@ -113,11 +138,14 @@ describe('Musterbeispiel der Brücken-Sätze', () => {
 describe('Muster-Auswahl und Hilfe in der Wertung', () => {
   it('Muster von heute nur, wenn im Grammatik-Teil schon geübt (mindestens eine Antwort, oder Thema der alten App); der Einführungstag allein reicht nicht', () => {
     const docs: [string, Record<string, unknown>][] = [
-      ['c1-participle', { pats: { 'cp.having': { n: 3, c: 2, k: 3, r: 3, dd: [] }, 'cp.pp': { n: 0, c: 0, k: 0, r: 0, dd: [], i: '2026-12-01' } } }],
+      ['c1-participle', { pats: { 'cp.having': { n: 1, c: 1, k: 1, r: 1, dd: [] }, 'cp.ing': { n: 2, c: 0, k: 2, r: 0, dd: [] }, 'cp.subject': { n: 3, c: 0, k: 3, r: 0, dd: [] }, 'cp.pp': { n: 0, c: 0, k: 0, r: 0, dd: [], i: '2026-12-01' } } }],
     ];
+    // Mindestens eine richtige Antwort oder mindestens drei Antworten.
     expect(patternPracticed(docs, 'cp.having', 'c1-participle')).toBe(true);
+    expect(patternPracticed(docs, 'cp.ing', 'c1-participle')).toBe(false);
+    expect(patternPracticed(docs, 'cp.subject', 'c1-participle')).toBe(true);
     expect(patternPracticed(docs, 'cp.pp', 'c1-participle')).toBe(false);
-    expect(patternPracticed(docs, 'cp.subject', 'c1-participle')).toBe(false);
+    expect(patternPracticed(docs, 'cp.within', 'c1-participle')).toBe(false);
     expect(patternPracticed(docs, 'cp.having', 'conditionals')).toBe(false);
     expect(patternPracticed([], 'cp.having', 'c1-participle')).toBe(false);
     // Thema aus der alten App (Antworten, aber noch keine Musterzähler): gilt als geübt; ohne Antworten nicht.
@@ -139,8 +167,19 @@ describe('Muster-Auswahl und Hilfe in der Wertung', () => {
       ms: 1000,
     };
     expect((bridgeOutItem(run).fb as Record<string, unknown>).h).toBeUndefined();
-    const helped = bridgeOutItem({ ...run, helped: true });
+    const helped = bridgeOutItem({ ...run, help: { n: 1, text: 'Reviewed by the team, the plan was postponed.' } });
     expect((helped.fb as Record<string, unknown>).h).toBe(1);
     expect(helped.ok).toBe(true);
+    expect((bridgeOutItem({ ...run, help: { n: 2, text: 'x' } }).fb as Record<string, unknown>).h).toBe(2);
+  });
+
+  it('Satz zu nah am Hilfesatz (ab 60 % seiner Wörter): kein Wort-Beleg', () => {
+    const help = 'Reviewed by the whole team last week, the new plan helps us achieve our goals.';
+    expect(helpOverlap(help, help)).toBe(1);
+    expect(helpCopied('Reviewed by our team, the new plan helps us achieve our goals.', help)).toBe(true);
+    expect(helpCopied('If we had called them earlier, we would have achieved the target in May.', help)).toBe(false);
+    expect(helpOverlap('the the the the', 'the plan')).toBe(0.25);
+    expect(helpCopied('anything', null)).toBe(false);
+    expect(helpOverlap('', help)).toBe(0);
   });
 });

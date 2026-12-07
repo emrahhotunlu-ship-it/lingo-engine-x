@@ -98,12 +98,15 @@ function Marked({ text, mark, testId }: { text: string; mark: readonly [number, 
   );
 }
 
-/** Immer ein Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, mit Übersetzung darunter. */
-function PatternExample({ pat, seed }: { pat: Parameters<typeof bridgeExample>[0]; seed: string }) {
+/**
+ * Immer ein Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, mit Übersetzung darunter. `folded`: bei einem Muster, das schon
+ * sitzt (`safe`/`firm`), eingeklappt hinter „Beispiel zeigen“ – erst selbst erinnern (Lernwissenschaft 07.12.2026); sonst offen.
+ */
+function PatternExample({ pat, seed, folded }: { pat: Parameters<typeof bridgeExample>[0]; seed: string; folded: boolean }) {
   const { t } = useT();
   const example = bridgeExample(pat, seed);
   if (!example) return null;
-  return (
+  const body = (
     <div className="flex flex-col gap-0.5" data-testid="bx-example" data-mark={example.mark ? 'true' : 'false'}>
       <span className="text-muted">{t('axBExample')}</span>
       <Marked text={example.en} mark={example.mark} testId="bx-example-en" />
@@ -113,6 +116,13 @@ function PatternExample({ pat, seed }: { pat: Parameters<typeof bridgeExample>[0
         </span>
       )}
     </div>
+  );
+  return folded ? (
+    <Fold label={t('axBExampleShow')} testId="bx-example-show">
+      {body}
+    </Fold>
+  ) : (
+    body
   );
 }
 
@@ -213,7 +223,8 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   const ai = useAiAvailable();
   /** Hilfe „Beispiel mit meinem Wort“: Satz der Runde (`pos`), für den sie angefragt bzw. geliefert wurde; ein anderer Satz zeigt nichts davon. */
   const [helpPos, setHelpPos] = useState<number | null>(null);
-  const [helpOut, setHelpOut] = useState<{ pos: number; out: BridgeHelpOut } | null>(null);
+  /** `open`: Hilfesatz sichtbar (klappt beim ersten Tippen ins Feld ein); `again`: danach noch einmal aufgeklappt (`fb.h = 2`). */
+  const [helpOut, setHelpOut] = useState<{ pos: number; out: BridgeHelpOut; open: boolean; again: boolean } | null>(null);
   const [helpLimited, setHelpLimited] = useState(false);
   const [pos, setPos] = useState(() => stored?.pos ?? 0);
   const [results, setResults] = useState<Done[]>(() => stored?.results ?? []);
@@ -249,6 +260,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   const helpHere = helpPos === pos;
   const helpBusy = helpHere && isBusy(help.phase);
   const helpShown = helpOut && helpOut.pos === pos ? helpOut.out : null;
+  const helpOpen = !!helpShown && !!helpOut?.open;
   const inText = !!cur && bridgeWordInText(text, { word: cur.word.word, kind: cur.word.kind });
   const situation = cur?.frame ? (lang === 'en' ? cur.frame.en : cur.frame.de) : null;
   // Satzanfang zum Übernehmen: nur, wenn er als Ganzes vorne steht (ein „…“ mitten im Satzanfang lässt sich nicht einsetzen).
@@ -288,7 +300,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
     setResults((l) => [...l, { w: wordMark(out.word.v), p: patMark(out.pat.v), ok: bridgeVerdict(out) === 'ok' }]);
     setSaved(null);
     // Übernommener Satzanfang: das Muster stand schon im vorgegebenen Teil – kein Beleg „frei verwendet“ (Prüfbefund 13.11.2026).
-    const s = await saveBridge({ day: useClock.getState().today, now, target: cur, sentence: given, out, ms, helped: !!helpShown }, situation ?? pat.name[lang], { starterUsed: starterUsed(given, starterHead) });
+    const s = await saveBridge({ day: useClock.getState().today, now, target: cur, sentence: given, out, ms, help: helpShown ? { n: helpOut?.again ? 2 : 1, text: helpShown.sentence } : null }, situation ?? pat.name[lang], { starterUsed: starterUsed(given, starterHead) });
     setSaved((prev) => prev ?? s);
   };
 
@@ -309,8 +321,15 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
       ...(cur.frame ? { situation: cur.frame.en, starter: cur.frame.starter } : {}),
       uiLang: lang,
     });
-    if (out) setHelpOut({ pos: at, out });
+    if (out) setHelpOut({ pos: at, out, open: true, again: false });
   };
+
+  // Erstes Tippen ins Feld klappt den Hilfesatz ein (Lernwissenschaft 07.12.2026: selbst schreiben, nicht abschreiben).
+  const type = (v: string): void => {
+    setText(v);
+    if (v.trim()) setHelpOut((h) => (h && h.pos === pos && h.open ? { ...h, open: false } : h));
+  };
+  const reopenHelp = (): void => setHelpOut((h) => (h && h.pos === pos ? { ...h, open: true, again: true } : h));
 
   const next = (): void => {
     const last = pos + 1 >= targets.length;
@@ -436,7 +455,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   );
 
   const ev = saved?.word?.ev ? saved.word.own : null;
-  const tail = saved && (saved.repair || ev !== null || saved.pat || !saved.out) && (
+  const tail = saved && (saved.repair || ev !== null || saved.pat || saved.patHelp || saved.copied || !saved.out) && (
     <div className="flex flex-col gap-1" aria-live="polite" data-testid="bx-notes">
       {ev !== null && (
         <p className="lx-t-meta m-0 text-muted" data-testid="bx-ev" data-own={ev}>
@@ -446,6 +465,16 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
       {saved.pat && (
         <p className="lx-t-meta m-0 text-muted" data-testid="bx-pat-counted">
           {t('axBPatCounted')}
+        </p>
+      )}
+      {saved.patHelp && (
+        <p className="lx-t-meta m-0 text-muted" data-testid="bx-pat-helped">
+          {t('axBPatHelped')}
+        </p>
+      )}
+      {saved.copied && (
+        <p className="lx-t-meta m-0 text-muted" data-testid="bx-help-copied">
+          {t('axBHelpCopied', { word: cur.word.word })}
         </p>
       )}
       {saved.repair && (
@@ -533,7 +562,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
               </li>
             </ul>
           </div>
-          <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} />
+          <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} folded={cur.whyPat === 'safe' || cur.whyPat === 'firm'} />
           {ai && (
             <div className="flex flex-col gap-2" data-testid="bx-help" data-state={helpShown ? 'shown' : helpBusy ? 'busy' : 'idle'}>
               {!helpShown && !helpBusy && !(helpHere && help.error) && (
@@ -548,7 +577,12 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                   {t('axLimit')}
                 </p>
               )}
-              {helpShown && (
+              {helpShown && !helpOpen && (
+                <Button variant="quiet" className="self-start" icon="lightbulb" onClick={reopenHelp} data-testid="bx-help-reopen">
+                  {t('axBHelpAgain')}
+                </Button>
+              )}
+              {helpOpen && helpShown && (
                 <div className="flex flex-col gap-1 rounded-[var(--radius-control)] border border-line p-3" data-testid="bx-help-out">
                   <span className="text-muted">{t('axBHelpTitle', { word: cur.word.word })}</span>
                   <Marked text={helpShown.sentence} mark={spanOf(helpShown.sentence, helpShown.at)} testId="bx-help-en" />
@@ -601,7 +635,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
           prompt={prompt}
           answer={
             <div className="flex flex-col gap-3">
-              <SentenceInput mode="free" value={text} onChange={setText} onSubmit={() => (res ? next() : void check())} disabled={!!res} placeholder={t('axBInput')} testId="bx-input" />
+              <SentenceInput mode="free" value={text} onChange={type} onSubmit={() => (res ? next() : void check())} disabled={!!res} placeholder={t('axBInput')} testId="bx-input" />
               {busy && <AiRunPanel phase={ask.phase} error={null} onStop={ask.stop} skeleton={false} />}
               {!busy && !res && ask.error && <AiRunPanel phase="error" error={ask.error} onRetry={() => void check()} skeleton={false} />}
             </div>

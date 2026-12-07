@@ -56,17 +56,20 @@
         {
           "en": "Having tested both tools, the team picked the faster one.",
           "de": "Nachdem das Team beide Tools getestet hatte, wählte es das schnellere.",
-          "ctx": "meeting"
+          "ctx": "meeting",
+          "mark": "Having tested both tools"
         },
         {
           "en": "Having checked the figures, I've attached the corrected sheet.",
           "de": "Nachdem ich die Zahlen geprüft habe, habe ich die korrigierte Tabelle angehängt.",
-          "ctx": "mail"
+          "ctx": "mail",
+          "mark": "Having checked the figures"
         },
         {
           "en": "Having missed the last train, she took a taxi home.",
           "de": "Weil sie den letzten Zug verpasst hatte, nahm sie ein Taxi nach Hause.",
-          "ctx": "talk"
+          "ctx": "talk",
+          "mark": "Having missed the last train"
         }
       ],
       "trap": {
@@ -133,17 +136,20 @@
         {
           "en": "Working with live data, the team spots errors faster.",
           "de": "Weil das Team mit Live-Daten arbeitet, entdeckt es Fehler schneller.",
-          "ctx": "meeting"
+          "ctx": "meeting",
+          "mark": "Working with live data"
         },
         {
           "en": "Knowing the deadline is tight, I've started early.",
           "de": "Da ich weiß, dass die Frist knapp ist, habe ich früh angefangen.",
-          "ctx": "mail"
+          "ctx": "mail",
+          "mark": "Knowing the deadline is tight"
         },
         {
           "en": "Walking to work, I ran into my old boss.",
           "de": "Auf dem Weg zur Arbeit traf ich meinen alten Chef.",
-          "ctx": "talk"
+          "ctx": "talk",
+          "mark": "Walking to work"
         }
       ],
       "trap": {
@@ -210,17 +216,20 @@
         {
           "en": "Based on last year's data, the forecast looks realistic.",
           "de": "Auf Basis der Daten vom letzten Jahr wirkt die Prognose realistisch.",
-          "ctx": "meeting"
+          "ctx": "meeting",
+          "mark": "Based on last year's data"
         },
         {
           "en": "Revised after your feedback, the schedule is now attached.",
           "de": "Nach Ihrem Feedback überarbeitet, ist der Zeitplan jetzt angehängt.",
-          "ctx": "mail"
+          "ctx": "mail",
+          "mark": "Revised after your feedback"
         },
         {
           "en": "Raised in a small town, she found the city loud.",
           "de": "In einer Kleinstadt aufgewachsen, fand sie die Stadt laut.",
-          "ctx": "talk"
+          "ctx": "talk",
+          "mark": "Raised in a small town"
         }
       ],
       "trap": {
@@ -286,17 +295,20 @@
         {
           "en": "Reviewing the contract, our lawyer spotted two risky clauses.",
           "de": "Beim Prüfen des Vertrags entdeckte unsere Anwältin zwei riskante Klauseln.",
-          "ctx": "meeting"
+          "ctx": "meeting",
+          "mark": "Reviewing the contract, our lawyer"
         },
         {
           "en": "Having read your proposal, we would like to schedule a call.",
           "de": "Nachdem wir Ihren Vorschlag gelesen haben, möchten wir einen Termin vereinbaren.",
-          "ctx": "mail"
+          "ctx": "mail",
+          "mark": "Having read your proposal, we"
         },
         {
           "en": "Having left the party early, Tom missed the surprise.",
           "de": "Weil Tom die Party früh verlassen hatte, verpasste er die Überraschung.",
-          "ctx": "talk"
+          "ctx": "talk",
+          "mark": "Having left the party early, Tom"
         }
       ],
       "trap": {

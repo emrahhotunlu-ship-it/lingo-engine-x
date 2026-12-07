@@ -43,6 +43,8 @@ const HARD_MAX_WORDS = 22;
 const SENTENCE_MAX = 220;
 const WHY_MAX = 220;
 const AT_MAX = 120;
+/** Fundstelle: das kürzeste Stück, das das Muster trägt (Lehrer-Befund 07.12.2026). */
+export const AT_MAX_WORDS = 6;
 
 export const BRIDGE_HELP_EXAMPLE = '{"sentence":"…","de":"…","why":"…","at":"…"}';
 
@@ -91,6 +93,10 @@ function schemaFor(v: BridgeHelpVars, lenient: boolean): z.ZodType<BridgeHelpOut
         if (!lenient) issue('at', 'copy into "at" the exact words of the sentence that carry the pattern');
         else at = '';
       }
+      if (at && words(at) > AT_MAX_WORDS) {
+        if (!lenient) issue('at', `"at" must be the shortest stretch that carries the pattern, at most ${AT_MAX_WORDS} words`);
+        else at = '';
+      }
       if (!at && !lenient) issue('at', 'copy into "at" the exact words of the sentence that carry the pattern');
       return { sentence, de, why, at };
     });
@@ -117,9 +123,11 @@ export const applyBridgeHelp: PromptTemplate<BridgeHelpVars, BridgeHelpOut> = {
       BRIDGE_HELP_EXAMPLE,
       'Rules:',
       `- sentence: one natural sentence in American business English, ${HELP_MIN_WORDS} to ${HELP_MAX_WORDS} words, that uses the target word in the meaning given (an inflected form is fine) AND the target pattern, clearly and correctly. Use the pattern exactly as its form describes; do not use a neighbouring pattern. Use only common words; never a word rarer than the target. A different topic than his task situation.`,
-      '- de: a natural German translation of the sentence.',
-      '- why: one short sentence in the explanation language that says where the pattern is in the sentence and what it does there; quote the pattern words.',
-      '- at: the exact words of the sentence that carry the pattern, copied character by character.',
+      '- If the pattern is a participle clause, its implied subject must be the subject of the main clause. Do not use fixed prepositional participles (based on, given, according to, considering) as the pattern.',
+      '- Put the target word inside or right next to the pattern words whenever natural.',
+      '- de: a natural German translation of the sentence; keep the participle structure if German allows it.',
+      '- why: one short sentence in the explanation language that says where the pattern is in the sentence and what it does there; quote the pattern words; for participles say who does the action (e.g. the schedule was revised – it did not revise anything).',
+      `- at: the shortest exact stretch that carries the pattern (max ${AT_MAX_WORDS} words, e.g. the participle phrase before the comma), copied character by character.`,
       '- Never use the straight double quote character inside text values.',
     ].join('\n');
   },

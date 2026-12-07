@@ -20,7 +20,8 @@ export const PatternSchema = z.object({
   use: Bi,
   /** Echte Signalwörter im Satz, keine Formeln. */
   signals: z.array(z.string()).max(8),
-  ex: z.array(z.object({ en: z.string(), de: z.string().optional(), ctx: Ctx })).min(2).max(3),
+  /** Beispiele; `mark` = die Musterstelle im Satz (wörtlich, zum Hervorheben; Lehrer-Befund 07.12.2026, zuerst bei `cp.*`). */
+  ex: z.array(z.object({ en: z.string(), de: z.string().optional(), ctx: Ctx, mark: z.string().optional() })).min(2).max(3),
   /** Typischer Fehler mit deutscher Ursache. */
   trap: z.object({ bad: z.string(), good: z.string(), cause: Bi }),
   contrast: z.object({ with: z.string(), a: z.string(), b: z.string(), diff: Bi }).optional(),

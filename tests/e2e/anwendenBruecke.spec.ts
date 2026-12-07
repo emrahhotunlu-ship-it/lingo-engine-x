@@ -237,22 +237,44 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(await layoutProblems(page)).toEqual([]);
     expect(await axe(page)).toEqual([]);
 
-    // Wertung wie bisher; nach der Hilfe zählt das Muster nicht als „frei verwendet“, das Ergebnis vermerkt die Hilfe.
+    // Erstes Tippen klappt den Hilfesatz ein; „Beispiel nochmal zeigen“ klappt ihn wieder auf (das Ergebnis vermerkt das als fb.h = 2).
+    await page.getByTestId('bx-input').fill('If our team');
+    await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
+    await page.getByTestId('bx-help-reopen').click();
+    await expect(page.getByTestId('bx-help-out')).toBeVisible();
+    expect(await calls(page)).toEqual(['apply-bridge-help:quick']);
+    // Wertung wie bisher; nach der Hilfe zählt das Muster nicht als „frei verwendet“ – mit einem Satz, warum.
     await page.getByTestId('bx-input').fill('If our team had planned better, we would have achieved the target in May.');
+    await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
     await page.getByTestId('bx-check').click();
     await expect(page.getByTestId('bx-row-pat')).toHaveAttribute('data-mark', 'ok');
     await expect(page.getByTestId('bx-row-word')).toHaveAttribute('data-mark', 'ok');
     await expect(page.getByTestId('bx-help')).toHaveCount(0);
+    await expect(page.getByTestId('bx-pat-helped')).toHaveText('Das Muster zählt heute nicht als frei verwendet – du hattest Hilfe. Ohne Hilfe zählt es beim nächsten Mal.');
     await expect(page.getByTestId('bx-pat-counted')).toHaveCount(0);
+    await expect(page.getByTestId('bx-help-copied')).toHaveCount(0);
     await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
-    expect(((await bridgeItems(page))[0]?.fb as Doc).h).toBe(1);
+    expect(((await bridgeItems(page))[0]?.fb as Doc).h).toBe(2);
     expect((await doc(page, 'grammar/conditionals')).fu).toBeUndefined();
-    // Satz 2: eigenes Beispiel, Hilfe wieder frisch angeboten.
+    expect(await layoutProblems(page)).toEqual([]);
+
+    // Satz 2: sicheres Muster – das Beispiel ist eingeklappt („Beispiel zeigen“); die Hilfe wird frisch angeboten.
     await page.getByTestId('bx-next').click();
     await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
+    await expect(page.getByTestId('bx-example')).toHaveCount(0);
+    await page.getByTestId('bx-example-show').click();
     await expect(page.getByTestId('bx-example')).toBeVisible();
     await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
-    await expect(page.getByTestId('bx-help-ask')).toBeVisible();
+    // Hilfesatz fast abgeschrieben: zählt nicht als eigener Satz mit dem Wort (kein Beleg in der Wörter-App).
+    await page.getByTestId('bx-help-ask').click();
+    await expect(page.getByTestId('bx-help-en')).toContainText('affect');
+    const copy = (await page.getByTestId('bx-help-en').textContent()) ?? '';
+    await page.getByTestId('bx-input').fill(copy);
+    await page.getByTestId('bx-check').click();
+    await expect(page.getByTestId('bx-help-copied')).toContainText('„affect“');
+    await expect(page.getByTestId('bx-ev')).toHaveCount(0);
+    await expect.poll(async () => (await bridgeItems(page)).length).toBe(2);
+    expect(((await doc(page, 'vocab/affect')).lex as { ev: { o: number } }).ev.o).toBe(1);
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   });
