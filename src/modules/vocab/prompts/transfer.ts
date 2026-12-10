@@ -56,7 +56,8 @@ export const TRANSFER_EXAMPLE =
   '{"words":[{"key":"w1","v":"ok","err":null,"at":"…","why":"…"},{"key":"w2","v":"odd","err":"colloc","at":"…","why":"…"},{"key":"w3","v":"unused","err":null,"at":"","why":""}],"extra":null,"fixed":"…","better":"…"}';
 
 const ID = 'vocab-transfer';
-const VERSION = 1;
+// 2 (learning-scientist 10.12.2026, S4): andere gelernte Bedeutungen zählen als „ok“.
+const VERSION = 2;
 
 const needsFix = (o: Pick<TransferOut, 'words' | 'extra'>): boolean => o.words.some(isError) || o.extra !== null;
 

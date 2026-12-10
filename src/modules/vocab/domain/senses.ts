@@ -365,8 +365,13 @@ export function pickMeaning(ranked: readonly number[], last: number | null, r: n
   return ranked[k]!;
 }
 
-/** Zuletzt gezeigte Bedeutung: die, zu der der zuletzt gezeigte Satz (`lex.sn[0]`) gehört; ohne Satz oder unbekannt `null`. */
-export function lastMeaning(lex: Lex, ms: readonly Meaning[]): number | null {
+/**
+ * Zuletzt gefragte Bedeutung (learning-scientist 10.12.2026, S2): vorrangig die gespeicherte `mlq` am Kartendokument (Index der zuletzt gebuchten
+ * Antwort, auch ohne Satz); sonst die, zu der der zuletzt gezeigte Satz (`lex.sn[0]`) gehört; ohne beides `null`.
+ */
+export function lastMeaning(lex: Lex, ms: readonly Meaning[], doc?: Doc | null): number | null {
+  const lq = doc?.mlq;
+  if (typeof lq === 'number' && ms.some((m) => m.i === lq)) return lq;
   const key = lex.sn[0]?.[0];
   if (!key) return null;
   for (const m of ms) {
@@ -385,14 +390,14 @@ export function meaningFor(path: string, lex: Lex, doc: Doc, nowMs?: number): Me
   const ms = meaningsOf(doc);
   if (ms.length < 2) return null;
   if (nowMs !== undefined && lex.step && lex.step.n >= 10 && dayKeyOf(lex.step.at) === dayKeyOf(nowMs)) {
-    const hit = ms.find((m) => m.i === lastMeaning(lex, ms));
+    const hit = ms.find((m) => m.i === lastMeaning(lex, ms, doc));
     if (hit) return hit;
   }
   const ranked = rankOf(doc, ms).map((m) => m.i);
   const n = lex.u.reps + (lex.b?.reps ?? 0) + (lex.fq?.h ? Object.values(lex.fq.h).reduce((a, x) => a + (x?.[0] ?? 0), 0) : 0);
   const r = (hash32(`${path}|${n}|mn`) % 10_000) / 10_000;
   const r2 = (hash32(`${path}|${n}|mn2`) % 10_000) / 10_000;
-  const i = pickMeaning(ranked, lastMeaning(lex, ms), r, r2);
+  const i = pickMeaning(ranked, lastMeaning(lex, ms, doc), r, r2);
   return ms.find((m) => m.i === i) ?? null;
 }
 
@@ -411,6 +416,7 @@ export function viewOf(doc: Doc, m: Meaning): Doc {
     de: m.de,
     pos: m.pos || doc.pos,
     def: m.def,
+    pat: m.pat,
     ex: '',
     exDe: {},
     xEx: [],
@@ -461,4 +467,26 @@ export function senseChoice(ms: readonly Meaning[], i: number, seed: number): Se
 /** Kürzlich (in `days` Tagen bis `nowMs`) aus der Pflege ergänzte Bedeutungen der Karte (`by` nicht von `word-senses` beim Speichern). */
 export function freshMeanings(doc: Doc, nowMs: number, days = 7): Meaning[] {
   return meaningsOf(doc).filter((m) => m.i > 0 && m.t > 0 && nowMs - m.t <= days * 86_400_000 && m.t <= nowMs && !m.by.startsWith('word-senses'));
+}
+
+// ---------------------------------------------------------------- Gezeigte Bedeutungen (learning-scientist 10.12.2026, S1)
+
+/**
+ * Bedeutungen, die Emrah schon gesehen hat (Einführung mit allen Bedeutungen, Lesekarte „Weitere Bedeutung“): `msh` am Kartendokument (Indizes in der
+ * Karte, neben `mns`/`mrk`; nie im strengen `lex`, damit ältere Fassungen das Lexem weiter lesen). Fehlt es, gilt nur Bedeutung 0 als gezeigt
+ * (Bestandswörter, alte Einführung); ungültige Einträge fallen still weg. Bedeutung 0 (die Karte selbst) gilt immer als gezeigt.
+ */
+export function shownMeanings(doc: Doc | null | undefined): Set<number> {
+  const out = new Set<number>([0]);
+  const raw = doc?.msh;
+  if (Array.isArray(raw)) for (const x of raw.slice(0, 8)) if (typeof x === 'number' && Number.isInteger(x) && x >= 0 && x < SENSE_MAX) out.add(x);
+  return out;
+}
+
+/** Neuer `msh`-Stand mit den Bedeutungen `add` (nur gültige, aufsteigend); `null` = alle schon gezeigt. Vorhandene gültige Einträge bleiben. */
+export function mshPatch(raw: unknown, add: readonly number[]): number[] | null {
+  const seen = shownMeanings({ msh: raw });
+  const fresh = add.filter((x) => Number.isInteger(x) && x >= 0 && x < SENSE_MAX && !seen.has(x));
+  if (!fresh.length) return null;
+  return [...new Set([...seen, ...fresh])].sort((a, b) => a - b);
 }

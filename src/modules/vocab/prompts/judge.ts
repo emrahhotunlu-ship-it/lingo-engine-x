@@ -20,7 +20,7 @@ import {
 } from './common';
 import { isWrongLang, type UiLang } from '../shared';
 
-// Urteil je Zielwort, gemeinsam für `vocab-transfer@1` (3–5 Wörter) und `vocab-own-sentence@1` (ein Wort).
+// Urteil je Zielwort, gemeinsam für `vocab-transfer@2` (3–5 Wörter) und `vocab-own-sentence@2` (ein Wort).
 // Lokale Gegenprüfung (Plan §7, Kap. 2 „keine Widersprüche“): Claude prüft den Sinn, die App prüft das Vorkommen (`domain/used.ts`).
 //  - ok/odd/thin verlangen das Zielwort im Text (gebeugt, mit Einschüben, Kollokation auch im Passiv); bei Kollokation, Wendung und Phrasal Verb
 //    reicht ein Versuch am Wort (`attempted`: *hold a presentation* für *give a presentation*). Sonst Schemaverletzung (der eine Neuversuch),

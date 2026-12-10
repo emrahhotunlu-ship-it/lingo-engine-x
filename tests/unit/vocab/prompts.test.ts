@@ -22,9 +22,9 @@ const allOk = () => [ok('w1', 'postpone'), ok('w2', 'follow up on'), ok('w3', 't
 const parse = (o: unknown, v = vars()) => transfer.schema(v).safeParse(o);
 const lenient = (o: unknown, v = vars()) => transfer.lenient!(v).safeParse(o);
 
-describe('vocab-transfer@1', () => {
+describe('vocab-transfer@2', () => {
   it('Kopfzeile, Stufe, kein Zwischenspeicher; Einspruch = complex ohne Zwischenspeicher, mit Zusatzzeile', () => {
-    expect(transfer.build(vars()).split('\n')[0]).toBe('[vocab-transfer@1]');
+    expect(transfer.build(vars()).split('\n')[0]).toBe('[vocab-transfer@2]');
     expect([transfer.tier, transfer.cache]).toEqual(['default', false]);
     expect([transferRecheck.tier, transferRecheck.cache, transferRecheck.id]).toEqual(['complex', false, 'vocab-transfer']);
     expect(transfer.build(vars())).not.toContain('Independent second check');
@@ -229,10 +229,10 @@ describe('Einspruch: nur milder', () => {
 const OWN: OwnSentenceVars = { target: { key: 'x', word: 'leverage', meaning: 'nutzen, einsetzen', kind: 'w', example: 'We can leverage our network.' }, sentence: 'We should leverage the new data to win the client.', task: null, spoken: false, uiLang: 'de' };
 const ownParse = (o: unknown, v = OWN) => ownSentence.schema(v).safeParse(o);
 
-describe('vocab-own-sentence@1', () => {
+describe('vocab-own-sentence@2', () => {
   it('Kopfzeile, Stufe, Lage nur bei gelenktem Satz, Einspruch', () => {
     const p = ownSentence.build(OWN);
-    expect(p.split('\n')[0]).toBe('[vocab-own-sentence@1]');
+    expect(p.split('\n')[0]).toBe('[vocab-own-sentence@2]');
     expect(p).toContain('Target: w1: leverage (word; meaning: nutzen, einsetzen)');
     expect(p).toContain('The learner chose the situation freely.');
     expect(p).toMatch(/the learner's own idea, rewritten as a fluent American professional/);

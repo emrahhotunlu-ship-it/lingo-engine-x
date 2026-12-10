@@ -2,7 +2,7 @@ import { addDays, dayKey, dayStartOf, daysBetween, logError, logWarn } from '../
 import { teachOf } from '../content';
 import { lexOf } from '../data/lex';
 import { vocabModuleMarkSchema } from '../data/schemas';
-import { addLater, dropLater, freezeDay, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeProbe, writeUse, writeVlog } from '../data/store';
+import { addLater, dropLater, freezeDay, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeProbe, writeShown, writeUse, writeVlog } from '../data/store';
 import type { UseLater } from '../data/schemas';
 import { applyUse, EV_MIN_LV, sentenceWith, type UseInput, type UseResult } from '../domain/apply';
 import { openWhys, answerOfUse, type UseModel, modelOfUse } from '../domain/use';
@@ -20,7 +20,7 @@ import type { VlogTuple } from '../domain/vlog';
 import type { Check, CheckDict } from '../domain/check';
 import { buildDayPlan, type DayPlan, MIN_NEW, newCostMs } from '../domain/day';
 import { type Reason, reasonOf } from '../domain/reason';
-import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
+import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, senseTeachOf, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce } from '../domain/planner';
 import { type PickCand, type PickModel, pickOptions } from '../domain/pick';
 /** Auswahl nach so vielen anderen Karten (vor Schritt A, der nach ≥ 3 kommt). */
@@ -30,6 +30,7 @@ import { doneToday, planCount } from '../domain/dayCount';
 import { planMed } from '../domain/pace';
 import { capToday, readPace, writePace } from '../data/shrink';
 import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
+import { mshPatch } from '../domain/senses';
 import { famAsked, famOf } from '../domain/care';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
@@ -58,9 +59,10 @@ export type LearnView =
   /**
    * `teach`: übernommenes Wort zum ersten Mal in der neuen App – erst einmal die Einführungskarte (nur Anzeige), dann diese Karte (K10).
    * Politur P2: `ask` = Vorkarte „Kennst du es schon?“ vor der Einführung eines neuen Einzelworts (Wort + Ton; „Ja, prüf mich“ → Probe,
-   * „Nein, neu“ → Einführung). `again` = Einführung kurz noch einmal nach falscher Auswahl (nur Anzeige, keine Buchung).
+   * „Nein, neu“ → Einführung). `again` = Einführung kurz noch einmal nach falscher Auswahl (nur Anzeige, keine Buchung). `look` (mit `again`,
+   * learning-scientist 10.12.2026 B1): nach bestandener Probe eines Worts mit mehreren Bedeutungen einmal alle Bedeutungen zum Lesen.
    */
-  | { k: 'card'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; canProbe: boolean; tip: boolean; flip?: FlipBack | null; teach?: CardModel | null; ask?: boolean; again?: boolean }
+  | { k: 'card'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; canProbe: boolean; tip: boolean; flip?: FlipBack | null; teach?: CardModel | null; ask?: boolean; again?: boolean; look?: boolean }
   | { k: 'band'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; given: string; check: Check; band: Band; choice: Choice }
   /**
    * Großpaket WT: Wiedererkennen gleich nach der Einführung – die richtige Bedeutung aus vier wählen (keine Planwirkung, im Verlauf als
@@ -708,8 +710,9 @@ export class LearnRun {
         run.done(task, nowMs);
         continue;
       }
-      const teach = task.intro ? null : this.teachFor(task);
       const card = this.cardFor(task);
+      // Übernommenes Wort (K10) bzw. eine Bedeutung, die Emrah noch nie gesehen hat (learning-scientist 10.12.2026, S1): erst die Lesekarte.
+      const teach = task.intro ? null : (this.teachFor(task) ?? (card ? this.senseTeach(task, card) : null));
       if (card) {
         this.shownAt = nowMs;
         // Politur P2: Hör-Karte ohne Ton (Gerät stumm, „Kann gerade nicht hören“) → dieselbe Abfrage als Text.
@@ -741,10 +744,36 @@ export class LearnRun {
     return card;
   }
 
-  /** Einführungskarte eines übernommenen Worts gelesen: ohne Buchung weiter zur eigentlichen Abfrage (K10). */
+  /** Lesekarte „Weitere Bedeutung“ vor der ersten Abfrage einer noch nie gezeigten Bedeutung (S1); `null` = alles schon gezeigt. */
+  private senseTeach(task: Task, card: CardModel): CardModel | null {
+    const doc = this.docs.get(task.path);
+    const lex = this.cat?.get(task.path)?.lex;
+    if (!doc || !lex) return null;
+    const head = typeof doc.word === 'string' ? doc.word : '';
+    return senseTeachOf({ task, doc, lex, teach: teachOf(head), nowMs: this.env.now(), sbGate: this.sbGate }, card);
+  }
+
+  /** Bedeutungen als gezeigt merken (`msh`): im Speicher sofort, geschrieben dahinter, der Reihe nach (keine Buchung). */
+  private markShown(path: string, add: readonly number[]): void {
+    const doc = this.docs.get(path);
+    const msh = doc ? mshPatch(doc.msh, add) : null;
+    if (!doc || !msh) return;
+    this.docs.set(path, { ...doc, msh });
+    const writer = this.env.deps.writer;
+    this.chain = this.chain.then(async () => {
+      try {
+        await writeShown(writer, path, add);
+      } catch (err) {
+        logError('vocab:senses-shown', err, path);
+      }
+    });
+  }
+
+  /** Einführungskarte eines übernommenen Worts bzw. Lesekarte „Weitere Bedeutung“ gelesen: ohne Buchung weiter zur eigentlichen Abfrage (K10, S1). */
   teachSeen(): void {
     const v = this.view;
     if (v.k !== 'card' || !v.teach) return;
+    if (v.teach.newSense?.length) this.markShown(v.task.path, v.teach.newSense);
     this.taught.add(v.task.path);
     this.justTaught = v.task.path;
     this.shownAt = this.env.now();
@@ -1267,6 +1296,8 @@ export class LearnRun {
     this.check('', m, true);
     const after = this.view;
     if (after.k !== 'band' || after.kind !== 'intro' || this.pending?.kind !== 'intro') return;
+    // Mehrere Bedeutungen (S1): die Einführung hat alle gezeigt.
+    if (after.card.meanings && after.card.meanings.length >= 2) this.markShown(after.card.path, after.card.meanings.map((m) => m.i));
     // learning-scientist WT1 Befund 2: die Auswahl kommt nicht sofort (Kurzzeitgedächtnis), sondern nach zwei anderen Karten, vor Schritt A.
     const pick = this.pickFor(after.card);
     if (pick) this.pickQ.push({ ...pick, path: after.card.path, head: after.card.head, sentence: after.card.sentence?.sent.en ?? null, mark: after.card.sentence ? after.card.answer : null, pos: after.card.pos ?? null, at: this.n + 1 + PICK_AFTER });
@@ -1350,6 +1381,7 @@ export class LearnRun {
   againSeen(): void {
     const v = this.view;
     if (v.k !== 'card' || !v.again) return;
+    if (v.look && v.card.meanings) this.markShown(v.task.path, v.card.meanings.map((m) => m.i));
     this.spendIntro(v.task.path);
     this.advance();
   }
@@ -1531,7 +1563,21 @@ export class LearnRun {
       return;
     }
     this.holdFreshIfTight();
+    if (this.lookAfterProbe(p)) return;
     this.advance();
+  }
+
+  /**
+   * learning-scientist 10.12.2026 (B1): bestandene Probe („Kennst du es schon?“ → „Ja, prüf mich“) eines Worts mit mehreren Bedeutungen – die
+   * Einführung mit allen Bedeutungen kam nie. Einmal als reine Lesekarte (ohne Buchung, wie nach falscher Auswahl), danach weiter.
+   */
+  private lookAfterProbe(p: Pending): boolean {
+    if (p.kind !== 'probe' || p.check.outcome !== 'ok') return false;
+    const task: Task = { ...p.task, form: 'intro', intro: true, step: 0, planned: false, why: 'again' };
+    const card = this.cardFor(task);
+    if (!card?.meanings || card.meanings.length < 2) return false;
+    this.set({ k: 'card', card, task, kind: 'intro', n: this.n, left: this.run?.remaining() ?? 0, canProbe: false, tip: false, again: true, look: true });
+    return true;
   }
 
   /** Geplante Zeit dessen, was in dieser Runde noch ansteht (neues Wort = Einführung + Schritt A + B, sonst die Form). */
@@ -1721,6 +1767,11 @@ export class LearnRun {
     const cfg = this.cfg!;
     // Bestand im Speicher sofort nachführen (die Runde plant mit dem neuen Stand); geschrieben wird dahinter, der Reihe nach.
     if (p.result.lex !== p.before) cat.set(p.card.path, p.result.lex);
+    // Mehrere Bedeutungen (S2): zuletzt gefragte Bedeutung auch im Speicher (store.ts `lastAsked`).
+    if (p.kind === 'answer' && p.a.mi !== undefined) {
+      const doc = this.docs.get(p.card.path);
+      if (doc && doc.mlq !== p.a.mi) this.docs.set(p.card.path, { ...doc, mlq: p.a.mi });
+    }
     const draft: Draft = { v: 1, kind: p.kind, path: p.card.path, planned: p.task.planned, a: p.a };
     writeDrafts(this.env.drafts, [...readDrafts(this.env.drafts), draft]);
     const deps = this.env.deps;

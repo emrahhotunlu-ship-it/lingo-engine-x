@@ -10,7 +10,7 @@ import { meaningBare } from './forms';
 import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeKnown } from './planner';
 import type { UseInput } from './apply';
 import type { Task } from './session';
-import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, viewOf } from './senses';
+import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, shownMeanings, viewOf } from './senses';
 import { hash32 } from './rand';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
@@ -97,20 +97,51 @@ export type CardModel = {
    * Wortart, deutsche Bedeutung, englische Kurzdefinition, Beispielsatz (ohne Klammern) mit Fundstelle `mark` und Übersetzung, Muster, Wortpartner.
    */
   meanings?: IntroMeaning[];
+  /** Lesekarte „Weitere Bedeutung“ (S1): Indizes der Bedeutungen, die sie zum ersten Mal zeigt (gemerkt in `msh` beim Weiter). */
+  newSense?: number[];
 };
 
 /** Ein Block der Einführung (eine Bedeutung). */
 export type IntroMeaning = { i: number; de: string; pos: Pos | null; def: string; ex: string; mark: readonly [number, number] | null; exDe: string; pat: string; col: unknown };
 
-/** Block der Einführung für Bedeutung `m` (Bedeutung 0: Satz und Übersetzung der Karte, `exDe` über den Satzschlüssel). */
-export function introMeaningOf(doc: Doc, m: Meaning): IntroMeaning {
-  const at = m.ex.indexOf('[');
-  const end = at >= 0 ? m.ex.indexOf(']', at + 1) : -1;
-  const ex = m.ex.replace(/\[([^\]]*)\]/g, '$1');
-  const mark: readonly [number, number] | null = at >= 0 && end > at ? [at, end - 1] : null;
-  const map = m.i === 0 && doc.exDe && typeof doc.exDe === 'object' && !Array.isArray(doc.exDe) ? (doc.exDe as Doc) : null;
-  const exDe = m.i > 0 ? m.exDe : map && ex ? str(map[exDeKey(ex)]) : '';
-  return { i: m.i, de: m.de, pos: posOf(m.pos), def: m.def, ex, mark, exDe, pat: m.pat, col: m.col };
+/** Satz mit Fundstelle aus einem Kartensatz (vom ersten bis zum letzten Lückenteil). */
+function markedOf(cs: CardSentence): { ex: string; mark: readonly [number, number] | null } {
+  let ex = '';
+  let a = -1;
+  let b = -1;
+  for (const seg of cs.gap.segs) {
+    if (seg.t === 'gap' && a < 0) a = ex.length;
+    ex += seg.s;
+    if (seg.t === 'gap') b = ex.length;
+  }
+  return { ex, mark: a >= 0 ? [a, b] : null };
+}
+
+/**
+ * Block der Einführung für Bedeutung `m` mit einem GEPRÜFTEN Satz (learning-scientist 10.12.2026, S3): `s` = Satz der Karte (Hauptbedeutung) bzw.
+ * der erste nutzbare sichere Satz der Bedeutung (`senseSentence`); ohne nutzbaren Satz ohne Satz. Übersetzung = die des Satzes.
+ */
+export function introMeaningOf(m: Meaning, s: CardSentence | null): IntroMeaning {
+  const shown = s ? markedOf(s) : { ex: '', mark: null };
+  return { i: m.i, de: m.de, pos: posOf(m.pos), def: m.def, ex: shown.ex, mark: shown.mark, exDe: s?.sent.de ?? '', pat: m.pat, col: m.col };
+}
+
+/**
+ * Erster nutzbarer, sicherer Satz einer Bedeutung (wie die Abfragen: `usableSentences` auf ihrer Sicht, nur ihre sicheren Schlüssel; bei Bedeutung 0
+ * bevorzugt der Ankersatz). Reihenfolge: markierter Satz, dann `wx`.
+ */
+function senseSentence(x: CardIn, m: Meaning): CardSentence | null {
+  const view = viewOf(x.doc, m);
+  const head = headOf(x.task.path, x.doc);
+  const only = m.i === 0 ? safeSenseKeys(x.doc) : meaningKeys(m);
+  const { ok } = usableSentences(sentencesOf(view, x.nowMs, x.sbGate), head, x.lex.k === 'pv');
+  const safe = ok.filter((u) => (m.i === 0 && u.sent.key === 'a') || only.has(exampleKey(u.sent.en)));
+  return safe.find((u) => u.sent.key === 'a') ?? safe[0] ?? null;
+}
+
+/** Blöcke aller Bedeutungen in Rangfolge; die Hauptbedeutung mit dem Satz der Karte (`s`), wenn es einen gibt. */
+function introBlocks(x: CardIn, ranked: readonly Meaning[], s: CardSentence | null): IntroMeaning[] {
+  return ranked.map((o, k) => introMeaningOf(o, (k === 0 ? s : null) ?? senseSentence(x, o)));
 }
 
 /** Formen ohne Lernkarte: Anwenden und eigener Satz haben eine eigene Karte (`use.ts`, S5c); die übrigen kommen mit späteren Schritten. */
@@ -163,8 +194,25 @@ export function cardOf(x: CardIn): CardModel | null {
     ...(side ? { side: true } : {}),
     ...(bareMeaning(card) ? { de: all.join('; ') } : {}),
     // Einführung (Emrah 10.12.2026, „alle gleich lernen“): alle Bedeutungen gleich groß, in Rangfolge – nicht mehr eine große und eine kleine Liste.
-    ...(x.task.intro ? { meanings: ranked.map((o) => introMeaningOf(x.doc, o)) } : {}),
+    ...(x.task.intro ? { meanings: introBlocks(x, ranked, card.sentence) } : {}),
   };
+}
+
+/**
+ * Lesekarte „Weitere Bedeutung“ (learning-scientist 10.12.2026, S1): zeigt die Abfrage `q` eine Bedeutung, die Emrah noch nie gesehen hat
+ * (`shownMeanings`, Bestandswörter, Pflege-Bedeutungen, später ergänzte), kommt vorher einmal ihr Block als reine Lesekarte (wie die Einführung,
+ * ohne Buchung). Bei der Auswahl „Welche Bedeutung?“ alle ungezeigten der Auswahl. `null` = alles schon gezeigt.
+ */
+export function senseTeachOf(x: CardIn, q: CardModel): CardModel | null {
+  if (q.meaning === undefined || !x.task.path.startsWith('vocab/')) return null;
+  const seen = shownMeanings(x.doc);
+  const ranked = rankOf(x.doc, meaningsOf(x.doc));
+  const want = q.sense ? ranked.filter((m) => q.sense!.options.includes(m.de)) : ranked.filter((m) => m.i === q.meaning);
+  const fresh = want.filter((m) => !seen.has(m.i));
+  if (!fresh.length) return null;
+  const intro = cardOf({ ...x, task: { ...x.task, form: 'intro', intro: true, step: 0 } });
+  if (!intro) return null;
+  return { ...intro, meanings: fresh.map((m) => introMeaningOf(m, senseSentence(x, m))), newSense: fresh.map((m) => m.i) };
 }
 
 function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<string>; only: ReadonlySet<string> | null }): CardModel | null {

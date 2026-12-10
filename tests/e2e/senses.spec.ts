@@ -155,6 +155,8 @@ test.describe('Handy 390', () => {
             by: 'word-senses@1',
           },
         ],
+        // Beide Bedeutungen schon gezeigt (sonst käme vorher die Lesekarte „Weitere Bedeutung“).
+        msh: [0, 1],
         // Zwei Verstehen-Abfragen bisher (je eine gehört); „Bedeutung lesen“ ist die schwächste Form → die dritte ist der Platz der Auswahl.
         lex: lexAt(5, { uDue: NOW - D, uN: 2, h: { meaning: [0, 0], tone_mean: [1, 1], listen: [1, 1] } }),
       },
@@ -265,8 +267,14 @@ test.describe('Handy 390', () => {
     await screen(page, 'vlearn');
     // Der offene Lernschritt von heute kommt ohne Start-Bildschirm (nichts geplant) oder nach „Los geht's“.
     const go = page.getByTestId('vm-start-go');
-    await expect(go.or(page.getByTestId('vm-check')).first()).toBeVisible();
+    await expect(go.or(page.getByTestId('vm-intro-go')).first()).toBeVisible();
     if (await go.isVisible()) await go.click();
+    // „Reiz“ wurde hier noch nie gezeigt (kein `msh`, learning-scientist S1): erst einmal die Lesekarte „Weitere Bedeutung“, dann die Abfrage.
+    await expect(page.getByTestId('vm-intro-newsense')).toBeVisible();
+    await expect(page.getByTestId('vm-intro-sense-de')).toHaveText(['Reiz, Anziehungskraft']);
+    expect(await layoutProblems(page)).toEqual([]);
+    await page.getByTestId('vm-intro-go').tap();
+    await expect.poll(async () => (await dump(page))['vocab/appeal']?.msh).toEqual([0, 1]);
     await expect(page.getByTestId('vm-cue')).toContainText('Reiz, Anziehungskraft');
     await page.clock.setFixedTime(new Date(NOW + 60_000));
     await typeInGap(page, 'appeal');

@@ -411,6 +411,13 @@ export const vocabSchema = z.looseObject({
    */
   mns: loose,
   mrk: loose,
+  /**
+   * Mehrere Bedeutungen (learning-scientist 10.12.2026): `msh` = schon gezeigte Bedeutungen `[Index…]` (Einführung, Lesekarte „Weitere Bedeutung“;
+   * fehlt = nur Bedeutung 0), `mlq` = Index der zuletzt gefragten Bedeutung. Tolerant, nur ergänzend; bewusst nicht im strengen `lex`, damit
+   * ältere Fassungen (Rückweg) das Lexem weiter lesen.
+   */
+  msh: loose,
+  mlq: loose,
   ...schedulingFields,
 });
 

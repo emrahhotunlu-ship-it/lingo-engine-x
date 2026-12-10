@@ -4,7 +4,9 @@ import type { WordJudgement } from '../prompts/judge';
 import type { TransferFrame } from '../prompts/transfer';
 import { frameFor, outcomeOfUse, situationFor, type UseInput } from './apply';
 import { type CardSentence, sentencesOf, type Teach, usableSentences } from './card';
-import { baseAnswer, headOf } from './flow';
+import { baseAnswer, headOf, senseDoc } from './flow';
+import { exampleKey } from './card';
+import { meaningsOf, shownMeanings } from './senses';
 import { type Answer, FLAG } from './planner';
 import { hash32 } from './rand';
 import type { Task } from './session';
@@ -43,6 +45,8 @@ export type UseTarget = {
   example: string | null;
   shows: Shown[];
   partners: string[];
+  /** Mehrere Bedeutungen (learning-scientist 10.12.2026, S4): andere schon gezeigte Bedeutungen – ein richtiger Satz mit einer davon zählt auch. */
+  also?: string[];
 };
 
 export type UseModel = {
@@ -80,7 +84,14 @@ function partnersOf(doc: Doc): string[] {
 export function targetFor(x: { path: string; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbGate: unknown; i: number }): UseTarget | null {
   const head = headOf(x.path, x.doc);
   if (!head) return null;
-  const { ok } = usableSentences(sentencesOf(x.doc, x.nowMs, x.sbGate), head, x.lex.k === 'pv');
+  const { ok: usable } = usableSentences(sentencesOf(x.doc, x.nowMs, x.sbGate), head, x.lex.k === 'pv');
+  // Mehrere Bedeutungen (S4): gefragt ist die Bedeutung der Karte (0); als Beispiel nur ihre sicheren Sätze (keine ungeprüften `xEx`/Satzbank,
+  // die das Wort in einer anderen Bedeutung zeigen können). Die anderen schon gezeigten Bedeutungen gehen als „auch richtig“ an Claude.
+  const ms = x.path.startsWith('vocab/') ? meaningsOf(x.doc) : [];
+  const only = ms.length >= 2 ? senseDoc(x.doc, { meaning: 0 }).only : null;
+  const ok = only ? usable.filter((u) => u.sent.key === 'a' || only.has(exampleKey(u.sent.en))) : usable;
+  const seen = shownMeanings(x.doc);
+  const also = ms.filter((m) => m.i !== 0 && seen.has(m.i) && m.de).map((m) => m.de);
   const de = typeof x.doc.de === 'string' ? x.doc.de.trim() : '';
   return {
     path: x.path,
@@ -93,6 +104,7 @@ export function targetFor(x: { path: string; doc: Doc; lex: Lex; teach: Teach; n
     example: ok[0]?.sent.en ?? null,
     shows: ok.slice(0, SHOW_MAX).map(shownOf),
     partners: partnersOf(x.doc),
+    ...(also.length ? { also } : {}),
   };
 }
 
@@ -129,7 +141,7 @@ export function modelOfUse(x: {
 }
 
 /** Ziel im Prompt-Format. */
-export const promptTarget = (t: UseTarget): VocabTarget => ({ key: t.key, word: t.word, meaning: t.de, kind: t.kind, example: t.example });
+export const promptTarget = (t: UseTarget): VocabTarget => ({ key: t.key, word: t.word, meaning: t.de, kind: t.kind, example: t.example, ...(t.also?.length ? { also: t.also } : {}) });
 
 /** Wie viele Erklärungen offen stehen (Synthese §2.5: nie mehr als zwei Korrekturen auf einmal). */
 export const OPEN_MAX = 2;

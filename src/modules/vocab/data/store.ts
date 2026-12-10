@@ -4,6 +4,7 @@ import { type Catalog, loadByDay } from '../domain/catalog';
 import { applyMove, buildDayPlan, type DayPlan } from '../domain/day';
 import { LEGACY_EX, mirrorLegacy } from '../domain/mirror';
 import { type Draft, draftOpen } from '../domain/flow';
+import { mshPatch } from '../domain/senses';
 import { type Answer, type AnswerResult, applyAnswer, introduce, mayPlan, type PlanCtx, probeKnown } from '../domain/planner';
 import type { FormStats, Lex, VocabCfg } from '../domain/types';
 import { tuple, VLOG_MAX_PARTS, VLOG_SOFT_MAX, vlogDocId, vlogKey } from '../domain/vlog';
@@ -30,7 +31,7 @@ type Compute = (lex: Lex) => AnswerResult | null;
  * Gemeinsamer Buchungsweg: `compute` auf dem FRISCHEN Kartendokument, Lernstand prüfen und schreiben, alte Felder spiegeln (nur bei Note),
  * danach ein Verlaufseintrag. `null`, wenn das Dokument fehlt, ungültig ist, aus einer künftigen Version stammt oder `compute` ablehnt.
  */
-async function commit(deps: VocabDeps, path: string, a: Answer, cat: Catalog, compute: Compute): Promise<AnswerResult | null> {
+async function commit(deps: VocabDeps, path: string, a: Answer, cat: Catalog, compute: Compute, extra?: (cur: Doc) => Doc | null): Promise<AnswerResult | null> {
   let result: AnswerResult | null = null;
   const chunk = path.startsWith('chunk/');
   await deps.writer.transform(path, (cur) => {
@@ -48,6 +49,8 @@ async function commit(deps: VocabDeps, path: string, a: Answer, cat: Catalog, co
     const patch: Doc = { lex: lexPatch(cur.lex, parsed.data) };
     const futureFsrs = isObj(cur.fsrs) && typeof cur.fsrs.v === 'number' && cur.fsrs.v > 1;
     if (r.booked.length && r.grade !== null && !futureFsrs) Object.assign(patch, mirrorLegacy(r.lex, cur, { t: a.t, grade: r.grade, form: a.form, ms: a.ms, fk: a.fk }, chunk));
+    const more = extra?.(cur);
+    if (more) Object.assign(patch, more);
     return { update: patch };
   });
   const res = result as AnswerResult | null;
@@ -99,7 +102,31 @@ function ctxOf(path: string, t: number, o: BookOpts): PlanCtx {
  */
 export async function writeAnswer(deps: VocabDeps, path: string, a: Answer, o: BookOpts): Promise<AnswerResult | null> {
   const ctx = ctxOf(path, a.t, o);
-  return commit(deps, path, a, o.cat, (lex) => (lex.sync === a.t ? null : applyAnswer(lex, a, ctx)));
+  return commit(deps, path, a, o.cat, (lex) => (lex.sync === a.t ? null : applyAnswer(lex, a, ctx)), (cur) => lastAsked(cur, a));
+}
+
+/**
+ * Mehrere Bedeutungen (learning-scientist 10.12.2026, S2): die gefragte Bedeutung dieser Antwort als `mlq` am Kartendokument (im selben Schreiben),
+ * damit „dieselbe nach einem Fehler“ und „nie zweimal hintereinander“ sie auch ohne Satz erkennen. `null` = nichts zu tun.
+ */
+export function lastAsked(cur: Doc, a: Answer): Doc | null {
+  return a.mi !== undefined && cur.mlq !== a.mi ? { mlq: a.mi } : null;
+}
+
+/**
+ * Bedeutungen als gezeigt merken (`msh`, learning-scientist 10.12.2026, S1): nach der Einführung mit allen Bedeutungen bzw. der Lesekarte „Weitere
+ * Bedeutung“. Nur ergänzend auf dem frischen Dokument, keine Buchung, kein Verlaufseintrag. `true`, wenn geschrieben.
+ */
+export async function writeShown(writer: Writer, path: string, add: readonly number[]): Promise<boolean> {
+  let ok = false;
+  await writer.transform(path, (cur) => {
+    if (!cur) return null;
+    const msh = mshPatch(cur.msh, add);
+    if (!msh) return null;
+    ok = true;
+    return { update: { msh } };
+  });
+  return ok;
 }
 
 /** Neues Wort eingeführt (V3 §3): Lernschritt A beginnt, keine Note; Verlaufseintrag mit dem Versuch (Form `intro`). Schon eingeführt → nichts. */

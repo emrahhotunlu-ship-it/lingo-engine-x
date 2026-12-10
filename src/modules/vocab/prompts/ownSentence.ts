@@ -38,7 +38,8 @@ export type OwnSentenceOut = Omit<WordJudgement, 'key'> & {
 export const OWN_SENTENCE_EXAMPLE = '{"v":"odd","err":"prep","at":"…","why":"…","extra":null,"fixed":"…","better":"…"}';
 
 const ID = 'vocab-own-sentence';
-const VERSION = 1;
+// 2 (learning-scientist 10.12.2026, S4): andere gelernte Bedeutungen zählen als „ok“.
+const VERSION = 2;
 const KEY = 'w1';
 
 const needsFix = (o: Pick<OwnSentenceOut, 'v' | 'extra'>): boolean => isError(o) || o.extra !== null;

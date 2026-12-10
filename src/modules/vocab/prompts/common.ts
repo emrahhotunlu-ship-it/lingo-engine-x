@@ -29,6 +29,8 @@ export type VocabTarget = {
   kind: 'w' | 'pv' | 'col' | 'ch';
   /** Beispielsatz der Karte: ein Satz, der zu nah daran ist, zählt nicht als eigener. */
   example?: string | null;
+  /** Andere gelernte Bedeutungen desselben Worts (learning-scientist 10.12.2026, S4): ein richtiger Satz mit einer davon ist auch „ok“. */
+  also?: string[];
 };
 
 export const WORD_MAX = 60;
@@ -113,7 +115,8 @@ export const why = () => clipped(1, WHY_MAX);
 export function targetLine(t: VocabTarget): string {
   const kind = t.kind === 'pv' ? 'phrasal verb' : t.kind === 'col' ? 'collocation' : t.kind === 'ch' ? 'fixed phrase' : 'word';
   const ex = t.example ? ` | card example (a sentence too close to it does not count): ${clip(t.example, EXAMPLE_MAX)}` : '';
-  return `${t.key}: ${clip(t.word, WORD_MAX)} (${kind}; meaning: ${clip(t.meaning, MEANING_MAX)})${ex}`;
+  const also = t.also?.length ? `; other learned meanings: ${t.also.slice(0, 2).map((m) => clip(m, MEANING_MAX)).join(' / ')}` : '';
+  return `${t.key}: ${clip(t.word, WORD_MAX)} (${kind}; meaning: ${clip(t.meaning, MEANING_MAX)}${also})${ex}`;
 }
 
 /**
@@ -136,7 +139,8 @@ export function verdictRules(where: 'text' | 'sentence'): string[] {
     '- v: "ok" = used in the meaning given, correct and natural here. "odd" = the meaning is right, but there is a small error at the word (form, preposition or pattern, partner word, tone) or a fluent American professional would clearly not say it this way. "wrong" = the learner tried to use the target but in a wrong meaning, or confused it with another word that is wrong here (affect/effect, lend/borrow, a German false friend). "thin" = see below. "unused" = the learner did not use the target.',
     '- "odd" only if a fluent American professional would clearly not say it this way. If it is less common but natural, it is "ok"; you may name the more common option in "why".',
     '- If the learner avoided the target and wrote a different word or phrase that is correct here (e.g. "delay" for "postpone"), use "unused", put the replacement in "at" and say in "why" which word was used and what the target would add.',
-    '- If the word is used correctly but in a different meaning than the one given, it is "thin": not wrong, but it does not show the learned meaning; say in "why" which meaning was used.',
+    '- A correct use of one of the other learned meanings is "ok"; say in "why" which meaning was used.',
+    '- If the word is used correctly but in a different meaning than the one given (and not one of the other learned meanings), it is "thin": not wrong, but it does not show the learned meaning; say in "why" which meaning was used.',
     `- "thin" also if the ${where} gives no context that shows the meaning, so it would work for almost any word of the same kind ("I like leverage.", "Leverage is important.", "This is a deadline."), or if it repeats the card example with only names, numbers or one or two words changed. A short sentence that shows the meaning in a real context is "ok".`,
     '- For a collocation, phrasal verb or fixed phrase, articles, determiners, inflection and word order (passive) may change ("meet a deadline" → "met all our deadlines" is a use of the target). The infinitive "to" at the start of a target is never required, and for "to be + adjective/participle" any form of "be" counts ("to be aware of" → "I am aware of", "she was not aware of", "being aware of" are all uses of the target). If the learner used it with a wrong partner word or particle ("hold a presentation" for "give a presentation", "sign off for" for "sign off on"), it is "odd" with err "colloc" or "prep", and "at" is the attempt.',
     `- If a target appears more than once, judge the weakest use and point "at" to it.`,

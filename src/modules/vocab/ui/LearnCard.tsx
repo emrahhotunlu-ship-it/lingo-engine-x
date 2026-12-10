@@ -230,7 +230,7 @@ function ipaLine(t: T, card: CardModel): string | null {
  * markiertem Wort und Übersetzung, häufige Wortpartner. Abgefragt wird das Wort erst danach (Schritt A).
  */
 function IntroTeach({ card }: { card: CardModel }) {
-  if (card.meanings && card.meanings.length >= 2) return <IntroSenses card={card} meanings={card.meanings} />;
+  if (card.meanings && (card.meanings.length >= 2 || card.newSense)) return <IntroSenses card={card} meanings={card.meanings} />;
   return <IntroOne card={card} />;
 }
 
@@ -255,14 +255,20 @@ function IntroSenses({ card, meanings }: { card: CardModel; meanings: readonly I
           /{ipa.replace(/^\/|\/$/g, '')}/
         </p>
       )}
+      {card.newSense ? (
+        // Lesekarte „Weitere Bedeutung“ (learning-scientist 10.12.2026, S1): eine Bedeutung, die Emrah hier noch nie gesehen hat, vor ihrer ersten Abfrage.
+        <p className="lx-kintro-label m-0" data-testid="vm-intro-newsense">
+          {t(meanings.length > 1 ? 'vmNewSenseHeadPl' : 'vmNewSenseHead')}
+        </p>
+      ) : null}
       <ol className="m-0 flex list-none flex-col gap-4 p-0" data-testid="vm-intro-senses" aria-label={t('vmIntroSensesLabel', { n: meanings.length })}>
         {meanings.map((m, k) => {
           const partners = partnersOf(m.col, 2);
           return (
             <li key={`${m.i}|${m.de}`} className="lx-kintro-sec flex flex-col gap-1.5" data-testid="vm-intro-sense" data-i={m.i}>
               <p className="lx-kintro-k m-0">
-                {k + 1}
-                {m.pos ? ` · ${t(`pos_${m.pos}` as MessageKey)}` : ''}
+                {card.newSense ? '' : `${k + 1}`}
+                {m.pos ? `${card.newSense ? '' : ' · '}${t(`pos_${m.pos}` as MessageKey)}` : ''}
               </p>
               <p className="lx-kintro-de m-0" lang="de" data-testid="vm-intro-sense-de">
                 {m.de}
@@ -632,6 +638,9 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
     api.focusNow();
   };
   const again = view.k === 'card' && !!view.again;
+  // learning-scientist 10.12.2026 (B1, K3): Lesekarte aller Bedeutungen nach bestandener Probe; Wozu-Zeile bei mehreren Bedeutungen.
+  const look = view.k === 'card' && !!view.look;
+  const manySenses = (card.meanings?.length ?? 0) >= 2;
   const introGo = () => {
     if (!teaching) return;
     if (teachCard) run.teachSeen();
@@ -932,7 +941,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   ];
   const introEmpty = intro && view.k === 'card' && !hasInput;
   const primary = teaching
-    ? { label: t(teachCard ? 'kernTeachGo' : 'kernIntroGo'), onClick: introGo, testId: 'vm-intro-go', arrow: true }
+    ? { label: t(teachCard ? (teachCard.newSense ? 'vmNewSenseGo' : 'kernTeachGo') : 'kernIntroGo'), onClick: introGo, testId: 'vm-intro-go', arrow: true }
     : isFlip
       ? { label: t('vmBtnReveal'), onClick: flipOpen, testId: 'vm-flip-reveal' }
       : band
@@ -954,11 +963,19 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   return (
     <ExerciseShell
       meta={{ ex: `vm:${card.form}`, id: `${card.path}:${view.n}`, kind: card.path.startsWith('chunk/') ? 'chunk' : 'word' }}
-      status={{ area: 'words', state: null, kindLabel: teachCard ? t('kernKindKnown') : kindLabel(t, view, run.introducedToday(view.task.path), run.refreshedNow(view.task.path)) }}
+      status={{ area: 'words', state: null, kindLabel: teachCard ? t(teachCard.newSense ? 'vmNewSenseKind' : 'kernKindKnown') : kindLabel(t, view, run.introducedToday(view.task.path), run.refreshedNow(view.task.path)) }}
       see={see}
       task={{
-        text: teachCard ? t('kernTeachTask') : again ? t('vmIntroAgainTask') : teaching ? t('kernIntroTask') : t(tk),
-        purpose: teachCard ? t('kernTeachWozu') : again ? t('vmIntroAgainWozu') : teaching ? t('kernIntroWozu') : t(view.card.form === 'contrast' && view.card.contrast?.ff ? 'vmWozu_contrastFf' : wozuKey(tk)),
+        text: teachCard ? t(teachCard.newSense ? 'vmNewSenseTask' : 'kernTeachTask') : look ? t('vmLookTask') : again ? t('vmIntroAgainTask') : teaching ? t('kernIntroTask') : t(tk),
+        purpose: teachCard
+          ? t(teachCard.newSense ? 'vmNewSenseWozu' : 'kernTeachWozu')
+          : look || (teaching && !again && manySenses)
+            ? t('vmIntroWozuSenses', { n: card.meanings?.length ?? 2 })
+            : again
+              ? t('vmIntroAgainWozu')
+              : teaching
+                ? t('kernIntroWozu')
+                : t(view.card.form === 'contrast' && view.card.contrast?.ff ? 'vmWozu_contrastFf' : wozuKey(tk)),
         open: !teaching,
         reason: () => reasonLine(t, run.reason(), dateShort),
       }}
@@ -998,7 +1015,8 @@ function tutorOf(v: BandView, t: T, run: LearnRun): ReactNode {
       taskKey={`vm:${v.card.path}:${v.card.meaning ?? 0}:${v.n}:${v.given}`}
       vars={{ topic: v.card.answer, prompt, answer: meaning ? v.card.de : v.card.answer, given: v.given, pattern: null }}
       kind="word"
-      word={{ en: v.card.answer, de: v.card.de, pos: v.card.pos ?? '', other: null, falseFriend: v.card.contrast?.ff ?? null }}
+      // K2 (learning-scientist 10.12.2026): eine andere Bedeutung desselben Worts getippt → Claude erfährt, welche.
+      word={{ en: v.card.answer, de: v.card.de, pos: v.card.pos ?? '', other: v.check.note === 'sense' && v.check.hit ? { en: `${v.card.answer} (another meaning of the same word)`, de: v.check.hit } : null, falseFriend: v.card.contrast?.ff ?? null }}
       // Gespeichert (und wiederverwendet, je getippter Antwort) wird eine Erklärung nur für die Hauptbedeutung: eine Erklärung derselben Antwort
       // in einer anderen Bedeutung des Worts darf nie erscheinen (Emrah 10.12.2026, „stroke“).
       {...(v.card.side ? {} : { store: { kind: 'vocab' as const, path: v.card.path } })}

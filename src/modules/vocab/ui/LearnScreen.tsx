@@ -269,7 +269,8 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
     case 'band':
       // K11/K12/K13: einzelne Wörter aus dem eingefrorenen Tagesplan (dieselbe Quelle wie Heute), nie Karten; Fehler erhöhen die Gesamtzahl nicht.
       // Mehrere Bedeutungen (S4): „Welche Bedeutung ist hier gemeint?“ ist eine Auswahl mit eigener Karte.
-      if (run && view.card.sense) return frame(run.progress(), <SenseCard view={view} run={run} />);
+      // Vorher ggf. die Lesekarte „Weitere Bedeutung“ (S1, learning-scientist 10.12.2026) in der Lernkarte.
+      if (run && view.card.sense && !(view.k === 'card' && view.teach)) return frame(run.progress(), <SenseCard view={view} run={run} />);
       return run ? frame(run.progress(), <LearnCard view={view} run={run} />) : null;
     case 'use':
       return run ? frame(run.progress(), <UseCard view={view} run={run} />) : null;
