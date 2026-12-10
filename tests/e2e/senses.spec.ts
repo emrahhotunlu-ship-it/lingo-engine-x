@@ -84,8 +84,8 @@ test.describe('Handy 390', () => {
     await expect.poll(async () => ((await dump(page))['vocab/approve']?.mns as Doc[] | undefined)?.length, { timeout: 15_000 }).toBe(1);
     const d = await dump(page);
     expect(Object.keys(d).filter((p) => p.startsWith('vocab/approve'))).toEqual(['vocab/approve']);
-    expect(d['vocab/approve']).toMatchObject({ src: 'translate', sns: { pv: 'word-senses@1', n: 2 }, mrk: [0, 1] });
-    expect((d['vocab/approve']!.mns as Doc[])[0]).toMatchObject({ de: 'Anziehungskraft, Reiz', by: 'word-senses@1' });
+    expect(d['vocab/approve']).toMatchObject({ src: 'translate', sns: { pv: 'word-senses@2', n: 2 }, mrk: [0, 1] });
+    expect((d['vocab/approve']!.mns as Doc[])[0]).toMatchObject({ de: 'Anziehungskraft, Reiz', by: 'word-senses@2' });
     const calls = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: { id: string | null; tier: string; cache?: unknown }[] } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'word-senses'));
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ tier: 'default' });

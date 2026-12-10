@@ -447,8 +447,8 @@ describe('Anlegen beim Hinzufügen (fillSenses → mns an derselben Karte)', () 
     const d = h.dump();
     expect(Object.keys(d).filter((p) => p.startsWith('vocab/'))).toEqual(['vocab/appeal']);
     const doc = d['vocab/appeal']!;
-    expect(doc).toMatchObject({ pos: 'noun', sns: { pv: 'word-senses@1', n: 2 }, mrk: [0, 1] });
-    expect((doc.mns as Doc[]).map((m) => [m.de, m.by])).toEqual([['Anziehungskraft, Reiz', 'word-senses@1']]);
+    expect(doc).toMatchObject({ pos: 'noun', sns: { pv: 'word-senses@2', n: 2 }, mrk: [0, 1] });
+    expect((doc.mns as Doc[]).map((m) => [m.de, m.by])).toEqual([['Anziehungskraft, Reiz', 'word-senses@2']]);
     expect(deAll(doc)).toBe('Berufung · Anziehungskraft, Reiz');
     const again = await fillSenses({ ai, writer, path: 'vocab/appeal', ctx: '', nowMs: T0 });
     expect(again.why).toBe('skip');

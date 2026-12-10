@@ -22,7 +22,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, '
 /** Höchstens so viele Bedeutungen je Wort (die Karte + 2 in `mns`). */
 export const SENSE_MAX = 3;
 /** Version der Vorlage (Herkunft `by`, Sätze `pv`). */
-export const SENSES_PV = 'word-senses@1';
+export const SENSES_PV = 'word-senses@2';
 
 // ---------------------------------------------------------------- S3 Prüfung der Vorlage
 

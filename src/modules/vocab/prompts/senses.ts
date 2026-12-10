@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { clip, header, type PromptTemplate } from '../shared';
 
-// word-senses@1 (Mehrere Bedeutungen je Wort, Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md S3): beim Hinzufügen eines Worts die wirklich
+// word-senses@2 (10.12.2026: nur nützliche Bedeutungen, Emrahs Regel; @1 seit 30.11.2026) (Mehrere Bedeutungen je Wort, Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md S3): beim Hinzufügen eines Worts die wirklich
 // wichtigen Bedeutungen (höchstens 3, B2–C1, Beruf und Alltag), je Bedeutung Wortart, deutsche Bedeutung, englische Kurzdefinition, 2 Sätze mit
 // GENAU dieser Bedeutung (mit deutscher Übersetzung) und 2–3 Wortpartner; dazu, welche Bedeutung der Kartensatz meint (`card`, 1-basiert).
 // Das Schema prüft nur die Hülle; jeder Eintrag geht durch `acceptSenses` (domain/senses.ts), ein schlechter fällt allein weg und löst keinen
@@ -43,7 +43,7 @@ export const SENSES_EXAMPLE =
   ']}';
 
 const ID = 'word-senses';
-const VERSION = 1;
+const VERSION = 2;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -80,7 +80,7 @@ export const wordSenses: PromptTemplate<SensesVars, SensesOut> = {
       'Reply with only one JSON object, no other text, exactly this shape:',
       SENSES_EXAMPLE,
       'Rules:',
-      '- senses: the meanings a C1 learner really needs in work and everyday life, most useful for the work of the learner first, usually 1 or 2; a third only if it is as common in business as the others. Leave out rare, archaic and slang meanings and narrow specialist meanings from other fields (medicine, sports, science); meanings common in the field of the learner (software, document management, sales, finance) count as important. Never list a fixed phrase, idiom or phrasal verb that contains the word as a sense (for account: not take into account, not on account of); those belong in col. Two entries are different senses only if a learner dictionary gives them clearly different definitions AND a German speaker needs a different German word. The same meaning in another part of speech is ONE sense, not two (charge n. = Gebühr and charge v. = berechnen are one sense), and a mere nuance is not a sense (issue = Problem, Frage, Thema is one sense). Give such a sense once, in the part of speech used most in business.',
+      '- senses: only USEFUL meanings: the ones this learner will really meet or need at work or in normal adult conversation, most useful for the work of the learner first, usually 1 or 2; a third only if it is as useful as the others. Usefulness for the learner beats dictionary order. Leave out rare, archaic and slang meanings, narrow specialist meanings from other fields (medicine, sports, science) unless the card itself uses them, and literal physical or household meanings that an office worker hardly ever talks about (for stroke: not stroke a dog, not a brush stroke). Meanings common in the field of the learner (software, document management, sales, finance) count as important. A figurative meaning that is mostly used in one typical pattern counts as a sense when a learner dictionary defines it (for stroke: a stroke of luck, in broad strokes); give that pattern in pat. Never list a mere phrase built from the main meaning or a phrasal verb as a sense (for account: not take into account, not on account of); those belong in col. Two entries are different senses only if a learner dictionary gives them clearly different definitions AND a German speaker needs a different German word. The same meaning in another part of speech is ONE sense, not two (charge n. = Gebühr and charge v. = berechnen are one sense), and a mere nuance is not a sense (issue = Problem, Frage, Thema is one sense). Give such a sense once, in the part of speech used most in business.',
       '- If the word has only ONE important meaning, give exactly one sense. Never invent a second meaning to fill the list.',
       '- The meaning used in the card sentence must be one of the senses, in the part of speech of the card and with the German meaning of the card as its first German word. card: its number in your list (1 = first). If the card sentence fits none of the important senses (or uses the word in a rare meaning), set card to null and cardConflict to a short English reason; otherwise cardConflict is null.',
       '- pos: noun, verb, adjective, adverb, preposition or conjunction; phrasal verb or phrase ONLY if the card word itself is one. de: the natural German equivalent(s) for exactly this meaning, 1 to 4 words each, separated by a comma, at most 60 characters; most common equivalent first, verbs in the infinitive, nouns capitalized without article. Never a false friend or look-alike (eventually is not eventuell, actual is not aktuell, become is not bekommen, sensible is not sensibel). The German words of two senses must not overlap. def: a short English definition (6 to 18 words) of exactly this meaning, as in a learner dictionary, without using the word itself. pat (optional): the typical pattern of this sense in 2 to 5 words (a charge for sth, charge sb with sth).',
