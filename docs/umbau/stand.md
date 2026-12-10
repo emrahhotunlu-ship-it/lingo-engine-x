@@ -1223,3 +1223,10 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - `5b02e1ac` + Prüfer-Befunde `176a333b`: Erklärung `pat.use`, immer ein Beispiel mit Übersetzung und Hervorhebung (`mark`), Knopf „Hilfe – Beispiel mit meinem Wort“ (`apply-bridge-help@1`, klappt beim Tippen ein, Abschreib-Schutz), Muster nur nach geübt (≥1 richtig oder ≥3 Antworten).
 - Test-Link `AXHkh6…` v122 `1796668378-f9cd` (Rückweg v121 `1796424899-f033`).
 - **LIVE** 07.12.2026 (Emrahs „Live“): `JLL8…` v131 `1796670344-f7fb` (Rückweg v130 `1796429729-6c07`; `keptFromPrevious` = v130-Teile).
+
+## 10.12.2026 – Mehrere Bedeutungen: alle gleich lernen, Rückmeldung zur gefragten Bedeutung
+- Live-Kommentar Emrah (Thread `ba9bf6dd`, „stroke“): als Schlaganfall eingeführt, erste freie Abfrage „streicheln“, Erklärung danach wieder Schlaganfall.
+- Auswahlfenster: B „alle gleich lernen“ (Einführung zeigt alle Bedeutungen gleich groß mit Satz), A „gefragte groß + andere klein“ (Wortkarte, Beispiele, Claude-Erklärung zur gefragten Bedeutung).
+- `9d16da79` + Prüfer-Befunde `4df74a91` (learning-scientist B1/S1–S4/K1–K3, Nachprüfung ohne Befund; data-guard OK): Lesekarte nach bestandener Probe, Lesekarte „Weitere Bedeutung“ vor der ersten Abfrage einer nie gezeigten Bedeutung (Feld `msh`), zuletzt gefragte Bedeutung `mlq`, Anwenden zählt andere gelernte Bedeutung (`vocab-transfer@2`, `vocab-own-sentence@2`).
+- Test-DB: `vocab/stroke` als neues Wort kopiert (ohne `lex`). Lehrer-Vorschlag stroke (Glücksfall/in groben Zügen statt streicheln/Pinselstrich) wartet auf Emrahs OK.
+- Test-Link `AXHkh6…` v123 `1796919979-d1a6` (Rückweg v122 `1796668378-f9cd`).
