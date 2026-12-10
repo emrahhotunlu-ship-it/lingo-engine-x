@@ -10,7 +10,7 @@ import { meaningBare } from './forms';
 import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeKnown } from './planner';
 import type { UseInput } from './apply';
 import type { Task } from './session';
-import { meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, viewOf } from './senses';
+import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, viewOf } from './senses';
 import { hash32 } from './rand';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
@@ -92,9 +92,26 @@ export type CardModel = {
   otherSenses?: string[];
   /** Index der gefragten Bedeutung in der Karte (0 = die Karte selbst, 1–2 = `mns`); fehlt bei Wörtern mit einer Bedeutung. */
   meaning?: number;
-  /** Einführung: alle Bedeutungen der Karte in Rangfolge (deutsch und ein Satz). */
-  meanings?: { de: string; en: string }[];
+  /**
+   * Einführung eines Worts mit mehreren Bedeutungen (Emrah 10.12.2026, „alle gleich lernen“): ALLE Bedeutungen in Rangfolge, je gleich groß –
+   * Wortart, deutsche Bedeutung, englische Kurzdefinition, Beispielsatz (ohne Klammern) mit Fundstelle `mark` und Übersetzung, Muster, Wortpartner.
+   */
+  meanings?: IntroMeaning[];
 };
+
+/** Ein Block der Einführung (eine Bedeutung). */
+export type IntroMeaning = { i: number; de: string; pos: Pos | null; def: string; ex: string; mark: readonly [number, number] | null; exDe: string; pat: string; col: unknown };
+
+/** Block der Einführung für Bedeutung `m` (Bedeutung 0: Satz und Übersetzung der Karte, `exDe` über den Satzschlüssel). */
+export function introMeaningOf(doc: Doc, m: Meaning): IntroMeaning {
+  const at = m.ex.indexOf('[');
+  const end = at >= 0 ? m.ex.indexOf(']', at + 1) : -1;
+  const ex = m.ex.replace(/\[([^\]]*)\]/g, '$1');
+  const mark: readonly [number, number] | null = at >= 0 && end > at ? [at, end - 1] : null;
+  const map = m.i === 0 && doc.exDe && typeof doc.exDe === 'object' && !Array.isArray(doc.exDe) ? (doc.exDe as Doc) : null;
+  const exDe = m.i > 0 ? m.exDe : map && ex ? str(map[exDeKey(ex)]) : '';
+  return { i: m.i, de: m.de, pos: posOf(m.pos), def: m.def, ex, mark, exDe, pat: m.pat, col: m.col };
+}
 
 /** Formen ohne Lernkarte: Anwenden und eigener Satz haben eine eigene Karte (`use.ts`, S5c); die übrigen kommen mit späteren Schritten. */
 const LATER: ReadonlySet<Form> = new Set(['transfer', 'own', 'say', 'diplomatic', 'find_trap', 'situation']);
@@ -116,7 +133,8 @@ type CardIn = { task: Task; doc: Doc; lex: Lex; teach: Teach; nowMs: number; sbG
 /**
  * Mehrere Bedeutungen (Emrah 30.11.2026, eine Karte je Wort): je Abfrage EINE Bedeutung (`meaningFor`, nach Rang gewichtet); Satz, „Gesucht“ und
  * Bedeutung kommen aus ihr (`viewOf`). Im Satz ist die Bedeutung einer anderen falsch (`otherSenses`); ohne Satz zählt jede (`de` = alle).
- * Einführung, Probe, Wortfamilie und Kontrast bleiben bei der Karte selbst; die Einführung zeigt alle Bedeutungen (`meanings`). An ihrem Platz
+ * Einführung, Probe, Wortfamilie und Kontrast bleiben bei der Karte selbst; die Einführung zeigt alle Bedeutungen gleich groß (`meanings`, Emrah
+ * 10.12.2026). Nach dem Prüfen zeigt alles die GEFRAGTE Bedeutung (Wortkarte, Beispiele `senseDoc`); `otherSenses` nennt die übrigen klein. An ihrem Platz
  * (`senseSlot`) wird „Bedeutung lesen“ zur Auswahl „Welche Bedeutung ist hier gemeint?“ (nur sichere Sätze dieser Bedeutung).
  */
 export function cardOf(x: CardIn): CardModel | null {
@@ -138,15 +156,14 @@ export function cardOf(x: CardIn): CardModel | null {
   if (!card) return null;
   const others = ranked.filter((o) => o.i !== m.i && o.de).map((o) => o.de);
   const all = ranked.map((o) => o.de).filter(Boolean);
-  const plain = (s: string): string => s.replace(/\[([^\]]*)\]/g, '$1');
   return {
     ...card,
     otherSenses: others,
     meaning: m.i,
     ...(side ? { side: true } : {}),
     ...(bareMeaning(card) ? { de: all.join('; ') } : {}),
-    // Einführung: die große Zeile ist die wichtigste Bedeutung; darunter die übrigen, ohne sie zu wiederholen.
-    ...(x.task.intro ? { meanings: ranked.filter((o) => o.i !== m.i).map((o) => ({ de: o.de, en: plain(o.ex) })) } : {}),
+    // Einführung (Emrah 10.12.2026, „alle gleich lernen“): alle Bedeutungen gleich groß, in Rangfolge – nicht mehr eine große und eine kleine Liste.
+    ...(x.task.intro ? { meanings: ranked.map((o) => introMeaningOf(x.doc, o)) } : {}),
   };
 }
 
@@ -455,6 +472,18 @@ function senseWhyOf(sc: NonNullable<CardModel['sense']>, given: string): { def: 
   const wrong = i >= 0 && i !== sc.right;
   const rest = sc.options.filter((_, k) => k !== sc.right);
   return { def: sc.defs[sc.right] ?? '', other: wrong ? (sc.options[i] ?? null) : null, otherDef: wrong ? (sc.defs[i] ?? null) : null, others: rest.join(' / '), n: rest.length, cue: sc.cue, pat: sc.pat };
+}
+
+/**
+ * Sicht des Dokuments auf die GEFRAGTE Bedeutung einer Karte (Emrah 10.12.2026, „stroke“: im streicheln-Satz gefragt, danach zeigte die
+ * Rückmeldung Schlaganfall-Sätze) – für alles nach dem Prüfen, das Sätze aus dem Dokument liest (weitere Beispiele). `only` = sichere
+ * Satzschlüssel dieser Bedeutung wie in `cardOf` (dazu gilt der Ankersatz `a` nur bei Bedeutung 0); `null` = Wort mit einer Bedeutung.
+ */
+export function senseDoc(doc: Doc, card: Pick<CardModel, 'meaning'>): { doc: Doc; only: ReadonlySet<string> | null } {
+  if (card.meaning === undefined) return { doc, only: null };
+  const m = meaningsOf(doc).find((x) => x.i === card.meaning);
+  if (!m) return { doc, only: null };
+  return m.i === 0 ? { doc, only: safeSenseKeys(doc) } : { doc: viewOf(doc, m), only: meaningKeys(m) };
 }
 
 /** Sätze, die bei mehreren Bedeutungen sicher zur Karte (Bedeutung 0) gehören: geprüfte Sätze in `wx` (word-senses@, Pflege `care:`, word-know@). */

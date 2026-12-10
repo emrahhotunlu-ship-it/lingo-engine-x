@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, bootAt, layoutProblems, MIGRATED, openTab, SEED_EVENING, screen } from './fixtures';
 import { dump } from './trainerHelpers';
+import { openBandMore, typeInGap } from './learnHelpers';
 
 // Mehrere Bedeutungen je Wort (Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md): beim Hinzufügen legt die App im Hintergrund die zweite
-// Bedeutung als eigene Karte an (sie wartet, bis die erste sitzt; die Wortseite zeigt beide), und die Wiederholung fragt gelegentlich
-// „Welche Bedeutung ist hier gemeint?“ (Auswahl, Warum auch bei richtig, gebucht als Bedeutung). Nur erfundene Daten.
+// Bedeutung an DERSELBEN Karte an (`mns`; die Wortseite zeigt beide), und die Wiederholung fragt gelegentlich „Welche Bedeutung ist hier gemeint?“
+// (Auswahl, Warum auch bei richtig, gebucht als Bedeutung). Emrah 10.12.2026 („stroke“): die Einführung zeigt alle Bedeutungen gleich groß; nach
+// dem Prüfen zeigt alles die GEFRAGTE Bedeutung, die übrigen nur klein. Nur erfundene Daten.
 
 type Doc = Record<string, unknown>;
 const NOW = Date.parse(SEED_EVENING);
@@ -16,6 +18,18 @@ const base = (): Record<string, Doc> => ({
 });
 
 /** Eingeführtes Lexem: Stufe `lv`, Verstehen fällig (`uDue`), Benutzen in 20 Tagen; `uN` bisherige Verstehen-Abfragen. */
+/** FNV-1a wie `hash32` im Modul (von außen nicht erreichbar, Isolation). */
+function hash32(s: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+/** Satzschlüssel in `lex.sn` (wie `sentenceKey` im Modul). */
+const snKey = (en: string): string => `h${hash32(en.toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()).toString(36)}`;
+
 function lexAt(lv: number, o: { uDue: number; uN: number; sense?: string | null; h?: Record<string, [number, number]> }): Doc {
   const t = NOW - 30 * D;
   const day = new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
@@ -176,6 +190,99 @@ test.describe('Handy 390', () => {
     const t = tuples.find((x) => x[1] === 'vocab/appeal')!;
     expect(t[3]).toBe('meaning');
     expect((t[11] as number) & 256).toBe(256);
+    expect(errors).toEqual([]);
+  });
+  test('Einführung (Emrah 10.12.2026, „alle gleich lernen“): alle drei Bedeutungen gleich groß, je Wortart, Definition, Satz mit Übersetzung', async ({ page }) => {
+    const fresh = { ...lexAt(1, { uDue: NOW, uN: 0 }), intro: null, b: null, ev: { f: [], o: 0, s: 0 }, sn: [], fq: undefined };
+    const patch = {
+      ...base(),
+      'vocab/stroke': {
+        id: 'stroke',
+        word: 'stroke',
+        de: 'Schlaganfall',
+        pos: 'noun',
+        def: 'a sudden loss of blood flow to the brain',
+        ex: 'My grandfather recovered well after his [stroke] last year.',
+        state: 'new',
+        mns: [
+          { pos: 'verb', de: 'streicheln', def: 'to move your hand gently over something', ex: 'She gently [stroked] the old dog on the porch.', exDe: 'Sie streichelte sanft den alten Hund auf der Veranda.', t: NOW - D, by: 'word-senses@1' },
+          { pos: 'noun', de: 'Strich, Pinselstrich', def: 'a single movement of a pen or brush', pat: 'a stroke of the brush', ex: 'With one bold [stroke] the artist finished the sign.', exDe: 'Mit einem kühnen Strich beendete der Künstler das Schild.', t: NOW - D, by: 'word-senses@1' },
+        ],
+        mrk: [0, 2, 1],
+        lex: fresh,
+      },
+    };
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'new5' }, { migrated: false, fake: { patch } });
+    await screen(page, 'vlearn');
+    await expect(page.getByTestId('vm-know')).toBeVisible();
+    await page.getByTestId('vm-know-no').tap();
+    const items = page.getByTestId('vm-intro-sense');
+    await expect(items).toHaveCount(3);
+    await expect(page.getByTestId('vm-intro-sense-de')).toHaveText(['Schlaganfall', 'Strich, Pinselstrich', 'streicheln']);
+    await expect(page.getByTestId('vm-intro-sense-def')).toHaveCount(3);
+    await expect(page.getByTestId('vm-intro-sense-def').first()).toHaveAttribute('lang', 'en');
+    await expect(items.nth(2).getByTestId('vm-intro-sense-tr')).toHaveText('Sie streichelte sanft den alten Hund auf der Veranda.');
+    await expect(items.nth(1).getByTestId('vm-intro-sense-pat')).toContainText('a stroke of the brush');
+    // Gleich groß: keine Bedeutung steht kleiner darunter.
+    const sizes = await page.getByTestId('vm-intro-sense-de').evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
+    expect(new Set(sizes).size).toBe(1);
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('Abfrage einer Nebenbedeutung: „Gesucht“ nennt sie; Wortkarte zeigt sie groß, „Weitere Bedeutungen“ klein, weitere Beispiele nur aus ihr', async ({ page }) => {
+    const reizEn = 'The appeal of the new office is the rooftop terrace.';
+    const lex = { ...lexAt(3, { uDue: NOW + 9 * D, uN: 0 }), step: { n: 11, at: NOW - 60_000, gap: 3 }, sn: [[snKey(reizEn), new Date(NOW).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })]] };
+    const patch = {
+      ...base(),
+      'app/profile': { vcfg: { min: 15, ret: 0.9, mod: 1 }, newPerDay: 0 },
+      'vocab/appeal': {
+        id: 'appeal',
+        word: 'appeal',
+        de: 'Berufung',
+        def: 'a formal request to a court to change a decision',
+        pos: 'noun',
+        ex: 'The company filed an [appeal] against the court decision.',
+        wx: [{ en: 'Our lawyer filed an appeal with the federal court.', de: 'Unser Anwalt legte beim Bundesgericht Berufung ein.', pv: 'word-know@1', t: NOW - 9 * D }],
+        state: 'learning',
+        mns: [
+          {
+            pos: 'noun',
+            de: 'Reiz, Anziehungskraft',
+            def: 'the quality that makes something attractive',
+            ex: 'The [appeal] of the new office is the rooftop terrace.',
+            exDe: 'Der Reiz des neuen Büros ist die Dachterrasse.',
+            wx: [{ en: 'Remote work lost some of its appeal for the young team.', de: 'Homeoffice verlor für das junge Team etwas von seinem Reiz.', pv: 'word-senses@1', t: NOW - 3 * D }],
+            col: [{ p: 'broad appeal', de: 'breite Anziehungskraft' }],
+            t: NOW - 3 * D,
+            by: 'word-senses@1',
+          },
+        ],
+        lex,
+      },
+    };
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, fake: { patch } });
+    await screen(page, 'vlearn');
+    // Der offene Lernschritt von heute kommt ohne Start-Bildschirm (nichts geplant) oder nach „Los geht's“.
+    const go = page.getByTestId('vm-start-go');
+    await expect(go.or(page.getByTestId('vm-check')).first()).toBeVisible();
+    if (await go.isVisible()) await go.click();
+    await expect(page.getByTestId('vm-cue')).toContainText('Reiz, Anziehungskraft');
+    await page.clock.setFixedTime(new Date(NOW + 60_000));
+    await typeInGap(page, 'appeal');
+    await page.getByTestId('vm-check').tap();
+    await expect(page.getByTestId('vm-next')).toBeVisible();
+    await openBandMore(page);
+    const word = page.getByTestId('vm-wordcard');
+    await expect(word).toContainText('Reiz, Anziehungskraft');
+    await expect(word).toContainText('the quality that makes something attractive');
+    await expect(word.getByTestId('vm-other-senses')).toHaveText('Weitere Bedeutungen: Berufung');
+    await expect(word.getByTestId('vm-partners')).toContainText('broad appeal');
+    const more = word.getByTestId('vm-more-examples');
+    await expect(more).toContainText('appeal');
+    await expect(more).not.toContainText('lawyer');
+    await expect(more).not.toContainText('company');
+    expect(await layoutProblems(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 });

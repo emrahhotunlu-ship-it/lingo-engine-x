@@ -705,7 +705,10 @@ export const vmEn = {
   vmSenseDef: 'In English',
   vmWhSensesNew: 'New this week:',
   vmWhSensesNewLabel: 'Newly added meanings',
-  vmIntroSenses: 'More meanings',
+  // Mehrere Bedeutungen (Emrah 10.12.2026): Einführung „alle gleich lernen“, Rückmeldung „Gefragte groß + andere klein“.
+  vmIntroSensesLabel: "{n} meanings",
+  vmIntroSensePat: "Typical pattern:",
+  vmOtherSenses: "Other meanings:",
   vmWhySenseOk: 'Here "{word}" means "{de}". The other meaning ("{other}") does not fit this sentence.',
   vmWhySenseOkPl: 'Here "{word}" means "{de}". The other meanings ("{other}") do not fit this sentence.',
   vmWhySenseOkCue: 'Here "{word}" means "{de}" – "{cue}" in the sentence gives it away. The other meaning ("{other}") does not fit here.',

@@ -708,7 +708,10 @@ export const vmDe = {
   vmSenseDef: 'Auf Englisch',
   vmWhSensesNew: 'Neu ergänzt diese Woche:',
   vmWhSensesNewLabel: 'Neu ergänzte Bedeutungen',
-  vmIntroSenses: 'Weitere Bedeutungen',
+  // Mehrere Bedeutungen (Emrah 10.12.2026): Einführung „alle gleich lernen“, Rückmeldung „Gefragte groß + andere klein“.
+  vmIntroSensesLabel: "{n} Bedeutungen",
+  vmIntroSensePat: "Typisch:",
+  vmOtherSenses: "Weitere Bedeutungen:",
   vmWhySenseOk: 'Hier heißt „{word}“ „{de}“. Die andere Bedeutung („{other}“) passt nicht in diesen Satz.',
   vmWhySenseOkPl: 'Hier heißt „{word}“ „{de}“. Die anderen Bedeutungen („{other}“) passen nicht in diesen Satz.',
   vmWhySenseOkCue: 'Hier heißt „{word}“ „{de}“ – das verrät „{cue}“ im Satz. Die andere Bedeutung („{other}“) passt hier nicht.',

@@ -37,7 +37,7 @@ import {
 import { addDays, dayKey } from '../shared';
 import { type Band, type Line, type Next, partnersOf, type Why } from '../domain/band';
 import { tipOf } from '../domain/card';
-import { asksMeaning, audioOf, bareMeaning, baseAnswer, type CardModel, isHear } from '../domain/flow';
+import { asksMeaning, audioOf, bareMeaning, baseAnswer, type CardModel, type IntroMeaning, isHear } from '../domain/flow';
 import type { Reason } from '../domain/reason';
 import type { Grade } from '../domain/types';
 import type { FlipWhen, LearnRun, LearnView } from './learnRun';
@@ -230,6 +230,79 @@ function ipaLine(t: T, card: CardModel): string | null {
  * markiertem Wort und Übersetzung, häufige Wortpartner. Abgefragt wird das Wort erst danach (Schritt A).
  */
 function IntroTeach({ card }: { card: CardModel }) {
+  if (card.meanings && card.meanings.length >= 2) return <IntroSenses card={card} meanings={card.meanings} />;
+  return <IntroOne card={card} />;
+}
+
+/**
+ * Einführung eines Worts mit mehreren Bedeutungen (Emrah 10.12.2026, Auswahlfenster nach dem Live-Kommentar zu „stroke“: „alle gleich lernen“):
+ * oben das Wort mit Anhören und Lautschrift, darunter JEDE Bedeutung als eigener, gleich großer Block in Rangfolge – Nummer · Wortart, deutsche
+ * Bedeutung groß, englische Kurzdefinition, Beispielsatz mit markierter Fundstelle und Übersetzung, typisches Muster, Wortpartner.
+ */
+function IntroSenses({ card, meanings }: { card: CardModel; meanings: readonly IntroMeaning[] }) {
+  const { t } = useT();
+  const ipa = card.path.startsWith('chunk/') ? null : ipaOf(card.head);
+  return (
+    <div className="lx-kintro" data-testid="vm-intro">
+      <div className="lx-kintro-head">
+        <h2 className="lx-kword" lang="en" data-testid="vm-intro-word">
+          {card.head}
+        </h2>
+        <SpeakWord text={card.head} testId="vm-intro-listen" />
+      </div>
+      {ipa && (
+        <p className="lx-kintro-ipa" data-testid="vm-intro-ipa">
+          /{ipa.replace(/^\/|\/$/g, '')}/
+        </p>
+      )}
+      <ol className="m-0 flex list-none flex-col gap-4 p-0" data-testid="vm-intro-senses" aria-label={t('vmIntroSensesLabel', { n: meanings.length })}>
+        {meanings.map((m, k) => {
+          const partners = partnersOf(m.col, 2);
+          return (
+            <li key={`${m.i}|${m.de}`} className="lx-kintro-sec flex flex-col gap-1.5" data-testid="vm-intro-sense" data-i={m.i}>
+              <p className="lx-kintro-k m-0">
+                {k + 1}
+                {m.pos ? ` · ${t(`pos_${m.pos}` as MessageKey)}` : ''}
+              </p>
+              <p className="lx-kintro-de m-0" lang="de" data-testid="vm-intro-sense-de">
+                {m.de}
+              </p>
+              {m.def && (
+                <p className="m-0" lang="en" data-testid="vm-intro-sense-def">
+                  {m.def}
+                </p>
+              )}
+              {m.ex && (
+                <>
+                  <EnglishText as="p" testId="vm-intro-sense-ex" text={m.ex} area="intro" source={card.path} title={card.head} highlight={m.mark} />
+                  {m.exDe ? (
+                    <p className="lx-kintro-tr" lang="de" data-testid="vm-intro-sense-tr">
+                      {m.exDe}
+                    </p>
+                  ) : null}
+                  <ListenButton parts={[m.ex]} testId={`vm-intro-sense-listen-${k}`} />
+                </>
+              )}
+              {m.pat && (
+                <p className="lx-t-support m-0 text-muted" data-testid="vm-intro-sense-pat">
+                  {t('vmIntroSensePat')} <span lang="en">{m.pat}</span>
+                </p>
+              )}
+              {partners.length > 0 && (
+                <p className="lx-t-support m-0 text-muted" lang="en">
+                  {partners.map((p) => p.p).join(' · ')}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/** Einführung eines Worts mit einer Bedeutung (Kern, 03.11.2026). */
+function IntroOne({ card }: { card: CardModel }) {
   const { t } = useT();
   const whole = fullText(card);
   const line = ipaLine(t, card);
@@ -251,27 +324,6 @@ function IntroTeach({ card }: { card: CardModel }) {
         <p className="lx-kintro-de" lang="de" data-testid="vm-intro-de">
           {card.de}
         </p>
-      )}
-      {card.meanings && card.meanings.length > 0 && (
-        // Mehrere Bedeutungen (Emrah 30.11.2026): die übrigen Bedeutungen der Karte in Rangfolge (die wichtigste steht groß darüber), je Deutsch
-        // und ein Satz; geübt werden alle sofort.
-        <div className="lx-kintro-sec" data-testid="vm-intro-senses">
-          <p className="lx-kintro-k">{t('vmIntroSenses')}</p>
-          <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
-            {card.meanings.map((m, i) => (
-              <li key={m.de} data-testid="vm-intro-sense">
-                <span className="font-medium" lang="de">
-                  {i + 2}. {m.de}
-                </span>
-                {m.en && (
-                  <span className="lx-kintro-tr block" lang="en">
-                    {m.en}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
       )}
       {card.def && (
         <div className="lx-kintro-sec" data-testid="vm-intro-def">
@@ -340,6 +392,7 @@ function WordSide({ card, partners: fromCol, examples }: { card: CardModel; part
           {card.def}
         </p>
       )}
+      <OtherSenses card={card} />
       {partners.length > 0 && (
         <div className="lx-kintro-sec" data-testid="vm-partners">
           <p className="lx-kintro-k">{t('kernOftenWith')}</p>
@@ -370,6 +423,20 @@ function WordSide({ card, partners: fromCol, examples }: { card: CardModel; part
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Emrah 10.12.2026 („Gefragte groß + andere klein“): unter der GEFRAGTEN Bedeutung eine kleine Zeile mit den übrigen Bedeutungen des Worts. Nicht,
+ * wenn die Lösung ohne Satz ohnehin alle nennt (Hören → Bedeutung, Probe).
+ */
+function OtherSenses({ card }: { card: CardModel }) {
+  const { t } = useT();
+  if (!card.otherSenses?.length || bareMeaning(card)) return null;
+  return (
+    <p className="lx-t-meta m-0 text-muted" data-testid="vm-other-senses">
+      {t('vmOtherSenses')} <span lang="de">{card.otherSenses.join(' · ')}</span>
+    </p>
   );
 }
 
@@ -721,6 +788,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
         <p className="lx-t-title m-0" lang="de" data-testid="vm-flip-de">
           {card.de}
         </p>
+        <OtherSenses card={card} />
         {/* Die reine Bedeutungs-Zeile stünde doppelt unter „Bedeutung“ (learning-scientist S6b-3 Sollte 2, Nachprüfung): nur Lehrer-Zeile oder
             andere Regel zeigen; die Wortart steht dafür am Label. */}
         {flip.why && !flipMeaningRule ? (
@@ -927,11 +995,13 @@ function tutorOf(v: BandView, t: T, run: LearnRun): ReactNode {
   const why = v.band.why.kind === 'teach' ? v.band.why.text : whyText(t, v.band.why);
   return (
     <TutorButton
-      taskKey={`vm:${v.card.path}:${v.n}:${v.given}`}
+      taskKey={`vm:${v.card.path}:${v.card.meaning ?? 0}:${v.n}:${v.given}`}
       vars={{ topic: v.card.answer, prompt, answer: meaning ? v.card.de : v.card.answer, given: v.given, pattern: null }}
       kind="word"
       word={{ en: v.card.answer, de: v.card.de, pos: v.card.pos ?? '', other: null, falseFriend: v.card.contrast?.ff ?? null }}
-      store={{ kind: 'vocab', path: v.card.path }}
+      // Gespeichert (und wiederverwendet, je getippter Antwort) wird eine Erklärung nur für die Hauptbedeutung: eine Erklärung derselben Antwort
+      // in einer anderen Bedeutung des Worts darf nie erscheinen (Emrah 10.12.2026, „stroke“).
+      {...(v.card.side ? {} : { store: { kind: 'vocab' as const, path: v.card.path } })}
       auto
       shownWhy={why || null}
       // Sagt Claude „passt auch“, wird daraus derselbe Einspruch wie „Meine Antwort passt auch“ (kein Fehler, das Wort kommt gleich in einem neuen Satz).

@@ -4,9 +4,9 @@ import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 import { lexOf } from '../../../src/modules/vocab/data/lex';
 import { applyAnswer, emptyLex, FLAG } from '../../../src/modules/vocab/domain/planner';
 import { acceptSenses, deAll, freshMeanings, lastMeaning, matchCard, meaningFor, meaningsOf, mnOf, mnsPatch, pickMeaning, rankFrom, rankOf, senseChoice, senseSlot, SENSE_EVERY, viewOf } from '../../../src/modules/vocab/domain/senses';
-import { sentenceKey } from '../../../src/modules/vocab/domain/card';
+import { exampleKey, exDeKey, sentenceKey } from '../../../src/modules/vocab/domain/card';
 import type { Lex } from '../../../src/modules/vocab/domain/types';
-import { cardOf, evaluate } from '../../../src/modules/vocab/domain/flow';
+import { cardOf, evaluate, senseDoc } from '../../../src/modules/vocab/domain/flow';
 import { whyOf } from '../../../src/modules/vocab/domain/band';
 import { SENSES_EXAMPLE, wordSenses } from '../../../src/modules/vocab/prompts/senses';
 import { fillSenses } from '../../../src/modules/vocab/ui/senses';
@@ -172,13 +172,22 @@ describe('Karte: Satz, „Gesucht“ und Wertung aus der gewählten Bedeutung', 
     expect(evaluate(c, 'Reiz', dict).outcome).toBe('ok');
   });
 
-  it('Einführung: groß die wichtigste Bedeutung (Rang 1 laut mrk), darunter die übrigen ohne Wiederholung', () => {
+  it('Einführung (Emrah 10.12.2026, „alle gleich lernen“): ALLE Bedeutungen in Rangfolge, je Wortart, Bedeutung, Definition, Satz mit Fundstelle, Übersetzung', () => {
     const c = cardOf({ task: task('intro', { intro: true }), doc: { ...APPEAL, mrk: [1, 0] }, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!;
     expect(c.de).toBe('Reiz, Anziehungskraft');
-    expect(c.meanings).toEqual([{ de: 'Berufung', en: 'The company filed an appeal against the court decision.' }]);
-    const d = cardOf({ task: task('intro', { intro: true }), doc: APPEAL, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!;
+    expect(c.meanings!.map((m) => [m.i, m.de, m.pos])).toEqual([
+      [1, 'Reiz, Anziehungskraft', 'noun'],
+      [0, 'Berufung', 'noun'],
+    ]);
+    const d = cardOf({ task: task('intro', { intro: true }), doc: { ...APPEAL, exDe: { [exDeKey('The company filed an appeal against the court decision.')]: 'Die Firma legte Berufung gegen das Urteil ein.' } }, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!;
     expect(d.de).toBe('Berufung');
-    expect(d.meanings).toEqual([{ de: 'Reiz, Anziehungskraft', en: 'The appeal of the new office is the rooftop terrace.' }]);
+    const [main, reiz] = d.meanings!;
+    expect(main).toMatchObject({ i: 0, de: 'Berufung', def: 'a formal request to a court to change a decision', ex: 'The company filed an appeal against the court decision.', exDe: 'Die Firma legte Berufung gegen das Urteil ein.' });
+    expect(main!.ex.slice(main!.mark![0], main!.mark![1])).toBe('appeal');
+    expect(reiz).toMatchObject({ i: 1, de: 'Reiz, Anziehungskraft', def: 'the quality that makes something attractive', exDe: 'Der Reiz des neuen Büros ist die Dachterrasse.' });
+    expect(reiz!.ex.slice(reiz!.mark![0], reiz!.mark![1])).toBe('appeal');
+    // Ein Wort mit einer Bedeutung: keine Blöcke.
+    expect(cardOf({ task: task('intro', { intro: true }), doc: { word: 'appeal', de: 'Berufung', ex: 'The company filed an [appeal] today.' }, lex: { ...emptyLex('w', 'core', T0) }, teach: {}, nowMs: T0, sbGate: null })!.meanings).toBeUndefined();
   });
 });
 
@@ -482,3 +491,49 @@ describe('Blocker 1: im Satz zählt nur die gemeinte Bedeutung', () => {
   });
 });
 
+
+describe('Nach dem Prüfen: alles zur GEFRAGTEN Bedeutung (Emrah 10.12.2026, „stroke“)', () => {
+  const REIZ_EN = 'The appeal of the new office is the rooftop terrace.';
+  /** Hauptbedeutung mit eigenem, geprüftem Zusatzsatz; die Nebenbedeutung „Reiz“ mit zwei Sätzen. */
+  const DOC: Doc = { ...APPEAL, wx: [{ en: 'Our lawyer filed an appeal with the federal court.', de: 'Unser Anwalt legte beim Bundesgericht Berufung ein.', pv: 'word-know@1' }], col: [{ p: 'file an appeal', de: 'Berufung einlegen' }] };
+  const retrySide = (): Lex => ({ ...learnt(3, 9, { sn: sentenceKey(REIZ_EN), bDue: T0 - D }), step: { n: 11, at: T0 - 60_000, gap: 3 } });
+
+  it('Lücke der Nebenbedeutung: „Gesucht“ nennt sie, Lehrer-Warum der Hauptbedeutung fehlt, Wortpartner und Definition sind ihre, die anderen stehen in otherSenses', () => {
+    const c = cardOf({ task: task('gap', { cue: true }), doc: DOC, lex: retrySide(), teach: { why: 'Gericht: Berufung einlegen' }, nowMs: T0, sbGate: null })!;
+    expect(c.meaning).toBe(1);
+    expect(c.cue?.de).toBe('Reiz, Anziehungskraft');
+    expect(c.de).toBe('Reiz, Anziehungskraft');
+    expect(c.def).toBe('the quality that makes something attractive');
+    expect(c.teach.why).toBeUndefined();
+    expect(c.col).toEqual([{ p: 'broad appeal', de: 'breite Anziehungskraft' }]);
+    expect(c.otherSenses).toEqual(['Berufung']);
+    // Satz und „Satz auf Deutsch“ aus der Nebenbedeutung (nie der zuletzt gezeigte).
+    expect([REIZ.exDe, REIZ.wx[0]!.de]).toContain(c.sentence?.sent.de);
+  });
+
+  it('senseDoc: Nebenbedeutung = ihre Sicht und nur ihre Sätze; Hauptbedeutung = nur sichere Sätze; ein Wort mit einer Bedeutung: alles', () => {
+    const side = senseDoc(DOC, { meaning: 1 });
+    expect(side.doc.de).toBe('Reiz, Anziehungskraft');
+    expect(JSON.stringify(side.doc.wx)).not.toMatch(/lawyer|court/);
+    expect(side.only?.has(exampleKey(REIZ_EN))).toBe(true);
+    const main = senseDoc(DOC, { meaning: 0 });
+    expect(main.doc).toBe(DOC);
+    expect([...(main.only ?? [])]).toEqual([exampleKey('Our lawyer filed an appeal with the federal court.')]);
+    expect(senseDoc(DOC, {}).only).toBeNull();
+  });
+
+  it('Lernrunde: Abfrage in der Nebenbedeutung → weitere Beispiele nur aus ihr (nie Berufungs-Sätze)', async () => {
+    const h = createMemoryDb({ seed: { 'vocab/appeal': { ...DOC, lex: retrySide() } } });
+    const store = { v: null as string | null, get: () => store.v, set: (x: string) => void (store.v = x), remove: () => void (store.v = null) };
+    let now = T0;
+    const run = new LearnRun({ deps: { writer: createWriter(h.db), device: 'phone' }, dict, lang: () => 'de', drafts: store, readDay: () => Promise.resolve(null), now: () => (now += 1000) });
+    await run.start({ kind: 'pflicht', docs: [['vocab/appeal', { ...DOC, lex: retrySide() }]], profile: PROFILE, schema: SCHEMA });
+    if (run.get().k === 'start') run.begin();
+    const v = run.get();
+    if (v.k !== 'card') throw new Error(`keine Abfrage: ${v.k}`);
+    expect(v.card.meaning).toBe(1);
+    const more = run.moreExamples(v.card, 5);
+    expect(more.length).toBeGreaterThan(0);
+    expect(more.every((x) => /appeal/.test(x.en) && !/lawyer|court|company/.test(x.en))).toBe(true);
+  });
+});

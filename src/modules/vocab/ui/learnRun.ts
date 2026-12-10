@@ -20,7 +20,7 @@ import type { VlogTuple } from '../domain/vlog';
 import type { Check, CheckDict } from '../domain/check';
 import { buildDayPlan, type DayPlan, MIN_NEW, newCostMs } from '../domain/day';
 import { type Reason, reasonOf } from '../domain/reason';
-import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
+import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce } from '../domain/planner';
 import { type PickCand, type PickModel, pickOptions } from '../domain/pick';
 /** Auswahl nach so vielen anderen Karten (vor Schritt A, der nach ≥ 3 kommt). */
@@ -29,7 +29,7 @@ import { tuple } from '../domain/vlog';
 import { doneToday, planCount } from '../domain/dayCount';
 import { planMed } from '../domain/pace';
 import { capToday, readPace, writePace } from '../data/shrink';
-import { sentencesOf, usableSentences } from '../domain/card';
+import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
 import { famAsked, famOf } from '../domain/care';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
@@ -372,10 +372,12 @@ export class LearnRun {
     // Nicht an `card.moreSentences` (zählt nur Abfragesätze) binden: zum Lesen zählen auch Claude-Sätze der Satzbank (Großpaket W).
     if (!doc || !lex) return [];
     const shown = card.sentence?.sent.key ?? null;
+    // Emrah 10.12.2026 („stroke“: im streicheln-Satz gefragt, danach Schlaganfall-Sätze): nur sichere Sätze der GEFRAGTEN Bedeutung.
+    const { doc: src, only } = senseDoc(doc, card);
     // Nur zum Lesen: auch Claude-Sätze in der Satzbank-Quarantäne (Emrahs Wahl „A“, 05.11.2026); abgefragt werden sie erst nach der Freigabe.
-    const { ok } = usableSentences(sentencesOf(doc, this.env.now(), this.sbGate, { read: true }), card.head, lex.k === 'pv');
+    const { ok } = usableSentences(sentencesOf(src, this.env.now(), this.sbGate, { read: true }), card.head, lex.k === 'pv');
     return ok
-      .filter((s) => s.sent.key !== shown)
+      .filter((s) => s.sent.key !== shown && (!only || s.sent.key === 'a' || only.has(exampleKey(s.sent.en))))
       .slice(0, max)
       .map((s) => {
         // Das Wort im Satz markieren (wie auf der Einführungskarte): Lage aus den Lücken-Teilen.
