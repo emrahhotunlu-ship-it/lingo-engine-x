@@ -8,13 +8,14 @@ import type { Ctx, DutyChannel } from '../../domain/learn/types';
 import { pflichtMarked } from '../../domain/plan/pflicht';
 import { unitRows } from '../../domain/unit/rows';
 import type { UnitBlockNo } from '../../app/unit/types';
-import { vocabModuleOn } from '../../modules/vocab/api';
+import { vocabCfg, vocabModuleOn } from '../../modules/vocab/api';
+import { withReviewMinutes } from '../../domain/unit/plan';
 import { usePending } from '../progress/persist';
 import { useUnitRun } from '../unit/runStore';
 import { viewPlan } from './device';
 import { useUnitMarks } from './marks';
 import { useTodayPlan } from './store';
-import { useWordsDay, wordsDayProgress } from './wordsDay';
+import { useWordsDay, wordsDayMinutes, wordsDayProgress } from './wordsDay';
 
 // Der Stand von „Heute" aus EINER Ableitung (`deriveToday`, phase2-plan §6.2): Statuszeile,
 // Zähler, Häkchen, Tageskarte, Reiter-Zahl und „Weiter: nächster Pflichtschritt" lesen alle
@@ -68,8 +69,10 @@ function derive(s: Sources): TodayState {
     act: obj(s.profile).act,
     pending: { lessonDays: s.pending.lessonDays, rounds },
     // Neue Wörter-App an: „Wörter“ zählt über das Rundenende des Moduls (V3 Schritt 4b), nicht über das Tagesprotokoll.
-    vocabMod: vocabModuleOn(s.profile),
-    ...(s.vocabDay !== undefined ? { vocabDay: s.vocabDay } : {}),
+    // Polierrunde 2 Q4 Punkt 3 („0 von 73“ → „0 von 18“): Solange `app/profile` noch nicht gelesen ist, ist unbekannt, welcher Wörter-Bereich gilt –
+    // dann nennt Heute KEINE Wortzahl (wie bei noch nicht gelesenem Wörter-Plan), statt kurz die Kartenzahl des alten Tagesplans.
+    vocabMod: s.profile === undefined || vocabModuleOn(s.profile),
+    ...(s.profile === undefined ? { vocabDay: null } : s.vocabDay !== undefined ? { vocabDay: s.vocabDay } : {}),
   });
 }
 
@@ -185,11 +188,14 @@ function view(i: Inputs): TodayView {
     marks: i.marks,
     ...(vocabModuleOn(i.profile) ? { vocabDay: wordsDayProgress(i.today, i.words, i.vocab, i.chunk) } : {}),
   });
+  // Minuten des Wörter-Schritts aus DEMSELBEN eingefrorenen Wörter-Plan wie der Start der Runde (Q4 Punkt 3: Heute „ca. 18 Min.“, Runde „ca. 16 Min.“).
+  const wm = vocabModuleOn(i.profile) ? wordsDayMinutes(i.today, i.words, vocabCfg(i.profile).min) : null;
+  const plan = wm !== null && i.plan ? withReviewMinutes(i.plan, wm) : i.plan;
   return {
     ...state,
     ready: i.planStatus === 'ready' || i.planStatus === 'local',
     dayLoaded: i.day?.key === i.today && i.day.doc !== undefined,
-    plan: i.plan,
+    plan,
     planStatus: i.planStatus,
   };
 }

@@ -35,7 +35,7 @@ import { famAsked, famOf } from '../domain/care';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
 import { type Form, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
-import { vocabCfg } from '../api';
+import { vocabCfg, wordsMinShown } from '../api';
 import { type ReadDoc, readVlogRecent } from '../data/history';
 import { retention, RET_WINDOW_DAYS, youngBoost } from '../domain/stats';
 
@@ -629,7 +629,7 @@ export class LearnRun {
     return {
       // K12 (Nachprüfung 05.11.2026): füllt die Runde die Wörter-Zeit (Planer passt sie an, Entscheidung „A“), steht hier dieselbe Zahl wie auf Heute
       // (`cfg.min` = Schritt 1); nur eine deutlich kürzere Runde nennt ihre eigene Dauer.
-      min: plan.min >= cfg.min - 1.5 ? cfg.min : Math.max(1, Math.round(plan.min)),
+      min: wordsMinShown(plan.min, cfg.min),
       due: plan.due,
       ahead: plan.ahead,
       fresh: plan.fresh,

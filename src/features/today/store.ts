@@ -24,7 +24,7 @@ import { buildChunkCards } from '../../domain/srs/chunkCards';
 import { newQuotaLeft, quizzable } from '../../domain/srs/queue';
 import type { Lang, TrainCard } from '../../domain/srs/types';
 import { buildUnitStored, unitDraft, withReviewMinutes, type ReviewGoal } from '../../domain/unit/plan';
-import { prepareDay, vocabCfg, vocabModuleOn } from '../../modules/vocab/api';
+import { prepareDay, vocabCfg, vocabModuleOn, wordsMinShown } from '../../modules/vocab/api';
 import { unitReviewGoal } from '../../domain/unit/review';
 import { packTopUp } from './pack';
 import { loadWordsDay } from './wordsDay';
@@ -378,7 +378,8 @@ async function withVocabMinutes(plan: StoredPlan): Promise<StoredPlan> {
     });
     // K11: Heute zählt die Wörter aus dem eben eingefrorenen Plan (dieselbe Quelle wie die Runde).
     if (min) void loadWordsDay(plan.d);
-    return min ? withReviewMinutes(plan, Math.min(vocabCfg(profile).min, min)) : plan;
+    // Dieselbe Regel wie Start der Runde und Heute (`wordsMinShown`, Polierrunde 2 Q4 Punkt 3).
+    return min ? withReviewMinutes(plan, Math.min(vocabCfg(profile).min, wordsMinShown(min, vocabCfg(profile).min))) : plan;
   } catch (err) {
     logError('today:vocab-day', err);
     return plan;

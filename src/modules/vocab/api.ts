@@ -86,9 +86,20 @@ export function wordsDayPlan(dayDoc: Doc | null | undefined, day: string): PlanE
  * Heutigen Wörter-Plan lesen (für Heute, K11): der Pfad bleibt im Modul; der Aufrufer reicht nur das Lesen eines Dokuments herein
  * (`undefined` = fehlt oder unlesbar). Wirft bei Lesefehlern.
  */
-export async function loadWordsDayPlan(read: (path: string) => Promise<Doc | undefined>, day: string): Promise<PlanEntry[] | null> {
+export async function loadWordsDayPlan(read: (path: string) => Promise<Doc | undefined>, day: string): Promise<{ plan: PlanEntry[]; min: number | null } | null> {
   const { VMOD_DAY_PATH } = await import('./registry');
-  return wordsDayPlan(await read(VMOD_DAY_PATH), day);
+  const doc = await read(VMOD_DAY_PATH);
+  const plan = wordsDayPlan(doc, day);
+  return plan ? { plan, min: typeof doc?.min === 'number' && Number.isFinite(doc.min) ? doc.min : null } : null;
+}
+
+/**
+ * Minuten der Wörter-Runde, wie Start der Runde, Heute und der gespeicherte Tagesplan sie nennen (Polierrunde 2 Q4 Punkt 3: EINE Regel, sonst
+ * sagt Heute „ca. 18 Min.“ und die Runde „ca. 16 Min.“). Füllt der eingefrorene Plan die Wörter-Zeit fast (bis 1,5 Min. darunter), steht die
+ * gewählte Wörter-Zeit da; nur eine deutlich kürzere Runde nennt ihre eigene Dauer.
+ */
+export function wordsMinShown(planMin: number, cfgMin: number): number {
+  return planMin >= cfgMin - 1.5 ? cfgMin : Math.max(1, Math.round(planMin));
 }
 
 /**

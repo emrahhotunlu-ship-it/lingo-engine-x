@@ -83,6 +83,14 @@ test('Tag 0 in der Pflichtrunde: keine Aufdeckkarte; neue Wörter mit Abruf 1 (A
   const second = seen.findIndex((s, i) => i > first && s.card === 'wk-galvanize');
   expect(second - first, info).toBeGreaterThan(1);
   // Gespeichert: eingeführt heute, im Review-Zustand (der freie Abruf hat die Lernphase beendet), fällig am nächsten Lerntag (Deckel 1 Tag).
+  // Polierrunde 2 Q4 Punkt 8 (seit 06.11. mal rot): Die letzte Antwort der Runde wird nach dem Abschlussbild gespeichert; ein sofortiges Lesen sah
+  // manchmal noch den Stand nach Abruf 1 (`state: 1`). Deshalb auf den gespeicherten Zustand warten, nicht auf eine feste Zeit (arbeitsweise §10 Nr. 5).
+  await expect
+    .poll(async () => {
+      const d = await dump(page);
+      return Object.keys(WORDS).map((id) => (d[`vocab/${id}`]?.fsrs as { state?: number } | undefined)?.state);
+    })
+    .toEqual(Object.keys(WORDS).map(() => 2));
   const db = await dump(page);
   for (const id of Object.keys(WORDS)) {
     const d = db[`vocab/${id}`] ?? {};

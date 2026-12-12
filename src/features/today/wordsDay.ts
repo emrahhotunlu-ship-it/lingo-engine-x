@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { readDoc } from '../../data/reads';
-import { loadWordsDayPlan, vocabModuleOn, wordsDayCount } from '../../modules/vocab/api';
+import { loadWordsDayPlan, vocabModuleOn, wordsDayCount, wordsMinShown } from '../../modules/vocab/api';
 import { getDb } from '../../platform/capabilities';
 import { logError } from '../../platform/diagnostics';
 import { useLive } from '../../data/live';
@@ -11,9 +11,10 @@ import { useLive } from '../../data/live';
 // die Live-Wortdokumente gezählt. Solange der Plan nicht gelesen ist, nennt Heute keine Wortzahl (nie eine andere Zahl als die Runde).
 
 type PlanEntry = readonly [string, string, string];
-type WordsDayState = { d: string | null; plan: readonly PlanEntry[] | null };
+/** `min` = Minuten des eingefrorenen Plans (`vmod/day.min`); `null` = unbekannt. */
+type WordsDayState = { d: string | null; plan: readonly PlanEntry[] | null; min: number | null };
 
-export const useWordsDay = create<WordsDayState>(() => ({ d: null, plan: null }));
+export const useWordsDay = create<WordsDayState>(() => ({ d: null, plan: null, min: null }));
 
 let reading: Promise<void> | null = null;
 let again = false;
@@ -22,12 +23,12 @@ async function readOnce(today: string): Promise<void> {
   const db = getDb();
   if (!db) return;
   try {
-    const plan = await loadWordsDayPlan(async (path) => {
+    const got = await loadWordsDayPlan(async (path) => {
       const r = await readDoc(db, path);
       return r.status === 'valid' ? r.doc : undefined;
     }, today);
     // Kein Plan für heute (noch nicht eingefroren): nichts merken, beim nächsten Öffnen von Heute erneut.
-    if (plan) useWordsDay.setState({ d: today, plan });
+    if (got) useWordsDay.setState({ d: today, plan: got.plan, min: got.min });
   } catch (err) {
     logError('today:words-day', err);
   }
@@ -69,4 +70,10 @@ export function wordsDayProgress(today: string, s: WordsDayState, vocab: Readonl
     return coll === 'vocab' ? vocab?.get(id) : coll === 'chunk' ? chunk?.get(id) : null;
   });
   return c.total > 0 ? c : null;
+}
+
+/** Minuten der Wörter-Runde von heute wie am Start der Runde (`wordsMinShown`), `null` = Plan unbekannt. */
+export function wordsDayMinutes(today: string, s: WordsDayState, cfgMin: number): number | null {
+  if (s.d !== today || !s.plan || s.min === null) return null;
+  return wordsMinShown(s.min, cfgMin);
 }

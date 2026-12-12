@@ -112,6 +112,7 @@ export function withReviewMinutes(plan: StoredPlan, min: number): StoredPlan {
   const at = u.b.findIndex(([, kind]) => kind === 'review');
   if (at < 0) return plan;
   const m = Math.round(min);
+  if (u.b[at]?.[2] === m) return plan;
   const b = u.b.map((x, k): UnitMetaBlock => {
     if (k !== at) return x;
     const [no, kind, , args] = x;
