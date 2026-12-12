@@ -124,6 +124,10 @@
           "Wörter-Pflege": {
             "bytes": 500,
             "freigabe": "Hauptsitzung 25.11.2026: Wortseite zeigt Wortfamilie, „Gehört zusammen mit“ und zusammengeführte Karten (Emrahs Entscheidung Wortfamilien + Pflege); gemessen +405 B gzip gegen 7cf39291"
+          },
+          "Polierrunde 2": {
+            "bytes": 100,
+            "freigabe": "Hauptsitzung 12.12.2026: Polierrunde 2 Q1 (Emrahs F1 = A) – „Gefunden in“ und Bedeutungsstand auf der Wortseite; gemessen +24 B gzip"
           }
         }
       },
@@ -230,7 +234,12 @@
       },
       "src/modules/apply/ui/BridgeScreen.tsx": {
         "basis": 8000,
-        "zuwachs": {},
+        "zuwachs": {
+          "Polierrunde 2": {
+            "bytes": 400,
+            "freigabe": "Hauptsitzung 12.12.2026: Polierrunde 2 (Emrahs F2 = A, Eigener Satz mit Hilfe 07.12.) – kurze Karte, Hilfe aufklappbar, Warte-Regel; gemessen +290 B gzip"
+          }
+        },
         "paket": "Großpaket P „Politur“ P4: Brücken-Sätze (Schritt 3 Anwenden)",
         "freigabe": "Emrahs Entscheidung E2 „A“ (13.11.2026): täglich zwei Brücken-Sätze als Pflicht; Bildschirm nur beim Start von Schritt 3 oder „Frei üben“ nachgeladen"
       },
@@ -261,7 +270,12 @@
       },
       "_senses": {
         "basis": 5500,
-        "zuwachs": {},
+        "zuwachs": {
+          "Polierrunde 2": {
+            "bytes": 1000,
+            "freigabe": "Hauptsitzung 12.12.2026: Bedeutungen alle gleich lernen (Emrah 10.12.) + Polierrunde 2 Kartenprüfung; gemessen +921 B gzip"
+          }
+        },
         "freigabe": "Hauptsitzung 30.11.2026: Mehrere Bedeutungen je Wort (Emrahs Entscheidungen A/B/A, docs/umbau/vokabeln/bedeutungen.md) – Bedeutungen-Logik (Gruppe, Wartezeit, Prüfung); gemessen 4947 B"
       },
       "src/modules/vocab/ui/senses.ts": {
