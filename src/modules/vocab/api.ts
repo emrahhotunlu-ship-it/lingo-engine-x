@@ -291,10 +291,35 @@ export async function reportEvidence(e: Evidence, o?: EvidenceCtx | EvidenceOpts
  * Heute legt einen neuen Tagesplan an: Wörter-Tagesplan gleich mit einfrieren und seine Minuten liefern (Befund ux 4b Nr. 1), damit Block 1
  * dieselbe Zahl nennt wie der Start der Runde. Nachgeladen wie die Bildschirme. `null` = nicht möglich, dann gilt die gewählte Wörter-Zeit.
  */
-export async function prepareDay(aiReady?: () => boolean): Promise<number | null> {
-  await catchUpDone();
-  const { prepareDay: run } = await import('./ui/LearnScreen');
-  return run(aiReady);
+export function prepareDay(aiReady?: () => boolean): Promise<number | null> {
+  const p = (async () => {
+    await catchUpDone();
+    const { prepareDay: run } = await import('./ui/LearnScreen');
+    return run(aiReady);
+  })();
+  preparing = p;
+  void p.then(
+    () => {
+      if (preparing === p) preparing = null;
+    },
+    () => {
+      if (preparing === p) preparing = null;
+    },
+  );
+  return p;
+}
+
+/** Laufendes Vorab-Einfrieren (nach dem Öffnen, nach dem Einschalten der Wörter-App). */
+let preparing: Promise<number | null> | null = null;
+
+/**
+ * Wartet auf ein laufendes Vorab-Einfrieren des heutigen Wörter-Plans (sofort fertig, wenn keines läuft). Wirft nie. „Heute nur kurz“ verkleinert
+ * erst danach – sonst fand das Verkleinern noch keinen Plan, und das Einfrieren mit dem Profil OHNE kurzen Tag legte danach den vollen Plan ab
+ * (Polierrunde 2 Q4 Punkt 8, b10 „Kurzer Tag“).
+ */
+export function prepareDone(): Promise<void> {
+  const p = preparing;
+  return p ? p.then(() => undefined, () => undefined) : Promise.resolve();
 }
 
 /** Kurzer Tag (2A, 04.11.2026): den heutigen Wörter-Plan einmal verkleinern (ca. 5 Minuten). Liefert die neuen Minuten oder `null`. Nachgeladen. */

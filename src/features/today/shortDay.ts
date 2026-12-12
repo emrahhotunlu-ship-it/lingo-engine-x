@@ -6,7 +6,7 @@ import { readPlan } from '../../domain/plan/buildPlan';
 import { hasActivity } from '../../domain/plan/pflicht';
 import { shortDayAllowed, shortDayPlan } from '../../domain/plan/shortDay';
 import type { StoredPlan } from '../../domain/plan/types';
-import { shrinkToday, vocabModuleOn } from '../../modules/vocab/api';
+import { prepareDone, shrinkToday, vocabModuleOn } from '../../modules/vocab/api';
 import { logError } from '../../platform/diagnostics';
 import { useGrammarSession } from '../grammar/session';
 import { useUnitRun } from '../unit/runStore';
@@ -66,6 +66,9 @@ export async function takeShortDay(today: string, view: { done: number; fills: r
   // Gespeichert ist der kurze Tag ab hier (Plan und `kt`); die Ansicht folgt nur, solange noch derselbe Lerntag gilt.
   if (vocabModuleOn(profile)) {
     // Wörter-Plan: einmal wiederholen, sonst bliebe er voll (data-guard S2). Steht er noch nicht, plant die Runde am kurzen Tag ohnehin 5 Minuten.
+    // Polierrunde 2 Q4 Punkt 8 (b10 „Kurzer Tag“, seit 13.11. mal rot): Läuft gerade das Vorab-Einfrieren nach dem Öffnen (mit dem Profil OHNE
+    // kurzen Tag), erst darauf warten – sonst fand das Verkleinern noch keinen Plan, und danach stand der volle Plan eingefroren da.
+    await prepareDone();
     for (let k = 0; k < 2; k++) {
       try {
         await shrinkToday(writer, useClock.getState().now);
@@ -73,6 +76,13 @@ export async function takeShortDay(today: string, view: { done: number; fills: r
       } catch (err) {
         logError('today:short-day-words', err, k ? 'zweiter Versuch' : undefined);
       }
+    }
+    // Hat genau jetzt ein Einfrieren begonnen (noch mit dem alten Profil), danach noch einmal verkleinern (ohne Wirkung, wenn schon klein).
+    await prepareDone();
+    try {
+      await shrinkToday(writer, useClock.getState().now);
+    } catch (err) {
+      logError('today:short-day-words', err, 'nach dem Einfrieren');
     }
     // K11: Heute zählt jetzt den verkleinerten Wörter-Plan.
     await loadWordsDay(today);
