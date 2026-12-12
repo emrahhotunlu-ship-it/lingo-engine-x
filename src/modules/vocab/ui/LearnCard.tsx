@@ -1204,17 +1204,18 @@ function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: L
     done ??
     (b.knewIt || b.alsoRight ? (
       // Emrah 07.11.2026 („Ist doch eigentlich auch richtig?!“): beide Einsprüche stehen nebeneinander – „Das wusste ich eigentlich“ (vertippt,
-      // gewusst) und „Meine Antwort passt auch“ (anderes richtiges Wort). Vorher verdeckte der erste den zweiten.
+      // gewusst) und „Meine Antwort passt auch“ (anderes richtiges Wort). Vorher verdeckte der erste den zweiten. Polierrunde 2 (ux-reviewer): leise
+      // Kapsel wie die übrigen Nebenhandlungen der Karte (im Hellmodus sonst fast nur Text).
       <div className="flex flex-wrap gap-2">
         {b.knewIt ? (
-          <Button variant="secondary" onClick={() => run.choose('knewIt')} data-testid="vm-knewit">
+          <Button variant="quiet" onClick={() => run.choose('knewIt')} data-testid="vm-knewit">
             {t('vmBtnKnewIt')}
           </Button>
         ) : null}
         {b.alsoRight ? (
           // K7 (Emrah 03.11.2026 „was später prüfen lassen? … nicht gut erklärt“): hier prüft niemand später nach – der Knopf sagt, was er tut:
           // „Meine Antwort passt auch“ → kein Fehler, das Wort kommt gleich in einem neuen Satz, erst diese Antwort zählt (`vmLaterDone`).
-          <Button variant="secondary" onClick={() => run.choose('later')} data-testid="vm-later">
+          <Button variant="quiet" onClick={() => run.choose('later')} data-testid="vm-later">
             {t('vmBtnMineToo')}
           </Button>
         ) : null}

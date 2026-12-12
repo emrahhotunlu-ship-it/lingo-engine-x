@@ -121,6 +121,13 @@ describe('Reihenfolge und Lauf', () => {
     expect(knowOrder(docs, ['vocab/a'], T)).toEqual(['vocab/a', 'vocab/c', 'vocab/b', 'chunk/e']);
   });
 
+  it('Polierrunde 2 Punkt 9: neue Karte ohne nutzbaren Satz (heute angelegt) kommt direkt nach dem Plan, vor den übrigen neuen', () => {
+    const more = new Map(docs);
+    more.set('vocab/z', { word: 'zeta', de: 'Zeta', added: '2026-11-05', order: 99, lex: { intro: null } });
+    const order = knowOrder(more, ['vocab/a'], T);
+    expect(order.slice(0, 2)).toEqual(['vocab/a', 'vocab/z']);
+  });
+
   it('fillKnow: fragt im Hintergrund, speichert nur Geprüftes, Marke auch ohne Ergebnis; ohne bg nichts', async () => {
     const writes: Array<[string, Doc]> = [];
     const store = new Map(docs);

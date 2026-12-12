@@ -36,7 +36,7 @@ export function explainAnswerV2Reply(input: string): string {
   if (line(input, 'Kind') === 'word') {
     const correct = line(input, 'Correct answer');
     return JSON.stringify({
-      yours: { de: `„${shown}“ ist hier kein passendes englisches Wort.`, en: `“${shown}” is not a fitting English word here.` },
+      yours: { de: `„${given || shown}“ ist hier kein passendes englisches Wort.`, en: `“${given || shown}” is not a fitting English word here.` },
       why: { de: `„${correct}“ ist die feste Wendung für genau diese Bedeutung.`, en: `“${correct}” is the set phrase for exactly this meaning.` },
       signal: [],
       confused: null,

@@ -407,8 +407,23 @@ export const ANCHOR_NEW_DAY = '2000-01-01';
  * Abfrage (`pickSentence` nimmt den Anker nach Tag 1 nur, wenn er schon gezeigt wurde) oder erbte das Datum des alten Satzes.
  */
 export function anchorRenewed(doc: Doc | undefined, sn: readonly (readonly [string, string])[], dayOf: (ms: number) => string): boolean {
-  const f = doc?.found;
-  if (!isObj(f) || typeof f.t !== 'number' || !Number.isFinite(f.t) || f.t <= 0) return false;
+  const t = anchorSetAt(doc);
+  if (t === null) return false;
   const shown = sn.find(([k]) => k === 'a')?.[1];
-  return !shown || shown < dayOf(f.t);
+  return !shown || shown < dayOf(t);
+}
+
+const okTime = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
+/**
+ * Wann der Hauptsatz zuletzt von der Pflege gesetzt wurde (Nachprüfung learning-scientist, Polierrunde 2): der jüngste `care`-Eintrag `fix` mit `ex`
+ * in `old` – auch wenn der Hauptsatz vorher leer war (dann gibt es kein `found`) oder schon einmal erneuert wurde (`found` bleibt beim ersten).
+ * Rückfall: `found.t`. `null` = nie von der Pflege gesetzt.
+ */
+function anchorSetAt(doc: Doc | undefined): number | null {
+  let best: number | null = null;
+  for (const e of Array.isArray(doc?.care) ? (doc.care as unknown[]) : []) if (isObj(e) && e.k === 'fix' && isObj(e.old) && 'ex' in e.old && okTime(e.t) && (best === null || e.t > best)) best = e.t;
+  const f = doc?.found;
+  if (best === null && isObj(f) && okTime(f.t)) best = f.t;
+  return best;
 }

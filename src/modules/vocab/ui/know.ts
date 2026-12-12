@@ -2,6 +2,7 @@ import type { VocabAi } from '../aiPort';
 import { teachOf } from '../content';
 import { lexOf } from '../data/lex';
 import { acceptKnow, knowPatch, knowRecent, needsKnow, type KnowCard } from '../domain/know';
+import { waitsForSentence } from '../domain/cardCheck';
 import { KNOW_MAX_CARDS, wordKnow, type KnowReqCard } from '../prompts/know';
 import { logError, logWarn, type Writer } from '../shared';
 
@@ -32,7 +33,7 @@ function candidate(path: string, doc: Doc | undefined, nowMs: number): boolean {
   return doc.hidden !== true && needsKnow(doc, isChunk(path)) && !knowRecent(doc, nowMs);
 }
 
-/** Reihenfolge: Plan von heute (wie eingefroren), dann neue Wörter nach `order`, dann der Rest. Jeder Pfad einmal. */
+/** Reihenfolge: Plan von heute (wie eingefroren), dann neue Karten, die auf einen Satz warten, dann neue Wörter nach `order`, dann der Rest. Jeder Pfad einmal. */
 export function knowOrder(docs: ReadonlyMap<string, Doc>, planPaths: readonly string[], nowMs: number): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
@@ -43,6 +44,9 @@ export function knowOrder(docs: ReadonlyMap<string, Doc>, planPaths: readonly st
   };
   for (const p of planPaths) take(p);
   const rest = [...docs.entries()].filter(([p]) => !seen.has(p) && (p.startsWith('vocab/') || isChunk(p)));
+  // Nachprüfung learning-scientist (Polierrunde 2 Punkt 9): neue Karten, die auf einen Satz warten (höchstens 2 Tage), zuerst – sonst liefe die
+  // Wartezeit bei vielen Kandidaten oft ohne Satz ab.
+  for (const [p, d] of rest) if (lexOf(d)?.intro == null && waitsForSentence(d, headOf(p, d), { pv: lexOf(d)?.k === 'pv', nowMs })) take(p);
   const fresh = rest.filter(([p, d]) => !isChunk(p) && lexOf(d)?.intro == null).sort((a, b) => (Number(a[1].order) || 0) - (Number(b[1].order) || 0));
   for (const [p] of fresh) take(p);
   for (const [p] of rest) if (!isChunk(p)) take(p);

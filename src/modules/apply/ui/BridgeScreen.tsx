@@ -422,7 +422,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
     <div className="flex flex-col gap-3">
       {fix && !revealed && redo === null && (
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" onClick={() => setRedo(res.given)} data-testid="bx-redo">
+          <Button variant="quiet" onClick={() => setRedo(res.given)} data-testid="bx-redo">
             {t('axBRedo')}
           </Button>
           <Button variant="quiet" onClick={() => setRevealed(true)} data-testid="bx-reveal">

@@ -40,6 +40,8 @@ describe('apply-bridge@3', () => {
     // @3 (learning-scientist, Polierrunde 2): Form richtig, nur der nötige Zusammenhang fehlt → „ok“ mit Hinweis, nie „wrong“.
     expect(p).toContain('this is a tip, not an error: "ok"');
     expect(p).not.toContain('a sentence without that context is "wrong"');
+    // Nachprüfung learning-scientist: Plusquamperfekt als Erzählzeit bleibt ein echter Fehler.
+    expect(p).toContain('this is the German Plusquamperfekt habit and is "wrong"');
     expect(p).toContain('"avoided" = the sentence does not use the target pattern at all');
     expect(p).toContain('never guess');
     // @2: Wörter des Satzanfangs zählen nicht; „wrong“ nur für klare Fehler; Present Perfect Continuous auch mit Ergebnis jetzt; Zustandsverben ohne „never“.

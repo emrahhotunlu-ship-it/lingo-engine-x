@@ -112,6 +112,12 @@ describe('Pflege-Auftrag fix mit neuem Hauptsatz (exDe, „Gefunden in“)', () 
     expect(anchorRenewed({ found: { en: 'x', t } }, [['a', '2026-12-01']], dayOf)).toBe(true);
     expect(anchorRenewed({ found: { en: 'x', t } }, [['a', '2026-12-14']], dayOf)).toBe(false);
     expect(anchorRenewed({}, [], dayOf)).toBe(false);
+    // Nachprüfung learning-scientist: Hauptsatz vorher leer (kein `found`) oder zweite Erneuerung (`found` bleibt beim ersten) – die Zeit kommt aus
+    // dem jüngsten Pflege-Eintrag `fix` mit `ex`.
+    expect(anchorRenewed({ care: [{ id: 'q1', t, k: 'fix', old: { ex: null } }] }, [['a', '2026-12-01']], dayOf)).toBe(true);
+    const t2 = Date.parse('2026-12-20T08:00:00Z');
+    expect(anchorRenewed({ found: { en: 'x', t }, care: [{ id: 'q1', t, k: 'fix', old: { ex: 'a' } }, { id: 'q2', t: t2, k: 'fix', old: { ex: 'b' } }] }, [['a', '2026-12-14']], dayOf)).toBe(true);
+    expect(anchorRenewed({ care: [{ id: 'q1', t, k: 'fix', old: { de: 'x' } }] }, [], dayOf)).toBe(false);
     // Satzwahl: ohne die Markierung käme der nie gezeigte Anker nach Tag 1 nicht dran; mit ihr ist er der am längsten nicht gezeigte Satz.
     const doc = { word: 'to recognize', ex: NEW, xEx: [{ en: 'Several regulators do not yet recognize the certificate.' }] };
     const usable = usableSentences(sentencesOf(doc, 0, null), 'to recognize', false).ok;

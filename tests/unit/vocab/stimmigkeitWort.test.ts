@@ -89,6 +89,7 @@ describe('Alle Wort-Kartenarten: Bedeutung, Satz und Übersetzung aus derselben 
     expect(ms.map((m) => m.de)).toEqual(['behandeln', 'einladen, spendieren']);
     let built = 0;
     const withDe = new Set<number>();
+    const forms = new Set<string>();
     for (const m of ms)
       for (const form of FORMS) {
         const doc = { ...TREAT, mlq: m.i };
@@ -96,6 +97,7 @@ describe('Alle Wort-Kartenarten: Bedeutung, Satz und Übersetzung aus derselben 
         const c = cardOf({ task, doc, lex, teach: {}, nowMs: T0, sbGate: null });
         if (!c) continue;
         built++;
+        forms.add(form);
         const at = `${form} · Bedeutung ${m.i}`;
         expect(c.meaning ?? 0, at).toBe(m.i);
         // Ohne Satz zählt jede Bedeutung (alle genannt); mit Satz genau die gefragte.
@@ -111,6 +113,8 @@ describe('Alle Wort-Kartenarten: Bedeutung, Satz und Übersetzung aus derselben 
         expect(viewOf(doc, m).de, at).toBe(m.de);
       }
     expect(built).toBeGreaterThanOrEqual(10);
+    // Jede Form, die heute eine Karte baut, ist geprüft; fällt eine still weg (oder kommt eine dazu), meldet sich der Test.
+    expect([...forms].sort()).toEqual(['choice', 'cloze_part', 'complete', 'de_sent', 'dictation', 'flip', 'gap', 'gap_hint', 'listen', 'meaning', 'nosent', 'particle', 'partner', 'prep', 'tone_mean']);
     // Beide Bedeutungen kommen mit Übersetzung vor (sonst prüfte der Dauer-Test nichts).
     expect([...withDe].sort()).toEqual([0, 1]);
   });

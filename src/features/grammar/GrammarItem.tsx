@@ -1626,7 +1626,13 @@ function LegacyGrammarItem({
       );
       // Alles Allgemeine (Muster, Begründung der Lösung, Falle, Kontrast, Beispiele) unter „Mehr“; die Karte zeigt nur den eigenen Fehler.
       // Der offene Beispielsatz entfiele sonst nicht (ohne Merke-Block steht er offen): Beispiele stehen im Themenblatt.
-      explanation = { ...shown, lines: shown.lines.filter((l) => l.k !== 'yours' && !(whyText?.src === 'ok' && l.k === 'why')), examples: [] };
+      // Nachprüfung ux-reviewer (Polierrunde 2, Kap. 15): Muster und typischer Fehler stehen schon in der Regel-Karte („Regel ansehen“) – unter „Mehr“
+      // nicht noch einmal (sonst stand das ✓/✕-Paar zweimal und die Formel viermal auf dem Bildschirm).
+      // `tighten` macht aus dem typischen Fehler eine Zeile „Hinweis“ („falsch → richtig · Ursache“ bzw. nur die Ursache).
+      const inRule = (l: ExplainLine): boolean =>
+        !!pattern &&
+        (l.k === 'pattern' || l.k === 'mistake' || (l.k === 'note' && (l.text.startsWith(`${pattern.trap.bad} →`) || l.text === pattern.trap.cause.de || l.text === pattern.trap.cause.en)));
+      explanation = { ...shown, lines: shown.lines.filter((l) => l.k !== 'yours' && !(whyText?.src === 'ok' && l.k === 'why') && !inRule(l)), examples: [] };
       dxOn = true;
     }
     feedback = {
