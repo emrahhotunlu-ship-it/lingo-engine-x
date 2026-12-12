@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { getSample, markSampleConfirmed, resetSampleConsent } from '../platform/capabilities';
 import { logError, logWarn } from '../platform/diagnostics';
+import { recordWait } from '../platform/waits';
 import { linkAbort } from './abort';
 import { bgTake, bgVerdict, resetAiBudget } from './budget';
 import { cancelledFailure, failure, failureFromSample } from './errors';
@@ -312,8 +313,11 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
     const key = promptKey(template.tier, prompt);
     const cache = cacheFor(template.cache, req.refresh === true || staleKeys.has(key));
     let first: CallOut;
+    const askedAt = performance.now();
     try {
       first = await callOnce(prompt, t, cache, signal, phase, scope, req.onPartial);
+      // Messpunkt (Polierrunde 2 Q4 Punkt 2): Antwortzeit je Vorlage, nur Nutzer-Aufrufe (Hintergrund wartet niemand ab).
+      if ((req.priority ?? 'user') === 'user') recordWait(`ai:${template.id}@${template.version}`, performance.now() - askedAt);
     } catch (err) {
       // `text-json`: auch eine unlesbare Textantwort kann im Zwischenspeicher liegen.
       if (err instanceof AiFailure && err.kind === 'invalid') markStale(key);

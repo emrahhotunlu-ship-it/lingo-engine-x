@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { recordWait } from '../waits';
 import { ensureStreamAsyncIterator } from '../compat';
 import { logInfo, logWarn } from '../diagnostics';
 import { inputQuietLeft, resetInputQuiet, whenIdle } from '../inputQuiet';
@@ -159,6 +160,7 @@ export function loadNeuralVoice(): Promise<Engine | null> {
       if (loading === run) loading = null;
       useNeuralVoice.setState({ status: 'ready', device: e.device, worker: e.worker === true, fromCache: e.fromCache, loadMs: e.loadMs, pct: 100 });
       logInfo('voice:ready', `${e.device}${e.worker ? ' im Hintergrund' : ''}, ${e.fromCache ? 'aus dem Speicher' : 'heruntergeladen'}, ${(e.loadMs / 1000).toFixed(1)} s`);
+      recordWait('voice-ready', e.loadMs);
       void openClipStore().then(() => dropOtherVersions(e.version));
       // Grafikchip-Verlust im Hintergrund-Rechner sofort behandeln (nicht erst 20 s auf den Hänger warten).
       e.onLost?.(() => onEngineLost(e));

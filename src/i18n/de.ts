@@ -463,6 +463,8 @@ export const de = {
   lkDialog: 'Wort nachschlagen: {word}',
   lkClose: 'Schließen',
   lkListen: 'Anhören',
+  voiceWait: 'Die neue Stimme rechnet den Satz – einen Moment.',
+  voiceWaitLong: 'Die neue Stimme braucht diesmal länger. Du kannst weiterlernen; beim nächsten Tippen spielt der Satz sofort.',
   lkSave: 'Als Karte speichern',
   lkSaved: 'In deinen Karten',
   lkSavedToast: 'Als Karte gespeichert',

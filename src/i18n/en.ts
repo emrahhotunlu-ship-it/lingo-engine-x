@@ -460,6 +460,8 @@ export const en: Record<MessageKey, string> = {
   lkDialog: 'Look up word: {word}',
   lkClose: 'Close',
   lkListen: 'Listen',
+  voiceWait: 'The new voice is preparing the sentence – one moment.',
+  voiceWaitLong: 'The new voice is taking longer this time. You can keep learning; the next tap plays the sentence right away.',
   lkSave: 'Save as card',
   lkSaved: 'In your cards',
   lkSavedToast: 'Saved as a card',

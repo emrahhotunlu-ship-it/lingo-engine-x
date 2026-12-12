@@ -29,9 +29,8 @@ export type { MailSituation } from '../../domain/tutor/mail';
 export { tutorCtx } from '../../domain/tutor/ctx';
 export { readCtx2 } from '../../domain/tutor/ctx2';
 export { patListText } from '../../domain/tutor/patList';
-export { patternById } from '../../domain/grammar/patterns';
-export { exampleSpans } from '../../domain/grammar/exampleMark';
-export type { Span } from '../../domain/grammar/exampleMark';
+export { exampleSpans, patternById } from '../../domain/grammar/patterns';
+export type { Span } from '../../domain/grammar/patterns';
 
 // Vorlagen
 export { clip } from '../../prompts/common';

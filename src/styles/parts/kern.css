@@ -1215,3 +1215,21 @@ html[data-lx-retyping] .lx-exercise :is([data-block='why'] > ul, [data-slot='why
 .lx-exercise[data-tight] .lx-choice-big {
   min-height: 3.25rem;
 }
+
+/* Polierrunde 2 Q4 Punkt 6 (K1/K6/K14): Lesebreite am Laptop. Aufgabe, Satz, Feld und Hinweis laufen höchstens ~70 Zeichen breit (statt über die
+   ganze 1.120-px-Karte); die Knopfzeile steht auf derselben Breite direkt unter dem Inhalt. Ohne rechte Spalte gilt dasselbe auch nach dem Prüfen.
+   Die Leiste haftet am Laptop nicht mehr schwebend am Bildschirmrand, sondern steht am Inhalt (⏎ wirkt ohnehin). */
+@media (min-width: 1024px) {
+  .lx-exercise:not([data-kres]) [data-col='main'] > *,
+  .lx-kbody:not([data-side]) .lx-kleft {
+    max-width: 46rem;
+  }
+  .lx-actionbar-column {
+    position: static;
+  }
+  /* Ergebnis ohne rechte Spalte: „Weiter“ direkt rechts neben dem Inhalt statt am fernen Kartenrand. */
+  :root .lx-exercise[data-kres]:not(:has(.lx-kbody[data-side])) .lx-split[data-split] > [data-col='main'] {
+    /* Dritte Spalte füllt den Rest: Streifen und Inhalt (`1 / -1`) bleiben kartenbreit. */
+    grid-template-columns: minmax(0, calc(46rem + 36px)) auto minmax(0, 1fr);
+  }
+}

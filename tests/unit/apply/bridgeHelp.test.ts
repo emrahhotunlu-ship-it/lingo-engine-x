@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { patternPracticed } from '../../../src/domain/apply/bridge';
-import { patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
+import { exampleSpans, patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
 import { bridgeExample, exampleMark, splitMarks } from '../../../src/modules/apply/domain/bridgeExample';
-import { exampleSpans } from '../../../src/domain/grammar/exampleMark';
 import { bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import { applyBridgeHelpReply } from '../../../src/platform/dev/canned/applyBridge';
 import type { BridgeOut } from '../../../src/prompts/applyBridge';
@@ -130,6 +129,13 @@ describe('Musterbeispiel der Brücken-Sätze', () => {
     const plain = { id: 'xx.plain', ex: [{ en: 'Raised in a small town, she found the city loud.', ctx: 'talk' as const }, { en: 'We talked.', de: 'Wir sprachen.', ctx: 'talk' as const }], signals: ['given'] };
     expect(bridgeExample(plain, 'x')).toEqual({ en: 'We talked.', de: 'Wir sprachen.', mark: null });
     expect(bridgeExample({ id: 'xx.none', ex: [] }, 'x')).toBeNull();
+  });
+
+  it('Dauer-Test „already“ (Polierrunde 2, Plan B2): das Past-Perfect-Beispiel zeigt „had already closed“ markiert', () => {
+    const p = patternsOf('past-perfect')?.patterns.find((x) => x.ex.some((e) => e.en.includes('the deal had already closed')));
+    const e = p?.ex.find((x) => x.en.includes('the deal had already closed'));
+    const shown = bridgeExample({ id: p!.id, ex: [e!] }, 'x');
+    expect(shown?.mark?.map(([a, b]) => shown.en.slice(a, b))).toEqual(['had already closed']);
   });
 
   it('splitMark ohne gültige Stelle: alles vorn', () => {

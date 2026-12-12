@@ -1,5 +1,6 @@
 import { logWarn } from '../../platform/diagnostics';
 import { KEY_PREFIX, local } from '../../platform/storage';
+import { recordWait } from '../../platform/waits';
 
 // Start-Messpunkte (Relaunch Stufe 1 P6, stufe1-plan §8 Tempo): `lx:skeleton` (Startbild/Skelett von Heute steht), `lx:button` (der Start-Knopf ist
 // bedienbar), `lx:first-task` (die erste Aufgabe steht nach dem Start). Je Seitenladen höchstens einmal; Zeit seit dem Laden der Seite.
@@ -46,6 +47,11 @@ export function markStart(name: StartMark): void {
   } catch (err) {
     logWarn('perf:mark', err, name);
     return;
+  }
+  // Messpunkt (Polierrunde 2 Q4 Punkt 2): Start bis Heute bedienbar.
+  if (name === 'lx:button') {
+    const b = msOf('lx:button');
+    if (b !== null) recordWait('start', b);
   }
   if (name !== 'lx:first-task') return;
   const f = msOf('lx:first-task');

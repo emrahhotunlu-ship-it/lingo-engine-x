@@ -147,6 +147,21 @@ async function download(man: PackManifest, base: string, onProgress: EngineProgr
 
 let shimmed: Map<string, Uint8Array> | null = null;
 
+/** Hosts, die die Stimmen-Bibliothek von sich aus anfragt (Modell, Rechenkern); sie werden nie über das Netz bedient. */
+const LIB_HOSTS = /^(?:[a-z0-9-]+\.)*(?:huggingface\.co|hf\.co|jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)$/i;
+
+/**
+ * Fremde Adresse? `http(s)` auf einem anderen Host als die Seite – ist der eigene Host unbekannt (Hintergrund-Rechner aus `blob:`), nur die Hosts
+ * der Bibliothek. Eigene Dateien, `blob:` und `data:` sind nie fremd.
+ */
+export function foreign(url: string, ownHost: string | undefined = (globalThis as { location?: { host?: string } }).location?.host): boolean {
+  const m = /^https?:\/\/([^/?#]+)/i.exec(url);
+  if (!m) return false;
+  const host = (m[1] ?? '').toLowerCase();
+  if (ownHost) return host !== ownHost.toLowerCase();
+  return LIB_HOSTS.test(host.replace(/:\d+$/, ''));
+}
+
 function installFetch(files: Map<string, Uint8Array>): void {
   shimmed = files;
   // `globalThis`: Hauptfaden (window) und Hintergrund-Rechner (self) gleich.
@@ -165,6 +180,13 @@ function installFetch(files: Map<string, Uint8Array>): void {
         const type = path?.endsWith('.json') ? 'application/json' : path === WASM_NAME ? 'application/wasm' : 'application/octet-stream';
         return Promise.resolve(new Response(bytes.slice(), { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(bytes.length) } }));
       }
+    }
+    // Polierrunde 2 Q4 Punkt 7 (platform-guard 13.11.2026): Kein Rückfall ins Netz. Fehlt eine Datei im Stimmen-Paket, antwortet die Weiche mit
+    // „nicht gefunden“ (die Stimme meldet dann einen Ladefehler, die Gerätestimme springt ein), statt die fremde Adresse anzufragen (A6 Nr. 8).
+    // Eigene Dateien (gleiche Herkunft, blob:, data:) gehen unverändert durch.
+    if (foreign(url)) {
+      logWarn('voice:fetch', { code: 'blocked', message: 'Datei nicht im Stimmen-Paket – keine Anfrage nach außen' }, url.slice(0, 160));
+      return Promise.resolve(new Response(null, { status: 404, statusText: 'not in voice pack' }));
     }
     return real(input, init);
   };

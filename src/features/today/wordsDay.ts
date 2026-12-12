@@ -3,6 +3,7 @@ import { readDoc } from '../../data/reads';
 import { loadWordsDayPlan, vocabModuleOn, wordsDayCount, wordsMinShown } from '../../modules/vocab/api';
 import { getDb } from '../../platform/capabilities';
 import { logError } from '../../platform/diagnostics';
+import { recordWait } from '../../platform/waits';
 import { useLive } from '../../data/live';
 
 // K11/K12/K13 (Emrah 04.11.2026: „0 von 64“ auf Heute, „30 → 31 → 32“ in der Runde): Heute zählt die Wörter aus DERSELBEN Quelle wie der
@@ -11,12 +12,13 @@ import { useLive } from '../../data/live';
 // die Live-Wortdokumente gezählt. Solange der Plan nicht gelesen ist, nennt Heute keine Wortzahl (nie eine andere Zahl als die Runde).
 
 type PlanEntry = readonly [string, string, string];
-/** `min` = Minuten des eingefrorenen Plans (`vmod/day.min`); `null` = unbekannt. */
+/** `min` = Minuten des eingefrorenen Wörter-Plans (Feld `min`); `null` = unbekannt. */
 type WordsDayState = { d: string | null; plan: readonly PlanEntry[] | null; min: number | null };
 
 export const useWordsDay = create<WordsDayState>(() => ({ d: null, plan: null, min: null }));
 
 let reading: Promise<void> | null = null;
+let planTimed = false;
 let again = false;
 
 async function readOnce(today: string): Promise<void> {
@@ -28,7 +30,14 @@ async function readOnce(today: string): Promise<void> {
       return r.status === 'valid' ? r.doc : undefined;
     }, today);
     // Kein Plan für heute (noch nicht eingefroren): nichts merken, beim nächsten Öffnen von Heute erneut.
-    if (got) useWordsDay.setState({ d: today, plan: got.plan, min: got.min });
+    if (got) {
+      // Messpunkt (Polierrunde 2 Q4 Punkt 2): Wörter-Plan für Heute bereit, gezählt ab dem Laden der Seite (einmal je Seite).
+      if (!planTimed) {
+        planTimed = true;
+        recordWait('words-plan', performance.now());
+      }
+      useWordsDay.setState({ d: today, plan: got.plan, min: got.min });
+    }
   } catch (err) {
     logError('today:words-day', err);
   }

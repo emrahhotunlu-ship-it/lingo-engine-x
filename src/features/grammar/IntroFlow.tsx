@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { patternsOf } from '../../domain/grammar/patterns';
+import { exampleSpans, patternsOf } from '../../domain/grammar/patterns';
 import type { Pattern, TopicPatterns } from '../../domain/grammar/patternTypes';
 import { examplesFor, ruleOf } from '../../domain/grammar/rules';
 import { EnglishText } from '../../engine/EnglishText';
@@ -10,7 +10,6 @@ import { scrollCardToTop } from '../../ui/exercise';
 import { useSwipeLeft } from '../../engine/swipe';
 import { topicName } from './topicUi';
 import { filmFor } from '../../domain/c1/anim';
-import { exampleSpans } from '../../domain/grammar/exampleMark';
 import { FilmLauncher } from '../c1/film/FilmLauncher';
 
 // Einführung eines neuen Musters (Lernplattform 2.0 §5.3, Schritt 2): kurze Karten vor den Aufgaben. Handy: je Muster drei wischbare

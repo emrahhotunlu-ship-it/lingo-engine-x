@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { exampleSpans, markParts } from '../../src/domain/grammar/exampleMark';
 import { grammarExplanation, filledSentence } from '../../src/domain/grammar/explain';
-import { patternOf, patternsOf, topicsWithPatterns } from '../../src/domain/grammar/patterns';
+import { exampleSpans, markParts, patternOf, patternsOf, topicsWithPatterns } from '../../src/domain/grammar/patterns';
 import { allSeedTasks } from '../../src/domain/grammar/tasks';
-import { bridgeExample } from '../../src/modules/apply/domain/bridgeExample';
 
 // Stimmigkeits-Test (Polierrunde 2 Q2 Punkt 3, docs/umbau/politur-2/plan.md): Je Kartenart kommen Aufgabe, Markierung, Lösung, Warum und Claude-Auftrag
 // aus EINER Quelle. Bestandsliste (woher was kommt):
@@ -45,9 +43,7 @@ describe('Musterbeispiele: die Musterform ist markiert, nie nur ein Signalwort',
     expect(e).toBeDefined();
     const sp = exampleSpans(e!.en, e!.mark) ?? [];
     expect(sp.map(([a, b]) => e!.en.slice(a, b))).toEqual(['had already closed']);
-    // „So sieht das Muster aus“ (Eigener Satz) zeigt dieselbe Stelle.
-    const shown = bridgeExample({ id: p!.id, ex: [e!] }, 'x');
-    expect(shown?.mark?.map(([a, b]) => shown.en.slice(a, b))).toEqual(['had already closed']);
+    // „So sieht das Muster aus“ (Eigener Satz) zeigt dieselbe Stelle: tests/unit/apply/bridgeHelp.test.ts (Modulgrenze Anwenden).
   });
 });
 
