@@ -37,13 +37,21 @@ describe('Musterbeispiele: die Musterform ist markiert, nie nur ein Signalwort',
     expect(n).toBeGreaterThan(600);
   });
 
-  it('Dauer-Test „already“ (Plan B2): Past Perfect markiert „had already closed“', () => {
+  it('Dauer-Test „already“ (Plan B2): Past Perfect markiert „had … closed“, das Signalwort nicht', () => {
     const p = patternsOf('past-perfect')?.patterns.find((x) => x.ex.some((e) => e.en.includes('the deal had already closed')));
     const e = p?.ex.find((x) => x.en.includes('the deal had already closed'));
     expect(e).toBeDefined();
     const sp = exampleSpans(e!.en, e!.mark) ?? [];
-    expect(sp.map(([a, b]) => e!.en.slice(a, b))).toEqual(['had already closed']);
+    expect(sp.map(([a, b]) => e!.en.slice(a, b))).toEqual(['had', 'closed']);
     // „So sieht das Muster aus“ (Eigener Satz) zeigt dieselbe Stelle: tests/unit/apply/bridgeHelp.test.ts (Modulgrenze Anwenden).
+  });
+});
+
+describe('Musterstelle nur an Wortgrenzen (learning-scientist W3)', () => {
+  it('„had“ nie in „shadow“, „is“ nie in „This“', () => {
+    expect(exampleSpans('The shadow team had left.', 'had')).toEqual([[16, 19]]);
+    expect(exampleSpans('This plan is late.', 'is')).toEqual([[10, 12]]);
+    expect(exampleSpans('Thistle.', 'is')).toBeNull();
   });
 });
 
@@ -74,7 +82,7 @@ describe('Grammatik: Muster der Aufgabe = Muster der Erklärung, der Beispiele u
   });
 
   it('Bedeutungspaar: das Warum nennt die Sätze wie auf dem Bildschirm (A/B), nie „Satz a“ oder „In b“', () => {
-    const bad = /\b(?:Satz|Text|[Ss]entence)\s+[ab]\b|(?:^|[.:;!?]\s+)In\s+[ab]\b/;
+    const bad = /\b(?:Satz|Text|[Ss]entence)\s+[ab]\b|(?:^|[.:;!?]\s+)In\s+[ab]\b|(?:^|[.:;!?,]\s+)[ab]\s+(?:nennt|meint|ist|is|names|means)\b/;
     for (const task of tasks.filter((t) => t.type === 'meaning')) {
       const w = task.why;
       for (const s of [w?.ok.de ?? '', w?.ok.en ?? '', ...(w?.wrong ?? []).flatMap((r) => [r.de, r.en])]) expect(bad.test(s), `${task.key}: ${s}`).toBe(false);

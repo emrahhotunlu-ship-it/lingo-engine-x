@@ -336,6 +336,17 @@ export const markParts = (mark: string): string[] =>
     .map((p) => p.trim())
     .filter(Boolean);
 
+const WORDCH = /[\p{L}\p{N}']/u;
+/** Erste Fundstelle ab `from`, die an Wortgrenzen beginnt und endet („had“ nie in „shadow“, „is“ nie in „This“), sonst -1. */
+function wordAt(hay: string, needle: string, from: number): number {
+  for (let i = hay.indexOf(needle, from); i >= 0; i = hay.indexOf(needle, i + 1)) {
+    const before = i > 0 ? hay.charAt(i - 1) : '';
+    const after = hay.charAt(i + needle.length);
+    if ((!before || !WORDCH.test(before)) && (!after || !WORDCH.test(after))) return i;
+  }
+  return -1;
+}
+
 /** Stellen von `mark` im Satz als `[von, bis)` je Teil (Groß-/Kleinschreibung und Apostroph-Formen egal), sonst `null`. */
 export function exampleSpans(en: string, mark: string | undefined | null): Span[] | null {
   const parts = mark ? markParts(mark) : [];
@@ -344,7 +355,7 @@ export function exampleSpans(en: string, mark: string | undefined | null): Span[
   const out: Span[] = [];
   let from = 0;
   for (const p of parts) {
-    const i = low.indexOf(normMark(p), from);
+    const i = wordAt(low, normMark(p), from);
     if (i < 0) return null;
     out.push([i, i + p.length]);
     from = i + p.length;

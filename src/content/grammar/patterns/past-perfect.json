@@ -64,13 +64,13 @@
      "en": "By the time legal reviewed it, the deal had already closed.",
      "de": "Als die Rechtsabteilung es prüfte, war der Deal schon abgeschlossen.",
      "ctx": "meeting",
-     "mark": "had already closed"
+     "mark": "had … closed"
     },
     {
      "en": "Thanks for the update; we had already fixed the bug by then.",
      "de": "Danke für das Update; den Fehler hatten wir bis dahin schon behoben.",
      "ctx": "mail",
-     "mark": "had already fixed"
+     "mark": "had … fixed"
     },
     {
      "en": "When we got to the restaurant, they had closed the kitchen.",

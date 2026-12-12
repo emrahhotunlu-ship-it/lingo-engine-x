@@ -515,22 +515,16 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
         }
       : null;
 
-  // Polierrunde 2 Q4 Punkt 4 (Emrahs Entscheidung F2 = A, 12.12.2026): oben nur Situation, Wort und Muster mit einfacher Erklärung, direkt darunter
-  // das Schreibfeld (390 × 844: im ersten Bild). Beispiel, Satzanfang und „Beispiel mit meinem Wort“ liegen hinter EINEM Knopf „Hilfe“ unter dem
-  // Feld; bei einem Muster, das noch nicht sitzt (heute oder erst begonnen), steht das Beispiel von selbst offen unter dem Feld.
-  // Nach dem Prüfen klappen Situation und Hilfe ein (UX-Nachprüfung Politur W1b): die Urteilszeilen nennen Wort und Muster schon.
+  // Polierrunde 2 Q4 Punkt 4 (Emrahs Entscheidung F2 = A, 12.12.2026, docs/entscheidungen.md): oben nur drei Zeilen – Wort (Bedeutung), Muster,
+  // einfache Erklärung – direkt darunter das Schreibfeld (390 × 844: im ersten Bild). Situation, Formel, Beispiel, Satzanfang und „Beispiel mit
+  // meinem Wort“ liegen hinter EINEM Knopf „Hilfe“ unter dem Feld; bei einem Muster, das noch nicht sitzt (heute oder erst begonnen), steht das
+  // Beispiel von selbst offen unter dem Feld. Nach dem Prüfen und während Claude prüft klappt die Hilfe ein (die Urteilszeilen nennen Wort und Muster).
   const newPat = cur.whyPat === 'today' || cur.whyPat === 'known';
   const example = <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} />;
   const prompt = (
     <div className="lx-t-support flex flex-col gap-2 empty:hidden" data-testid="bx-task" data-word={cur.word.word} data-pat={cur.pat} data-slot-no={cur.slot} data-starter={starter ?? ''} data-new-pat={newPat ? 'true' : 'false'} data-why-word={cur.whyWord} data-why-pat={cur.whyPat}>
       {!res && (
         <>
-          {situation && (
-            <p className="m-0" data-testid="bx-situation">
-              <span className="text-muted">{t('axBSituation')}: </span>
-              {situation}
-            </p>
-          )}
           <p className="m-0" data-testid="bx-word" data-in={inText ? 'true' : 'false'}>
             <span className="text-muted">{t('axBWordLabel')}: </span>
             <strong lang="en" className="lx-t-body font-semibold">
@@ -541,8 +535,8 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                 {' '}
                 ({cur.word.de})
               </span>
-            )}
-            <span className={`ml-2 inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
+            )}{' '}
+            <span className={`inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
               <span className={`inline-block size-2 rounded-full ${inText ? 'bg-ok' : 'bg-line-strong'}`} aria-hidden="true" />
               {t(inText ? 'axBInText' : 'axBNotInText')}
             </span>
@@ -551,10 +545,6 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
             <p className="m-0">
               <span className="text-muted">{t('axBPatLabel')}: </span>
               <strong className="lx-t-body font-semibold">{pat.name[lang]}</strong>
-              <span className="text-muted" data-testid="bx-form">
-                {' '}
-                ({pat.form[lang]})
-              </span>
             </p>
             <span className="text-fg" lang={lang} data-testid="bx-pat-use">
               {pat.use[lang]}
@@ -566,11 +556,20 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   );
 
   // Hilfe unter dem Feld: Beispiel (sofern nicht schon offen), Satzanfang, „Beispiel mit meinem Wort“ (Claude). Alles bleibt freiwillig.
-  const helpArea = !res && (
+  const helpArea = !res && !busy && (
     <div className="lx-t-support flex flex-col gap-3" data-testid="bx-hilfe-area">
       {newPat && example}
       <Fold label={t('axBHilfe')} testId="bx-hilfe" open={hilfeOpen} onToggle={setHilfeOpen}>
         <div className="flex flex-col gap-3" data-testid="bx-hilfe-panel">
+          {situation && (
+            <p className="m-0" data-testid="bx-situation">
+              <span className="text-muted">{t('axBSituation')}: </span>
+              {situation}
+            </p>
+          )}
+          <p className="m-0 text-muted" lang={lang} data-testid="bx-form">
+            {t('axBForm')}: <span className="text-fg">{pat.form[lang]}</span>
+          </p>
           {!newPat && example}
           {starter && (
             <div className="flex flex-col gap-1" data-testid="bx-starter">

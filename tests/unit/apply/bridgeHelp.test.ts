@@ -131,11 +131,11 @@ describe('Musterbeispiel der Brücken-Sätze', () => {
     expect(bridgeExample({ id: 'xx.none', ex: [] }, 'x')).toBeNull();
   });
 
-  it('Dauer-Test „already“ (Polierrunde 2, Plan B2): das Past-Perfect-Beispiel zeigt „had already closed“ markiert', () => {
+  it('Dauer-Test „already“ (Polierrunde 2, Plan B2): das Past-Perfect-Beispiel zeigt „had … closed“ markiert, „already“ nicht', () => {
     const p = patternsOf('past-perfect')?.patterns.find((x) => x.ex.some((e) => e.en.includes('the deal had already closed')));
     const e = p?.ex.find((x) => x.en.includes('the deal had already closed'));
     const shown = bridgeExample({ id: p!.id, ex: [e!] }, 'x');
-    expect(shown?.mark?.map(([a, b]) => shown.en.slice(a, b))).toEqual(['had already closed']);
+    expect(shown?.mark?.map(([a, b]) => shown.en.slice(a, b))).toEqual(['had', 'closed']);
   });
 
   it('splitMark ohne gültige Stelle: alles vorn', () => {

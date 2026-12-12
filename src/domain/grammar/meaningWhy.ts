@@ -5,7 +5,7 @@ import type { Bi, TaskWhy } from '../explain/types';
 // Regel (rein, deterministisch, an EINER Stelle beim Einlesen der Aufgabe): Verweise auf die Sätze heißen wie auf dem Bildschirm (A/B).
 // Nur eindeutige Verweise werden ersetzt („Satz a“, „In b“, „a nennt …“): ein englischer Artikel „a“ in einem Zitat bleibt unangetastet.
 
-const VERBS = 'stimmt|schon|does|nennt|meint|fragt|sagt|zeigt|ist|heißt|klingt|betont|beschreibt|stellt|gilt|schließt|hebt|hat|names|means|asks|says|shows|is|sounds|stresses|describes|makes|rules|has|still';
+const VERBS = 'stimmt|schon|does|nennt|meint|fragt|sagt|zeigt|ist|heißt|klingt|betont|beschreibt|stellt|gilt|schließt|hebt|hat|names|means|asks|says|shows|is|sounds|stresses|describes|makes|rules|has';
 const up = (l: string): string => l.toUpperCase();
 
 /** Ein Text mit Verweisen wie auf dem Bildschirm (A/B). */

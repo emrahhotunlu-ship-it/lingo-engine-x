@@ -231,7 +231,7 @@
      "en": "I have never presented to the board.",
      "de": "Ich habe noch nie vor dem Vorstand präsentiert.",
      "ctx": "talk",
-     "mark": "have never presented"
+     "mark": "have … presented"
     },
     {
      "en": "We have had three outages so far this year.",
@@ -307,7 +307,7 @@
      "en": "The board has just approved the budget.",
      "de": "Der Vorstand hat gerade das Budget genehmigt.",
      "ctx": "meeting",
-     "mark": "has just approved"
+     "mark": "has … approved"
     },
     {
      "en": "Have you sent the invoice yet?",

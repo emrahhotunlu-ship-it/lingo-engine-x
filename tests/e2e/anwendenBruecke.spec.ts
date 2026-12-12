@@ -96,8 +96,12 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await expect(task).toHaveAttribute('data-word', 'achieve');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
     await expect(page.getByTestId('bx-meaning')).toHaveText(/erreichen, schaffen/);
+    // F2 = A: Situation und Formel liegen hinter „Hilfe“.
+    await expect(page.getByTestId('bx-situation')).toHaveCount(0);
+    await page.getByTestId('bx-hilfe').click();
     await expect(page.getByTestId('bx-form')).toContainText('if + Past Perfect');
     await expect(page.getByTestId('bx-situation')).toContainText('verlorenen Auftrag');
+    await page.getByTestId('bx-hilfe').click();
     // Polierrunde 2 Q4 (F2 = A): warum dieses Wort und Muster steht hinter „Wozu?“ (nicht mehr als zwei Zeilen über dem Feld).
     await page.getByTestId('purpose-info').click();
     await expect(page.getByTestId('purpose')).toContainText('Erst im eigenen Satz');

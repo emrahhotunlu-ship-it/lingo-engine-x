@@ -1220,7 +1220,8 @@ html[data-lx-retyping] .lx-exercise :is([data-block='why'] > ul, [data-slot='why
    ganze 1.120-px-Karte); die Knopfzeile steht auf derselben Breite direkt unter dem Inhalt. Ohne rechte Spalte gilt dasselbe auch nach dem Prüfen.
    Die Leiste haftet am Laptop nicht mehr schwebend am Bildschirmrand, sondern steht am Inhalt (⏎ wirkt ohnehin). */
 @media (min-width: 1024px) {
-  .lx-exercise:not([data-kres]) [data-col='main'] > *,
+  /* Vor dem Prüfen sind Karte und Rumpf unsichtbare Hüllen (`display: contents`): deshalb auch die Plätze darin (`data-slot`). */
+  .lx-exercise:not([data-kres]) :is([data-col='main'] > *, [data-slot]),
   .lx-kbody:not([data-side]) .lx-kleft {
     max-width: 46rem;
   }
