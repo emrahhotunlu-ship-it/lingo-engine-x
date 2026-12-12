@@ -215,6 +215,7 @@ export function MoreRows({ today, done, idp = '', tiles = false }: { today: stri
             {t('vhMoreAll')}
           </button>
         )}
+        {/* Polierrunde 2 (ux-reviewer): „Mehr schreiben üben“ ohne „Anwenden –“ davor – Schritt 3 heißt schon „Anwenden“ (sonst zweimal auf Heute). */}
         <button type="button" className="lx-vh-link" onClick={() => go({ name: 'apply' })} data-testid={`${idp}today-practice`}>
           {t(FOCUS2 ? 'vhApplyAll' : 'vhPracticeAll')}
         </button>

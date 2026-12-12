@@ -54,4 +54,5 @@ export { applyBridge, bridgeNeedsFix, bridgeWordInText } from '../../prompts/app
 export type { BridgeOut, BridgeVars, PatVerdict } from '../../prompts/applyBridge';
 // Live-Kommentar 07.12.2026: Hilfe „Beispiel mit meinem Wort“ (apply-bridge-help@1) und die Prüfung, ob ein Muster schon geübt ist.
 export { applyBridgeHelp, spanOf } from '../../prompts/applyBridgeHelp';
+export type { BridgeHelpVars } from '../../prompts/applyBridgeHelp';
 export type { BridgeHelpOut } from '../../prompts/applyBridgeHelp';

@@ -31,6 +31,19 @@ export function explainAnswerV2Reply(input: string): string {
   const neighbor = /^Easily confused patterns \(id: name\): ([a-z0-9.-]+):/m.exec(input)?.[1] ?? null;
   const shown = given.replace(/zz[a-z]+/gi, '').trim() || 'deine Form';
   const signal = /zzsignal/i.test(flags) ? 'nonexistentword' : signalFrom(task);
+  // Wort-Aufgaben (Polierrunde 2, ux-reviewer Punkt 6): die echte Vorlage verlangt dort Bedeutung/Wortpartner statt Signalwort und Regel – die
+  // Testantwort tut das auch, sonst sah die Wort-Rückmeldung im Test wie eine zweite Grammatik-Erklärung aus.
+  if (line(input, 'Kind') === 'word') {
+    const correct = line(input, 'Correct answer');
+    return JSON.stringify({
+      yours: { de: `„${shown}“ ist hier kein passendes englisches Wort.`, en: `“${shown}” is not a fitting English word here.` },
+      why: { de: `„${correct}“ ist die feste Wendung für genau diese Bedeutung.`, en: `“${correct}” is the set phrase for exactly this meaning.` },
+      signal: [],
+      confused: null,
+      alsoRight: /zzalso/i.test(flags),
+      example: { en: 'Our team will look into the delay before the client call on Friday.', de: 'Unser Team sieht sich die Verzögerung vor dem Kundentermin am Freitag an.' },
+    });
+  }
   return JSON.stringify({
     yours: {
       de: `„${shown}“ passt hier nicht: Die Form drückt etwas anderes aus als der Satz verlangt.`,

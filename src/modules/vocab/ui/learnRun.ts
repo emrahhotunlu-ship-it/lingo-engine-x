@@ -9,7 +9,7 @@ import { openWhys, answerOfUse, type UseModel, modelOfUse } from '../domain/use'
 import { type FirstVerdict, milder } from '../prompts/common';
 import { type ExtraFix, isEvade, type WordJudgement } from '../prompts/judge';
 import type { Band } from '../domain/band';
-import { Catalog, formMs, isNewLex, type Item } from '../domain/catalog';
+import { Catalog, formMs, freshOk, isNewLex, type Item } from '../domain/catalog';
 import { srcOf, weightsOf, type WtRaw } from '../domain/sources';
 import type { SourceData } from '../data/refill';
 import { VMOD_PACE_PATH, VMOD_PLACE_PATH, VMOD_TEMPO_PATH } from '../registry';
@@ -32,7 +32,7 @@ import { capToday, readPace, writePace } from '../data/shrink';
 import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
 import { mshPatch } from '../domain/senses';
 import { famAsked, famOf } from '../domain/care';
-import { type CardIssue, checkCard } from '../domain/cardCheck';
+import { type CardIssue, checkCard, waitsForSentence } from '../domain/cardCheck';
 import { writeHealth } from '../data/health';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
@@ -471,6 +471,7 @@ export class LearnRun {
     const ai = this.aiReady();
     // Politur P2 (E3): Hör-Formen nur, wenn das Gerät gerade vorlesen kann; sonst die Textformen (forms.ts `available`).
     const audio = this.audioOk();
+    const startMs = this.env.now();
     for (const [path, doc] of s.docs) {
       const lex = lexOf(doc);
       if (!lex || doc.hidden === true) continue;
@@ -485,13 +486,15 @@ export class LearnRun {
         // Wortfamilie (Emrah 25.11.2026): nur mit geprüfter Familie an der Karte (`famx`).
         av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
         src: srcOf(doc.src),
+        // Polierrunde 2 Punkt 9: neue Karte ohne nutzbaren Satz wartet höchstens 2 Tage auf die Pflege (domain/cardCheck.ts `waitsForSentence`).
+        ...(isNewLex(lex) && waitsForSentence(doc, headOf(path, doc), { pv: lex.k === 'pv', nowMs: startMs, sbGate: this.sbGate }) ? { wait: true } : {}),
       });
     }
     // Großpaket A S7: Vor dem ersten Pflicht-Plan des Lerntags fehlende neue Wörter aus den Quellen anlegen (Wortpartner, Beruf, Häufigkeitsliste).
     const dayNow = this.env.now();
     const cur = await this.env.readDay();
     // „Noch 5 neue Wörter“ (Emrah 08.11.2026): fehlen Kandidaten, legt das Nachfüllen bis zu 5 an (sonst bliebe die Runde nach ein paar Tagen leer).
-    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && items.filter((x) => isNewLex(x.lex)).length < NEW5_SIZE);
+    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && items.filter(freshOk).length < NEW5_SIZE);
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_MIN && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
     if (refillNow && this.env.loadSources) {
@@ -499,7 +502,15 @@ export class LearnRun {
         const lex = lexOf(doc);
         if (!lex) continue;
         this.docs.set(path, doc);
-        items.push({ path, lex, order: typeof doc.order === 'number' ? doc.order : i++, trap: null, av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) }, src: srcOf(doc.src) });
+        items.push({
+          path,
+          lex,
+          order: typeof doc.order === 'number' ? doc.order : i++,
+          trap: null,
+          av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
+          src: srcOf(doc.src),
+          ...(isNewLex(lex) && waitsForSentence(doc, headOf(path, doc), { pv: lex.k === 'pv', nowMs: dayNow, sbGate: this.sbGate }) ? { wait: true } : {}),
+        });
       }
     }
     const cat = new Catalog(items);

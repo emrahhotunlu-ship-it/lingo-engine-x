@@ -13,7 +13,7 @@ import { asAlsoRight, checkFind, checkGrammar, checkMeaning, fixSpan } from '../
 import { shortWhy } from '../../domain/grammar/alsoRight';
 import { caseFix, isVariant } from '../../domain/grammar/learnerView';
 import { grammarExplanation } from '../../domain/grammar/explain';
-import { patternOf } from '../../domain/grammar/patterns';
+import { patternOf, promptPattern } from '../../domain/grammar/patterns';
 import { mistakeSpot } from '../../domain/grammar/mistakeSpot';
 import { againFromPool } from '../../domain/grammar/again';
 import { MistakeCard, type MistakeCheckView } from './MistakeCard';
@@ -488,7 +488,7 @@ function LegacyGrammarItem({
       du: spot?.du ?? '',
       richtig: spot?.richtig ?? solution,
       known,
-      pattern: pattern ? { name: pattern.name.en, form: pattern.form.en } : null,
+      pattern: promptPattern(task),
       sentence: {
         target: f?.target && f.fixed !== null ? { ...f.target, fixed: f.fixed } : null,
         // Umformung ohne Fehlersatz: jede Abweichung von der Lösung (Lösung gegen sich selbst = kein Zielfehler).
@@ -1610,7 +1610,7 @@ function LegacyGrammarItem({
             given: fb.dontKnow ? '' : choiceType ? (fb.picked ?? '') : fb.given,
             answer: findTask && fixedNow ? fixedNow : solution,
             accepted: task.accepted,
-            pattern: pattern ? { name: pattern.name.en, form: pattern.form.en } : null,
+            pattern: promptPattern(task),
             clues: [...(pattern?.signals ?? []), ...(kwtKey ? [kwtKey] : [])],
           }}
           form={pattern ? pattern.form[lang] : null}

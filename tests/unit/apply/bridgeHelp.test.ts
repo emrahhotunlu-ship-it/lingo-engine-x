@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { patternPracticed } from '../../../src/domain/apply/bridge';
 import { exampleSpans, patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
 import { bridgeExample, exampleMark, splitMarks } from '../../../src/modules/apply/domain/bridgeExample';
-import { bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
+import { bridgeAskVars, bridgeHelpVars, bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
+import type { BridgeTarget } from '../../../src/domain/apply/bridge';
+import { applyBridge } from '../../../src/prompts/applyBridge';
 import { applyBridgeHelpReply } from '../../../src/platform/dev/canned/applyBridge';
 import type { BridgeOut } from '../../../src/prompts/applyBridge';
 import { applyBridgeHelp, BRIDGE_HELP_EXAMPLE, spanOf, type BridgeHelpVars } from '../../../src/prompts/applyBridgeHelp';
@@ -189,5 +191,43 @@ describe('Muster-Auswahl und Hilfe in der Wertung', () => {
     expect(helpOverlap('the the the the', 'the plan')).toBe(0.25);
     expect(helpCopied('anything', null)).toBe(false);
     expect(helpOverlap('', help)).toBe(0);
+  });
+});
+
+// Stimmigkeit (Polierrunde 2 Punkt 7, learning-scientist; Bestandsliste in tests/unit/stimmigkeit.test.ts): die Claude-Aufträge des eigenen Satzes bekommen
+// genau das Wort mit der gefragten Bedeutung und das Muster, die über dem Feld stehen (`target.pat` → `patternById`), für JEDES Muster mit Beispiel.
+describe('Eigener Satz: apply-bridge und apply-bridge-help bekommen Bedeutung und Muster der Aufgabe', () => {
+  const target = (pat: string, topic: string): BridgeTarget => ({
+    slot: 1,
+    word: { key: 'vocab/stroke', path: 'vocab/stroke', head: 'stroke', word: 'stroke', de: 'Glücksfall', kind: 'w', lv: 4, example: 'Winning that contract was a real stroke of luck.', own: 0, practiced: null, intro: '2026-11-20' },
+    pat,
+    topic,
+    frame: { de: 'Ein Kunde hat überraschend unterschrieben.', en: 'A client signed unexpectedly.', starter: 'Honestly, …' },
+    whyWord: 'learning',
+    whyPat: 'today',
+  });
+
+  it('jedes Muster: Name, Formel und erstes Beispiel stehen im gebauten Auftrag, dazu Wort und gefragte Bedeutung', () => {
+    let n = 0;
+    for (const topic of topicsWithPatterns())
+      for (const p of patternsOf(topic)?.patterns ?? []) {
+        if (!p.ex[0]) continue;
+        const t = target(p.id, topic);
+        const pat = patternById(t.pat);
+        expect(pat?.id, t.pat).toBe(p.id);
+        const ask = applyBridge.build(bridgeAskVars(t, pat!, 'Winning that deal was a stroke of luck.', 'de'));
+        const help = applyBridgeHelp.build(bridgeHelpVars(t, pat!, 'de'));
+        // Leerzeichen zählen nicht (die Vorlagen fassen doppelte zusammen).
+        const ws = (x: string): string => x.replace(/\s+/g, ' ');
+        for (const [name, built] of [['apply-bridge', ws(ask)], ['apply-bridge-help', ws(help)]] as const) {
+          expect(built, `${name} ${p.id}: Name`).toContain(ws(p.name.en).slice(0, 60));
+          expect(built, `${name} ${p.id}: Formel`).toContain(ws(p.form.en).slice(0, 60));
+          expect(built, `${name} ${p.id}: Bedeutung`).toContain('Glücksfall');
+          expect(built, `${name} ${p.id}: Wort`).toContain('stroke');
+        }
+        expect(ws(ask), `${p.id}: Beispiel`).toContain(ws(p.ex[0].en).slice(0, 60));
+        n++;
+      }
+    expect(n).toBeGreaterThan(150);
   });
 });

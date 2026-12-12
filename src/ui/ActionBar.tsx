@@ -107,6 +107,12 @@ type PrimaryProps = {
   [key: `data-${string}`]: string | undefined;
 };
 
+/**
+ * Polierrunde 2 (ux-reviewer): gesperrt bleibt der Hauptknopf als Hauptknopf erkennbar – Handlungsfarbe, nur blasser. Grau gesperrt wirkte „Prüfen“
+ * schwächer als „Überspringen“ daneben. Gesperrte Knöpfe sind von der Kontrastregel ausgenommen (WCAG 1.4.3). Als Stil am Knopf (das CSS-Budget ist voll).
+ */
+const LOCKED = { background: 'var(--act-btn)', color: 'var(--act-btn-fg)', opacity: 0.45 } as const;
+
 /** Der Hauptknopf der Leiste: gefüllt, 56 px hoch, füllt die Breite (neben einem Zusatzknopf den Rest). */
 export function PrimaryAction({ children, onClick, disabled, busy, busyLabel, icon, iconAfter, testId, className, ...data }: PrimaryProps) {
   return (
@@ -115,6 +121,7 @@ export function PrimaryAction({ children, onClick, disabled, busy, busyLabel, ic
       size="lg"
       onClick={onClick}
       disabled={disabled}
+      {...(disabled || busy ? { style: LOCKED } : {})}
       busy={busy}
       busyLabel={busyLabel}
       icon={icon}

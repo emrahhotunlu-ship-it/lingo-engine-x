@@ -146,6 +146,11 @@ describe('Tagesplan mischt nach Herkunft (day.ts)', () => {
     // Innerhalb einer Quelle nach Reihenfolge.
     expect(got.filter((p) => p.startsWith('vocab/col-'))).toEqual(['vocab/col-0', 'vocab/col-1', 'vocab/col-2']);
   });
+  it('Polierrunde 2 Punkt 9: eine wartende Karte (ohne nutzbaren Satz, `wait`) wird nicht eingeführt – die nächste rückt nach', () => {
+    const items = fresh('own', 4, 0).map((it, i) => ({ ...it, src: undefined, ...(i === 0 ? { wait: true } : {}) }));
+    const got = ids(new Catalog(items), { ...DEFAULT_CFG, min: 60, newPerDay: 2, w: OLD });
+    expect(got).toEqual(['vocab/own-1', 'vocab/own-2']);
+  });
   it('nur eigene Funde (Bestand vor S7): wie bisher nach Reihenfolge', () => {
     const cat = new Catalog(fresh('own', 8, 0).map((it) => ({ ...it, src: undefined })));
     expect(ids(cat, { ...DEFAULT_CFG, min: 60, newPerDay: 5 })).toEqual(['vocab/own-0', 'vocab/own-1', 'vocab/own-2', 'vocab/own-3', 'vocab/own-4']);

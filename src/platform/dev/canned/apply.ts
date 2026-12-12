@@ -135,7 +135,7 @@ export function registerApplyReplies(): void {
   registerCannedReply('apply-reply', applyReplyReply);
   registerCannedReply('apply-summary', applySummaryReply);
   registerCannedReply('apply-keypoints', applyKeypointsReply);
-  // P4 „Anwenden als Brücke“ (13.11.2026): Brücken-Sätze (apply-bridge@2)
+  // P4 „Anwenden als Brücke“ (13.11.2026): Brücken-Sätze (apply-bridge@3)
   registerCannedReply('apply-bridge', applyBridgeReply);
   // Live-Kommentar 07.12.2026: „Hilfe – Beispiel mit meinem Wort“ (apply-bridge-help@1)
   registerCannedReply('apply-bridge-help', applyBridgeHelpReply);

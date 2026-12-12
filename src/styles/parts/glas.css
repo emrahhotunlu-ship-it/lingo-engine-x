@@ -435,8 +435,10 @@ html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
     backdrop-filter: none;
   }
 }
-/* Nebenknöpfe der Übung („Tipp“, „Weiß ich nicht“): helle Kapsel wie `[data-variante="neben"]` im Küchenstudio (--glass-hi mit Lichtkante). */
-html:not([data-theme='dim']) .lx-exercise [data-slot='secondary'] .lx-btn-quiet {
+/* Nebenknöpfe der Übung („Tipp“, „Weiß ich nicht“): helle Kapsel wie `[data-variante="neben"]` im Küchenstudio (--glass-hi mit Lichtkante).
+   Polierrunde 2 (ux-reviewer, Hellmodus): ebenso alle leisen Knöpfe IN der Karte („Looking back, if we …“, „Beispiel mit meinem Wort“, „Claude fragen“) –
+   vorher lagen sie im Hellmodus farbgleich auf der Karte und sahen aus wie Text. */
+html:not([data-theme='dim']) .lx-exercise .lx-btn-quiet {
   border-color: transparent;
   background: var(--glass-hi);
   box-shadow:

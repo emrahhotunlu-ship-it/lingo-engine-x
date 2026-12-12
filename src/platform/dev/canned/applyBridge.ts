@@ -1,4 +1,4 @@
-// Feste, realistische Antwort für apply-bridge@2 (Anwenden, Brücken-Sätze: ein Wort + ein Muster im eigenen Satz). Besitzer: Paket P4.
+// Feste, realistische Antwort für apply-bridge@3 (Anwenden, Brücken-Sätze: ein Wort + ein Muster im eigenen Satz). Besitzer: Paket P4.
 // @2: Wörter aus dem vorgeschlagenen Satzanfang zählen nicht; ergänzt der Satz den Anfang um weniger als zwei eigene Wörter, ist das Muster „unsure“.
 // Marker im Satz: `zzword` → Wort falsch (falsche Bedeutung), `zzodd` → Wort fast richtig (Präposition), `zzthin` → zu nah am Kartensatz,
 // `zzpat` → Muster falsch, `zzavoid` → Muster vermieden, `zzunsure` → Muster nicht entscheidbar, `zzextra` → ein weiterer Fehler,

@@ -133,7 +133,9 @@ test.describe('Handy 390', () => {
     await list.getByTestId('menu-whyTask').click();
     await expect(page.getByTestId('why-line').first()).toContainText('Neues Wort für heute.');
     // Bis zur ersten echten Abfrage (Lernschritt A): Einführungen aufdecken und weiter.
-    for (let i = 0; i < 10 && (await page.getByTestId('vm-intro-go').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first().isVisible()); i++) {
+    // Polierrunde 2 Punkt 9: neue Wendungen ohne nutzbaren Satz (vom Nachfüllen heute angelegt) warten bis zu 2 Tage – die Runde besteht dann aus
+    // Wörtern mit Einführung (je Vorkarte + Einführung), deshalb bis zu 16 Schritte bis zur ersten Abfrage.
+    for (let i = 0; i < 16 && (await page.getByTestId('vm-intro-go').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first().isVisible()); i++) {
       if (!(await passPick(page))) await page.getByTestId('vm-intro-go').click();
       await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-intro-go')).or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first()).toBeVisible();
     }
@@ -160,7 +162,9 @@ test.describe('Handy 390', () => {
     const { errors, external } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
     await screen(page, 'vlearn');
     await page.getByTestId('vm-know-no').click();
-    for (let i = 0; i < 10 && (await page.getByTestId('vm-intro-go').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first().isVisible()); i++) {
+    // Polierrunde 2 Punkt 9: neue Wendungen ohne nutzbaren Satz (vom Nachfüllen heute angelegt) warten bis zu 2 Tage – die Runde besteht dann aus
+    // Wörtern mit Einführung (je Vorkarte + Einführung), deshalb bis zu 16 Schritte bis zur ersten Abfrage.
+    for (let i = 0; i < 16 && (await page.getByTestId('vm-intro-go').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first().isVisible()); i++) {
       if (!(await passPick(page))) await page.getByTestId('vm-intro-go').click();
       await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-intro-go')).or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first()).toBeVisible();
     }

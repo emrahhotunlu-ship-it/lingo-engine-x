@@ -202,6 +202,15 @@ function guardAiPattern(p: Pattern & { topic: string }, task: TaskRef): Pattern 
  * mindestens ein Treffer). Muster aus `pat` und Signalen müssen `patternFits` bestehen, sonst `null` (lieber kein Muster als
  * ein falsches, Leitsatz 5).
  */
+/**
+ * Muster für die Claude-Aufträge einer Grammatik-Aufgabe (`mistake-why`, Fehler-Karte; Stimmigkeit, Polierrunde 2 Punkt 7): dasselbe `patternOf(task)`,
+ * das Erklär-Karte und Regel-Karte zeigen – englischer Name und Formel.
+ */
+export function promptPattern(task: TaskRef): { name: string; form: string } | null {
+  const p = patternOf(task);
+  return p ? { name: p.name.en, form: p.form.en } : null;
+}
+
 export function patternOf(task: TaskRef): Pattern | null {
   if (task.pat) {
     const p = patternById(task.pat.includes(':') ? task.pat : `${task.topic}:${task.pat}`);

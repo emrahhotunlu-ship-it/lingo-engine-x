@@ -9,6 +9,7 @@ import {
   isBusy,
   KEY_PREFIX,
   local,
+  patternHead,
   saveBridgeStat,
   SentenceInput,
   SessionEnd,
@@ -30,7 +31,7 @@ import {
 import { alignWords, applyBridge, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, patternById, spanOf, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, PatVerdict, PatWhy, WordWhy } from '../shared';
 import { bridgeExample, splitMarks } from '../domain/bridgeExample';
-import { bridgeVerdict, hasFix, patMark, starterUsed, wordMark, type Mark } from '../domain/bridgeResult';
+import { bridgeAskVars, bridgeHelpVars, bridgeVerdict, hasFix, patMark, starterUsed, wordMark, type Mark } from '../domain/bridgeResult';
 import { useBridgeTargets } from './bridgeData';
 import { saveBridge, type BridgeSaved } from './bridgeSave';
 import { startOrderRound } from './route';
@@ -149,6 +150,10 @@ const helpMarks = (h: BridgeHelpOut): Array<[number, number]> | null => {
 const blur = (): void => {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 };
+
+/** Zeit seit `t0` (ms, nie negativ) und eine Zeitmarke nach `last` – außerhalb der Komponente (Ereignis-Handler, nicht beim Zeichnen). */
+const elapsedMs = (t0: number): number => Math.max(0, Math.round(performance.now() - t0));
+const stampAfter = (last: number): number => Math.max(Date.now(), last + 1);
 
 export function ApplyBridgeScreen({ route }: ScreenProps<'applyBridge'>) {
   const { t } = useT();
@@ -284,19 +289,12 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
       return;
     }
     setLimited(false);
-    const ms = Math.max(0, Math.round(performance.now() - shownAt.current));
-    const out = await ask.run({
-      word: { word: cur.word.word, meaning: cur.word.de || 'any common meaning', kind: cur.word.kind, example: cur.word.example },
-      pat: { id: pat.id, name: pat.name.en, form: pat.form.en, use: pat.use.en, example: pat.ex[0]?.en ?? '', trap: { bad: pat.trap.bad, good: pat.trap.good } },
-      ...(cur.frame ? { situation: cur.frame.en, starter: cur.frame.starter } : {}),
-      sentence: given,
-      uiLang: lang,
-      ctx: tutorCtx(useLive.getState().docs['app/profile']),
-    });
+    const ms = elapsedMs(shownAt.current);
+    const out = await ask.run(bridgeAskVars(cur, pat, given, lang, tutorCtx(useLive.getState().docs['app/profile'])));
     // KI nicht erreichbar oder unlesbar: nicht als falsch werten, „Prüfen“ fragt erneut.
     if (!out) return;
     // Zeit der Prüfung = Kennung des Ergebnisses und Schlüssel des Rückflusses: je Satz eine eigene, auch wenn die Uhr steht oder zurückspringt.
-    const now = Math.max(Date.now(), lastNow.current + 1);
+    const now = stampAfter(lastNow.current);
     lastNow.current = now;
     setMiss(false);
     setRes({ out, given, now });
@@ -318,12 +316,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
     setHelpLimited(false);
     const at = pos;
     setHelpPos(at);
-    const out = await help.run({
-      word: { word: cur.word.word, meaning: cur.word.de, kind: cur.word.kind },
-      pat: { id: pat.id, name: pat.name.en, form: pat.form.en, use: pat.use.en, example: pat.ex[0]?.en ?? '' },
-      ...(cur.frame ? { situation: cur.frame.en, starter: cur.frame.starter } : {}),
-      uiLang: lang,
-    });
+    const out = await help.run(bridgeHelpVars(cur, pat, lang));
     if (out) setHelpOut({ pos: at, out, open: true, again: false });
   };
 
@@ -393,7 +386,9 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="lx-t-body">
-          {title} <span className="lx-t-meta text-muted">· {label}</span>
+          {/* Polierrunde 2 (ux-reviewer): „·“ hängt fest am Namen (geschützte Leerzeichen) – nie mehr „· richtig angewendet“ allein am Zeilenanfang. */}
+          {title}
+          <span className="lx-t-meta text-muted">{`\u00a0·\u00a0${label}`}</span>
         </span>
         <span className="lx-t-support text-muted" lang={lang} data-testid={`${testId}-why`}>
           {why}
@@ -418,7 +413,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
         </p>
       )}
       <p className="lx-t-body m-0" data-testid="bx-keep">
-        <strong>{t('axBKeep')}</strong> <span lang={lang}>{o.keep || `${pat.name[lang]}: ${pat.form[lang]}`}</span>
+        <strong>{t('axBKeep')}</strong> <span lang={lang}>{o.keep || [patternHead(pat.name[lang], pat.form[lang]), pat.form[lang]].filter(Boolean).join(': ')}</span>
       </p>
     </div>
   );

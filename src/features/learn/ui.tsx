@@ -169,8 +169,11 @@ export function ExerciseTop({
   // UX-Prüfung 09.11.2026 S4: Abschnitt je Tagesschritt an seiner Stelle, voll nur, wenn genau dieser Schritt erledigt ist (nicht „alle davor“:
   // über das Grammatik-Buch beginnt Grammatik oft vor den Wörtern).
   const at = duty ? today.duties.items.findIndex((i) => i.id === duty) : -1;
+  // Polierrunde 2 (ux-reviewer, Kap. 2 Nr. 2): Steht in der Titelzeile ein Zähler („1 von 3 erledigt“), folgt der Balken genau diesem Zähler –
+  // keine Tages-Abschnitte daneben (sonst zeigte der Balken „Wörter fertig + ein Drittel Grammatik“, der Zähler „1 von 3“). Die Tagesschritte
+  // stehen auf Heute und am Laptop in der Spalte „Heute“.
   const segments =
-    ctx === 'duty' && today.duties.total >= 2
+    ctx === 'duty' && today.duties.total >= 2 && !area
       ? at >= 0 && today.duties.items.length === today.duties.total
         ? { count: today.duties.total, current: at, done: today.duties.items.map((i) => i.state === 'done') }
         : { count: today.duties.total, current: dutyStep(today.duties, duty) - 1 }

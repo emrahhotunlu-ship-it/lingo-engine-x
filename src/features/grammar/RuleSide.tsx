@@ -5,6 +5,7 @@ import { ruleOf } from '../../domain/grammar/rules';
 import { EnglishText } from '../../engine/EnglishText';
 import { useT } from '../../i18n';
 import { Examples } from '../../ui/exercise/Examples';
+import { patternHead } from '../../ui/exercise/resultPlan';
 
 // Karte „Regel“ in der Laptop-Spalte der Grammatik-Übung (Relaunch Teil 1c, D3 V-UEBUNG; Vorschau desk.js `ruleCard`, L3).
 // Nur Darstellung vorhandener Felder (`ruleOf`: Kernsatz, typischer Fehler, Signalwörter) und „Ganze Erklärung“ (das Themenblatt).
@@ -29,8 +30,11 @@ export function RuleSide({ topic, pattern = null, onWhole }: { topic: string; pa
     <div className="lx-vu-card" data-testid="rule-side">
       {pattern && (
         <p className="lx-t-support m-0 font-semibold" data-testid="rule-side-pattern">
-          {pattern.name[lang]}
-          <span className="font-normal text-muted"> · {pattern.form[lang]}</span>
+          {patternHead(pattern.name[lang], pattern.form[lang])}
+          <span className="font-normal text-muted">
+            {patternHead(pattern.name[lang], pattern.form[lang]) ? ' · ' : ''}
+            {pattern.form[lang]}
+          </span>
         </p>
       )}
       {core && (
@@ -88,13 +92,6 @@ export type RuleStepsProps = {
  * Kern (Emrah 03.11.2026, Vorschau 9pdpfT8E „Handy-Grammatik-Falsch“/„Monitor-Grammatik“): die Erklärung bei Fehler in fester Reihenfolge
  * – (1 · Was war falsch steht links) · Die Regel · Die Falle · Noch ein Beispiel · „Ganze Regel ansehen“. Nur vorhandene Inhalte, nichts erfunden.
  */
-/** Name des Musters ohne doppelten Anfang: beginnt die Formel mit dem ersten Teil des Namens („Past Simple · …“ / „Past Simple + …“), entfällt er
- *  im Namen (Lehrer-Prüfung 03.11.2026: „Past Simple“ stand zweimal in einer Zeile). */
-function patternHead(p: { name: string; formula?: string | null }): string {
-  const [head, ...rest] = p.name.split(' · ');
-  return head && rest.length > 0 && p.formula?.trim().startsWith(head.trim()) ? rest.join(' · ') : p.name;
-}
-
 export function RuleSteps({ topic, start, pattern, why, mistake, example, signals: own = null, onWhole }: RuleStepsProps) {
   const { t, lang } = useT();
   const rule = ruleOf(topic, lang);
@@ -121,8 +118,13 @@ export function RuleSteps({ topic, start, pattern, why, mistake, example, signal
         <>
           {pattern && (
             <p className="lx-t-support m-0 font-semibold" data-testid="rule-step-pattern">
-              {patternHead(pattern)}
-              {pattern.formula ? <span className="font-normal text-muted"> · {pattern.formula}</span> : null}
+              {patternHead(pattern.name, pattern.formula)}
+              {pattern.formula ? (
+                <span className="font-normal text-muted">
+                  {patternHead(pattern.name, pattern.formula) ? ' · ' : ''}
+                  {pattern.formula}
+                </span>
+              ) : null}
             </p>
           )}
           {ruleText && (

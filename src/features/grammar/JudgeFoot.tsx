@@ -64,7 +64,7 @@ export function JudgeFoot({ action, aiMsg, aiNoWhy = null, busy, phase, onAsk, o
       )}
       {action === 'askAi' && !sure && (
         <>
-          <Button variant="secondary" onClick={onAsk} busy={busy} busyLabel={t('ttJgAsking')} disabled={busy} aria-label={t('ttJgAskAria')} data-testid="ask-claude">
+          <Button variant="quiet" icon="sparkle" onClick={onAsk} busy={busy} busyLabel={t('ttJgAsking')} disabled={busy} aria-label={t('ttJgAskAria')} data-testid="ask-claude">
             {aiMsg === 'retry' ? t('ttJgRetry') : t('ttJgAsk')}
           </Button>
           <FitSlow phase={phase} onSkip={onSkip} />
@@ -117,7 +117,7 @@ function Sure({ sure, busy, phase, onSkip }: { sure: NonNullable<Props['sure']>;
           {t('ttJgSureYes')}
         </Button>
         {sure.onAsk && (
-          <Button variant="secondary" onClick={sure.onAsk} busy={busy} busyLabel={t('ttJgAsking')} disabled={busy} data-testid="override-sure-ask">
+          <Button variant="quiet" icon="sparkle" onClick={sure.onAsk} busy={busy} busyLabel={t('ttJgAsking')} disabled={busy} data-testid="override-sure-ask">
             {t('ttJgSureAsk')}
           </Button>
         )}

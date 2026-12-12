@@ -126,17 +126,19 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
             {open === 'rule' ? t('dxRuleHide') : t('dxRule')}
           </button>
         )}
-        {aiOn && askLink && !waiting && (
-          <button type="button" className="lx-vu-link" style={LINK} onClick={askLink} data-testid="mistake-ask">
-            {t('dxAskClaude')}
-          </button>
-        )}
         {onUnfair && (
           <button type="button" className="lx-vu-link text-muted" style={LINK} onClick={onUnfair} data-testid="gm-unfair">
             {t('gmUnfairLink')}
           </button>
         )}
       </div>
+      {/* Polierrunde 2 (ux-reviewer): Claude ist in jeder Rückmeldung dieselbe leise Knopfform mit Funken (wie „Claude fragen“ der Satzprüfung),
+          nicht mal Link, mal Knopf. */}
+      {aiOn && askLink && !waiting && (
+        <Button variant="quiet" icon="sparkle" className="self-start" onClick={askLink} data-testid="mistake-ask">
+          {t('dxAskClaude')}
+        </Button>
+      )}
       {open === 'again' && again && <AgainGap key={`${taskKey}:${again.en}`} en={again.en} answer={again.answer} accepted={again.accepted} hint={again.hint ?? null} expl={again.expl ?? null} />}
       {open === 'rule' && rule}
     </div>

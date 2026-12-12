@@ -1,8 +1,6 @@
-import { useSettings } from '../../app/settings';
 import { getWriter } from '../../data';
 import { useLive } from '../../data/live';
 import { loadSnapshot } from '../../data/snapshot';
-import { translate } from '../../i18n';
 import { catchUpDone, loadAutoSwitch, prepareDay, registerCatchUp, startCatchUpOnce, vocabModuleOn } from '../../modules/vocab/api';
 import { useClock } from '../../app/clock';
 import { loadWordsDay } from '../today/wordsDay';
@@ -10,8 +8,6 @@ import { getDb, useCapabilities } from '../../platform/capabilities';
 import { logError, logWarn } from '../../platform/diagnostics';
 import { quietPause } from '../../platform/inputQuiet';
 import { tryTabLock } from '../../platform/tabLock';
-import { dismissToast, toast } from '../../ui/Toast';
-import { useNav } from '../../app/nav';
 
 // Neue Wörter-App von selbst an (Emrah 02.11.2026: „warum muss ich da noch manuell was machen“). Einmal je App-Start: sobald die Live-Daten
 // stehen und `app/profile` kein `vcfg` hat (Modul nie entschieden), lädt die Teil-Datei `modules/vocab/ui/switch` nach und übernimmt die
@@ -41,17 +37,8 @@ async function run(): Promise<void> {
     const r = await sw.autoEnable(writer, read, Date.now());
     if (r.state === 'done' || r.state === 'already') {
       watchFresh();
-      // ux-reviewer 05.11.2026 Nr. 20: der Hinweis gilt dem Bildschirm, auf dem er erscheint – beim nächsten Bildschirm verschwindet er
-      // (sonst lag er bis zu 5 s über Überzeile und Filtern der nächsten Seite).
-      const id = toast(translate(useSettings.getState().lang, 'vmSwOnState'));
-      if (id !== null) {
-        const at = useNav.getState().route;
-        const off = useNav.subscribe((s) => {
-          if (s.route === at) return;
-          dismissToast(id);
-          off();
-        });
-      }
+      // Polierrunde 2 (ux-reviewer): kein schwebender Hinweis „Neue Wörter-App ist an“ mehr – er lag auf Heute über Text (Handy über
+      // „Freiwillig“, Laptop über „noch ca. … Min.“). Das Einschalten ist still; der Stand steht in Einstellungen › Wortschatz („Neue Wörter-App ist an“).
       // ux-reviewer 05.11.2026 Nr. 14: Heute wurde vor dem Einschalten mit dem alten Wörter-Bereich gerechnet. Den Wörter-Plan jetzt einfrieren
       // und lesen, damit Heute sofort dieselbe Wortzahl nennt wie die Runde (vorher fehlte die Zeile „0 von n erledigt“ bis zum nächsten Start).
       if (getDb()) {

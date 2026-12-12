@@ -83,7 +83,8 @@ export type BridgeOut = {
 };
 
 const ID = 'apply-bridge';
-const VERSION = 2;
+// @3 (Polierrunde 2, learning-scientist): fehlt nur der Zusammenhang, den das Muster braucht, ist das ein Hinweis, kein Fehler – die Form zählt.
+const VERSION = 3;
 const KEY = 'w1';
 export const BRIDGE_SENTENCE_MAX = 400;
 export const BRIDGE_BETTER_MAX_WORDS = 25;
@@ -220,10 +221,10 @@ export const applyBridge: PromptTemplate<BridgeVars, BridgeOut> = {
       'Rules for "word" (the target word):',
       ...verdictRules('sentence'),
       'Rules for "pat" (the target pattern):',
-      '- v: "ok" = the sentence really uses the target pattern, in the right form and with the context it needs. "wrong" = the learner tried to use the pattern, but the form or its use is wrong (wrong tense or verb form, a missing part, wrong word order, or the pattern does not fit what the sentence says). "avoided" = the sentence does not use the target pattern at all (a different structure), whether or not it is correct otherwise. "unsure" = you cannot decide whether this is the target pattern or whether it is correct; never guess.',
+      '- v: "ok" = the sentence really uses the target pattern in the right form. "wrong" = the learner tried to use the pattern, but the form or its use is wrong (wrong tense or verb form, a missing part, wrong word order, or the pattern clearly contradicts what the sentence says). "avoided" = the sentence does not use the target pattern at all (a different structure), whether or not it is correct otherwise. "unsure" = you cannot decide whether this is the target pattern or whether it is correct; never guess.',
       '- "wrong" only for an error a teacher would clearly mark; if it is a matter of nuance, use "ok" and name the nuance in "why"; if you cannot tell, "unsure".',
       '- A different pattern of the same family (e.g. second conditional when the target is third conditional) is "avoided" if it is correct on its own, and "wrong" if it is a failed attempt at the target form.',
-      '- If the pattern needs a context to make sense (past perfect needs a later past event or time in the same sentence; present perfect continuous needs a time phrase (for, since, how long, lately, recently, all morning, this week, over the past …) or a present result it explains ("I\'ve been calling him, but he doesn\'t answer")), a sentence without that context is "wrong", and "why" names the missing part.',
+      '- If the pattern needs a context to make sense (past perfect needs a later past event or time in the same sentence; present perfect continuous needs a time phrase (for, since, how long, lately, recently, all morning, this week, over the past …) or a present result it explains ("I\'ve been calling him, but he doesn\'t answer")), and the form is right but that context is missing, this is a tip, not an error: "ok", and "why" says that the form is right and names the missing part as a tip (e.g. which later past event or time phrase would make it clear); "better" shows his sentence with that context.',
       '- State verbs (know, own, belong, consist, seem) normally do not take a continuous form; polite "will be needing" and "I\'m hoping" are fine. Perfect forms of state verbs need a time frame (for, since, always, never, ever) or a second past event.',
       '- Words taken over from the suggested sentence start do not count as using the pattern. If the pattern appears only in those words (the start holds part of the form, e.g. it ends with "has been"), judge what the learner added: "ok" only if his own words complete the pattern correctly, otherwise "avoided".',
       '- If the learner sentence begins with the suggested start, judge "pat" only on the words he added; if the pattern form lies entirely inside the suggested start (nothing of it is left for him to build), use "unsure".',

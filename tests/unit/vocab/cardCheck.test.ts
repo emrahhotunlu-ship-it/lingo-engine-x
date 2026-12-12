@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWriter } from '../../../src/data/writer';
 import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
-import { anchorOk, checkCard, mainSentenceIssues, sentenceIssues } from '../../../src/modules/vocab/domain/cardCheck';
+import { anchorOk, checkCard, mainSentenceIssues, SENT_WAIT_DAYS, sentenceIssues, waitsForSentence } from '../../../src/modules/vocab/domain/cardCheck';
 import { healthItems, healthWith, HEALTH_MAX } from '../../../src/modules/vocab/domain/health';
 import { writeHealth } from '../../../src/modules/vocab/data/health';
 import { careOpSchema } from '../../../src/modules/vocab/data/schemas';
@@ -156,5 +156,25 @@ describe('vmod/health – nichts mehr wegwerfen', () => {
     expect(await writeHealth(writer, new Map([['vocab/gut', ['fragment'] as const]]), '2026-12-12', 10)).toBe('created');
     expect(await writeHealth(writer, new Map([['vocab/gut', ['fragment'] as const]]), '2026-12-12', 11)).toBe('unchanged');
     expect((h.dump()[VMOD_HEALTH_PATH] as Doc).items).toEqual([{ p: 'vocab/gut', r: ['fragment'], f: '2026-12-12', d: '2026-12-12', n: 1 }]);
+  });
+});
+
+describe('waitsForSentence – neue Karte ohne nutzbaren Satz wartet höchstens 2 Tage (Polierrunde 2 Punkt 9)', () => {
+  const NOW = Date.parse('2026-12-12T10:00:00+01:00');
+  const bare: Doc = { word: 'leverage', de: 'nutzen', pos: 'verb', added: '2026-12-12' };
+  it('heute oder gestern angelegt und kein Satz: wartet; ab Tag 2 nicht mehr', () => {
+    expect(SENT_WAIT_DAYS).toBe(2);
+    expect(waitsForSentence(bare, 'leverage', { nowMs: NOW })).toBe(true);
+    expect(waitsForSentence({ ...bare, added: '2026-12-11' }, 'leverage', { nowMs: NOW })).toBe(true);
+    expect(waitsForSentence({ ...bare, added: '2026-12-10' }, 'leverage', { nowMs: NOW })).toBe(false);
+  });
+  it('mit nutzbarem Satz, ohne Anlegetag oder ausgeblendet: wartet nie', () => {
+    expect(waitsForSentence({ ...bare, ex: 'We can [leverage] our partner network in Q1.' }, 'leverage', { nowMs: NOW })).toBe(false);
+    expect(waitsForSentence({ ...bare, added: undefined }, 'leverage', { nowMs: NOW })).toBe(false);
+    expect(waitsForSentence({ ...bare, hidden: true }, 'leverage', { nowMs: NOW })).toBe(false);
+  });
+  it('Satz ohne das Stichwort zählt nicht als nutzbar; Wendung mit `created` (ms)', () => {
+    expect(waitsForSentence({ ...bare, ex: 'We use our partner network in Q1.' }, 'leverage', { nowMs: NOW })).toBe(true);
+    expect(waitsForSentence({ en: 'touch base', de: 'sich kurz abstimmen', created: NOW - 3_600_000 }, 'touch base', { nowMs: NOW })).toBe(true);
   });
 });

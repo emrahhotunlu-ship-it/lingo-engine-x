@@ -19,12 +19,19 @@ export type Item = {
   trap?: 'pair' | 'ff' | null;
   /** Großpaket A S7: Quelle eines neuen Lexems (domain/sources.ts); fehlt = eigener Fund. */
   src?: Src;
+  /**
+   * Polierrunde 2 Punkt 9 (learning-scientist): neue Karte ohne nutzbaren Satz, jünger als `SENT_WAIT_DAYS` – sie wird noch nicht eingeführt, bis
+   * Kartenprüfung/Pflege (`word-know`, Pflege-Aufträge) einen Satz liefern. Danach kommt sie trotzdem (die Formen ohne Satz greifen von selbst).
+   */
+  wait?: boolean;
 };
 
 /** Grundformen, wenn nichts über den Inhalt bekannt ist (jedes Lexem hat Ursprungssatz und deutschen Chunk). */
 export const BASE_AVAIL: Avail = { de: true };
 
 export const isNewLex = (l: Lex): boolean => l.intro === null;
+/** Darf dieses Lexem heute als neues Wort eingeführt werden? Neu und nicht wartend (`wait`). */
+export const freshOk = (it: Pick<Item, 'lex' | 'wait'>): boolean => isNewLex(it.lex) && !it.wait;
 
 export function formMs(f: Form, med: FormStats): number {
   return med[f] ?? DEFAULT_FORM_MS[f];

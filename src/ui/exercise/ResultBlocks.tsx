@@ -5,7 +5,7 @@ import type { WordTapArea } from '../../engine/wordTap';
 import { useT, type MessageKey } from '../../i18n';
 import { ExampleItem } from './Examples';
 import { lineLabel } from './lineLabel';
-import type { BlockItem, ResultPlan } from './resultPlan';
+import { patternHead, type BlockItem, type ResultPlan } from './resultPlan';
 
 // Blöcke 2 und 3 der Ergebnis-Karte (UX-Audit U3): „Warum“ und „Merke“ mit festem Namen, ohne Zeilen-Überschriften.
 // 8-px-Raster: Block-Abstand 16 px (Gerüst), innen 8 px. Unter „Mehr“ behalten die Zeilen ihren kurzen Namen.
@@ -45,7 +45,7 @@ function useItemBody(area: WordTapArea) {
       case 'pattern':
         return (
           <span className="flex flex-col items-start gap-2">
-            <span className="font-semibold text-fg">{it.name}</span>
+            {patternHead(it.name, it.formula) && <span className="font-semibold text-fg">{patternHead(it.name, it.formula)}</span>}
             {it.formula && (
               <span className="inline-block rounded-full bg-hint-soft px-3 py-1 text-hint-text" lang="en" data-testid="pattern-formula-chip">
                 {it.formula}

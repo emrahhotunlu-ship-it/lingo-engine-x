@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { grammarExplanation, filledSentence } from '../../src/domain/grammar/explain';
-import { exampleSpans, markParts, patternOf, patternsOf, topicsWithPatterns } from '../../src/domain/grammar/patterns';
+import { exampleSpans, markParts, patternOf, patternsOf, promptPattern, topicsWithPatterns } from '../../src/domain/grammar/patterns';
+import { mistakeWhy } from '../../src/prompts/mistakeWhy';
 import { allSeedTasks } from '../../src/domain/grammar/tasks';
 
 // Stimmigkeits-Test (Polierrunde 2 Q2 Punkt 3, docs/umbau/politur-2/plan.md): Je Kartenart kommen Aufgabe, Markierung, Lösung, Warum und Claude-Auftrag
@@ -9,8 +10,11 @@ import { allSeedTasks } from '../../src/domain/grammar/tasks';
 //                                                       Satz und Lücke aus den Sätzen DIESER Bedeutung.
 //   Grammatik (Lücke, Auswahl, Satzkorrektur, Umformung, Fehler finden, Bedeutungspaar, Buch A/B):  Muster = `patternOf(task)` → Erklär-Karte,
 //                                                       Regel-Karte, Beispiele, Claude-Auftrag (`mistake-why`/`explain-answer` bekommen `pattern` daraus).
-//   Eigener Satz (Anwenden):  Muster = `patternById(target.pat)` → Zeilen über dem Feld, Musterbeispiel (Stelle `ex.mark`), Claude-Auftrag `apply-bridge`.
-// Dauer-Tests je Emrah-Kommentar: stroke (gefragt ≠ erklärt, 10.12.), Regel-Karte (08.11.), „already“ statt „had … closed“ (Plan B2).
+//                                                       `mistake-why` bekommt das Muster über `promptPattern(task)` (= `patternOf`), Test unten.
+//   Eigener Satz (Anwenden):  Muster = `patternById(target.pat)` → Zeilen über dem Feld, Musterbeispiel (Stelle `ex.mark`), Claude-Aufträge `apply-bridge`
+//                                                       und `apply-bridge-help` über `bridgeAskVars`/`bridgeHelpVars` (Test: tests/unit/apply/bridgeHelp.test.ts).
+// Dauer-Tests je Emrah-Kommentar: stroke (gefragt ≠ erklärt, 10.12.), treat (Satz und Übersetzung derselben Bedeutung), Regel-Karte (08.11.),
+// „already“ statt „had … closed“ (Plan B2).
 
 describe('Musterbeispiele: die Musterform ist markiert, nie nur ein Signalwort', () => {
   // Diese Beispiele zeigen das Muster laut Lehrer-Gegenlesung (12.12.2026) nicht; sie bleiben ohne Markierung, bis der Satz ersetzt ist.
@@ -74,6 +78,18 @@ describe('Grammatik: Muster der Aufgabe = Muster der Erklärung, der Beispiele u
     for (const task of tasks) {
       const m = grammarExplanation({ task, verdict: 'wrong', given: 'zzz wrong', lang: 'de', learning: false });
       for (const l of m.lines) if (l.k === 'yours') expect(l.given, task.key).toBe('zzz wrong');
+    }
+  });
+
+  it('Claude-Auftrag mistake-why (Lücke und Satzform): enthält Name und Formel des Musters der Aufgabe', () => {
+    const ws = (x: string): string => x.replace(/\s+/g, ' ');
+    for (const task of tasks) {
+      const p = patternOf(task)!;
+      const base = { task: task.prompt, given: 'zzz', answer: task.answer, accepted: task.accepted, du: 'zzz', richtig: task.answer, known: null, pattern: promptPattern(task), uiLang: 'de' as const };
+      for (const built of [mistakeWhy.build(base), mistakeWhy.build({ ...base, sentence: { target: null, devs: [] } })]) {
+        expect(ws(built), `${task.key}: Name`).toContain(ws(p.name.en).slice(0, 60));
+        expect(ws(built), `${task.key}: Formel`).toContain(ws(p.form.en).slice(0, 60));
+      }
     }
   });
 

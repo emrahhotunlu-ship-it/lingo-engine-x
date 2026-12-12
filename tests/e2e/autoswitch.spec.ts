@@ -27,7 +27,8 @@ for (const vp of [
       const d = await dump(page);
       expect((d['app/schema']?.vocabModule as Doc | undefined)?.state).toBe('done');
       expect(Object.entries(d).filter(([p, doc]) => /^vocab\//.test(p) && doc.hidden !== true && doc.lex).length).toBeGreaterThan(50);
-      await expect(page.getByRole('status').filter({ hasText: 'Neue Wörter-App ist an' })).toBeVisible();
+      // Polierrunde 2 (ux-reviewer): still eingeschaltet – kein schwebender Hinweis über Heute (der Stand steht in Einstellungen › Wortschatz).
+      await expect(page.getByRole('status').filter({ hasText: 'Neue Wörter-App ist an' })).toHaveCount(0);
 
       await openTab(page, 'vocab');
       await expect(page.getByTestId('vocab-home')).toBeVisible();

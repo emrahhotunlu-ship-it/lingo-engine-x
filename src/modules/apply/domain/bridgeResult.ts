@@ -1,5 +1,7 @@
 import { alignWords, bridgeNeedsFix, outId, repairNorm } from '../shared';
-import type { BridgeOut, BridgeTarget, NewRepair, OutItem, PatVerdict } from '../shared';
+import type { BridgeHelpVars, BridgeOut, BridgeTarget, BridgeVars, NewRepair, OutItem, PatVerdict, patternById } from '../shared';
+
+type Pattern = NonNullable<ReturnType<typeof patternById>>;
 
 // Ergebnis eines Brücken-Satzes (P4): Zeichen je Element, Gesamturteil und die Speicherformen. Rein.
 //  - Zwei getrennte Zeichen (Wort, Muster): ✓ richtig · ✕ Fehler · – zählt nicht bzw. nicht sicher geprüft. Farbe nie allein, immer mit Wort.
@@ -10,6 +12,31 @@ import type { BridgeOut, BridgeTarget, NewRepair, OutItem, PatVerdict } from '..
 //  - Rückfluss an Wörter-App und Grammatik ist abschaltbar: `app/profile.acfg.rf = 0` (Notbremse in der Datenbank, gilt auf allen Geräten).
 
 type Doc = Readonly<Record<string, unknown>>;
+
+/**
+ * Eingaben der Claude-Aufträge `apply-bridge` und `apply-bridge-help` aus EINER Quelle (Stimmigkeit, Polierrunde 2 Punkt 7): Wort mit der gefragten
+ * Bedeutung (`target.word.de`) und das Muster der Aufgabe (`target.pat` → `pattern`) – dieselben, die über dem Feld stehen.
+ */
+export function bridgeAskVars(target: BridgeTarget, pattern: Pattern, sentence: string, uiLang: BridgeVars['uiLang'], ctx?: string): BridgeVars {
+  return {
+    word: { word: target.word.word, meaning: target.word.de || 'any common meaning', kind: target.word.kind, example: target.word.example },
+    pat: { id: pattern.id, name: pattern.name.en, form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '', trap: { bad: pattern.trap.bad, good: pattern.trap.good } },
+    ...(target.frame ? { situation: target.frame.en, starter: target.frame.starter } : {}),
+    sentence,
+    uiLang,
+    ...(ctx !== undefined ? { ctx } : {}),
+  };
+}
+
+/** Eingaben für „Hilfe – Beispiel mit meinem Wort“ (`apply-bridge-help`): dieselbe Bedeutung, dasselbe Muster. */
+export function bridgeHelpVars(target: BridgeTarget, pattern: Pattern, uiLang: BridgeHelpVars['uiLang']): BridgeHelpVars {
+  return {
+    word: { word: target.word.word, meaning: target.word.de, kind: target.word.kind },
+    pat: { id: pattern.id, name: pattern.name.en, form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '' },
+    ...(target.frame ? { situation: target.frame.en, starter: target.frame.starter } : {}),
+    uiLang,
+  };
+}
 
 export type Mark = 'ok' | 'bad' | 'open';
 

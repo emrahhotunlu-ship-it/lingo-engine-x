@@ -1,6 +1,6 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
 import { pickDay } from './balance';
-import { type Catalog, danger, dueOn, formFor as formForLex, formMs, isNewLex, loadByDay } from './catalog';
+import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshOk, isNewLex, loadByDay } from './catalog';
 import { nextSrc, type Src, weightsOf } from './sources';
 import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 
@@ -141,7 +141,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const bySrc = new Map<Src, string[]>();
   for (const it of cat
     .items()
-    .filter((it) => isNewLex(it.lex))
+    .filter(freshOk)
     .sort((a, b) => a.order - b.order || a.path.localeCompare(b.path))) {
     const s = it.src ?? 'own';
     (bySrc.get(s) ?? bySrc.set(s, []).get(s)!).push(it.path);

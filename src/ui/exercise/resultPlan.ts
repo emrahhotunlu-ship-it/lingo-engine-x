@@ -121,3 +121,19 @@ export function countWord(text: string, word: string): number {
   const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
   return (text.toLowerCase().match(new RegExp(`(^|[^a-z])${esc}(?=$|[^a-z])`, 'g')) ?? []).length;
 }
+
+/**
+ * Name eines Musters ohne doppelte Formel (Lehrer-Prüfung 03.11.2026; Polierrunde 2, ux-reviewer: „Formel unter Merke doppelt“). Viele Namen beginnen
+ * selbst mit einer Formel („had been + -ing · Dauer davor“); steht die Formel („had been + Verb-ing“) daneben, entfällt dieser Anfang: übrig bleibt
+ * „Dauer davor“. Ebenso, wenn die Formel mit dem ersten Teil des Namens beginnt („Past Simple · …“ / „Past Simple + …“). Ein Name, der nur aus der
+ * Formel besteht, wird leer (dann steht allein die Formel da).
+ */
+export function patternHead(name: string, formula: string | null | undefined): string {
+  const f = formula?.trim() ?? '';
+  if (!f) return name;
+  const [head = '', ...rest] = name.split(' · ');
+  const h = head.trim();
+  const redundant = !!h && (h.includes(' + ') || f.toLowerCase().startsWith(h.toLowerCase()));
+  if (!redundant) return name;
+  return rest.join(' · ').trim();
+}

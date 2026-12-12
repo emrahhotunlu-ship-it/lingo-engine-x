@@ -1,4 +1,4 @@
-import { britishSpelling } from '../shared';
+import { britishSpelling, dayKey, daysBetween, isDayKey } from '../shared';
 import { exampleKey, exDeKey, sentencesOf, usableSentences } from './card';
 import { anchorOf, type SentIssue, shapeIssues, unmark, wordCount } from './sentShape';
 
@@ -100,4 +100,19 @@ export function checkCard(doc: Doc, head: string, o: { chunk?: boolean; pv?: boo
   if (otherSkipped.length) found.add('skipped');
   const issues = ORDER.filter((r) => found.has(r));
   return { issues, hard: issues.some((r) => HARD.has(r)), anchor, skipped: otherSkipped.length, usable: ok.length };
+}
+
+/** So viele Lerntage wartet eine neue Karte ohne nutzbaren Satz auf Kartenprüfung und Pflege, bevor sie trotzdem eingeführt wird. */
+export const SENT_WAIT_DAYS = 2;
+
+/**
+ * Polierrunde 2 Punkt 9 (learning-scientist): Soll eine NEUE Karte mit dem Einführen noch warten? Ja, wenn sie keinen einzigen nutzbaren Abfragesatz hat
+ * (dieselbe Prüfung wie `checkCard` → `no_usable`) und vor weniger als `SENT_WAIT_DAYS` Tagen angelegt wurde (`added`, bei Wendungen `created`). In der Zeit
+ * ergänzen `word-know` und die Pflege meist einen Satz; danach kommt die Karte trotzdem (Formen ohne Satz). Ohne Anlegetag: nicht warten.
+ */
+export function waitsForSentence(doc: Doc, head: string, o: { pv?: boolean; nowMs: number; sbGate?: unknown }): boolean {
+  if (doc.hidden === true) return false;
+  const born = isDayKey(doc.added) ? doc.added : typeof doc.created === 'number' && doc.created > 0 ? dayKey(doc.created) : null;
+  if (!born || daysBetween(born, dayKey(o.nowMs)) >= SENT_WAIT_DAYS) return false;
+  return usableSentences(sentencesOf(doc, o.nowMs, o.sbGate ?? null), head, !!o.pv).ok.length === 0;
 }
