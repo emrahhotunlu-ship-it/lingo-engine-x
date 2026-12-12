@@ -12,7 +12,7 @@ import { buildEvidence, evidenceText } from '../../domain/assessment/evidence';
 import { allStrengths } from '../../domain/assessment/strength';
 import { finalizeAssess } from '../../domain/assessment/validate';
 import { addDays, dayKey } from '../../domain/date';
-import { errorsOf } from '../../domain/grammar/errors';
+import { liveErrorsOf } from '../../domain/grammar/errors';
 import { mergedVocab } from '../../domain/overview';
 import { assess as assessTemplate } from '../../prompts/assess';
 import { assess4 } from '../../prompts/assess4';
@@ -187,7 +187,7 @@ export async function runAssess(trigger: 'auto' | 'manual', nowMs: number = Date
     });
     const prev = readAssess(live.docs['app/assess']);
     const pack = buildEvidence({ nowMs, today, profile, grammar, radar, vocab, logs, prev });
-    const errorTopics = [...grammar.entries()].filter(([, d]) => errorsOf(d).some((e) => e.done !== true)).map(([id]) => id);
+    const errorTopics = [...grammar.entries()].filter(([id, d]) => liveErrorsOf(d, id).some((e) => e.done !== true)).map(([id]) => id);
     // Kein Kurs mehr: keine Lektion als Üben-Aktion.
     const allowed = allowedActions({ errorTopics, nextLesson: null });
     const answers = typeof profile.answers === 'number' ? profile.answers : 0;

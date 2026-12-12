@@ -58,6 +58,7 @@ import { Button } from '../../ui/Button';
 import { useCompanionSee } from '../companion/seeing';
 import { companionOpenedSince, companionOpenMs } from '../companion/store';
 import { saveRepairs } from '../repair/store';
+import { realSentenceError } from '../../domain/repair/realError';
 import { requestExamples, useExamples } from './examples';
 import { answerDueIn, commitAnswer, prepareNext, releaseLeft, useSession, type ActRecord, type Answer, type FirstKind, type LeaveMode } from './session';
 import { leaveAction, registerLeaveBook, type LeaveCause } from '../../ui/exercise/leaveBook';
@@ -152,6 +153,7 @@ function wordsWithOffsets(text: string): Array<{ w: string; start: number; end: 
   for (const m of text.matchAll(/\S+/g)) out.push({ w: m[0], start: m.index, end: m.index + m[0].length });
   return out;
 }
+
 
 export function ExerciseView({
   exercise,
@@ -574,8 +576,9 @@ export function ExerciseView({
     const grade = activateGrade(out, precheckTries.current > 0 || tip > 0);
     const verdict: CheckResult['verdict'] = out.verdict === 'correct' ? 'correct' : out.verdict === 'minor' ? 'near' : 'wrong';
     finish({ verdict }, text, null, { sentence: { out, self: null, hints: pre.hints, helped: precheckTries.current > 0 } }, grade, true);
-    // Ein falscher oder zu schwacher Satz wird zum Fehlersatz (Box 1), nur mit echter Korrektur und nur bei einem einzelnen kurzen Satz (nicht bei der Mail).
-    if (task.fmt !== 'ml' && out.verdict !== 'correct' && out.fixed.trim() && out.fixed.length <= 250 && text.length <= 250 && normalize(out.fixed) !== normalize(text)) {
+    // Ein falscher Satz wird zum Fehlersatz (Box 1), nur mit echter Korrektur und nur bei einem einzelnen kurzen Satz (nicht bei der Mail).
+    // Polierrunde 2 Q3 (Emrah F3 = A): nur bei einem echten Fehler (`realSentenceError`); „klingt nur anders“ bleibt ein Hinweis.
+    if (task.fmt !== 'ml' && realSentenceError(out) && out.fixed.trim() && out.fixed.length <= 250 && text.length <= 250 && normalize(out.fixed) !== normalize(text)) {
       void saveRepairs([{ wrong: text, right: out.fixed.trim(), why: out.why, src: 'write' }]);
     }
   }
@@ -633,8 +636,8 @@ export function ExerciseView({
     const grade = (precheckTries.current > 0 ? Math.min(produceGrade(out.verdict, out.usesTarget), 2) : produceGrade(out.verdict, out.usesTarget)) as Grade;
     const verdict: CheckResult['verdict'] = out.verdict === 'correct' ? 'correct' : out.verdict === 'minor' ? 'near' : 'wrong';
     finish({ verdict }, fullSentence(), null, { sentence: { out, self: null, hints } }, grade, true);
-    // Ein falscher oder zu schwacher Satz wird zum Fehlersatz (Box 1), nur mit echter Korrektur.
-    if (out.verdict !== 'correct' && out.fixed.trim() && normalize(out.fixed) !== normalize(fullSentence())) {
+    // Ein falscher Satz wird zum Fehlersatz (Box 1), nur mit echter Korrektur. Polierrunde 2 Q3: nur bei einem echten Fehler (`realSentenceError`).
+    if (realSentenceError(out) && out.fixed.trim() && normalize(out.fixed) !== normalize(fullSentence())) {
       void saveRepairs([{ wrong: fullSentence(), right: out.fixed.trim(), why: out.why, src: 'write' }]);
     }
   }

@@ -1,5 +1,6 @@
 import { addDays, dayKey } from '../date';
 import { patternById } from '../grammar/patterns';
+import { isHeldError } from '../grammar/held';
 
 // Belege für „Häufigste Verwechslungen · 28 Tage“ und die Wochen-Diagnose (Lernplattform 3.0 P49, KI-Tutor T5). Rein und ohne Claude:
 // die Karte entsteht allein aus diesen Zahlen; `diagnose@1` bekommt dieselben Belegzeilen mit Kennungen und darf nur sie zitieren.
@@ -139,6 +140,7 @@ function grammarMistakes(grammar: ReadonlyMap<string, Doc> | null | undefined, w
   const out: Mistake[] = [];
   for (const doc of grammar?.values() ?? []) {
     for (const e of arr(doc.errors)) {
+      if (isHeldError(e)) continue; // Polierrunde 2 Q3: ruhend = kein Beleg
       const pat = str(e.pat);
       const t = num(e.t);
       if (!pat || t <= 0) continue;

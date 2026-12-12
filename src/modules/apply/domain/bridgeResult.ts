@@ -80,9 +80,20 @@ export function fixSpans(given: string, fixed: string): string[] {
   return out.slice(0, 6);
 }
 
+/**
+ * Polierrunde 2 Q3 Punkt 2 (Emrah F3 = A): Ein eigener Satz wird nur dann zum Fehlersatz, wenn Claudes Prüfung (dieselbe Antwort, kein
+ * weiterer Aufruf) ausdrücklich einen ECHTEN Fehler nennt: Wort in falscher Bedeutung (`wrong`), am Wort ein Form-, Präpositions- oder
+ * Partnerwort-Fehler (`odd` mit `form`/`prep`/`colloc`), Muster falsch (`wrong`) oder ein weiterer klarer Fehler (`extra`). „Klingt nur
+ * anders“ (`odd` wegen Ton/Register oder ohne Fehlerklasse) bleibt Hinweis in der Rückmeldung, kein Fehlersatz.
+ */
+const REAL_ODD: ReadonlySet<string> = new Set(['form', 'prep', 'colloc']);
+export function realError(o: Pick<BridgeOut, 'word' | 'pat' | 'extra'>): boolean {
+  return o.word.v === 'wrong' || (o.word.v === 'odd' && o.word.err !== null && REAL_ODD.has(o.word.err)) || o.pat.v === 'wrong' || o.extra !== null;
+}
+
 /** Fehlersatz zu einem Brücken-Satz oder `null`. `ctx` = Situation der Aufgabe (oder das Muster) in der Oberflächensprache. */
 export function bridgeRepair(r: BridgeRun, ctx: string | null): NewRepair | null {
-  if (!hasFix(r.out, r.sentence)) return null;
+  if (!hasFix(r.out, r.sentence) || !realError(r.out)) return null;
   const o = r.out;
   const patWrong = o.pat.v === 'wrong';
   const why = (wordMark(o.word.v) === 'bad' ? o.word.why : '') || (patWrong ? o.pat.why : '') || o.extra?.why || o.word.why || o.pat.why || null;

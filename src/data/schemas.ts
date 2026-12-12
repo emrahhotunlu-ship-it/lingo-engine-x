@@ -397,6 +397,11 @@ export const vocabSchema = z.looseObject({
   merged: loose,
   care: loose,
   /**
+   * Neu (Polierrunde 2 Q1, Emrah F1 = A 12.12.2026, nur ergänzend, tolerant gelesen im Wörter-Modul): der frühere Hauptsatz `found`
+   * `{en, de?, t, by}`, wenn die Pflege einen neuen Hauptsatz `ex` setzt. Nur auf der Wortseite klein unter „Gefunden in“, nie abgefragt.
+   */
+  found: loose,
+  /**
    * Neu (Mehrere Bedeutungen 30.11.2026, docs/umbau/vokabeln/bedeutungen.md, nur ergänzend, tolerant gelesen im Wörter-Modul): `sw` (wartet auf)
    * = Pfad der vorigen Bedeutung einer Geschwister-Karte (Kennung `<kennung>~<n>`); `sns` `{t, pv, n}` = Bedeutungen geprüft (Zeit, Vorlage, Anzahl).
    */
@@ -449,6 +454,11 @@ export const chunkSchema = z.looseObject({
   rel: loose,
   merged: loose,
   care: loose,
+  /**
+   * Neu (Polierrunde 2 Q1, Emrah F1 = A 12.12.2026, nur ergänzend, tolerant gelesen im Wörter-Modul): der frühere Hauptsatz `found`
+   * `{en, de?, t, by}`, wenn die Pflege einen neuen Hauptsatz `ex` setzt. Nur auf der Wortseite klein unter „Gefunden in“, nie abgefragt.
+   */
+  found: loose,
   ...schedulingFields,
 });
 
@@ -489,6 +499,8 @@ export const grammarSchema = z.looseObject({
         cf: str,
         /** Neu (Paket FK, nur ergänzend): Zeitpunkt von „Kann ich nicht nachvollziehen“ (Merker, nie löschen). */
         unclear: num,
+        /** Polierrunde 2 Q3: ruht (Lehrkraft: kein echter, eindeutiger Fehler) `{r, d?, t}`; nie gelöscht, zählt und kommt nicht mehr. */
+        held: loose,
         /** Neu (Tutor-Engine v3 §3.2, nur ergänzend): Ursache der falschen Antwort (`form`, `confuse` …, ≤ 12 Zeichen). */
         h: str,
       }),

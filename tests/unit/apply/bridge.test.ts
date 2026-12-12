@@ -7,7 +7,7 @@ import { freeUseOf, freeUsePatch, freeUsesOf, readFreeUse } from '../../../src/d
 import { patPush, topicStateFromPatterns } from '../../../src/domain/metrics/pattern';
 import { applyStepMinutes, unitPlanFor } from '../../../src/domain/unit/planFor';
 import { todayPatternOf } from '../../../src/features/apply/todayPattern';
-import { bridgeOutItem, bridgeRepair, bridgeVerdict, fixSpans, flowbackOn, hasFix, patMark, reportsWord, wordMark, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
+import { bridgeOutItem, bridgeRepair, bridgeVerdict, fixSpans, flowbackOn, hasFix, patMark, realError, reportsWord, wordMark, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import { applyOfDay } from '../../../src/modules/apply/domain/count';
 import { resolveStep } from '../../../src/modules/apply/domain/step';
 import type { BridgeOut } from '../../../src/prompts/applyBridge';
@@ -351,6 +351,19 @@ describe('Ergebnis eines Brücken-Satzes', () => {
     expect(bridgeRepair(run(out({ pat: { v: 'avoided', at: '', why: '' }, fixed }), given), null)).toBeNull();
     expect(bridgeRepair(run(out({ pat: { v: 'wrong', at: 'x', why: '' }, fixed: given }), given), null)).toBeNull();
     expect(bridgeRepair(run(out({ pat: { v: 'wrong', at: 'x', why: '' }, fixed: '' }), given), null)).toBeNull();
+  });
+
+  it('Polierrunde 2 Q3: Fehlersatz nur bei echtem Fehler – „klingt nur anders“ am Wort (Ton, ohne Fehlerklasse) bleibt Hinweis', () => {
+    const given = 'We postponed the delivery because the client asked.';
+    const fixed = 'We pushed back the delivery because the client asked.';
+    for (const err of ['register', 'other', null] as const) {
+      const o = out({ word: { v: 'odd', err, at: 'postponed', why: 'Klingt hier steif.' }, fixed });
+      expect(realError(o)).toBe(false);
+      expect(bridgeRepair(run(o, given), null)).toBeNull();
+    }
+    for (const err of ['form', 'prep', 'colloc'] as const) expect(bridgeRepair(run(out({ word: { v: 'odd', err, at: 'postponed', why: 'x' }, fixed }), given), null)).not.toBeNull();
+    expect(realError(out({ extra: { from: 'asked', to: 'had asked', why: 'x' } }))).toBe(true);
+    expect(realError(out())).toBe(false);
   });
 
   it('Rückfluss ist abschaltbar: `app/profile.acfg.rf = 0`', () => {

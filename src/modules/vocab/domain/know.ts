@@ -1,5 +1,6 @@
 import { isWrongLang, toUSText } from '../shared';
 import { exampleKey, locateGap } from './card';
+import { anchorOk, shapeIssues } from './sentShape';
 
 // Großpaket W2 „Wörter-Wissen“ (docs/umbau/wissen/plan.md, Emrah 05.11.2026): Prüfung der Ergänzungen von `word-know@1`, bevor etwas gespeichert
 // wird. Rein, ohne Datenbank. Je Wort höchstens 3 Wortpartner (`col`) und 2 Beispielsätze (Satzbank `sb`, Herkunft `ai`). Was eine Regel verletzt,
@@ -141,6 +142,8 @@ function sentFault(raw: Obj, card: KnowCard, seen: Set<string>, copyFrom: readon
   const n = words(en).length;
   if (n < KNOW_SENT_MIN_WORDS || n > KNOW_SENT_MAX_WORDS) return 'sent_len';
   if (!/[.!?]$/.test(en) || BAD_CHARS.test(en) || isWrongLang(en, 'en')) return 'sent_form';
+  // Polierrunde 2 Q1: dieselbe Kartenprüfung wie im Bestand – kein Ausschnitt, nicht zwei Sätze, kein erkennbar berufsfremder Zusammenhang.
+  if (shapeIssues(en, card.head, { pv: card.pv }).some((r) => r === 'fragment' || r === 'multi' || r === 'off_work')) return 'sent_form';
   // Dieselbe Prüfung wie für Abfragesätze: das Wort muss sich im Satz finden lassen (sonst taugt der Satz auch später nicht als Lücke).
   if (!locateGap(en, card.head, { pv: card.pv })) return 'sent_word';
   if (de.length < 8 || de.length > 300 || isWrongLang(de, 'de')) return 'sent_de';
@@ -208,7 +211,11 @@ export function needsKnow(doc: Obj, chunk = false): boolean {
   const col = Array.isArray(doc.col) ? doc.col.filter((c) => isObj(c) && c.bad !== 1 && str(c.p)) : [];
   const sb = Array.isArray(doc.sb) ? doc.sb.filter((x) => isObj(x) && x.bad !== 1 && str(x.en)) : [];
   const wx = Array.isArray(doc.wx) ? doc.wx.filter((x) => isObj(x) && x.bad !== 1 && str(x.en)) : [];
-  const sentences = (str(doc.ex) ? 1 : 0) + sb.length + wx.length;
+  // Polierrunde 2 Q1 („Tor am Eingang“): der Hauptsatz zählt nur, wenn er die Kartenprüfung besteht (kein Ausschnitt, nicht zu lang, Wort
+  // ganz markiert, US-Schreibung …). Eine Karte mit unbrauchbarem oder fehlendem Hauptsatz bekommt so beim nächsten Lauf geprüfte Sätze.
+  const head = str(chunk ? doc.en : doc.word);
+  const pv = isObj(doc.lex) && doc.lex.k === 'pv';
+  const sentences = (anchorOk(doc, head, { chunk, pv }) ? 1 : 0) + sb.length + wx.length;
   // Wendungen (`chunk/*`, W4) brauchen keine Wortpartner, nur Sätze.
   return (!chunk && col.length === 0) || sentences < 3;
 }

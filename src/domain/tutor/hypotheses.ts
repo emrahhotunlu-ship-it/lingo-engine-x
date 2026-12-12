@@ -5,6 +5,7 @@ import { DONT_KNOW } from '../progress/logPatch';
 import { diagnoseAnswer } from './diagnose';
 import { l1ById } from './l1';
 import type { HypState, RefId } from './tutorTypes';
+import { isHeldError } from '../grammar/held';
 
 // Fehlerannahmen (Tutor-Engine v3 §3.3). Rein, abgeleitet, deterministisch; nichts davon wird gespeichert.
 //
@@ -128,7 +129,7 @@ export function logEvidence(path: string, doc: Doc | undefined, knownSig?: strin
 export function errorEvidence(topic: string, doc: Doc | undefined, seenT: ReadonlySet<number>): Evidence[] {
   const out: Evidence[] = [];
   for (const e of arr(doc?.errors)) {
-    if (seenT.has(num(e.t)) || e.void) continue;
+    if (seenT.has(num(e.t)) || e.void || isHeldError(e)) continue;
     const x = evidenceFrom({ type: 'gap', ...e, topic, ok: false }, 'err');
     if (x) out.push(x);
   }

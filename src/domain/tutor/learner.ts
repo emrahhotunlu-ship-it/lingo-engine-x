@@ -16,6 +16,7 @@ import type { DiagEntry } from './diag';
 import { errorEvidence, hypothesesOf, logEvidence, logSig, type Evidence, type Hypothesis } from './hypotheses';
 import { wordEvidence } from './learnerWords';
 import { isUseId, type PatternId, type UseId } from './tutorTypes';
+import { isHeldError } from '../grammar/held';
 
 export { wordFest, wordStatus, wordTier } from './learnerWords';
 
@@ -193,7 +194,8 @@ type ErrRow = { t: number; pat: string | null };
 type GrammarDigest = { errs: ErrRow[]; ev: Evidence[] };
 const GRAMMAR_CACHE = new Map<string, { sig: string; v: GrammarDigest }>();
 function grammarDigest(topic: string, doc: Doc): GrammarDigest {
-  const errors = arr(doc.errors);
+  // Polierrunde 2 Q3: ruhende Fehler (`held`) zählen im Lernermodell nicht (die Lehrkraft hat sie nicht als echten Fehler bestätigt).
+  const errors = arr(doc.errors).filter((e) => !isHeldError(e));
   return cached(GRAMMAR_CACHE, `grammar/${topic}`, logSig(errors), () => {
     const errs: ErrRow[] = [];
     for (const e of errors) {

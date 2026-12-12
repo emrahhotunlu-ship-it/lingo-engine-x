@@ -8,7 +8,7 @@ import { logWarn } from '../../platform/diagnostics';
 import { topicById } from '../../domain/content';
 import { certainty } from '../../domain/grammar/bkt';
 import { topicShown } from '../../domain/metrics';
-import { errorsOf } from '../../domain/grammar/errors';
+import { liveErrorsOf } from '../../domain/grammar/errors';
 import { lernweg } from '../../domain/grammar/path';
 import { patternsOf } from '../../domain/grammar/patterns';
 import { localizePattern, ruleOf } from '../../domain/grammar/rules';
@@ -124,7 +124,7 @@ function RuleSheet({ topic, onStarted, inRound = false, book = false }: { topic:
   const p = shown.p;
   const cert = certainty(p, { n: shown.n, recent: Array.isArray(doc?.recent) ? (doc.recent as number[]) : null });
   const weg = lernweg(topic, doc, now);
-  const errs = errorsOf(doc).filter((e) => e.done !== true);
+  const errs = liveErrorsOf(doc, topic).filter((e) => e.done !== true);
   const unseen = unseenCount(topic, doc, [inputs.pool, inputs.dailyOpen]);
   const [gen, setGen] = useState<{ phase: 'idle' | 'busy' | 'error'; ctl: AbortController | null }>({ phase: 'idle', ctl: null });
 

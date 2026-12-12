@@ -7,7 +7,7 @@ import { getWriter } from '../../data';
 import { useLive } from '../../data/live';
 import { topicById } from '../../domain/content';
 import { topicP } from '../../domain/grammar/bkt';
-import { errorsOf } from '../../domain/grammar/errors';
+import { liveErrorsOf } from '../../domain/grammar/errors';
 import { poolIntake, type PoolIntake } from '../../domain/grammar/pool';
 import { patternsOf } from '../../domain/grammar/patterns';
 import { patsOf } from '../../domain/metrics/pattern';
@@ -85,7 +85,7 @@ export async function generateTopicTasks(topic: string, signal: AbortSignal): Pr
   const rule = ruleOf(topic, 'en');
   const ruleEn = [rule?.core ?? '', ...(rule?.forms ?? []).map((f) => `${f.name}: ${f.pattern}`)].filter(Boolean).join(' · ');
   const seenText = Array.isArray(doc?.seenText) ? (doc.seenText as unknown[]).map(str).filter(Boolean) : [];
-  const errors = errorsOf(doc)
+  const errors = liveErrorsOf(doc, topic)
     .slice(-5)
     .map((e) => ({ q: str(e.q), given: str(e.given), ans: str(e.ans) }))
     .filter((e) => e.q && e.ans);

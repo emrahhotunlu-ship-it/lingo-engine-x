@@ -18,3 +18,5 @@ export const VMOD_PLACE_PATH = 'vmod/place';
 export const VMOD_TEMPO_PATH = 'vmod/tempo';
 /** Wörter-Pflege (Emrah 25.11.2026): Aufträge der wöchentlichen Lehrer-Routine (korrigieren, zusammenführen, verknüpfen, Wortfamilie; data/care.ts). */
 export const VMOD_CARE_PATH = 'vmod/care';
+/** Polierrunde 2 Q1: Karten-Gesundheit – was die Kartenprüfung in den Runden als auffällig erkennt (`vmodHealthWriteSchema`, data/health.ts). */
+export const VMOD_HEALTH_PATH = 'vmod/health';

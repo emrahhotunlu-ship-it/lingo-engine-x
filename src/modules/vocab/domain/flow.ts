@@ -2,7 +2,7 @@ import { isProblem, leechTreatment } from './leech';
 import { addDays, dayKey } from '../shared';
 import { type Band, bandOf } from './band';
 import { type CardSentence, chooseSentence, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences } from './card';
-import { famOf, type FamPos } from './care';
+import { ANCHOR_NEW_DAY, anchorRenewed, famOf, type FamPos } from './care';
 import { type Catalog, loadByDay } from './catalog';
 import { type Check, type CheckDict, checkAnswer, damerau, type Target } from './check';
 import { FORM_SPEC } from './grade';
@@ -224,6 +224,8 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   const pos = posOf(doc.pos);
   const day = dayKey(x.nowMs);
   const { ok: usable0 } = usableSentences(sentencesOf(doc, x.nowMs, x.sbGate), head, lex.k === 'pv');
+  // Polierrunde 2 Q1: ein von der Pflege neu gesetzter Hauptsatz gilt für die Satzwahl als lange nicht gezeigt (kommt bald, erbt kein altes Datum).
+  const lexS: Lex = anchorRenewed(doc, lex.sn, dayKey) ? { ...lex, sn: [...lex.sn.filter(([k]) => k !== 'a'), ['a', ANCHOR_NEW_DAY]] } : lex;
   // Mehrere Bedeutungen: nur die sicheren Sätze der gewählten Bedeutung (ohne sicheren Satz läuft die Abfrage ohne Satz).
   const only = x.only;
   const usable = only ? usable0.filter((u) => u.sent.key === 'a' || only.has(exampleKey(u.sent.en))) : usable0;
@@ -242,12 +244,12 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   if (task.form === 'contrast') {
     const contrast = { w: lex.ct?.w ?? null, ff: teach.ff ?? null, pair: teach.pair ?? null };
     const cue = de ? { de, ff: !!teach.ff } : null;
-    const s = chooseSentence(lex, usable, day, { fresh: true, avoid: x.avoid ?? null, unseen });
+    const s = chooseSentence(lexS, usable, day, { fresh: true, avoid: x.avoid ?? null, unseen });
     if (!s) return { ...noSentence('contrast', 'nosent'), cue, contrast };
     return { ...base, mode: 'gap', form: 'contrast', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue, firstLetters: false, contrast };
   }
   if (task.intro) {
-    const s = chooseSentence(lex, usable, day, { anchorOnly: true });
+    const s = chooseSentence(lexS, usable, day, { anchorOnly: true });
     if (!s) return { ...noSentence('intro', 'intro'), cue: cueOf({ ...lex, lv: 1 }, de, teach) };
     return {
       ...base,
@@ -262,7 +264,7 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   }
   // Anki-Modus (S6b-3): Vorderseite das Wort, markiert im Satz (ohne nutzbaren Satz allein); Rückseite Bedeutung und Warum.
   if (task.form === 'flip') {
-    const s = chooseSentence(lex, usable, day, { avoid: x.avoid ?? null });
+    const s = chooseSentence(lexS, usable, day, { avoid: x.avoid ?? null });
     const answer = s ? s.gap.answer : baseAnswer(head);
     return { ...base, mode: 'flip', form: 'flip', sentence: s, answer, target: targetOf(lex, answer, pos, teach, s ? s.gap : null, head), cue: null, firstLetters: false };
   }
@@ -274,12 +276,12 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
     // Nur sichere Sätze (learning-scientist 30.11.2026, Nr. 4): der Ankersatz der Karte und die geprüften Sätze dieser Bedeutung (word-senses@1,
     // Pflege-Auftrag) – keine ungeprüften Quellen, in denen das Wort vielleicht in der anderen Bedeutung steht.
     if (x.sense && de && task.step === 0) {
-      const s = chooseSentence(lex, usable.filter((u) => u.sent.key === 'a' || x.safe.has(exampleKey(u.sent.en))), day, { avoid: x.avoid ?? null, unseen });
+      const s = chooseSentence(lexS, usable.filter((u) => u.sent.key === 'a' || x.safe.has(exampleKey(u.sent.en))), day, { avoid: x.avoid ?? null, unseen });
       if (s) return { ...base, mode: 'meaning', form: 'meaning', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false, sense: { options: x.sense.options, right: x.sense.right, defs: x.sense.defs, cue: cueAt(doc, s.sent.en, head), pat: str(doc.pat) || null } };
     }
     // Hören → Bedeutung: nur das Wort als Klang, ohne Satz und ohne Text.
     if (task.form === 'tone_mean' && de) return noSentence('tone_mean', 'tone_mean');
-    const s = chooseSentence(lex, usable, day, { avoid: x.avoid ?? null, unseen });
+    const s = chooseSentence(lexS, usable, day, { avoid: x.avoid ?? null, unseen });
     // Satz hören → Wort tippen: der ganze Satz als Klang, im Text ist das Wort die Lücke.
     if (task.form === 'listen' && s) return { ...base, mode: 'listen', form: 'listen', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue: null, firstLetters: false };
     // Zweite Textform (Prüfbefund 13.11.2026, auch ohne Ton): jede zweite „Bedeutung“ zeigt das Wort ohne Satz – gebucht als `meaning`.
@@ -300,7 +302,7 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
       return { ...base, mode: 'gap', form: 'family', sentence: fc.sent, answer: g.answer, target, cue: null, firstLetters: false, fam: { stem: fc.stem, form: fc.fam.form, pos: fc.fam.pos, de: fc.fam.de ?? '' } };
     }
   }
-  const s = chooseSentence(lex, usable, day, { anchorOnly: task.step === 1, fresh: task.step === 3, avoid: x.avoid ?? null, unseen });
+  const s = chooseSentence(lexS, usable, day, { anchorOnly: task.step === 1, fresh: task.step === 3, avoid: x.avoid ?? null, unseen });
   if (!s) return noSentence('nosent', 'nosent');
   // Gebucht wird, was gezeigt wird (Politur P2, Prüfbericht S2): Eine Wendung mit ganzer Lücke ist ein freier Abruf (`gap`), keine Teil-Lücke.
   // `cloze_part` (höchstens „Schwer“) gilt erst wieder, wenn es eine Karte gibt, die wirklich nur einen Teil der Wendung offen lässt.
