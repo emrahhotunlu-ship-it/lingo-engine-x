@@ -59,17 +59,20 @@
     {
      "en": "I'll send the invoice as soon as the client confirms the order.",
      "de": "Ich schicke die Rechnung, sobald der Kunde die Bestellung bestätigt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "as soon as the client confirms"
     },
     {
      "en": "We won't launch until the security team signs off.",
      "de": "Wir starten erst, wenn das Security-Team freigibt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "until the security team signs off"
     },
     {
      "en": "Let's align on the numbers before the client arrives.",
      "de": "Lass uns die Zahlen abstimmen, bevor der Kunde kommt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "before the client arrives"
     }
    ],
    "trap": {
@@ -137,17 +140,20 @@
     {
      "en": "Once the board has approved the budget, we'll start hiring.",
      "de": "Sobald der Vorstand das Budget genehmigt hat, fangen wir mit dem Einstellen an.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Once the board has approved"
     },
     {
      "en": "I'll send the minutes after we have finished the call.",
      "de": "Ich schicke das Protokoll, nachdem wir den Call beendet haben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "after we have finished"
     },
     {
      "en": "Don't deploy until QA has signed off.",
      "de": "Deploy erst, wenn QA freigegeben hat.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "until QA has signed off"
     }
    ],
    "trap": {
@@ -213,17 +219,20 @@
     {
      "en": "By the time you read this, I'll have left the office.",
      "de": "Bis du das liest, bin ich schon aus dem Büro.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "By the time you read … I'll have left"
     },
     {
      "en": "By the time the client arrives, we'll have finished the slides.",
      "de": "Bis der Kunde kommt, haben wir die Folien fertig.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "By the time the client arrives … we'll have finished"
     },
     {
      "en": "By the time the audit starts, we'll have fixed the bug.",
      "de": "Bis das Audit beginnt, haben wir den Fehler behoben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "By the time the audit starts … we'll have fixed"
     }
    ],
    "trap": {
@@ -291,17 +300,20 @@
     {
      "en": "I don't know when the update will be ready.",
      "de": "Ich weiß nicht, wann das Update fertig sein wird.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "when the update will be ready"
     },
     {
      "en": "Could you ask whether the client will join us?",
      "de": "Kannst du fragen, ob der Kunde dazustoßen wird?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "whether the client will join"
     },
     {
      "en": "I'm not sure if we will finish by Friday.",
      "de": "Ich bin nicht sicher, ob wir bis Freitag fertig werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "if we will finish"
     }
    ],
    "trap": {

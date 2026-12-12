@@ -56,17 +56,20 @@
     {
      "en": "We were going to launch in May, but the supplier was late.",
      "de": "Wir wollten im Mai starten, aber der Lieferant war spät dran.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "were going to launch"
     },
     {
      "en": "I was going to call you, but the line was busy.",
      "de": "Ich wollte dich anrufen, aber die Leitung war besetzt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was going to call"
     },
     {
      "en": "She said she was going to resign.",
      "de": "Sie sagte, sie wolle kündigen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was going to resign"
     }
    ],
    "trap": {
@@ -124,17 +127,20 @@
     {
      "en": "I was about to leave when the client called.",
      "de": "Ich wollte gerade gehen, als der Kunde anrief.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was about to leave"
     },
     {
      "en": "We were about to sign when the lawyer found an error.",
      "de": "Wir wollten gerade unterschreiben, als der Anwalt einen Fehler fand.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "were about to sign"
     },
     {
      "en": "The meeting was about to start when the power failed.",
      "de": "Die Besprechung sollte gerade beginnen, als der Strom ausfiel.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was about to start"
     }
    ],
    "trap": {
@@ -194,7 +200,8 @@
     {
      "en": "She joined the firm in 2015 and would later lead the Berlin office.",
      "de": "Sie kam 2015 zur Firma und leitete später das Berliner Büro.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "would later lead"
     },
     {
      "en": "He promised that he would send the report by Monday.",
@@ -204,7 +211,8 @@
     {
      "en": "The product would go on to win several awards.",
      "de": "Das Produkt gewann später mehrere Preise.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "would go on to win"
     }
    ],
    "trap": {
@@ -263,17 +271,20 @@
     {
      "en": "The new office was to open in June, but the permit was delayed.",
      "de": "Das neue Büro sollte im Juni eröffnen, aber die Genehmigung verzögerte sich.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was to open"
     },
     {
      "en": "She was to become the youngest director in the firm.",
      "de": "Sie sollte die jüngste Direktorin der Firma werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was to become"
     },
     {
      "en": "The talks were to have ended on Friday.",
      "de": "Die Gespräche hätten am Freitag enden sollen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "were to have ended"
     }
    ],
    "trap": {

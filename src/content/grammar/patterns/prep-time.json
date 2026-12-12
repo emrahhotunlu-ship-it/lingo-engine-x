@@ -61,17 +61,20 @@
     {
      "en": "The all-hands starts at 9:30 on Monday.",
      "de": "Das Team-Meeting beginnt am Montag um 9:30.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "at 9:30 on Monday"
     },
     {
      "en": "Let's talk on Thursday morning; I'm free in the afternoon.",
      "de": "Sprechen wir am Donnerstagmorgen; am Nachmittag bin ich frei.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "on Thursday morning … in the afternoon"
     },
     {
      "en": "We launched in 2024, and I joined in June.",
      "de": "Wir sind 2024 gestartet, und ich bin im Juni dazugekommen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "in 2024 … in June"
     }
    ],
    "trap": {
@@ -145,17 +148,20 @@
     {
      "en": "We've been tracking this issue for two weeks.",
      "de": "Wir verfolgen dieses Problem seit zwei Wochen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "for two weeks"
     },
     {
      "en": "I've been in touch with the vendor since Monday.",
      "de": "Ich stehe seit Montag mit dem Anbieter in Kontakt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "since Monday"
     },
     {
      "en": "She's lived in Chicago since 2018.",
      "de": "Sie wohnt seit 2018 in Chicago.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "since 2018"
     }
    ],
    "trap": {
@@ -225,17 +231,20 @@
     {
      "en": "Please send the draft by Friday noon.",
      "de": "Bitte schicken Sie den Entwurf bis Freitagmittag.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "by Friday noon"
     },
     {
      "en": "I'm out of the office until Monday.",
      "de": "Ich bin bis Montag nicht im Büro.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "until Monday"
     },
     {
      "en": "I'll be at my desk until six.",
      "de": "Ich sitze bis sechs an meinem Platz.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "until six"
     }
    ],
    "trap": {
@@ -305,17 +314,20 @@
     {
      "en": "Please mute your phone during the presentation.",
      "de": "Bitte schalten Sie Ihr Handy während der Präsentation stumm.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "during the presentation"
     },
     {
      "en": "We'll reply within 24 hours.",
      "de": "Wir antworten innerhalb von 24 Stunden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "within 24 hours"
     },
     {
      "en": "He called me twice during dinner.",
      "de": "Er hat mich beim Abendessen zweimal angerufen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "during dinner"
     }
    ],
    "trap": {

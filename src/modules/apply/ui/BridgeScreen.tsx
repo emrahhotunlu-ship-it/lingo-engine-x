@@ -29,7 +29,7 @@ import {
 } from '../sharedUi';
 import { alignWords, applyBridge, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, patternById, spanOf, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, PatVerdict, PatWhy, WordWhy } from '../shared';
-import { bridgeExample, splitMark } from '../domain/bridgeExample';
+import { bridgeExample, splitMarks } from '../domain/bridgeExample';
 import { bridgeVerdict, hasFix, patMark, starterUsed, wordMark, type Mark } from '../domain/bridgeResult';
 import { useBridgeTargets } from './bridgeData';
 import { saveBridge, type BridgeSaved } from './bridgeSave';
@@ -82,34 +82,32 @@ function readStored(key: string): Stored | null {
   return ok ? { targets: v.targets as BridgeTarget[], pos: v.pos, results: v.results as Done[] } : null;
 }
 
-/** Text mit hervorgehobener Stelle (Musterwörter). */
-function Marked({ text, mark, testId }: { text: string; mark: readonly [number, number] | null; testId: string }) {
-  const p = splitMark(text, mark);
+/** Text mit hervorgehobenen Stellen (Musterform, ein oder zwei Teile). */
+function Marked({ text, marks, testId }: { text: string; marks: ReadonlyArray<readonly [number, number]> | null; testId: string }) {
   return (
     <span lang="en" className="lx-t-body" data-testid={testId}>
-      {p.before}
-      {p.mid && (
-        <mark className="lx-mark text-fg" data-testid={`${testId}-mark`}>
-          {p.mid}
-        </mark>
+      {splitMarks(text, marks).map((p, i) =>
+        p.mark ? (
+          <mark key={i} className="lx-mark text-fg" data-testid={`${testId}-mark`}>
+            {p.text}
+          </mark>
+        ) : (
+          <span key={i}>{p.text}</span>
+        ),
       )}
-      {p.after}
     </span>
   );
 }
 
-/**
- * Immer ein Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, mit Übersetzung darunter. `folded`: bei einem Muster, das schon
- * sitzt (`safe`/`firm`), eingeklappt hinter „Beispiel zeigen“ – erst selbst erinnern (Lernwissenschaft 07.12.2026); sonst offen.
- */
-function PatternExample({ pat, seed, folded }: { pat: Parameters<typeof bridgeExample>[0]; seed: string; folded: boolean }) {
+/** Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, Musterform hervorgehoben, Übersetzung darunter. */
+function PatternExample({ pat, seed }: { pat: Parameters<typeof bridgeExample>[0]; seed: string }) {
   const { t } = useT();
   const example = bridgeExample(pat, seed);
   if (!example) return null;
-  const body = (
+  return (
     <div className="flex flex-col gap-0.5" data-testid="bx-example" data-mark={example.mark ? 'true' : 'false'}>
       <span className="text-muted">{t('axBExample')}</span>
-      <Marked text={example.en} mark={example.mark} testId="bx-example-en" />
+      <Marked text={example.en} marks={example.mark} testId="bx-example-en" />
       {example.de && (
         <span lang="de" className="lx-t-meta text-muted" data-testid="bx-example-de">
           {example.de}
@@ -117,22 +115,20 @@ function PatternExample({ pat, seed, folded }: { pat: Parameters<typeof bridgeEx
       )}
     </div>
   );
-  return folded ? (
-    <Fold label={t('axBExampleShow')} testId="bx-example-show">
-      {body}
-    </Fold>
-  ) : (
-    body
-  );
 }
 
 /** Aufklapper der Profi-Fassung (wie `Fold` der Schreibübungen; eigene Abschrift, damit beide Bildschirme getrennte Stücke bleiben). */
-function Fold({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+function Fold({ label, testId, children, open: given, onToggle }: { label: string; testId: string; children: ReactNode; open?: boolean; onToggle?: (open: boolean) => void }) {
+  const [own, setOwn] = useState(false);
+  const open = given ?? own;
   const id = useId();
+  const toggle = (): void => {
+    if (onToggle) onToggle(!open);
+    else setOwn((o) => !o);
+  };
   return (
     <div className="flex flex-col gap-2" data-open={String(open)}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid={testId} className="lx-ax-text inline-flex min-h-11 items-center gap-2 self-start rounded-lg font-semibold text-muted transition-colors hover:text-fg">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} data-testid={testId} className="lx-ax-text inline-flex min-h-11 items-center gap-2 self-start rounded-lg font-semibold text-muted transition-colors hover:text-fg">
         <Icon name={open ? 'chevronDown' : 'chevronRight'} size={18} />
         {label}
       </button>
@@ -144,6 +140,11 @@ function Fold({ label, testId, children }: { label: string; testId: string; chil
     </div>
   );
 }
+
+const helpMarks = (h: BridgeHelpOut): Array<[number, number]> | null => {
+  const sp = spanOf(h.sentence, h.at);
+  return sp ? [sp] : null;
+};
 
 const blur = (): void => {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -237,6 +238,8 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
   const [redo, setRedo] = useState<string | null>(null);
   const [redoDone, setRedoDone] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
+  /** „Hilfe“ unter dem Feld (F2 = A): je Satz zu; bleibt offen, bis der Satz wechselt. */
+  const [hilfeOpen, setHilfeOpen] = useState(false);
   const shownAt = useRef(0);
   const durations = useRef<number[]>([]);
   const lastNow = useRef(0);
@@ -346,12 +349,20 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
     setRedo(null);
     setRedoDone(null);
     setRevealed(false);
+    setHilfeOpen(false);
     setEndedAt(performance.now());
     if (!last) return;
     blur();
     if (durations.current.length) void saveBridgeStat(durations.current, round);
     // Tagesweg: nach dem letzten Satz ist Schritt 3 erledigt; als Anwenden-Tag zählt er nur, wenn mindestens ein Satz geprüft wurde.
     if (unit) unitDone(unit, undefined, { apDone: !!res || results.length > 0 });
+  };
+
+  // Warte-Regel (Q4 Punkt 1): dauert Claudes Prüfung länger, geht es ohne Warten weiter – der Satz wird dann nicht gewertet und nicht gespeichert
+  // (wie „Überspringen“); kein Abbruch-Timer, nur ein Knopf.
+  const skipWait = (): void => {
+    ask.stop();
+    next();
   };
 
   const finishRedo = (): void => {
@@ -504,10 +515,14 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
         }
       : null;
 
+  // Polierrunde 2 Q4 Punkt 4 (Emrahs Entscheidung F2 = A, 12.12.2026): oben nur Situation, Wort und Muster mit einfacher Erklärung, direkt darunter
+  // das Schreibfeld (390 × 844: im ersten Bild). Beispiel, Satzanfang und „Beispiel mit meinem Wort“ liegen hinter EINEM Knopf „Hilfe“ unter dem
+  // Feld; bei einem Muster, das noch nicht sitzt (heute oder erst begonnen), steht das Beispiel von selbst offen unter dem Feld.
+  // Nach dem Prüfen klappen Situation und Hilfe ein (UX-Nachprüfung Politur W1b): die Urteilszeilen nennen Wort und Muster schon.
+  const newPat = cur.whyPat === 'today' || cur.whyPat === 'known';
+  const example = <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} />;
   const prompt = (
-    // UX-Nachprüfung Politur W1b: nach dem Prüfen klappen Situation, „Benutze:“ und Satzanfang ein – die Urteilszeilen nennen Wort und Muster
-    // schon, und „Weiter“ bleibt am kurzen Bildschirm (375 × 700) im Bild. Der eigene Satz steht weiter im Feld darunter.
-    <div className="lx-t-support flex flex-col gap-3 empty:hidden" data-testid="bx-task" data-word={cur.word.word} data-pat={cur.pat} data-slot-no={cur.slot} data-starter={starter ?? ''}>
+    <div className="lx-t-support flex flex-col gap-2 empty:hidden" data-testid="bx-task" data-word={cur.word.word} data-pat={cur.pat} data-slot-no={cur.slot} data-starter={starter ?? ''} data-new-pat={newPat ? 'true' : 'false'} data-why-word={cur.whyWord} data-why-pat={cur.whyPat}>
       {!res && (
         <>
           {situation && (
@@ -516,53 +531,59 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
               {situation}
             </p>
           )}
-          <div className="flex flex-col gap-1.5" data-testid="bx-use">
-            <p className="lx-t-label m-0 text-muted">{t('axBUse')}</p>
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              <li className="flex flex-col" data-testid="bx-word" data-in={inText ? 'true' : 'false'}>
-                <span>
-                  <span className="text-muted">{t('axBWordLabel')}: </span>
-                  <strong lang="en" className="lx-t-body font-semibold">
-                    {cur.word.word}
-                  </strong>
-                  {cur.word.de && (
-                    <span lang="de" className="text-muted" data-testid="bx-meaning">
-                      {' '}
-                      ({cur.word.de})
-                    </span>
-                  )}
-                </span>
-                <span className="lx-t-meta text-muted">
-                  <span data-testid="bx-word-why" data-why={cur.whyWord}>
-                    {t(WORD_WHY[cur.whyWord], { n: Math.min(2, cur.word.own + 1) })}
-                  </span>
-                  {!res && (
-                    <span className={`ml-2 inline-flex items-center gap-1 ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
-                      <span className={`inline-block size-2 rounded-full ${inText ? 'bg-ok' : 'bg-line-strong'}`} aria-hidden="true" />
-                      {t(inText ? 'axBInText' : 'axBNotInText')}
-                    </span>
-                  )}
-                </span>
-              </li>
-              <li className="flex flex-col" data-testid="bx-pat">
-                <span>
-                  <span className="text-muted">{t('axBPatLabel')}: </span>
-                  <strong className="lx-t-body font-semibold">{pat.name[lang]}</strong>
-                  <span className="text-muted" data-testid="bx-form">
-                    {' '}
-                    ({pat.form[lang]})
-                  </span>
-                </span>
-                <span className="text-fg" lang={lang} data-testid="bx-pat-use">
-                  {pat.use[lang]}
-                </span>
-                <span className="lx-t-meta text-muted" data-testid="bx-pat-why" data-why={cur.whyPat}>
-                  {t(PAT_WHY[cur.whyPat])}
-                </span>
-              </li>
-            </ul>
+          <p className="m-0" data-testid="bx-word" data-in={inText ? 'true' : 'false'}>
+            <span className="text-muted">{t('axBWordLabel')}: </span>
+            <strong lang="en" className="lx-t-body font-semibold">
+              {cur.word.word}
+            </strong>
+            {cur.word.de && (
+              <span lang="de" className="text-muted" data-testid="bx-meaning">
+                {' '}
+                ({cur.word.de})
+              </span>
+            )}
+            <span className={`ml-2 inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
+              <span className={`inline-block size-2 rounded-full ${inText ? 'bg-ok' : 'bg-line-strong'}`} aria-hidden="true" />
+              {t(inText ? 'axBInText' : 'axBNotInText')}
+            </span>
+          </p>
+          <div className="flex flex-col" data-testid="bx-pat">
+            <p className="m-0">
+              <span className="text-muted">{t('axBPatLabel')}: </span>
+              <strong className="lx-t-body font-semibold">{pat.name[lang]}</strong>
+              <span className="text-muted" data-testid="bx-form">
+                {' '}
+                ({pat.form[lang]})
+              </span>
+            </p>
+            <span className="text-fg" lang={lang} data-testid="bx-pat-use">
+              {pat.use[lang]}
+            </span>
           </div>
-          <PatternExample pat={pat} seed={`${cur.word.key}|${pat.id}`} folded={cur.whyPat === 'safe' || cur.whyPat === 'firm'} />
+        </>
+      )}
+    </div>
+  );
+
+  // Hilfe unter dem Feld: Beispiel (sofern nicht schon offen), Satzanfang, „Beispiel mit meinem Wort“ (Claude). Alles bleibt freiwillig.
+  const helpArea = !res && (
+    <div className="lx-t-support flex flex-col gap-3" data-testid="bx-hilfe-area">
+      {newPat && example}
+      <Fold label={t('axBHilfe')} testId="bx-hilfe" open={hilfeOpen} onToggle={setHilfeOpen}>
+        <div className="flex flex-col gap-3" data-testid="bx-hilfe-panel">
+          {!newPat && example}
+          {starter && (
+            <div className="flex flex-col gap-1" data-testid="bx-starter">
+              <span className="text-muted">{t(starterHead ? 'axBStarterTap' : 'axBStarter')}</span>
+              {starterHead ? (
+                <Button variant="quiet" className="self-start text-left" onClick={() => setText((cur0) => (cur0.trim() ? cur0 : `${starterHead} `))} disabled={!!text.trim() || busy} data-testid="bx-starter-use">
+                  <span lang="en">{starter}</span>
+                </Button>
+              ) : (
+                <span lang="en">{starter}</span>
+              )}
+            </div>
+          )}
           {ai && (
             <div className="flex flex-col gap-2" data-testid="bx-help" data-state={helpShown ? 'shown' : helpBusy ? 'busy' : 'idle'}>
               {!helpShown && !helpBusy && !(helpHere && help.error) && (
@@ -570,7 +591,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                   {t('axBHelp')}
                 </Button>
               )}
-              {helpBusy && <AiRunPanel phase={help.phase} error={null} onStop={help.stop} skeleton={false} />}
+              {helpBusy && <AiRunPanel phase={help.phase} error={null} onStop={help.stop} skeleton={false} label={t('axBHelpBusy')} />}
               {!helpBusy && !helpShown && helpHere && help.error && <AiRunPanel phase="error" error={help.error} onRetry={() => void runHelp()} skeleton={false} />}
               {!helpShown && helpHere && helpLimited && (
                 <p className="m-0 text-muted" role="status" data-testid="bx-help-limit">
@@ -585,7 +606,7 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
               {helpOpen && helpShown && (
                 <div className="flex flex-col gap-1 rounded-[var(--radius-control)] border border-line p-3" data-testid="bx-help-out">
                   <span className="text-muted">{t('axBHelpTitle', { word: cur.word.word })}</span>
-                  <Marked text={helpShown.sentence} mark={spanOf(helpShown.sentence, helpShown.at)} testId="bx-help-en" />
+                  <Marked text={helpShown.sentence} marks={helpMarks(helpShown)} testId="bx-help-en" />
                   {helpShown.de && (
                     <span lang="de" className="lx-t-meta text-muted" data-testid="bx-help-de">
                       {helpShown.de}
@@ -604,22 +625,17 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
               )}
             </div>
           )}
-          {starter && (
-            <div className="flex flex-col gap-1" data-testid="bx-starter">
-              <span className="text-muted">{t(starterHead && !res ? 'axBStarterTap' : 'axBStarter')}</span>
-              {starterHead && !res ? (
-                <Button variant="quiet" className="self-start text-left" onClick={() => setText((cur0) => (cur0.trim() ? cur0 : `${starterHead} `))} disabled={!!text.trim() || busy} data-testid="bx-starter-use">
-                  <span lang="en">{starter}</span>
-                </Button>
-              ) : (
-                <span lang="en">{starter}</span>
-              )}
-            </div>
-          )}
-        </>
-      )}
+        </div>
+      </Fold>
     </div>
   );
+
+  // „Warum diese Aufgabe?“ (ⓘ neben der Aufgabe): warum dieses Wort und dieses Muster – früher zwei eigene Zeilen über dem Feld.
+  // Der Grund ersetzt im ⓘ den allgemeinen Zweck (ExerciseShell, N3): deshalb steht der Zweck vorn mit drin (Kap. 2 Nr. 4 „Wozu?“).
+  const reason = (): { text: string; code: string } => ({
+    text: `${t('axBPurpose')} ${cur.word.word}: ${t(WORD_WHY[cur.whyWord], { n: Math.min(2, cur.word.own + 1) })} · ${pat.name[lang]}: ${t(PAT_WHY[cur.whyPat])}`,
+    code: `${cur.whyWord}|${cur.whyPat}`,
+  });
 
   const last = pos + 1 >= targets.length;
   // Politur P1: der letzte Knopf eines Tagesschritts nennt das Ziel („Weiter: Grammatik“ / „Fertig für heute“), wie jeder Abschluss.
@@ -631,13 +647,18 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
         <ExerciseShell
           meta={{ ex: 'bridge', id: `${cur.word.key}|${cur.pat}`, kind: 'produce' }}
           status={{ area: 'words', state: null, kindLabel: t('axBKind'), badge: t('axBSentenceOf', { n: pos + 1, total: targets.length }), badgeTone: 'neutral' }}
-          task={{ text: t('axBTask'), purpose: t('axBPurpose'), open: true }}
+          task={{ text: t('axBTask'), purpose: t('axBPurpose'), reason }}
           prompt={prompt}
           answer={
             <div className="flex flex-col gap-3">
               <SentenceInput mode="free" value={text} onChange={type} onSubmit={() => (res ? next() : void check())} disabled={!!res} placeholder={t('axBInput')} testId="bx-input" />
-              {busy && <AiRunPanel phase={ask.phase} error={null} onStop={ask.stop} skeleton={false} />}
+              {busy && (
+                // Warte-Regel (Q4 Punkt 1/5): die Zeile ohne KI steht schon über dem Feld (Wort „steht im Satz“); hier, was gerade passiert, und
+                // ab 5 s ein Weg ohne Warten.
+                <AiRunPanel phase={ask.phase} error={null} onStop={ask.stop} skeleton={false} label={t('axBChecking')} skip={{ label: t('axBSkipWait'), onSkip: skipWait }} />
+              )}
               {!busy && !res && ask.error && <AiRunPanel phase="error" error={ask.error} onRetry={() => void check()} skeleton={false} />}
+              {helpArea}
             </div>
           }
           hint={!res && limited ? { text: t('axLimit'), tone: 'near' } : !res && miss ? { text: t('axBWordMissing', { word: cur.word.word }), tone: 'near' } : null}

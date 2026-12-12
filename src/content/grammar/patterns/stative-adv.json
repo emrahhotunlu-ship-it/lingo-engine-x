@@ -59,17 +59,20 @@
     {
      "en": "We are seeing a clear rise in demand.",
      "de": "Wir erleben einen deutlichen Anstieg der Nachfrage.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "are seeing"
     },
     {
      "en": "Customers are increasingly asking for shorter contracts.",
      "de": "Kunden fragen immer häufiger nach kürzeren Verträgen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "are increasingly asking"
     },
     {
      "en": "It is getting harder to find good staff.",
      "de": "Es wird immer schwerer, gute Leute zu finden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is getting harder"
     }
    ],
    "trap": {
@@ -129,17 +132,20 @@
     {
      "en": "I was hoping you could review the draft.",
      "de": "Ich hatte gehofft, Sie könnten den Entwurf prüfen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I was hoping you could"
     },
     {
      "en": "I was wondering if we could move the call to Thursday.",
      "de": "Ich habe mich gefragt, ob wir den Anruf auf Donnerstag verschieben könnten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I was wondering if we could"
     },
     {
      "en": "We are hoping to hear from you by Friday.",
      "de": "Wir hoffen, bis Freitag von Ihnen zu hören.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "We are hoping to"
     }
    ],
    "trap": {
@@ -199,17 +205,20 @@
     {
      "en": "You are being unreasonable about the deadline.",
      "de": "Sie sind, was die Frist betrifft, gerade unvernünftig.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "are being unreasonable"
     },
     {
      "en": "He is always complaining about the coffee.",
      "de": "Er beschwert sich ständig über den Kaffee.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is always complaining"
     },
     {
      "en": "The client is being very helpful this week.",
      "de": "Der Kunde ist diese Woche sehr hilfsbereit.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is being very helpful"
     }
    ],
    "trap": {
@@ -270,17 +279,20 @@
     {
      "en": "We need a decision by Friday.",
      "de": "Wir brauchen bis Freitag eine Entscheidung.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "We need"
     },
     {
      "en": "The warehouse belongs to our parent company.",
      "de": "Das Lager gehört unserer Muttergesellschaft.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "belongs to"
     },
     {
      "en": "I understand your concern.",
      "de": "Ich verstehe Ihr Anliegen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I understand"
     }
    ],
    "trap": {

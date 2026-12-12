@@ -64,17 +64,20 @@
     {
      "en": "If a payment fails, the system sends an alert.",
      "de": "Wenn eine Zahlung fehlschlägt, sendet das System eine Warnung.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If a payment fails … the system sends"
     },
     {
      "en": "When the client approves the draft, the contract goes to legal.",
      "de": "Sobald der Kunde den Entwurf freigibt, geht der Vertrag an die Rechtsabteilung.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "When the client approves … the contract goes"
     },
     {
      "en": "If I skip breakfast, I get a headache by ten.",
      "de": "Wenn ich das Frühstück auslasse, habe ich um zehn Kopfschmerzen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If I skip breakfast … I get"
     }
    ],
    "trap": {
@@ -142,17 +145,20 @@
     {
      "en": "If the vendor confirms by noon, we'll ship tomorrow.",
      "de": "Wenn der Lieferant bis mittags bestätigt, versenden wir morgen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If the vendor confirms … we'll ship"
     },
     {
      "en": "If you send the figures today, I'll update the deck tonight.",
      "de": "Wenn du die Zahlen heute schickst, aktualisiere ich heute Abend die Präsentation.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If you send … I'll update"
     },
     {
      "en": "If it rains on Saturday, we'll move the barbecue indoors.",
      "de": "Wenn es am Samstag regnet, verlegen wir das Grillen nach drinnen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If it rains … we'll move"
     }
    ],
    "trap": {
@@ -220,17 +226,20 @@
     {
      "en": "If the client moved the deadline, we would finish without overtime.",
      "de": "Wenn der Kunde die Frist verschöbe, würden wir ohne Überstunden fertig werden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If the client moved … we would finish"
     },
     {
      "en": "I'd accept the offer if they gave me more flexibility.",
      "de": "Ich würde das Angebot annehmen, wenn sie mir mehr Flexibilität gäben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I'd accept … if they gave me"
     },
     {
      "en": "What would you do if the project got canceled tomorrow?",
      "de": "Was würdest du tun, wenn das Projekt morgen eingestellt würde?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "What would you do … if the project got canceled"
     }
    ],
    "trap": {
@@ -298,17 +307,20 @@
     {
      "en": "If I were you, I'd get the terms in writing.",
      "de": "An deiner Stelle würde ich mir die Bedingungen schriftlich geben lassen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If I were you … I'd get"
     },
     {
      "en": "If the deadline were flexible, we'd run another test.",
      "de": "Wenn die Frist flexibel wäre, würden wir noch einen Test machen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If the deadline were flexible … we'd run"
     },
     {
      "en": "If it were my decision, I'd postpone the launch.",
      "de": "Wenn es meine Entscheidung wäre, würde ich den Start verschieben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If it were my decision … I'd postpone"
     }
    ],
    "trap": {
@@ -381,17 +393,20 @@
     {
      "en": "If we had flagged the risk in March, we would have avoided the delay.",
      "de": "Hätten wir das Risiko im März gemeldet, hätten wir die Verzögerung vermieden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If we had flagged … we would have avoided"
     },
     {
      "en": "If you had told me, I would have rescheduled the call.",
      "de": "Wenn du es mir gesagt hättest, hätte ich den Call verschoben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If you had told me … I would have rescheduled"
     },
     {
      "en": "We wouldn't have lost the account if support had responded sooner.",
      "de": "Wir hätten den Kunden nicht verloren, wenn der Support schneller geantwortet hätte.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "We wouldn't have lost … if support had responded"
     }
    ],
    "trap": {
@@ -459,17 +474,20 @@
     {
      "en": "We'll ship on Friday provided that the deposit arrives.",
      "de": "Wir liefern am Freitag, vorausgesetzt, die Anzahlung trifft ein.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "provided that the deposit arrives"
     },
     {
      "en": "Unless you object, I'll send the draft today.",
      "de": "Wenn du nicht widersprichst, schicke ich den Entwurf heute.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Unless you object"
     },
     {
      "en": "I'll join provided that the meeting ends by five.",
      "de": "Ich komme dazu, sofern das Meeting bis fünf endet.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "provided that the meeting ends"
     }
    ],
    "trap": {

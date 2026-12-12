@@ -62,17 +62,20 @@
     {
      "en": "This is the most reliable system we have tested.",
      "de": "Das ist das zuverlässigste System, das wir getestet haben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the most reliable system we have tested"
     },
     {
      "en": "The report you sent was very helpful.",
      "de": "Der Bericht, den Sie geschickt haben, war sehr hilfreich.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "The report you sent"
     },
     {
      "en": "Is this the only option we have?",
      "de": "Ist das die einzige Möglichkeit, die wir haben?",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the only option we have"
     }
    ],
    "trap": {
@@ -132,17 +135,20 @@
     {
      "en": "The team working on the migration meets every Monday.",
      "de": "Das Team, das an der Migration arbeitet, trifft sich montags.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "The team working on the migration"
     },
     {
      "en": "All files stored in the cloud are encrypted.",
      "de": "Alle in der Cloud gespeicherten Dateien sind verschlüsselt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "files stored in the cloud"
     },
     {
      "en": "Please contact the people involved in the project.",
      "de": "Bitte kontaktieren Sie die am Projekt Beteiligten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "people involved in the project"
     }
    ],
    "trap": {
@@ -202,17 +208,20 @@
     {
      "en": "The company's new CEO starts on Monday.",
      "de": "Der neue Chef der Firma fängt am Montag an.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "The company's new CEO"
     },
     {
      "en": "We reached the end of the quarter.",
      "de": "Wir haben das Ende des Quartals erreicht.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the end of the quarter"
     },
     {
      "en": "Please send me yesterday's figures.",
      "de": "Schicken Sie mir bitte die Zahlen von gestern.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "yesterday's figures"
     }
    ],
    "trap": {
@@ -272,17 +281,20 @@
     {
      "en": "She was the first customer to sign the new contract.",
      "de": "Sie war die erste Kundin, die den neuen Vertrag unterschrieb.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the first customer to sign"
     },
     {
      "en": "This is the best way to reduce costs.",
      "de": "Das ist der beste Weg, die Kosten zu senken.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the best way to reduce"
     },
     {
      "en": "We need someone to lead the migration.",
      "de": "Wir brauchen jemanden, der die Migration leitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "someone to lead"
     }
    ],
    "trap": {
@@ -342,17 +354,20 @@
     {
      "en": "We offer a solution tailored to your needs.",
      "de": "Wir bieten eine auf Ihre Bedürfnisse zugeschnittene Lösung an.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "solution tailored to your needs"
     },
     {
      "en": "The report shows the extent to which costs have risen.",
      "de": "Der Bericht zeigt, in welchem Maß die Kosten gestiegen sind.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the extent to which costs have risen"
     },
     {
      "en": "Those who register early get a discount.",
      "de": "Wer sich früh anmeldet, erhält einen Rabatt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Those who register"
     }
    ],
    "trap": {

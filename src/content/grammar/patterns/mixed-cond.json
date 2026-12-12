@@ -68,17 +68,20 @@
     {
      "en": "If we had hired a designer earlier, our onboarding would be smoother today.",
      "de": "Hätten wir früher eine Designerin eingestellt, wäre unser Onboarding heute reibungsloser.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If we had hired … would be smoother today"
     },
     {
      "en": "If I had accepted the transfer, I would be working in Dublin now.",
      "de": "Hätte ich den Wechsel angenommen, würde ich jetzt in Dublin arbeiten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If I had accepted … I would be working"
     },
     {
      "en": "If the vendor had answered in May, we would be live by now.",
      "de": "Hätte der Anbieter im Mai geantwortet, wären wir jetzt schon live.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If the vendor had answered … would be live by now"
     }
    ],
    "trap": {
@@ -146,17 +149,20 @@
     {
      "en": "If I were more organized, I would have finished the report.",
      "de": "Wäre ich organisierter, hätte ich den Bericht fertiggestellt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "If I were more organized … I would have finished"
     },
     {
      "en": "If our CEO were less risk-averse, we would have launched in Asia last year.",
      "de": "Wäre unser CEO weniger risikoscheu, hätten wir letztes Jahr in Asien gestartet.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "If our CEO were less risk-averse … would have launched"
     },
     {
      "en": "If I spoke fluent French, I would have taken the Paris account.",
      "de": "Spräche ich fließend Französisch, hätte ich das Paris-Konto übernommen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If I spoke fluent French … I would have taken"
     }
    ],
    "trap": {
@@ -223,17 +229,20 @@
     {
      "en": "I wish we had more budget for training.",
      "de": "Ich wünschte, wir hätten mehr Budget für Schulungen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "wish we had more budget"
     },
     {
      "en": "I wish I could join the call, but I'm stuck in traffic.",
      "de": "Ich wünschte, ich könnte am Call teilnehmen, aber ich stehe im Stau.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "wish I could join"
     },
     {
      "en": "If only our CRM were faster; sales loses minutes on every call.",
      "de": "Wäre unser CRM nur schneller; der Vertrieb verliert bei jedem Anruf Minuten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If only our CRM were faster"
     }
    ],
    "trap": {
@@ -306,17 +315,20 @@
     {
      "en": "I wish we had involved legal before signing.",
      "de": "Ich wünschte, wir hätten vor der Unterschrift die Rechtsabteilung einbezogen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "wish we had involved"
     },
     {
      "en": "If only we had backed up the files before the update.",
      "de": "Hätten wir nur vor dem Update die Dateien gesichert.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If only we had backed up"
     },
     {
      "en": "I wish I hadn't promised the client a fixed date.",
      "de": "Ich wünschte, ich hätte dem Kunden keinen festen Termin versprochen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "wish I hadn't promised"
     }
    ],
    "trap": {
@@ -384,17 +396,20 @@
     {
      "en": "I wish the vendor would answer our emails on time.",
      "de": "Ich wünschte, der Anbieter würde unsere Mails pünktlich beantworten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "wish the vendor would answer"
     },
     {
      "en": "I wish you wouldn't check your phone during meetings.",
      "de": "Ich wünschte, du würdest in Meetings nicht aufs Handy schauen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "wish you wouldn't check"
     },
     {
      "en": "I wish our manager would give us clearer deadlines.",
      "de": "Ich wünschte, unser Chef würde uns klarere Fristen geben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "wish our manager would give"
     }
    ],
    "trap": {
@@ -461,17 +476,20 @@
     {
      "en": "It's about time we reviewed the vendor contract.",
      "de": "Es wird Zeit, dass wir den Anbietervertrag prüfen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "It's about time we reviewed"
     },
     {
      "en": "It's high time the team got proper training.",
      "de": "Es ist höchste Zeit, dass das Team eine richtige Schulung bekommt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "It's high time the team got"
     },
     {
      "en": "It's high time we sent the client a clear timeline.",
      "de": "Es ist höchste Zeit, dass wir dem Kunden einen klaren Zeitplan schicken.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "It's high time we sent"
     }
    ],
    "trap": {
@@ -542,17 +560,20 @@
     {
      "en": "Had we hired a designer earlier, onboarding would be smoother today.",
      "de": "Hätten wir früher eine Designerin eingestellt, wäre das Onboarding heute reibungsloser.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Had we hired … would be smoother"
     },
     {
      "en": "Had the vendor answered in May, we would have launched in June.",
      "de": "Hätte der Anbieter im Mai geantwortet, wären wir im Juni gestartet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Had the vendor answered … we would have launched"
     },
     {
      "en": "Were I in your position, I would escalate this today.",
      "de": "Wäre ich an Ihrer Stelle, würde ich das heute eskalieren.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Were I in your position … I would escalate"
     }
    ],
    "trap": {

@@ -56,17 +56,20 @@
     {
      "en": "The client may well reject the first offer.",
      "de": "Es ist gut möglich, dass der Kunde das erste Angebot ablehnt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "may well reject"
     },
     {
      "en": "This could well be our best quarter so far.",
      "de": "Das könnte durchaus unser bestes Quartal bisher werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "could well be"
     },
     {
      "en": "You might well need a second server by fall.",
      "de": "Es kann gut sein, dass Sie bis zum Herbst einen zweiten Server brauchen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "might well need"
     }
    ],
    "trap": {
@@ -125,17 +128,20 @@
     {
      "en": "Prices are bound to rise after the merger.",
      "de": "Die Preise werden nach der Fusion mit Sicherheit steigen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "are bound to rise"
     },
     {
      "en": "The client is sure to ask about the deadline.",
      "de": "Der Kunde wird ganz sicher nach der Frist fragen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is sure to ask"
     },
     {
      "en": "Someone is bound to notice the error.",
      "de": "Irgendjemand wird den Fehler ganz sicher bemerken.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is bound to notice"
     }
    ],
    "trap": {
@@ -195,17 +201,20 @@
     {
      "en": "The update is likely to be ready on Friday.",
      "de": "Das Update wird voraussichtlich am Freitag fertig.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is likely to be ready"
     },
     {
      "en": "A price cut is highly unlikely this year.",
      "de": "Eine Preissenkung ist dieses Jahr sehr unwahrscheinlich.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is highly unlikely"
     },
     {
      "en": "The delay is unlikely to affect the launch.",
      "de": "Die Verzögerung wird den Start wahrscheinlich nicht beeinträchtigen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is unlikely to affect"
     }
    ],
    "trap": {
@@ -265,17 +274,20 @@
     {
      "en": "There is a good chance that the supplier will agree.",
      "de": "Es besteht eine gute Chance, dass der Lieferant zustimmt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "There is a good chance that"
     },
     {
      "en": "It is highly probable that costs will rise.",
      "de": "Es ist sehr wahrscheinlich, dass die Kosten steigen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "It is highly probable that"
     },
     {
      "en": "There is only a slim chance of a refund.",
      "de": "Es besteht nur eine kleine Chance auf eine Rückerstattung.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "There is only a slim chance of"
     }
    ],
    "trap": {

@@ -60,17 +60,20 @@
     {
      "en": "We signed the contract two weeks ago.",
      "de": "Wir haben den Vertrag vor zwei Wochen unterschrieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "signed … two weeks ago"
     },
     {
      "en": "Sarah joined the call at ten o'clock.",
      "de": "Sarah ist um zehn Uhr dem Call beigetreten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "joined … at ten o'clock"
     },
     {
      "en": "When did you send the invoice?",
      "de": "Wann hast du die Rechnung geschickt?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "When did you send"
     }
    ],
    "trap": {
@@ -138,17 +141,20 @@
     {
      "en": "I have worked in sales since 2019.",
      "de": "Ich arbeite seit 2019 im Vertrieb.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "have worked … since 2019"
     },
     {
      "en": "We have been partners for ten years.",
      "de": "Wir sind seit zehn Jahren Partner.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "have been … for ten years"
     },
     {
      "en": "How long have you managed this team?",
      "de": "Wie lange leitest du dieses Team schon?",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "How long have you managed"
     }
    ],
    "trap": {
@@ -218,17 +224,20 @@
     {
      "en": "Have you ever negotiated with a Japanese partner?",
      "de": "Hast du schon einmal mit einem japanischen Partner verhandelt?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Have you ever negotiated"
     },
     {
      "en": "I have never presented to the board.",
      "de": "Ich habe noch nie vor dem Vorstand präsentiert.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "have never presented"
     },
     {
      "en": "We have had three outages so far this year.",
      "de": "Wir hatten dieses Jahr bisher drei Ausfälle.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "have had"
     }
    ],
    "trap": {
@@ -297,17 +306,20 @@
     {
      "en": "The board has just approved the budget.",
      "de": "Der Vorstand hat gerade das Budget genehmigt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "has just approved"
     },
     {
      "en": "Have you sent the invoice yet?",
      "de": "Hast du die Rechnung schon geschickt?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Have you sent … yet"
     },
     {
      "en": "I've lost my badge, so I can't get in.",
      "de": "Ich habe meinen Ausweis verloren und komme nicht rein.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I've lost"
     }
    ],
    "trap": {

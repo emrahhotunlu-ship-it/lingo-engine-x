@@ -67,17 +67,20 @@
     {
      "en": "Good point, I'll update the slides now.",
      "de": "Guter Punkt, ich aktualisiere die Folien gleich.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I'll update"
     },
     {
      "en": "Should I send you the revised budget by noon?",
      "de": "Soll ich dir das überarbeitete Budget bis mittags schicken?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Should I send"
     },
     {
      "en": "Don't worry, I'll cover your shift on Friday.",
      "de": "Keine Sorge, ich übernehme deine Schicht am Freitag.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I'll cover"
     }
    ],
    "trap": {
@@ -146,17 +149,20 @@
     {
      "en": "We're going to move the launch to May.",
      "de": "Wir verschieben den Launch auf Mai.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "We're going to move"
     },
     {
      "en": "I'm going to send you the revised draft tomorrow morning.",
      "de": "Ich schicke dir den überarbeiteten Entwurf morgen früh.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I'm going to send"
     },
     {
      "en": "Watch out, that stack of boxes is going to fall.",
      "de": "Vorsicht, der Kistenstapel kippt gleich um.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is going to fall"
     }
    ],
    "trap": {
@@ -224,17 +230,20 @@
     {
      "en": "We were going to launch in May, but legal needed more time.",
      "de": "Wir wollten im Mai starten, aber die Rechtsabteilung brauchte mehr Zeit.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "were going to launch"
     },
     {
      "en": "I was going to send the summary yesterday, but the file was corrupted.",
      "de": "Ich wollte die Zusammenfassung gestern schicken, aber die Datei war beschädigt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was going to send"
     },
     {
      "en": "I was going to call you, but my phone died.",
      "de": "Ich wollte dich anrufen, aber mein Handy war leer.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was going to call"
     }
    ],
    "trap": {
@@ -304,17 +313,20 @@
     {
      "en": "I'm presenting the Q3 numbers to the board on Thursday.",
      "de": "Ich stelle am Donnerstag die Q3-Zahlen dem Vorstand vor.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I'm presenting"
     },
     {
      "en": "The shuttle leaves at 8:15 sharp, so please be at the entrance by 8:05.",
      "de": "Der Shuttle fährt Punkt 8:15 ab, seien Sie also bitte um 8:05 am Eingang.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "shuttle leaves at 8:15"
     },
     {
      "en": "We're having dinner with the client at seven.",
      "de": "Wir essen um sieben mit dem Kunden zu Abend.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "We're having dinner"
     }
    ],
    "trap": {
@@ -383,17 +395,20 @@
     {
      "en": "Hold on, the CEO is about to join the call.",
      "de": "Moment, der CEO schaltet sich gleich zu.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is about to join"
     },
     {
      "en": "I'm about to board, so I'll reply when I land.",
      "de": "Ich gehe gleich an Bord, ich antworte, sobald ich gelandet bin.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I'm about to board"
     },
     {
      "en": "Quick, the demo is about to start.",
      "de": "Schnell, die Demo beginnt gleich.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is about to start"
     }
    ],
    "trap": {
@@ -464,17 +479,20 @@
     {
      "en": "We'll start as soon as everyone has joined.",
      "de": "Wir fangen an, sobald alle dabei sind.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "We'll start as soon as everyone has joined"
     },
     {
      "en": "I'll send the minutes once I get the final numbers.",
      "de": "Ich schicke das Protokoll, sobald ich die endgültigen Zahlen habe.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I'll send … once I get"
     },
     {
      "en": "Don't sign anything until the lawyers confirm.",
      "de": "Unterschreib nichts, bevor die Anwälte bestätigen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Don't sign … until the lawyers confirm"
     }
    ],
    "trap": {

@@ -18,6 +18,8 @@ export type EnglishTextProps = {
   title?: string | null;
   exclude?: Span | null;
   highlight?: Span | null;
+  /** Mehrere hervorgehobene Stellen (z. B. zweiteilige Musterform „If … would have“); ersetzt `highlight`, wenn gesetzt. */
+  highlights?: ReadonlyArray<Span> | null;
   slot?: { start: number; end: number; node: ReactNode } | null;
   as?: 'p' | 'span' | 'div';
   className?: string;
@@ -34,7 +36,7 @@ type Piece = ({ kind: 'tokens'; from: number; to: number; plain?: boolean; mark?
 /** Satzzeichen direkt hinter einer Stelle („.", „)," …) – sie bleiben mit dem Wort in einer Zeile (H6). */
 const TAIL = /^[^\s\p{L}\p{N}]+/u;
 
-export function EnglishText({ text, area, source = null, title = null, exclude = null, highlight = null, slot = null, as = 'p', className, testId, onWord = null }: EnglishTextProps) {
+export function EnglishText({ text, area, source = null, title = null, exclude = null, highlight = null, highlights = null, slot = null, as = 'p', className, testId, onWord = null }: EnglishTextProps) {
   const tokens = useMemo(() => tokenize(text), [text]);
   const active = useLookup((s) => s.req);
   const pick = useLookup((s) => s.pick);
@@ -54,7 +56,7 @@ export function EnglishText({ text, area, source = null, title = null, exclude =
   const cuts: Array<{ start: number; end: number; piece: Piece }> = [];
   if (slot) cuts.push({ start: slot.start, end: slot.end, piece: { kind: 'slot', node: slot.node } });
   if (exclude) cuts.push({ start: exclude[0], end: exclude[1], piece: { kind: 'tokens', from: exclude[0], to: exclude[1], plain: true, mark: !!highlight && highlight[0] === exclude[0] } });
-  else if (highlight) cuts.push({ start: highlight[0], end: highlight[1], piece: { kind: 'tokens', from: highlight[0], to: highlight[1], mark: true } });
+  else for (const h of highlights ?? (highlight ? [highlight] : [])) cuts.push({ start: h[0], end: h[1], piece: { kind: 'tokens', from: h[0], to: h[1], mark: true } });
   cuts.sort((a, b) => a.start - b.start);
   let pos = 0;
   for (const c of cuts) {

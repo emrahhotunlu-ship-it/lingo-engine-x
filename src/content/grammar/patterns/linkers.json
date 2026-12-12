@@ -60,17 +60,20 @@
     {
      "en": "Although the quote was higher than expected, we accepted it.",
      "de": "Obwohl das Angebot höher war als erwartet, haben wir es angenommen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Although the quote was higher"
     },
     {
      "en": "Though the first draft was weak, the client liked the concept.",
      "de": "Obwohl der erste Entwurf schwach war, gefiel dem Kunden das Konzept.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Though the first draft was weak"
     },
     {
      "en": "I will join the call, even though I am still on the train.",
      "de": "Ich nehme am Anruf teil, obwohl ich noch im Zug sitze.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "even though I am still"
     }
    ],
    "trap": {
@@ -135,17 +138,20 @@
     {
      "en": "Despite the delay, the launch went ahead.",
      "de": "Trotz der Verzögerung fand der Launch statt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Despite the delay"
     },
     {
      "en": "She was promoted despite working part-time.",
      "de": "Sie wurde befördert, obwohl sie in Teilzeit arbeitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "despite working"
     },
     {
      "en": "In spite of the heavy rain, the event drew a crowd.",
      "de": "Trotz des starken Regens kamen viele Besucher.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "In spite of the heavy rain"
     }
    ],
    "trap": {
@@ -210,17 +216,20 @@
     {
      "en": "Our online sales grew 12%, whereas in-store sales fell.",
      "de": "Unser Online-Umsatz stieg um 12 %, während der Ladenumsatz sank.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "whereas in-store sales fell"
     },
     {
      "en": "The old plan was cheap, whereas the new one offers more flexibility.",
      "de": "Der alte Tarif war günstig, während der neue mehr Flexibilität bietet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "whereas the new one offers"
     },
     {
      "en": "Anna prefers email, while Ben likes to call.",
      "de": "Anna schreibt lieber E-Mails, während Ben lieber anruft.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "while Ben likes"
     }
    ],
    "trap": {
@@ -291,17 +300,20 @@
     {
      "en": "The budget was approved; however, the hiring freeze remains.",
      "de": "Das Budget wurde genehmigt; der Einstellungsstopp bleibt jedoch bestehen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "approved; however, the hiring freeze"
     },
     {
      "en": "We missed the deadline. Nevertheless, the client stayed with us.",
      "de": "Wir haben die Frist verpasst. Trotzdem ist der Kunde bei uns geblieben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "deadline. Nevertheless, the client"
     },
     {
      "en": "The route is longer; even so, it is faster at rush hour.",
      "de": "Die Strecke ist länger; trotzdem geht sie zur Stoßzeit schneller.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "longer; even so, it"
     }
    ],
    "trap": {
@@ -369,17 +381,20 @@
     {
      "en": "Demand doubled; therefore, we hired two more agents.",
      "de": "Die Nachfrage hat sich verdoppelt; deshalb haben wir zwei weitere Mitarbeiter eingestellt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "doubled; therefore, we hired"
     },
     {
      "en": "The supplier closed. As a result, we need a new vendor.",
      "de": "Der Lieferant hat geschlossen. Deshalb brauchen wir einen neuen Anbieter.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "closed. As a result, we need"
     },
     {
      "en": "It is raining, so we are moving the lunch inside.",
      "de": "Es regnet, deshalb verlegen wir das Mittagessen nach drinnen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "raining, so we are moving"
     }
    ],
    "trap": {

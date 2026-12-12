@@ -63,17 +63,20 @@
     {
      "en": "The pilot went well. That said, the timeline is tight.",
      "de": "Der Pilot lief gut. Allerdings ist der Zeitplan knapp.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "That said, the timeline"
     },
     {
      "en": "The offer is fair. Having said that, we should check the terms.",
      "de": "Das Angebot ist fair. Dennoch sollten wir die Bedingungen prüfen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Having said that, we should check"
     },
     {
      "en": "I like the plan. Even so, I'd double-check the budget.",
      "de": "Der Plan gefällt mir. Trotzdem würde ich das Budget noch einmal prüfen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Even so, I'd double-check"
     }
    ],
    "trap": {
@@ -140,17 +143,20 @@
     {
      "en": "The old tool is cheaper. On the other hand, it lacks an audit trail.",
      "de": "Das alte Tool ist günstiger. Andererseits fehlt ihm eine Prüfspur.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "On the other hand, it lacks"
     },
     {
      "en": "Remote hiring widens the pool. On the other hand, onboarding takes longer.",
      "de": "Remote-Einstellung erweitert den Bewerberkreis. Andererseits dauert das Einarbeiten länger.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "On the other hand, onboarding takes"
     },
     {
      "en": "Sales grew in Spain. In contrast, they fell in Italy.",
      "de": "Der Umsatz wuchs in Spanien. Im Gegensatz dazu sank er in Italien.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "In contrast, they fell"
     }
    ],
    "trap": {
@@ -219,17 +225,20 @@
     {
      "en": "To build on Anna's point, we could add a pilot team.",
      "de": "Anknüpfend an Annas Punkt könnten wir ein Pilotteam ergänzen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "To build on Anna's point, we could add"
     },
     {
      "en": "Building on our call, I've attached a revised timeline.",
      "de": "Anknüpfend an unser Telefonat habe ich einen überarbeiteten Zeitplan angehängt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Building on our call, I've attached"
     },
     {
      "en": "To add to that, the training takes only an hour.",
      "de": "Dazu kommt: Die Schulung dauert nur eine Stunde.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "To add to that, the training"
     }
    ],
    "trap": {
@@ -298,17 +307,20 @@
     {
      "en": "Coming back to the deadline, can we move it to Friday?",
      "de": "Zurück zur Frist: Können wir sie auf Freitag verschieben?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Coming back to the deadline, can we"
     },
     {
      "en": "Going back to your earlier question, support is included.",
      "de": "Zu Ihrer früheren Frage: Der Support ist enthalten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Going back to your earlier question, support"
     },
     {
      "en": "To return to what you said about hiring, I agree.",
      "de": "Zurück zu dem, was du über Einstellungen gesagt hast: Ich stimme zu.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "To return to what you said about hiring, I agree"
     }
    ],
    "trap": {
@@ -378,17 +390,20 @@
     {
      "en": "All in all, we are on track for the March release.",
      "de": "Alles in allem liegen wir für den März-Release im Plan.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "All in all, we are on track"
     },
     {
      "en": "In summary, the proposal is sound, but the timeline needs work.",
      "de": "Zusammengefasst ist der Vorschlag solide, aber der Zeitplan braucht Arbeit.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "In summary, the proposal is sound"
     },
     {
      "en": "Overall, I'm happy with how the launch went.",
      "de": "Insgesamt bin ich zufrieden, wie der Start gelaufen ist.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Overall, I'm happy"
     }
    ],
    "trap": {

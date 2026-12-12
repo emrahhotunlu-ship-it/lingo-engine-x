@@ -1,4 +1,5 @@
 import bankJson from '../../content/grammar-bank.json';
+import { meaningWhy } from './meaningWhy';
 import extraJson from '../../content/grammar-extra.json';
 import { TOPICS, topicById } from '../content';
 import { splitWords } from '../answer/align';
@@ -125,7 +126,9 @@ export function fromV2(t: V2Task): GrammarTask | null {
   if (!topicById(t.topic)) return null;
   if (t.type === 'kwt') return { ...base, key: legacyTaskKey(t.frame), type: 'kwt', prompt: t.frame, answer: t.answer, accepted: [...t.accepted], x: { kind: 'kwt', from: t.from, key: t.key, words: kwtSpan(t) } };
   if (t.type === 'find') return { ...base, key: legacyTaskKey(t.prompt), type: 'find', prompt: t.prompt, answer: t.answer ?? '', accepted: [...t.accepted], ...(t.hint ? { goal: { de: t.hint.de, en: t.hint.en } } : {}), x: { kind: 'find', err: t.err ? [t.err[0], t.err[1]] : null, fixed: t.fixed ?? null, ...(t.errAlt?.length ? { errAlt: t.errAlt.map((a) => ({ err: [a.err[0], a.err[1]] as [number, number], answer: a.answer, accepted: [...a.accepted], why: { de: a.why.de, en: a.why.en } })) } : {}) } };
-  return { ...base, key: legacyTaskKey(t.a), type: 'meaning', prompt: t.a, answer: t.answer, x: { kind: 'meaning', a: t.a, b: t.b, q: { de: t.q.de, en: t.q.en } } };
+  // Bedeutungspaar: Verweise wie auf dem Bildschirm (A/B), ohne „Richtig: Satz a.“ (Polierrunde 2 Q2, N3).
+  const why = meaningWhy(t.why);
+  return { ...base, why, expl: { de: why.ok.de, en: why.ok.en }, key: legacyTaskKey(t.a), type: 'meaning', prompt: t.a, answer: t.answer, x: { kind: 'meaning', a: t.a, b: t.b, q: { de: t.q.de, en: t.q.en } } };
 }
 
 /** Aufgabe in der Speicherform der alten App (Pool-Eintrag, `validG`-Felder). */

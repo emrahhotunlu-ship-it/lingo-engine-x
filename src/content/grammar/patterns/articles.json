@@ -65,17 +65,20 @@
     {
      "en": "We're hiring a project manager for the Berlin office.",
      "de": "Wir stellen einen Projektmanager für das Berliner Büro ein.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "a project manager"
     },
     {
      "en": "I work as a consultant for a logistics firm.",
      "de": "Ich arbeite als Berater für eine Logistikfirma.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "as a consultant"
     },
     {
      "en": "Honestly, what a relief that was.",
      "de": "Ehrlich, was für eine Erleichterung das war.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "what a relief"
     }
    ],
    "trap": {
@@ -146,17 +149,20 @@
     {
      "en": "Let's block an hour for the budget review.",
      "de": "Lass uns eine Stunde für die Budgetrunde einplanen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "an hour"
     },
     {
      "en": "Our new hire has an MBA from a European school.",
      "de": "Unser neuer Kollege hat einen MBA von einer europäischen Hochschule.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "an MBA"
     },
     {
      "en": "He gave us an honest answer.",
      "de": "Er hat uns eine ehrliche Antwort gegeben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "an honest answer"
     }
    ],
    "trap": {
@@ -224,17 +230,20 @@
     {
      "en": "Could you open the shared folder and find the budget file?",
      "de": "Kannst du den geteilten Ordner öffnen und die Budgetdatei suchen?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the shared folder"
     },
     {
      "en": "I attached the report you asked for.",
      "de": "Ich habe den Bericht angehängt, den du angefragt hast.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "the report you asked for"
     },
     {
      "en": "Did you ever fix the printer?",
      "de": "Hast du den Drucker eigentlich repariert?",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the printer"
     }
    ],
    "trap": {
@@ -304,17 +313,20 @@
     {
      "en": "This is the biggest risk on our roadmap.",
      "de": "Das ist das größte Risiko auf unserer Roadmap.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the biggest risk"
     },
     {
      "en": "Monday is the last day to submit your timesheet.",
      "de": "Montag ist der letzte Tag, um die Zeiterfassung einzureichen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "the last day"
     },
     {
      "en": "She's the only one who read the whole contract.",
      "de": "Sie hat als Einzige den ganzen Vertrag gelesen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the only one"
     }
    ],
    "trap": {
@@ -384,7 +396,8 @@
     {
      "en": "We still need more information from the client.",
      "de": "Wir brauchen noch mehr Informationen vom Kunden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "more information"
     },
     {
      "en": "Thanks for your feedback; it was really useful.",
@@ -394,7 +407,8 @@
     {
      "en": "Honestly, trust takes years to build.",
      "de": "Ehrlich, Vertrauen aufzubauen dauert Jahre.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "trust takes years"
     }
    ],
    "trap": {
@@ -464,17 +478,20 @@
     {
      "en": "We'll sort out the details in the morning.",
      "de": "Die Details klären wir morgen früh.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "in the morning"
     },
     {
      "en": "I'll be working from home on Friday.",
      "de": "Ich arbeite am Freitag von zu Hause.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "working from home"
     },
     {
      "en": "He plays the guitar in a band.",
      "de": "Er spielt Gitarre in einer Band.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "plays the guitar"
     }
    ],
    "trap": {

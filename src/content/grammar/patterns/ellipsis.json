@@ -61,17 +61,20 @@
     {
      "en": "Will the update be ready on Friday? I think so.",
      "de": "Wird das Update am Freitag fertig? Ich denke schon.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I think so"
     },
     {
      "en": "Is the budget approved? I am afraid not.",
      "de": "Ist das Budget genehmigt? Leider nicht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I am afraid not"
     },
     {
      "en": "If so, please send me the new date.",
      "de": "Falls ja, schicken Sie mir bitte das neue Datum.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "If so"
     }
    ],
    "trap": {
@@ -131,17 +134,20 @@
     {
      "en": "The client asked us to review the draft, and we did so on Monday.",
      "de": "Der Kunde bat uns, den Entwurf zu prüfen, und das taten wir am Montag.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "we did so"
     },
     {
      "en": "She signed the contract, and I did the same.",
      "de": "Sie unterschrieb den Vertrag, und ich tat dasselbe.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I did the same"
     },
     {
      "en": "Anyone who wants to cancel may do so before Friday.",
      "de": "Wer stornieren möchte, kann das vor Freitag tun.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "may do so"
     }
    ],
    "trap": {
@@ -201,17 +207,20 @@
     {
      "en": "Our old system is slow, but the new one is fast.",
      "de": "Unser altes System ist langsam, aber das neue ist schnell.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the new one"
     },
     {
      "en": "The costs of the new plan are lower than those of the old plan.",
      "de": "Die Kosten des neuen Plans sind niedriger als die des alten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "those of the old plan"
     },
     {
      "en": "I prefer the ones we tested last year.",
      "de": "Ich bevorzuge die, die wir letztes Jahr getestet haben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "the ones we tested"
     }
    ],
    "trap": {
@@ -271,17 +280,20 @@
     {
      "en": "Can you join the call? I'd love to, but I have another meeting.",
      "de": "Kannst du am Anruf teilnehmen? Sehr gern, aber ich habe ein anderes Meeting.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I'd love to"
     },
     {
      "en": "She can attend the workshop, but he cannot.",
      "de": "Sie kann am Workshop teilnehmen, er nicht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "he cannot"
     },
     {
      "en": "Please feel free to call me if you want to.",
      "de": "Rufen Sie mich gern an, wenn Sie möchten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "if you want to"
     }
    ],
    "trap": {

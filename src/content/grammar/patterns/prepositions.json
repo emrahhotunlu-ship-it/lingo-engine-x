@@ -65,17 +65,20 @@
     {
      "en": "The launch date depends on legal's sign-off.",
      "de": "Das Startdatum hängt von der Freigabe der Rechtsabteilung ab.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "depends on"
     },
     {
      "en": "We're still waiting for your confirmation.",
      "de": "Wir warten noch auf Ihre Bestätigung.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "waiting for"
     },
     {
      "en": "She insisted on paying for lunch.",
      "de": "Sie bestand darauf, das Mittagessen zu bezahlen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "insisted on"
     }
    ],
    "trap": {
@@ -146,17 +149,20 @@
     {
      "en": "I'm not familiar with the new CRM.",
      "de": "Mit dem neuen CRM bin ich nicht vertraut.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "familiar with"
     },
     {
      "en": "We're very interested in your proposal.",
      "de": "Wir sind sehr an Ihrem Vorschlag interessiert.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "interested in"
     },
     {
      "en": "He's really good at negotiating.",
      "de": "Er ist richtig gut im Verhandeln.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "good at"
     }
    ],
    "trap": {
@@ -225,17 +231,20 @@
     {
      "en": "Let's discuss the timeline first.",
      "de": "Lass uns zuerst den Zeitplan besprechen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "discuss the timeline"
     },
     {
      "en": "Please contact me if you have questions.",
      "de": "Bitte kontaktieren Sie mich bei Fragen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "contact me"
     },
     {
      "en": "I attended the webinar last week.",
      "de": "Letzte Woche habe ich am Webinar teilgenommen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "attended the webinar"
     }
    ],
    "trap": {
@@ -303,17 +312,20 @@
     {
      "en": "Could you explain the process to the new hires?",
      "de": "Könntest du den neuen Kollegen den Ablauf erklären?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "explain the process to the new hires"
     },
     {
      "en": "I'll describe the changes to the whole team on Monday.",
      "de": "Ich beschreibe dem ganzen Team am Montag die Änderungen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "describe the changes to the whole team"
     },
     {
      "en": "He suggested a short break to everyone.",
      "de": "Er schlug allen eine kurze Pause vor.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "suggested a short break to everyone"
     }
    ],
    "trap": {
@@ -381,17 +393,20 @@
     {
      "en": "We cut the cost by switching suppliers.",
      "de": "Wir haben die Kosten gesenkt, indem wir den Lieferanten gewechselt haben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "by switching"
     },
     {
      "en": "Thank you for sending the slides so quickly.",
      "de": "Danke, dass Sie die Folien so schnell geschickt haben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "for sending"
     },
     {
      "en": "She left without saying goodbye.",
      "de": "Sie ging, ohne sich zu verabschieden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "without saying"
     }
    ],
    "trap": {

@@ -108,6 +108,10 @@ const needsBuild = relevant.some((f) => f.startsWith('src/') || f.startsWith('sc
 const { specs, note } = selectSpecs();
 const unitGlobal = relevant.some((f) => f === 'package.json' || f === 'vitest.config.ts' || f.startsWith('scripts/content/') || f.startsWith('tests/fixtures/'));
 const unitFiles = relevant.filter((f) => isCode(f) && (f.startsWith('src/') || f.startsWith('scripts/') || f.startsWith('seed/') || isTest(f)) && exists(f));
+// Polierrunde 2 Q2 Punkt 3: der Stimmigkeits-Test (Aufgabe, Markierung, Erklärung je Kartenart) läuft bei JEDER Änderung unter src/ mit – auch bei
+// reinen Inhaltsdateien (JSON), die der Importgraph nicht erfasst.
+const STIMMIG = ['tests/unit/stimmigkeit.test.ts', 'tests/unit/vocab/stimmigkeitWort.test.ts'];
+if (relevant.some((f) => f.startsWith('src/'))) for (const f of STIMMIG) if (exists(f) && !unitFiles.includes(f)) unitFiles.push(f);
 const lintFiles = relevant.filter((f) => /\.(ts|tsx|mjs|js)$/.test(f) && exists(f));
 const lintAll = relevant.some((f) => f === 'eslint.config.js' || f === 'package.json');
 const typeNeeded = relevant.some((f) => isCode(f) || /^tsconfig.*\.json$/.test(f) || f === 'package.json');

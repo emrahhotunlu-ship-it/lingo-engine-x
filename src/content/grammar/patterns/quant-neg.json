@@ -57,17 +57,20 @@
     {
      "en": "None of the suppliers has replied yet.",
      "de": "Keiner der Lieferanten hat bisher geantwortet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "None of the suppliers has"
     },
     {
      "en": "Neither of the offers meets our budget.",
      "de": "Keines der beiden Angebote passt in unser Budget.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Neither of the offers meets"
     },
     {
      "en": "I did not receive any of the documents.",
      "de": "Ich habe keines der Dokumente erhalten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "not receive any of the documents"
     }
    ],
    "trap": {
@@ -127,17 +130,20 @@
     {
      "en": "There was hardly any time left to prepare.",
      "de": "Es blieb kaum Zeit zur Vorbereitung.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "hardly any time"
     },
     {
      "en": "We barely noticed the change.",
      "de": "Wir haben die Änderung kaum bemerkt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "barely noticed"
     },
     {
      "en": "The team scarcely ever misses a deadline.",
      "de": "Das Team verpasst fast nie eine Frist.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "scarcely ever misses"
     }
    ],
    "trap": {
@@ -197,17 +203,20 @@
     {
      "en": "We no longer offer this service.",
      "de": "Wir bieten diesen Service nicht mehr an.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "no longer offer"
     },
     {
      "en": "The old system is no longer supported.",
      "de": "Das alte System wird nicht mehr unterstützt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is no longer supported"
     },
     {
      "en": "He does not work here anymore.",
      "de": "Er arbeitet nicht mehr hier.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "does not work here anymore"
     }
    ],
    "trap": {
@@ -268,12 +277,14 @@
     {
      "en": "A number of customers have complained about the delay.",
      "de": "Einige Kunden haben sich über die Verzögerung beschwert.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "A number of customers have"
     },
     {
      "en": "The number of complaints has fallen.",
      "de": "Die Zahl der Beschwerden ist gesunken.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "The number of complaints has"
     },
     {
      "en": "There is little we can do before Monday.",

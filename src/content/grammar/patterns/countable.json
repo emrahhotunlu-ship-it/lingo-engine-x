@@ -62,17 +62,20 @@
     {
      "en": "We still need more information before we can decide.",
      "de": "Wir brauchen noch mehr Informationen, bevor wir entscheiden können.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "more information"
     },
     {
      "en": "Thanks for the feedback; I've already updated the draft.",
      "de": "Danke für das Feedback; ich habe den Entwurf schon überarbeitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "the feedback"
     },
     {
      "en": "She gave me great advice before my interview.",
      "de": "Sie hat mir vor meinem Vorstellungsgespräch einen guten Rat gegeben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "great advice"
     }
    ],
    "trap": {
@@ -140,17 +143,20 @@
     {
      "en": "The latest news about the merger is encouraging.",
      "de": "Die neuesten Nachrichten zur Fusion sind ermutigend.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "news about the merger is"
     },
     {
      "en": "The information in the attachment is confidential.",
      "de": "Die Informationen im Anhang sind vertraulich.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "information in the attachment is"
     },
     {
      "en": "Traffic was terrible, so I'm running late.",
      "de": "Der Verkehr war schrecklich, deshalb komme ich zu spät.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Traffic was"
     }
    ],
    "trap": {
@@ -221,17 +227,20 @@
     {
      "en": "How many people are joining the call?",
      "de": "Wie viele Leute nehmen am Call teil?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "many people"
     },
     {
      "en": "We have fewer options than last quarter.",
      "de": "Wir haben weniger Optionen als im letzten Quartal.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "fewer options"
     },
     {
      "en": "I only have a little time, but I can help.",
      "de": "Ich habe nur wenig Zeit, aber ich kann helfen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "a little time"
     }
    ],
    "trap": {
@@ -298,17 +307,20 @@
     {
      "en": "Let me share one piece of news before we start.",
      "de": "Lasst mich eine Neuigkeit mitteilen, bevor wir anfangen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "one piece of news"
     },
     {
      "en": "I have two pieces of feedback on the draft.",
      "de": "Ich habe zwei Anmerkungen zum Entwurf.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "two pieces of feedback"
     },
     {
      "en": "That's a useful piece of advice, thanks.",
      "de": "Das ist ein nützlicher Rat, danke.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "piece of advice"
     }
    ],
    "trap": {
@@ -379,17 +391,20 @@
     {
      "en": "Do you have any experience with this software?",
      "de": "Hast du Erfahrung mit dieser Software?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "any experience"
     },
     {
      "en": "The offsite was a great experience for the whole team.",
      "de": "Der Offsite war ein tolles Erlebnis für das ganze Team.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "a great experience"
     },
     {
      "en": "Sorry, there's no room for another desk here.",
      "de": "Entschuldigung, hier ist kein Platz für noch einen Schreibtisch.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "no room"
     }
    ],
    "trap": {

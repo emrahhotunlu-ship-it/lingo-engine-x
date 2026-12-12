@@ -63,17 +63,20 @@
     {
      "en": "Every order is reviewed before it leaves the warehouse.",
      "de": "Jede Bestellung wird geprüft, bevor sie das Lager verlässt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is reviewed"
     },
     {
      "en": "Your account was upgraded yesterday, and no action is required.",
      "de": "Ihr Konto wurde gestern hochgestuft, und Sie müssen nichts tun.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was upgraded"
     },
     {
      "en": "I wasn't told about the change until Monday.",
      "de": "Mir wurde die Änderung erst am Montag gesagt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "wasn't told"
     }
    ],
    "trap": {
@@ -141,17 +144,20 @@
     {
      "en": "The new system is being tested at the moment.",
      "de": "Das neue System wird gerade getestet.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is being tested"
     },
     {
      "en": "Your request is currently being reviewed by our team.",
      "de": "Ihre Anfrage wird derzeit von unserem Team geprüft.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is currently being reviewed"
     },
     {
      "en": "Sorry, the lobby is being painted, so use the side door.",
      "de": "Entschuldigung, die Lobby wird gestrichen, nehmen Sie bitte den Seiteneingang.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is being painted"
     }
    ],
    "trap": {
@@ -220,17 +226,20 @@
     {
      "en": "Our prices have been frozen since January.",
      "de": "Unsere Preise sind seit Januar eingefroren.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "have been frozen"
     },
     {
      "en": "The invitations have already been sent to all guests.",
      "de": "Die Einladungen sind schon an alle Gäste verschickt worden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "have already been sent"
     },
     {
      "en": "We haven't been told the results yet.",
      "de": "Uns wurden die Ergebnisse noch nicht mitgeteilt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "haven't been told"
     }
    ],
    "trap": {
@@ -299,17 +308,20 @@
     {
      "en": "The new laptops will be delivered next week.",
      "de": "Die neuen Laptops werden nächste Woche geliefert.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "will be delivered"
     },
     {
      "en": "Please note that all expense reports must be submitted by Friday.",
      "de": "Bitte beachten Sie: Alle Spesenabrechnungen müssen bis Freitag eingereicht werden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "must be submitted"
     },
     {
      "en": "Don't worry, this can be fixed in an hour.",
      "de": "Keine Sorge, das lässt sich in einer Stunde beheben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "can be fixed"
     }
    ],
    "trap": {
@@ -378,17 +390,20 @@
     {
      "en": "The merger was announced by the CEO on Monday.",
      "de": "Die Fusion wurde am Montag vom Vorstandschef verkündet.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "was announced by the CEO"
     },
     {
      "en": "Your complaint has been looked into, and the issue was dealt with.",
      "de": "Ihre Beschwerde wurde geprüft, und das Problem wurde erledigt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "has been looked into"
     },
     {
      "en": "The new policy was drawn up by our legal team.",
      "de": "Die neue Richtlinie wurde von unserer Rechtsabteilung ausgearbeitet.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was drawn up by our legal team"
     }
    ],
    "trap": {

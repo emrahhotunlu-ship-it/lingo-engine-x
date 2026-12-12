@@ -58,17 +58,20 @@
     {
      "en": "I was wondering whether you could walk us through the numbers.",
      "de": "Ich wollte fragen, ob Sie uns die Zahlen erläutern könnten.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I was wondering whether you could"
     },
     {
      "en": "I was wondering if you could send the revised draft by Thursday.",
      "de": "Ich wollte fragen, ob Sie den überarbeiteten Entwurf bis Donnerstag schicken könnten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I was wondering if you could"
     },
     {
      "en": "I was wondering if you could cover my shift on Friday.",
      "de": "Ich wollte fragen, ob du am Freitag meine Schicht übernehmen könntest.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I was wondering if you could"
     }
    ],
    "trap": {
@@ -136,17 +139,20 @@
     {
      "en": "We were hoping to close the deal before the end of the quarter.",
      "de": "Wir hatten gehofft, den Abschluss vor Quartalsende zu schaffen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "We were hoping to close"
     },
     {
      "en": "I was hoping you could review the slides before Monday.",
      "de": "Ich hatte gehofft, du könntest die Folien vor Montag durchsehen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "I was hoping you could review"
     },
     {
      "en": "We were hoping for a quieter table, if that is possible.",
      "de": "Wir hatten auf einen ruhigeren Tisch gehofft, falls das geht.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "We were hoping for a quieter table"
     }
    ],
    "trap": {
@@ -212,17 +218,20 @@
     {
      "en": "Would it be possible to move the demo to Thursday?",
      "de": "Wäre es möglich, die Demo auf Donnerstag zu verschieben?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Would it be possible to move"
     },
     {
      "en": "Would it be possible for you to send the contract by noon?",
      "de": "Wäre es möglich, dass Sie den Vertrag bis mittags schicken?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Would it be possible for you to send"
     },
     {
      "en": "Would it be possible to sit by the window?",
      "de": "Wäre es möglich, am Fenster zu sitzen?",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Would it be possible to sit"
     }
    ],
    "trap": {
@@ -290,17 +299,20 @@
     {
      "en": "That timeline could be a bit tricky for us.",
      "de": "Dieser Zeitplan könnte für uns etwas knifflig werden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "could be a bit tricky"
     },
     {
      "en": "A Friday launch might be a bit of a stretch for the team.",
      "de": "Ein Start am Freitag wäre für das Team etwas sportlich.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "might be a bit of a stretch"
     },
     {
      "en": "Monday could be a little challenging on my side.",
      "de": "Montag könnte bei mir etwas schwierig werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "could be a little challenging"
     }
    ],
    "trap": {

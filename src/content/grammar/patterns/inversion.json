@@ -59,17 +59,20 @@
     {
      "en": "Rarely have I seen such a clear proposal.",
      "de": "Selten habe ich einen so klaren Vorschlag gesehen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Rarely have I seen"
     },
     {
      "en": "Never before had the team met a deadline so early.",
      "de": "Noch nie hatte das Team eine Frist so früh eingehalten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Never before had the team met"
     },
     {
      "en": "At no point did the client mention the budget.",
      "de": "Zu keinem Zeitpunkt erwähnte der Kunde das Budget.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "At no point did the client mention"
     }
    ],
    "trap": {
@@ -130,17 +133,20 @@
     {
      "en": "Only after the pilot did we approve the full rollout.",
      "de": "Erst nach der Pilotphase gaben wir den ganzen Rollout frei.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Only after the pilot did we approve"
     },
     {
      "en": "Only then did I understand the problem.",
      "de": "Erst dann habe ich das Problem verstanden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Only then did I understand"
     },
     {
      "en": "Only when the client signs will we start the work.",
      "de": "Erst wenn der Kunde unterschreibt, fangen wir an.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Only when the client signs will we start"
     }
    ],
    "trap": {
@@ -199,17 +205,20 @@
     {
      "en": "No sooner had we signed than the prices rose.",
      "de": "Kaum hatten wir unterschrieben, stiegen die Preise.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "No sooner had we signed than … rose"
     },
     {
      "en": "Hardly had the meeting started when the alarm went off.",
      "de": "Das Meeting hatte kaum begonnen, da ging der Alarm los.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Hardly had the meeting started when … went off"
     },
     {
      "en": "Scarcely had she arrived when the call began.",
      "de": "Sie war kaum angekommen, da begann der Anruf.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Scarcely had she arrived when … began"
     }
    ],
    "trap": {
@@ -269,17 +278,20 @@
     {
      "en": "Should you need any help, please let us know.",
      "de": "Falls Sie Hilfe brauchen, sagen Sie uns bitte Bescheid.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Should you need"
     },
     {
      "en": "Were we to postpone the launch, costs would rise.",
      "de": "Würden wir den Start verschieben, stiegen die Kosten.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Were we to postpone … costs would rise"
     },
     {
      "en": "Had we known about the outage, we would have warned you.",
      "de": "Hätten wir von dem Ausfall gewusst, hätten wir Sie gewarnt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Had we known … we would have warned"
     }
    ],
    "trap": {

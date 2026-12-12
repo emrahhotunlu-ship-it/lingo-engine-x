@@ -65,17 +65,20 @@
     {
      "en": "Legal recommends that we delay the launch.",
      "de": "Die Rechtsabteilung empfiehlt, den Start zu verschieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "recommends that we delay"
     },
     {
      "en": "I propose that she lead the pilot.",
      "de": "Ich schlage vor, dass sie den Pilot leitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "propose that she lead"
     },
     {
      "en": "My manager insisted that I take a day off.",
      "de": "Meine Chefin bestand darauf, dass ich einen Tag freinehme.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "insisted that I take"
     }
    ],
    "trap": {
@@ -149,17 +152,20 @@
     {
      "en": "It is crucial that every team lead join the call.",
      "de": "Es ist entscheidend, dass jede Teamleitung am Call teilnimmt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "It is crucial that every team lead join"
     },
     {
      "en": "It is imperative that the client receive the draft today.",
      "de": "Es ist zwingend, dass der Kunde den Entwurf heute erhält.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "It is imperative that the client receive"
     },
     {
      "en": "It's important that she hear it from us first.",
      "de": "Es ist wichtig, dass sie es zuerst von uns erfährt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "It's important that she hear"
     }
    ],
    "trap": {
@@ -230,17 +236,20 @@
     {
      "en": "Finance requests that the budget be approved by Friday.",
      "de": "Die Finanzabteilung beantragt, dass das Budget bis Freitag genehmigt wird.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "that the budget be approved"
     },
     {
      "en": "We ask that all invoices be sent to this address.",
      "de": "Wir bitten darum, dass alle Rechnungen an diese Adresse geschickt werden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "that all invoices be sent"
     },
     {
      "en": "He demanded that the mistake be fixed right away.",
      "de": "Er verlangte, dass der Fehler sofort behoben wird.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "that the mistake be fixed"
     }
    ],
    "trap": {
@@ -310,17 +319,20 @@
     {
      "en": "I suggest that we not announce the date yet.",
      "de": "Ich schlage vor, das Datum noch nicht bekanntzugeben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "that we not announce"
     },
     {
      "en": "We recommend that you not forward this message.",
      "de": "Wir empfehlen, diese Nachricht nicht weiterzuleiten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "that you not forward"
     },
     {
      "en": "She insisted that he not drive tonight.",
      "de": "Sie bestand darauf, dass er heute Abend nicht fährt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "that he not drive"
     }
    ],
    "trap": {
@@ -392,17 +404,20 @@
     {
      "en": "The report suggests that costs are rising.",
      "de": "Der Bericht deutet darauf hin, dass die Kosten steigen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "suggests that costs are rising"
     },
     {
      "en": "He insisted that he had sent the file.",
      "de": "Er beharrte darauf, dass er die Datei geschickt hatte.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "insisted that he had sent"
     },
     {
      "en": "She suggested that we meet earlier.",
      "de": "Sie schlug vor, dass wir uns früher treffen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "suggested that we meet"
     }
    ],
    "trap": {

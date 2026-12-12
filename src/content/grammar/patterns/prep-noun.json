@@ -64,17 +64,20 @@
     {
      "en": "We still see strong demand for the premium plan.",
      "de": "Wir sehen weiter starke Nachfrage nach dem Premium-Tarif.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "demand for the premium plan"
     },
     {
      "en": "Could you send me the reasons for the price change?",
      "de": "Könnten Sie mir die Gründe für die Preisänderung schicken?",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "reasons for the price change"
     },
     {
      "en": "Marta is responsible for onboarding new clients.",
      "de": "Marta ist für das Onboarding neuer Kunden zuständig.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "responsible for onboarding"
     }
    ],
    "trap": {
@@ -144,17 +147,20 @@
     {
      "en": "We saw a sharp drop in orders after the price change.",
      "de": "Nach der Preisänderung sahen wir einen starken Rückgang bei den Bestellungen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "drop in orders"
     },
     {
      "en": "I'm very interested in the open position.",
      "de": "Ich interessiere mich sehr für die offene Stelle.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "interested in the open position"
     },
     {
      "en": "She has years of experience in logistics.",
      "de": "Sie hat jahrelange Erfahrung in der Logistik.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "experience in logistics"
     }
    ],
    "trap": {
@@ -225,17 +231,20 @@
     {
      "en": "Everyone here is aware of the new deadline.",
      "de": "Alle hier kennen die neue Frist.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "aware of the new deadline"
     },
     {
      "en": "I'm proud of what our team achieved this year.",
      "de": "Ich bin stolz auf das, was unser Team dieses Jahr erreicht hat.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "proud of"
     },
     {
      "en": "He's capable of much more than he shows.",
      "de": "Er ist zu viel mehr fähig, als er zeigt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "capable of much more"
     }
    ],
    "trap": {
@@ -306,17 +315,20 @@
     {
      "en": "We had a long discussion about the rollout plan.",
      "de": "Wir haben lange über den Rollout-Plan diskutiert.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "discussion about the rollout plan"
     },
     {
      "en": "I'd like to ask a few questions about the contract terms.",
      "de": "Ich möchte ein paar Fragen zu den Vertragsbedingungen stellen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "questions about the contract terms"
     },
     {
      "en": "Everyone is excited about the new office.",
      "de": "Alle sind gespannt auf das neue Büro.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "excited about the new office"
     }
    ],
    "trap": {
@@ -387,17 +399,20 @@
     {
      "en": "Our team found a solution to the billing problem.",
      "de": "Unser Team hat eine Lösung für das Abrechnungsproblem gefunden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "solution to the billing problem"
     },
     {
      "en": "Thank you for your answer to my question.",
      "de": "Danke für Ihre Antwort auf meine Frage.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "answer to my question"
     },
     {
      "en": "Not everyone has access to the shared drive.",
      "de": "Nicht jeder hat Zugriff auf das gemeinsame Laufwerk.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "access to the shared drive"
     }
    ],
    "trap": {
@@ -466,17 +481,20 @@
     {
      "en": "Our new hire is brilliant at explaining complex data.",
      "de": "Unser neuer Mitarbeiter erklärt komplexe Daten brillant.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "brilliant at explaining"
     },
     {
      "en": "I'm not great at spreadsheets, so I'd welcome your help.",
      "de": "Ich bin nicht gut in Tabellen, deshalb wäre ich für Hilfe dankbar.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "great at spreadsheets"
     },
     {
      "en": "She's really quick at spotting errors.",
      "de": "Sie findet Fehler wirklich schnell.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "quick at spotting"
     }
    ],
    "trap": {

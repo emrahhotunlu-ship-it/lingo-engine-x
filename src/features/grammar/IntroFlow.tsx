@@ -10,6 +10,7 @@ import { scrollCardToTop } from '../../ui/exercise';
 import { useSwipeLeft } from '../../engine/swipe';
 import { topicName } from './topicUi';
 import { filmFor } from '../../domain/c1/anim';
+import { exampleSpans } from '../../domain/grammar/exampleMark';
 import { FilmLauncher } from '../c1/film/FilmLauncher';
 
 // Einführung eines neuen Musters (Lernplattform 2.0 §5.3, Schritt 2): kurze Karten vor den Aufgaben. Handy: je Muster drei wischbare
@@ -147,7 +148,7 @@ function ContextBlock({ pat, tp, pick }: { pat: Pattern; tp: TopicPatterns; pick
       </p>
       {ex && (
         <div className="flex flex-col gap-0.5">
-          <EnglishText as="p" className="lx-t-prompt" text={ex.en} {...src(tp.topic)} highlight={markIn(ex.en, pat.signals)} />
+          <EnglishText as="p" className="lx-t-prompt" text={ex.en} {...src(tp.topic)} highlights={exampleSpans(ex.en, ex.mark)} />
           {ex.de && (
             <span className="lx-t-meta text-muted" lang="de">
               {ex.de}
@@ -165,15 +166,6 @@ function ContextBlock({ pat, tp, pick }: { pat: Pattern; tp: TopicPatterns; pick
     </div>
   );
 }
-
-const markIn = (text: string, signals: readonly string[]): [number, number] | null => {
-  const low = text.replace(/’/g, "'").toLowerCase();
-  for (const s of signals) {
-    const i = low.indexOf(s.replace(/’/g, "'").toLowerCase());
-    if (i >= 0) return [i, i + s.length];
-  }
-  return null;
-};
 
 function FormulaBlock({ pat, tp, first, pick }: { pat: Pattern; tp: TopicPatterns; first: boolean; pick: (b: { de: string; en: string }) => string }) {
   const { t, lang } = useT();

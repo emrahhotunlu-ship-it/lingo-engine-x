@@ -58,17 +58,20 @@
     {
      "en": "The budget must be approved before we hire anyone.",
      "de": "Das Budget muss genehmigt werden, bevor wir jemanden einstellen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "must be approved"
     },
     {
      "en": "Your request can be processed within two working days.",
      "de": "Ihre Anfrage kann innerhalb von zwei Werktagen bearbeitet werden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "can be processed"
     },
     {
      "en": "The tickets have to be booked by Friday.",
      "de": "Die Tickets müssen bis Freitag gebucht werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "have to be booked"
     }
    ],
    "trap": {
@@ -137,17 +140,20 @@
     {
      "en": "The proposal has been approved, so we can start.",
      "de": "Der Vorschlag ist genehmigt worden, also können wir anfangen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "has been approved"
     },
     {
      "en": "Your order was shipped yesterday.",
      "de": "Ihre Bestellung wurde gestern versandt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "was shipped"
     },
     {
      "en": "By the time I got there, the doors had been locked.",
      "de": "Als ich dort ankam, waren die Türen schon abgeschlossen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "had been locked"
     }
    ],
    "trap": {
@@ -218,17 +224,20 @@
     {
      "en": "The competitor is believed to be preparing a launch.",
      "de": "Der Wettbewerber bereitet vermutlich eine Markteinführung vor.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is believed to be preparing"
     },
     {
      "en": "The supplier is reported to have raised its prices.",
      "de": "Der Lieferant soll seine Preise erhöht haben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is reported to have raised"
     },
     {
      "en": "She is said to be very good at negotiating.",
      "de": "Sie soll sehr gut im Verhandeln sein.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "is said to be"
     }
    ],
    "trap": {
@@ -289,17 +298,20 @@
     {
      "en": "Nobody enjoys being criticized in front of the team.",
      "de": "Niemand wird gern vor dem Team kritisiert.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "enjoys being criticized"
     },
     {
      "en": "I appreciate being kept in the loop.",
      "de": "Ich schätze es, auf dem Laufenden gehalten zu werden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "appreciate being kept"
     },
     {
      "en": "She left the room without being asked.",
      "de": "Sie verließ den Raum, ohne gefragt zu werden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "without being asked"
     }
    ],
    "trap": {

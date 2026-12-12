@@ -61,17 +61,20 @@
     {
      "en": "That number must be wrong – the totals don't add up.",
      "de": "Diese Zahl muss falsch sein – die Summen passen nicht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "must be wrong"
     },
     {
      "en": "Her out-of-office is on, so she must be traveling this week.",
      "de": "Ihre Abwesenheitsnotiz ist an, also ist sie diese Woche bestimmt unterwegs.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "must be traveling"
     },
     {
      "en": "You must be exhausted after that flight.",
      "de": "Du bist nach dem Flug bestimmt erschöpft.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "must be exhausted"
     }
    ],
    "trap": {
@@ -137,17 +140,20 @@
     {
      "en": "That can't be the final figure – it's twice last year's.",
      "de": "Das kann nicht die endgültige Zahl sein – sie ist doppelt so hoch wie letztes Jahr.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "can't be the final figure"
     },
     {
      "en": "The sender can't be our supplier – the domain looks wrong.",
      "de": "Der Absender kann nicht unser Lieferant sein – die Domain sieht falsch aus.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "can't be our supplier"
     },
     {
      "en": "He can't be in Munich – I just saw him in the lobby.",
      "de": "Er kann nicht in München sein – ich habe ihn gerade in der Lobby gesehen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "can't be in Munich"
     }
    ],
    "trap": {
@@ -218,17 +224,20 @@
     {
      "en": "The delay might be a supplier issue, but we don't know yet.",
      "de": "Die Verzögerung liegt vielleicht am Lieferanten, aber wir wissen es noch nicht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "might be a supplier issue"
     },
     {
      "en": "She may be in a meeting, so I'll try again later.",
      "de": "Sie ist vielleicht in einem Meeting, ich versuche es später noch einmal.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "may be in a meeting"
     },
     {
      "en": "Don't call yet – she could be sleeping.",
      "de": "Ruf noch nicht an – sie schläft vielleicht.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "could be sleeping"
     }
    ],
    "trap": {
@@ -293,17 +302,20 @@
     {
      "en": "The numbers don't match, so someone must have changed the file.",
      "de": "Die Zahlen passen nicht, also hat jemand die Datei bestimmt geändert.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "must have changed"
     },
     {
      "en": "You must have missed my email – I sent it on Monday.",
      "de": "Du hast meine E-Mail bestimmt übersehen – ich habe sie am Montag geschickt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "must have missed"
     },
     {
      "en": "He must have been exhausted after that trip.",
      "de": "Er war nach dieser Reise bestimmt erschöpft.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "must have been exhausted"
     }
    ],
    "trap": {
@@ -369,17 +381,20 @@
     {
      "en": "The error can't have come from our side – the logs are clean.",
      "de": "Der Fehler kann nicht von uns gekommen sein – die Protokolle sind sauber.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "can't have come"
     },
     {
      "en": "He can't have gotten my message – the email bounced.",
      "de": "Er kann meine Nachricht nicht bekommen haben – die E-Mail kam zurück.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "can't have gotten"
     },
     {
      "en": "They can't have left yet – their car is still outside.",
      "de": "Sie können noch nicht gegangen sein – ihr Auto steht noch draußen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "can't have left"
     }
    ],
    "trap": {
@@ -450,17 +465,20 @@
     {
      "en": "The client might have misunderstood the deadline.",
      "de": "Der Kunde hat die Frist vielleicht missverstanden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "might have misunderstood"
     },
     {
      "en": "We may have sent you the wrong version – I'll check.",
      "de": "Wir haben dir vielleicht die falsche Version geschickt – ich prüfe das.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "may have sent"
     },
     {
      "en": "She could have missed her train, which would explain the delay.",
      "de": "Sie hat vielleicht ihren Zug verpasst, das würde die Verspätung erklären.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "could have missed"
     }
    ],
    "trap": {

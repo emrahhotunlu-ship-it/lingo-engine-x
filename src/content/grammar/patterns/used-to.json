@@ -62,17 +62,20 @@
     {
      "en": "We used to review every contract by hand.",
      "de": "Wir haben früher jeden Vertrag von Hand geprüft.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "used to review"
     },
     {
      "en": "I used to work in the Berlin office before the merger.",
      "de": "Ich habe früher vor der Fusion im Berliner Büro gearbeitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "used to work"
     },
     {
      "en": "She used to be much more skeptical about remote work.",
      "de": "Sie war früher viel skeptischer gegenüber Homeoffice.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "used to be"
     }
    ],
    "trap": {
@@ -140,17 +143,20 @@
     {
      "en": "Every Friday, we would order pizza for the whole team.",
      "de": "Jeden Freitag bestellten wir früher Pizza für das ganze Team.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "would order"
     },
     {
      "en": "In my first job, I would answer every email within an hour.",
      "de": "In meinem ersten Job beantwortete ich jede E-Mail innerhalb einer Stunde.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "would answer"
     },
     {
      "en": "Whenever a client called, our manager would take notes by hand.",
      "de": "Wann immer ein Kunde anrief, machte unser Chef handschriftliche Notizen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "would take"
     }
    ],
    "trap": {
@@ -217,17 +223,20 @@
     {
      "en": "Did we use to have a budget for training?",
      "de": "Hatten wir früher ein Budget für Schulungen?",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Did we use to have"
     },
     {
      "en": "My manager didn't use to join our weekly calls.",
      "de": "Mein Chef nahm früher nicht an unseren Wochen-Calls teil.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "didn't use to join"
     },
     {
      "en": "Where did you use to work before this?",
      "de": "Wo hast du früher gearbeitet, bevor du hierher kamst?",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "did you use to work"
     }
    ],
    "trap": {
@@ -298,17 +307,20 @@
     {
      "en": "I'm used to presenting to large groups.",
      "de": "Ich bin es gewohnt, vor großen Gruppen zu präsentieren.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I'm used to presenting"
     },
     {
      "en": "Our team is used to tight deadlines.",
      "de": "Unser Team ist an knappe Fristen gewöhnt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is used to tight deadlines"
     },
     {
      "en": "I'm not used to speaking English all day yet.",
      "de": "Ich bin es noch nicht gewohnt, den ganzen Tag Englisch zu sprechen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "I'm not used to speaking"
     }
    ],
    "trap": {
@@ -375,17 +387,20 @@
     {
      "en": "It took me a month to get used to the new CRM.",
      "de": "Ich habe einen Monat gebraucht, um mich an das neue CRM zu gewöhnen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "get used to the new CRM"
     },
     {
      "en": "You'll get used to working across time zones.",
      "de": "Du wirst dich daran gewöhnen, über Zeitzonen hinweg zu arbeiten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "get used to working"
     },
     {
      "en": "I still can't get used to getting up at five.",
      "de": "Ich kann mich immer noch nicht daran gewöhnen, um fünf aufzustehen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "get used to getting up"
     }
    ],
    "trap": {

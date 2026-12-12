@@ -97,16 +97,20 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
     await expect(page.getByTestId('bx-meaning')).toHaveText(/erreichen, schaffen/);
     await expect(page.getByTestId('bx-form')).toContainText('if + Past Perfect');
-    await expect(page.getByTestId('bx-word-why')).toHaveAttribute('data-why', 'today');
-    await expect(page.getByTestId('bx-word-why')).toHaveText('heute geübt – jetzt selbst benutzen');
-    await expect(page.getByTestId('bx-pat-why')).toHaveText('dein Grammatik-Thema von heute');
     await expect(page.getByTestId('bx-situation')).toContainText('verlorenen Auftrag');
+    // Polierrunde 2 Q4 (F2 = A): warum dieses Wort und Muster steht hinter „Wozu?“ (nicht mehr als zwei Zeilen über dem Feld).
+    await page.getByTestId('purpose-info').click();
     await expect(page.getByTestId('purpose')).toContainText('Erst im eigenen Satz');
+    await expect(page.getByTestId('why-line')).toHaveAttribute('data-code', 'today|today');
+    await expect(page.getByTestId('why-line')).toContainText('heute geübt – jetzt selbst benutzen');
+    await expect(page.getByTestId('why-line')).toContainText('dein Grammatik-Thema von heute');
+    await page.getByTestId('purpose-info').click();
     await expect(page.getByTestId('bx-check')).toBeDisabled();
     expect(await layoutProblems(page)).toEqual([]);
     expect(await axe(page)).toEqual([]);
 
-    // Satzanfang antippen übernimmt ihn; ohne das Wort kommt erst ein Hinweis – ohne Anfrage an Claude.
+    // Satzanfang (hinter „Hilfe“) antippen übernimmt ihn; ohne das Wort kommt erst ein Hinweis – ohne Anfrage an Claude.
+    await page.getByTestId('bx-hilfe').click();
     await page.getByTestId('bx-starter-use').click();
     const input = page.getByTestId('bx-input');
     await expect(input).toHaveValue('Looking back, if we ');
@@ -151,8 +155,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     // Satz 2: das Wort, das sitzt (Stufe 6, ein eigener Satz fehlt noch) + ein sicheres früheres Muster.
     await expect(task).toHaveAttribute('data-word', 'affect');
     await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
-    await expect(page.getByTestId('bx-word-why')).toHaveText('sitzt schon – eigener Satz 2 von 2 bis zur höchsten Stufe');
-    await expect(page.getByTestId('bx-pat-why')).toHaveText('sitzt schon – so bleibt es frisch');
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-new-pat', 'false');
+    await page.getByTestId('purpose-info').click();
+    await expect(page.getByTestId('why-line')).toContainText('sitzt schon – eigener Satz 2 von 2 bis zur höchsten Stufe');
+    await expect(page.getByTestId('why-line')).toContainText('sitzt schon – so bleibt es frisch');
+    await page.getByTestId('purpose-info').click();
     await input.fill(S2_OK);
     await page.getByTestId('bx-check').click();
     await expect(page.getByTestId('bx-row-word')).toHaveAttribute('data-mark', 'ok');
@@ -203,7 +210,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
   });
 
   // Live-Kommentar Emrah 07.12.2026 („3. Form passiver Sinn..? ich verstehe die Aufgabenform gar nicht … ohne Hilfe“).
-  test('Muster verständlich: Bedeutung und immer ein Beispiel mit Übersetzung (auch mit Satzanfang); „Hilfe – Beispiel mit meinem Wort“ zeigt einen Satz, übernimmt ihn nicht', async ({ page }) => {
+  test('Muster verständlich (F2 = A): drei Zeilen und das Feld; bei neuem Muster das Beispiel offen unter dem Feld, Rest hinter „Hilfe“; „Beispiel mit meinem Wort“ zeigt einen Satz, übernimmt ihn nicht', async ({ page }) => {
     const { errors, external } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
@@ -211,15 +218,24 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await screen(page, 'applyBridge');
     const task = page.getByTestId('bx-task');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
-    await expect(page.getByTestId('bx-starter')).toBeVisible();
+    await expect(task).toHaveAttribute('data-new-pat', 'true');
+    // Satzanfang und Claude-Hilfe liegen hinter „Hilfe“.
+    await expect(page.getByTestId('bx-starter')).toHaveCount(0);
+    await expect(page.getByTestId('bx-help-ask')).toHaveCount(0);
+    // iPhone (390 × 844, Touch): das Schreibfeld liegt im ersten Bild.
+    const box = await page.getByTestId('bx-input').boundingBox();
+    expect((box?.y ?? 9999) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
     // Unter dem Musternamen in einfachem Deutsch, was es bedeutet – ungekürzt.
     await expect(page.getByTestId('bx-pat-use')).toHaveText('Spricht über eine Vergangenheit, die sich nicht mehr ändern lässt: Was wäre passiert, wenn früher etwas anders gewesen wäre? Gut für Bedauern und Ursachenanalyse.');
     // Beispiel trotz Satzanfang: aus dem Berufsalltag, Musterteil hervorgehoben, darunter die Übersetzung.
     await expect(page.getByTestId('bx-example')).toContainText('So sieht das Muster aus:');
     await expect(page.getByTestId('bx-example-en')).toHaveText('If we had flagged the risk in March, we would have avoided the delay.');
-    await expect(page.getByTestId('bx-example-en-mark')).toHaveText('would have');
+    // Polierrunde 2 Q2: die Musterform (beide Teile), nicht ein Signalwort.
+    await expect(page.getByTestId('bx-example-en-mark')).toHaveText(['If we had flagged', 'we would have avoided']);
     await expect(page.getByTestId('bx-example-de')).toHaveText('Hätten wir das Risiko im März gemeldet, hätten wir die Verzögerung vermieden.');
-    await expect(page.getByTestId('bx-help-ask')).toHaveText('Hilfe – Beispiel mit meinem Wort');
+    await page.getByTestId('bx-hilfe').click();
+    await expect(page.getByTestId('bx-starter')).toBeVisible();
+    await expect(page.getByTestId('bx-help-ask')).toHaveText('Beispiel mit meinem Wort (Claude)');
     expect(await layoutProblems(page)).toEqual([]);
     expect(await axe(page)).toEqual([]);
 
@@ -258,11 +274,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect((await doc(page, 'grammar/conditionals')).fu).toBeUndefined();
     expect(await layoutProblems(page)).toEqual([]);
 
-    // Satz 2: sicheres Muster – das Beispiel ist eingeklappt („Beispiel zeigen“); die Hilfe wird frisch angeboten.
+    // Satz 2: sicheres Muster – das Beispiel liegt hinter „Hilfe“ (zu bei jedem neuen Satz); die Hilfe wird frisch angeboten.
     await page.getByTestId('bx-next').click();
     await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
     await expect(page.getByTestId('bx-example')).toHaveCount(0);
-    await page.getByTestId('bx-example-show').click();
+    await page.getByTestId('bx-hilfe').click();
     await expect(page.getByTestId('bx-example')).toBeVisible();
     await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
     // Hilfesatz fast abgeschrieben: zählt nicht als eigener Satz mit dem Wort (kein Beleg in der Wörter-App).
@@ -285,6 +301,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await openTab(page, 'apply');
     await page.getByTestId('ax-today-start').click();
     await screen(page, 'applyBridge');
+    await page.getByTestId('bx-hilfe').click();
     await page.getByTestId('bx-help-ask').click();
     await expect(page.getByTestId('bx-help-ask')).toHaveCount(0);
     await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
@@ -321,7 +338,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await screen(page, 'applyBridge');
     // „achieve“ war vor 7 Tagen dran: jetzt das andere gelernte Wort (gestern geübt).
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'handle');
-    await expect(page.getByTestId('bx-word-why')).toHaveAttribute('data-why', 'yesterday');
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-why-word', 'yesterday');
     await page.getByTestId('bx-skip').click();
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'affect');
     await page.getByTestId('bx-input').fill(S2_OK);
@@ -347,7 +364,7 @@ test.describe('Laptop 1440 × 900', () => {
     await screen(page, 'applyBridge');
     const task = page.getByTestId('bx-task');
     // Rückfall: Wörter aus dem alten Wortschatz (Grundform ohne „to“), Muster von heute aus dem Plan.
-    await expect(page.getByTestId('bx-word-why')).toHaveAttribute('data-why', 'legacy');
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-why-word', 'legacy');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
     const first = (await task.getAttribute('data-word')) ?? '';
     expect(first).not.toMatch(/^to /);

@@ -62,17 +62,20 @@
     {
      "en": "She explained the new process clearly to the team.",
      "de": "Sie erklärte dem Team den neuen Prozess klar.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "explained the new process clearly"
     },
     {
      "en": "I fully support your proposal.",
      "de": "Ich unterstütze Ihren Vorschlag voll und ganz.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "fully support your proposal"
     },
     {
      "en": "We like the new office very much.",
      "de": "Das neue Büro gefällt uns sehr.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "like the new office very much"
     }
    ],
    "trap": {
@@ -140,17 +143,20 @@
     {
      "en": "The kickoff takes place at our office on Monday.",
      "de": "Der Kickoff findet am Montag in unserem Büro statt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "takes place at our office on Monday"
     },
     {
      "en": "I'll work from our Berlin office next week.",
      "de": "Ich arbeite nächste Woche in unserem Berliner Büro.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "work from our Berlin office next week"
     },
     {
      "en": "We met at a conference last year.",
      "de": "Wir haben uns letztes Jahr auf einer Konferenz kennengelernt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "met at a conference last year"
     }
    ],
    "trap": {
@@ -221,17 +227,20 @@
     {
      "en": "Rarely do we see such clear customer feedback.",
      "de": "Selten bekommen wir so klares Kundenfeedback.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Rarely do we see"
     },
     {
      "en": "Under no circumstances should you share your login details.",
      "de": "Geben Sie Ihre Zugangsdaten unter keinen Umständen weiter.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Under no circumstances should you share"
     },
     {
      "en": "Never have I worked with such a fast team.",
      "de": "Noch nie habe ich mit einem so schnellen Team gearbeitet.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Never have I worked"
     }
    ],
    "trap": {
@@ -296,17 +305,20 @@
     {
      "en": "Not only did the update fix the bug, but it also sped up the app.",
      "de": "Das Update hat nicht nur den Fehler behoben, sondern auch die App beschleunigt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Not only did the update fix … but it also sped up"
     },
     {
      "en": "Not only have we met the deadline, but we also saved money.",
      "de": "Wir haben nicht nur die Frist eingehalten, sondern auch Geld gespart.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Not only have we met … but we also saved"
     },
     {
      "en": "Not only was the demo late, but it also crashed.",
      "de": "Die Demo kam nicht nur zu spät, sie ist auch abgestürzt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Not only was the demo late … but it also crashed"
     }
    ],
    "trap": {
@@ -373,17 +385,20 @@
     {
      "en": "Hardly had we posted the update when the first bug report arrived.",
      "de": "Kaum hatten wir das Update veröffentlicht, kam der erste Fehlerbericht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Hardly had we posted … when the first bug report arrived"
     },
     {
      "en": "No sooner had I hit send than I spotted a typo.",
      "de": "Kaum hatte ich auf Senden geklickt, sah ich einen Tippfehler.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "No sooner had I hit send than I spotted"
     },
     {
      "en": "Scarcely had we sat down when the food arrived.",
      "de": "Kaum hatten wir uns gesetzt, kam das Essen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Scarcely had we sat down when the food arrived"
     }
    ],
    "trap": {
@@ -451,17 +466,20 @@
     {
      "en": "Only after the audit did we notice the error.",
      "de": "Erst nach der Prüfung bemerkten wir den Fehler.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Only after the audit did we notice"
     },
     {
      "en": "Not until Friday will we know the results.",
      "de": "Erst am Freitag wissen wir die Ergebnisse.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Not until Friday will we know"
     },
     {
      "en": "Only then did I understand the problem.",
      "de": "Erst da verstand ich das Problem.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Only then did I understand"
     }
    ],
    "trap": {

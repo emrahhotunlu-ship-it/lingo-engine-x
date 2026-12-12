@@ -64,17 +64,20 @@
     {
      "en": "Please confirm the numbers by noon.",
      "de": "Bitte bestätigen Sie die Zahlen bis spätestens zwölf Uhr.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "by noon"
     },
     {
      "en": "The system stays offline until 6 p.m.",
      "de": "Das System bleibt bis 18 Uhr offline.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "until 6 p.m."
     },
     {
      "en": "I'm in workshops until Thursday.",
      "de": "Ich bin bis Donnerstag in Workshops.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "until Thursday"
     }
    ],
    "trap": {
@@ -140,17 +143,20 @@
     {
      "en": "We respond to every ticket within one business day.",
      "de": "Wir beantworten jedes Ticket innerhalb eines Werktags.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "within one business day"
     },
     {
      "en": "Please ping me within the hour if anything breaks.",
      "de": "Schreib mir bitte innerhalb einer Stunde, falls etwas ausfällt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "within the hour"
     },
     {
      "en": "Refunds are issued within seven days of the return.",
      "de": "Erstattungen erfolgen innerhalb von sieben Tagen nach der Rückgabe.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "within seven days"
     }
    ],
    "trap": {
@@ -218,17 +224,20 @@
     {
      "en": "As of March 1, the new travel policy applies.",
      "de": "Ab dem 1. März gilt die neue Reiserichtlinie.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "As of March 1"
     },
     {
      "en": "As of today, 82 licenses are active.",
      "de": "Stand heute sind 82 Lizenzen aktiv.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "As of today"
     },
     {
      "en": "I'm off the project as of next week.",
      "de": "Ab nächster Woche bin ich nicht mehr im Projekt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "as of next week"
     }
    ],
    "trap": {
@@ -298,17 +307,20 @@
     {
      "en": "Roughly 40 percent of our leads come from referrals.",
      "de": "Etwa 40 Prozent unserer Leads kommen über Empfehlungen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Roughly 40 percent"
     },
     {
      "en": "We closed just under 30 deals last quarter.",
      "de": "Im letzten Quartal haben wir knapp 30 Abschlüsse erzielt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "just under 30 deals"
     },
     {
      "en": "Well over 200 people joined the webinar.",
      "de": "Weit über 200 Leute nahmen am Webinar teil.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Well over 200 people"
     }
    ],
    "trap": {
@@ -376,17 +388,20 @@
     {
      "en": "The premium plan costs twice as much as the basic one.",
      "de": "Der Premium-Tarif kostet doppelt so viel wie der Basis-Tarif.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "twice as much as"
     },
     {
      "en": "Support tickets take half as long as last year.",
      "de": "Support-Tickets dauern halb so lange wie im letzten Jahr.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "half as long as"
     },
     {
      "en": "We have three times as many leads as in Q1.",
      "de": "Wir haben dreimal so viele Leads wie im ersten Quartal.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "three times as many leads as"
     }
    ],
    "trap": {

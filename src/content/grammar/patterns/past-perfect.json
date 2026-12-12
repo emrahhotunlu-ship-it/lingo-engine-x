@@ -63,17 +63,20 @@
     {
      "en": "By the time legal reviewed it, the deal had already closed.",
      "de": "Als die Rechtsabteilung es prüfte, war der Deal schon abgeschlossen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "had already closed"
     },
     {
      "en": "Thanks for the update; we had already fixed the bug by then.",
      "de": "Danke für das Update; den Fehler hatten wir bis dahin schon behoben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "had already fixed"
     },
     {
      "en": "When we got to the restaurant, they had closed the kitchen.",
      "de": "Als wir im Restaurant ankamen, hatten sie die Küche schon geschlossen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "had closed"
     }
    ],
    "trap": {
@@ -142,17 +145,20 @@
     {
      "en": "We had been chasing the data for weeks when it finally arrived.",
      "de": "Wir hatten wochenlang hinter den Daten hergejagt, als sie endlich kamen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "had been chasing"
     },
     {
      "en": "I apologize for the delay; I had been traveling all week.",
      "de": "Entschuldigen Sie die Verzögerung; ich war die ganze Woche auf Reisen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "had been traveling"
     },
     {
      "en": "She looked tired because she had been studying all night.",
      "de": "Sie sah müde aus, weil sie die ganze Nacht gelernt hatte.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "had been studying"
     }
    ],
    "trap": {
@@ -220,7 +226,8 @@
     {
      "en": "It was the first time the vendor had missed a deadline.",
      "de": "Es war das erste Mal, dass der Lieferant eine Frist verpasst hatte.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "It was the first time … had missed"
     },
     {
      "en": "I had never worked with this vendor before the pilot.",
@@ -230,7 +237,8 @@
     {
      "en": "It was the first time he had flown business class.",
      "de": "Es war das erste Mal, dass er Business Class geflogen ist.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "It was the first time … had flown"
     }
    ],
    "trap": {
@@ -300,17 +308,20 @@
     {
      "en": "The partner told us they had signed the contract the day before.",
      "de": "Der Partner sagte uns, er habe den Vertrag am Vortag unterschrieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "told us they had signed"
     },
     {
      "en": "He told me the board would decide the next day.",
      "de": "Er sagte mir, der Vorstand werde am nächsten Tag entscheiden.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "told me the board would decide"
     },
     {
      "en": "Mia said she had missed the train the day before.",
      "de": "Mia sagte, sie habe am Tag davor den Zug verpasst.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "said she had missed"
     }
    ],
    "trap": {
@@ -378,17 +389,20 @@
     {
      "en": "No sooner had we signed than the client asked for changes.",
      "de": "Kaum hatten wir unterschrieben, wollte der Kunde Änderungen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "No sooner had we signed than the client asked"
     },
     {
      "en": "Hardly had I sent the email when the client replied.",
      "de": "Kaum hatte ich die Mail geschickt, antwortete der Kunde.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Hardly had I sent … when the client replied"
     },
     {
      "en": "Never had I seen such a quick turnaround.",
      "de": "So eine schnelle Abwicklung hatte ich noch nie gesehen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Never had I seen"
     }
    ],
    "trap": {

@@ -65,17 +65,20 @@
     {
      "en": "We're considering moving the launch to May.",
      "de": "Wir überlegen, den Start auf Mai zu verschieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "considering moving"
     },
     {
      "en": "I'd recommend postponing the call until Friday.",
      "de": "Ich würde empfehlen, den Anruf auf Freitag zu verschieben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "recommend postponing"
     },
     {
      "en": "I don't mind waiting a few more minutes.",
      "de": "Es macht mir nichts aus, noch ein paar Minuten zu warten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "mind waiting"
     }
    ],
    "trap": {
@@ -146,17 +149,20 @@
     {
      "en": "We've agreed to review the budget in June.",
      "de": "Wir haben vereinbart, das Budget im Juni zu prüfen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "agreed to review"
     },
     {
      "en": "I hope to send you the draft by Friday.",
      "de": "Ich hoffe, dir den Entwurf bis Freitag zu schicken.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "hope to send"
     },
     {
      "en": "She managed to get the last seat on the train.",
      "de": "Sie hat es geschafft, den letzten Sitzplatz im Zug zu bekommen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "managed to get"
     }
    ],
    "trap": {
@@ -227,17 +233,20 @@
     {
      "en": "We're responsible for keeping the data secure.",
      "de": "Wir sind dafür verantwortlich, die Daten sicher zu halten.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "responsible for keeping"
     },
     {
      "en": "Thank you for sending the files so quickly.",
      "de": "Danke, dass du die Dateien so schnell geschickt hast.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "for sending"
     },
     {
      "en": "He left without saying goodbye.",
      "de": "Er ging, ohne sich zu verabschieden.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "without saying"
     }
    ],
    "trap": {
@@ -306,17 +315,20 @@
     {
      "en": "Please remember to attach the agenda.",
      "de": "Bitte denk daran, die Tagesordnung anzuhängen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "remember to attach"
     },
     {
      "en": "Try restarting the app before you call support.",
      "de": "Starte die App neu, bevor du den Support anrufst.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Try restarting"
     },
     {
      "en": "I'll never forget meeting her for the first time.",
      "de": "Ich vergesse nie, wie ich sie zum ersten Mal getroffen habe.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "forget meeting"
     }
    ],
    "trap": {
@@ -382,17 +394,20 @@
     {
      "en": "The new tool lets us track every request.",
      "de": "Das neue Tool ermöglicht es uns, jede Anfrage zu verfolgen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "lets us track"
     },
     {
      "en": "Please let me know if the date works for you.",
      "de": "Sag mir bitte Bescheid, ob der Termin für dich passt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "let me know"
     },
     {
      "en": "The delay made everyone miss the connection.",
      "de": "Die Verspätung führte dazu, dass alle den Anschluss verpassten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "made everyone miss"
     }
    ],
    "trap": {

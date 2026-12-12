@@ -59,17 +59,20 @@
     {
      "en": "We did send the invoice last week; please check your spam folder.",
      "de": "Wir haben die Rechnung letzte Woche wirklich geschickt; bitte prüfen Sie den Spam-Ordner.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "We did send"
     },
     {
      "en": "I do understand your concern, but the deadline stays.",
      "de": "Ich verstehe Ihre Sorge durchaus, aber die Frist bleibt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "I do understand"
     },
     {
      "en": "He does know the product, believe me.",
      "de": "Er kennt das Produkt wirklich, glauben Sie mir.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "He does know"
     }
    ],
    "trap": {
@@ -129,17 +132,20 @@
     {
      "en": "Tempting as it is, we should not cut the testing phase.",
      "de": "So verlockend es ist, wir sollten die Testphase nicht streichen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Tempting as it is"
     },
     {
      "en": "Much as I would like to help, I cannot approve this.",
      "de": "So gern ich helfen würde, ich kann das nicht genehmigen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Much as I would like to help"
     },
     {
      "en": "Surprising though it seems, the old tool is faster.",
      "de": "So überraschend es scheint, das alte Tool ist schneller.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Surprising though it seems"
     }
    ],
    "trap": {
@@ -198,17 +204,20 @@
     {
      "en": "So fast was the rollout that nobody noticed the change.",
      "de": "Der Rollout lief so schnell, dass niemand die Änderung bemerkte.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "So fast was the rollout that"
     },
     {
      "en": "Such was the demand that we ran out of stock.",
      "de": "Die Nachfrage war so groß, dass wir ausverkauft waren.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Such was the demand that"
     },
     {
      "en": "So great was the interest that we added a second session.",
      "de": "Das Interesse war so groß, dass wir eine zweite Sitzung ansetzten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "So great was the interest that"
     }
    ],
    "trap": {
@@ -267,17 +276,20 @@
     {
      "en": "This we must avoid at all costs.",
      "de": "Das müssen wir um jeden Preis vermeiden.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "This we must avoid"
     },
     {
      "en": "Some risks you can plan for; others you cannot.",
      "de": "Auf manche Risiken kann man sich vorbereiten, auf andere nicht.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Some risks you can plan for"
     },
     {
      "en": "That proposal I cannot accept.",
      "de": "Diesen Vorschlag kann ich nicht akzeptieren.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "That proposal I cannot accept"
     }
    ],
    "trap": {

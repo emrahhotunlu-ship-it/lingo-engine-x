@@ -67,17 +67,20 @@
     {
      "en": "I don't mind working late this week.",
      "de": "Mir macht es nichts aus, diese Woche länger zu arbeiten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "mind working"
     },
     {
      "en": "Please avoid sharing this file outside the team.",
      "de": "Bitte teile diese Datei nicht außerhalb des Teams.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "avoid sharing"
     },
     {
      "en": "We're considering postponing the launch.",
      "de": "Wir überlegen, den Start zu verschieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "considering postponing"
     }
    ],
    "trap": {
@@ -148,17 +151,20 @@
     {
      "en": "I hope to hear from you soon.",
      "de": "Ich hoffe, bald von Ihnen zu hören.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "hope to hear"
     },
     {
      "en": "We agreed to share the figures on Friday.",
      "de": "Wir haben vereinbart, die Zahlen am Freitag zu teilen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "agreed to share"
     },
     {
      "en": "We can't afford to wait any longer.",
      "de": "Wir können es uns nicht leisten, länger zu warten.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "afford to wait"
     }
    ],
    "trap": {
@@ -228,17 +234,20 @@
     {
      "en": "I look forward to hearing from you.",
      "de": "Ich freue mich darauf, von Ihnen zu hören.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "look forward to hearing"
     },
     {
      "en": "I'm committed to finishing this by Friday.",
      "de": "Ich bin entschlossen, das bis Freitag abzuschließen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "committed to finishing"
     },
     {
      "en": "We're looking forward to working with your team.",
      "de": "Wir freuen uns darauf, mit Ihrem Team zu arbeiten.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "looking forward to working"
     }
    ],
    "trap": {
@@ -306,17 +315,20 @@
     {
      "en": "I forgot to attach the file, sorry.",
      "de": "Ich habe vergessen, die Datei anzuhängen, entschuldige.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "forgot to attach"
     },
     {
      "en": "Remember to send the notes after the call.",
      "de": "Denk daran, die Notizen nach dem Call zu schicken.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Remember to send"
     },
     {
      "en": "I'll never forget meeting her for the first time.",
      "de": "Ich werde nie vergessen, wie ich sie zum ersten Mal traf.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "forget meeting"
     }
    ],
    "trap": {
@@ -385,17 +397,20 @@
     {
      "en": "We stopped to grab coffee on the way.",
      "de": "Wir haben unterwegs angehalten, um einen Kaffee zu holen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "stopped to grab"
     },
     {
      "en": "Please try restarting the app if it freezes.",
      "de": "Probier einen Neustart der App, wenn sie hängt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "try restarting"
     },
     {
      "en": "Let's stop debating the format and pick one.",
      "de": "Lass uns aufhören, übers Format zu diskutieren, und eins wählen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "stop debating"
     }
    ],
    "trap": {
@@ -461,17 +476,20 @@
     {
      "en": "I regret not asking for more time.",
      "de": "Ich bereue es, nicht um mehr Zeit gebeten zu haben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "regret not asking"
     },
     {
      "en": "We regret to announce that the event is canceled.",
      "de": "Wir bedauern, mitteilen zu müssen, dass die Veranstaltung abgesagt ist.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "regret to announce"
     },
     {
      "en": "I regret to inform you that your application was unsuccessful.",
      "de": "Ich bedauere, Ihnen mitteilen zu müssen, dass Ihre Bewerbung nicht erfolgreich war.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "regret to inform"
     }
    ],
    "trap": {

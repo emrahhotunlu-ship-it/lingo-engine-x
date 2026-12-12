@@ -62,17 +62,20 @@
     {
      "en": "We booked a two-day workshop for the sales team.",
      "de": "Wir haben einen zweitägigen Workshop für das Vertriebsteam gebucht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "a two-day workshop"
     },
     {
      "en": "Please send a one-page summary before Friday.",
      "de": "Bitte schicken Sie vor Freitag eine einseitige Zusammenfassung.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "a one-page summary"
     },
     {
      "en": "I'm on a ten-minute break, then I'll call you back.",
      "de": "Ich mache zehn Minuten Pause und rufe dich dann zurück.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "a ten-minute break"
     }
    ],
    "trap": {
@@ -139,17 +142,20 @@
     {
      "en": "The agenda is three pages long, so let's start.",
      "de": "Die Tagesordnung ist drei Seiten lang, also fangen wir an.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "is three pages long"
     },
     {
      "en": "Our contract is two years old and needs an update.",
      "de": "Unser Vertrag ist zwei Jahre alt und braucht ein Update.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "is two years old"
     },
     {
      "en": "The workshop was two days long, but it felt shorter.",
      "de": "Der Workshop dauerte zwei Tage, kam mir aber kürzer vor.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "was two days long"
     }
    ],
    "trap": {
@@ -217,17 +223,20 @@
     {
      "en": "We're moving into a small modern office near the station.",
      "de": "Wir ziehen in ein kleines modernes Büro in Bahnhofsnähe.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "small modern office"
     },
     {
      "en": "Attached is a photo of the new black laptop.",
      "de": "Anbei ein Foto des neuen schwarzen Laptops.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "new black laptop"
     },
     {
      "en": "She bought a lovely old wooden desk at the market.",
      "de": "Sie hat auf dem Markt einen schönen alten Holzschreibtisch gekauft.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "lovely old wooden desk"
     }
    ],
    "trap": {
@@ -287,17 +296,20 @@
     {
      "en": "We need a long-term plan, not a quick fix.",
      "de": "Wir brauchen einen langfristigen Plan, keine schnelle Notlösung.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "a long-term plan"
     },
     {
      "en": "Sorry for the last-minute change to the agenda.",
      "de": "Entschuldigung für die kurzfristige Änderung der Tagesordnung.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "the last-minute change"
     },
     {
      "en": "This is a cost-effective way to reach more customers.",
      "de": "Das ist ein kosteneffizienter Weg, mehr Kunden zu erreichen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "a cost-effective way"
     }
    ],
    "trap": {
@@ -356,17 +368,20 @@
     {
      "en": "We hired a highly qualified analyst last month.",
      "de": "Wir haben letzten Monat einen hochqualifizierten Analysten eingestellt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "highly qualified analyst"
     },
     {
      "en": "Thanks for the well-prepared slides.",
      "de": "Danke für die gut vorbereiteten Folien.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "well-prepared slides"
     },
     {
      "en": "Manual reporting is a time-consuming task.",
      "de": "Manuelle Berichte sind eine zeitaufwendige Aufgabe.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "time-consuming task"
     }
    ],
    "trap": {

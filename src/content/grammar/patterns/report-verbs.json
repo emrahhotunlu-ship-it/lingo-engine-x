@@ -63,17 +63,20 @@
     {
      "en": "She admitted missing the deadline.",
      "de": "Sie gab zu, die Frist verpasst zu haben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "admitted missing"
     },
     {
      "en": "The vendor denied sending the wrong invoice.",
      "de": "Der Lieferant bestritt, die falsche Rechnung geschickt zu haben.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "denied sending"
     },
     {
      "en": "I admit being nervous before big presentations.",
      "de": "Ich gebe zu, vor großen Präsentationen nervös zu sein.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "admit being"
     }
    ],
    "trap": {
@@ -142,17 +145,20 @@
     {
      "en": "I suggest moving the call to Thursday.",
      "de": "Ich schlage vor, den Call auf Donnerstag zu verschieben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "suggest moving"
     },
     {
      "en": "We recommend that you renew the license early.",
      "de": "Wir empfehlen, dass Sie die Lizenz früh verlängern.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "recommend that you renew"
     },
     {
      "en": "Anna suggested trying the new place near the office.",
      "de": "Anna schlug vor, das neue Lokal beim Büro auszuprobieren.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "suggested trying"
     }
    ],
    "trap": {
@@ -223,17 +229,20 @@
     {
      "en": "The client insisted on reviewing every clause.",
      "de": "Der Kunde bestand darauf, jede Klausel zu prüfen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "insisted on reviewing"
     },
     {
      "en": "We insist on receiving written confirmation.",
      "de": "Wir bestehen auf einer schriftlichen Bestätigung.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "insist on receiving"
     },
     {
      "en": "She insisted on driving me to the station.",
      "de": "Sie bestand darauf, mich zum Bahnhof zu fahren.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "insisted on driving"
     }
    ],
    "trap": {
@@ -302,17 +311,20 @@
     {
      "en": "Legal advised us to wait for the audit.",
      "de": "Die Rechtsabteilung riet uns, das Audit abzuwarten.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "advised us to wait"
     },
     {
      "en": "We warn all users not to share their passwords.",
      "de": "Wir warnen alle Nutzer davor, ihre Passwörter zu teilen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "warn all users not to share"
     },
     {
      "en": "My coach warned me not to overtrain.",
      "de": "Mein Trainer warnte mich davor, zu viel zu trainieren.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "warned me not to overtrain"
     }
    ],
    "trap": {
@@ -383,17 +395,20 @@
     {
      "en": "The vendor offered to extend the warranty.",
      "de": "Der Anbieter bot an, die Garantie zu verlängern.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "offered to extend"
     },
     {
      "en": "I promise to send the summary by noon.",
      "de": "Ich verspreche, die Zusammenfassung bis mittags zu schicken.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "promise to send"
     },
     {
      "en": "He agreed to cover my shift.",
      "de": "Er stimmte zu, meine Schicht zu übernehmen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "agreed to cover"
     }
    ],
    "trap": {

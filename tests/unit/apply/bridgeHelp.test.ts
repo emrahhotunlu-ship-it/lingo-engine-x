@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { patternPracticed } from '../../../src/domain/apply/bridge';
 import { patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
-import { bridgeExample, exampleMark, signalSpan, splitMark } from '../../../src/modules/apply/domain/bridgeExample';
+import { bridgeExample, exampleMark, splitMarks } from '../../../src/modules/apply/domain/bridgeExample';
+import { exampleSpans } from '../../../src/domain/grammar/exampleMark';
 import { bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import { applyBridgeHelpReply } from '../../../src/platform/dev/canned/applyBridge';
 import type { BridgeOut } from '../../../src/prompts/applyBridge';
@@ -92,18 +93,21 @@ describe('apply-bridge-help@1', () => {
 describe('Musterbeispiel der Brücken-Sätze', () => {
   it('cp.pp: Beispiel aus dem Berufsalltag ohne feste Wendung („Based on“ zuletzt), Musterstelle aus dem Inhalt hervorgehoben, mit Übersetzung; fest je Wort und Muster', () => {
     const ex = bridgeExample(cpPP, 'vocab/achieve|cp.pp');
-    expect(ex).toEqual({ en: 'Revised after your feedback, the schedule is now attached.', de: 'Nach Ihrem Feedback überarbeitet, ist der Zeitplan jetzt angehängt.', mark: [0, 27] });
+    expect(ex).toEqual({ en: 'Revised after your feedback, the schedule is now attached.', de: 'Nach Ihrem Feedback überarbeitet, ist der Zeitplan jetzt angehängt.', mark: [[0, 27]] });
     expect(bridgeExample(cpPP, 'other|cp.pp')).toEqual(ex);
-    expect(splitMark(ex?.en ?? '', ex?.mark ?? null)).toEqual({ before: '', mid: 'Revised after your feedback', after: ', the schedule is now attached.' });
+    expect(splitMarks(ex?.en ?? '', ex?.mark ?? null)).toEqual([{ text: 'Revised after your feedback', mark: true }, { text: ', the schedule is now attached.', mark: false }]);
   });
 
-  it('Hervorhebung: `mark` aus dem Inhalt; sonst bei Partizip-Mustern bis zum ersten Komma; sonst ein Signalwort', () => {
-    expect(exampleMark('cp.pp', { en: 'Built in 1920, the factory is now a cafe.' }, ['given'])).toEqual([0, 13]);
-    expect(exampleMark('cp.pp', { en: 'Built in 1920, the factory is now a cafe.', mark: 'built in 1920' }, [])).toEqual([0, 13]);
-    expect(exampleMark('cn.third', { en: 'If we had known, we would have called.' }, ['would have'])).toEqual([20, 30]);
-    expect(exampleMark('cn.third', { en: 'If we had known, we called.' }, ['would have'])).toBeNull();
-    // `cp.within` gehört zu den Präzisions-Mustern, nicht zu den Partizipien: kein Komma-Rückfall.
-    expect(exampleMark('cp.within', { en: 'We respond within, say, four hours.' }, [])).toBeNull();
+  it('Hervorhebung (Polierrunde 2 Q2): nur die gesetzte Musterstelle `mark`; ohne sie keine Markierung, nie ein Signalwort', () => {
+    expect(exampleMark({ en: 'Built in 1920, the factory is now a cafe.', mark: 'built in 1920' })).toEqual([[0, 13]]);
+    expect(exampleMark({ en: 'Built in 1920, the factory is now a cafe.' })).toBeNull();
+    expect(exampleMark({ en: 'By the time legal reviewed it, the deal had already closed.', mark: 'had already closed' })).toEqual([[40, 58]]);
+    expect(exampleMark({ en: 'By the time legal reviewed it, the deal had already closed.' })).toBeNull();
+    // Zweiteilige Muster: Teile mit „…“ getrennt, der Reihe nach im Satz.
+    expect(exampleMark({ en: 'If we had flagged the risk, we would have avoided the delay.', mark: 'If we had flagged … would have avoided' })).toEqual([[0, 17], [31, 49]]);
+    expect(exampleMark({ en: 'We would have avoided it if we had flagged it.', mark: 'If we had flagged … would have avoided' })).toBeNull();
+    // Eine Stelle, die nicht im Satz steht, markiert nichts.
+    expect(exampleMark({ en: 'If we had known, we called.', mark: 'would have' })).toBeNull();
     // Feste Wendungen kommen bei Partizip-Mustern nur, wenn es nichts anderes gibt.
     const fixedOnly = { id: 'cp.pp', ex: [{ en: 'Given the delay, we wait.', de: 'Wegen der Verzögerung warten wir.', ctx: 'meeting' as const }, { en: 'Raised in Ohio, she likes snow.', ctx: 'talk' as const }], signals: [] };
     expect(bridgeExample(fixedOnly, 'x')?.en).toBe('Raised in Ohio, she likes snow.');
@@ -117,7 +121,7 @@ describe('Musterbeispiel der Brücken-Sätze', () => {
         expect(ex, p.id).not.toBeNull();
         if (p.ex.some((e) => e.ctx !== 'talk' && !/^(based on|given|according to|considering)\b/i.test(e.en))) expect(p.ex.find((e) => e.en === ex?.en)?.ctx, p.id).not.toBe('talk');
         for (const e of p.ex) {
-          if (e.mark) expect(e.en.toLowerCase().includes(e.mark.toLowerCase()), `${p.id}: ${e.mark}`).toBe(true);
+          if (e.mark) expect(exampleSpans(e.en, e.mark), `${p.id}: ${e.mark}`).not.toBeNull();
           if (topic === 'c1-participle') expect(e.mark, `${p.id}: ${e.en}`).toBeTruthy();
         }
         n++;
@@ -125,13 +129,11 @@ describe('Musterbeispiel der Brücken-Sätze', () => {
     expect(n).toBeGreaterThan(20);
     const plain = { id: 'xx.plain', ex: [{ en: 'Raised in a small town, she found the city loud.', ctx: 'talk' as const }, { en: 'We talked.', de: 'Wir sprachen.', ctx: 'talk' as const }], signals: ['given'] };
     expect(bridgeExample(plain, 'x')).toEqual({ en: 'We talked.', de: 'Wir sprachen.', mark: null });
-    expect(bridgeExample({ id: 'xx.none', ex: [], signals: [] }, 'x')).toBeNull();
+    expect(bridgeExample({ id: 'xx.none', ex: [] }, 'x')).toBeNull();
   });
 
-  it('Signalwort nur als ganzes Wort', () => {
-    expect(signalSpan('Given the delay, we wait.', ['given'])).toEqual([0, 5]);
-    expect(signalSpan('The forgiven debt is gone.', ['given'])).toBeNull();
-    expect(splitMark('abc', [2, 9])).toEqual({ before: 'abc', mid: '', after: '' });
+  it('splitMark ohne gültige Stelle: alles vorn', () => {
+    expect(splitMarks('abc', [[2, 9]])).toEqual([{ text: 'abc', mark: false }]);
   });
 });
 

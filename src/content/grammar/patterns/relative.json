@@ -61,17 +61,20 @@
     {
      "en": "The colleague who leads the pilot is based in Austin.",
      "de": "Der Kollege, der den Pilot leitet, sitzt in Austin.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "colleague who leads"
     },
     {
      "en": "Please send me the file that you shared on Friday.",
      "de": "Bitte schick mir die Datei, die du am Freitag geteilt hast.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "file that you shared"
     },
     {
      "en": "I'm looking for someone who can review the contract.",
      "de": "Ich suche jemanden, der den Vertrag prüfen kann.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "someone who can review"
     }
    ],
    "trap": {
@@ -135,17 +138,20 @@
     {
      "en": "We hired a developer whose portfolio stood out.",
      "de": "Wir haben einen Entwickler eingestellt, dessen Portfolio herausstach.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "developer whose portfolio"
     },
     {
      "en": "The client whose budget was cut wants to renegotiate.",
      "de": "Der Kunde, dessen Budget gekürzt wurde, will neu verhandeln.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "client whose budget"
     },
     {
      "en": "She's the manager whose team won the award.",
      "de": "Sie ist die Managerin, deren Team den Preis gewann.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "manager whose team"
     }
    ],
    "trap": {
@@ -210,17 +216,20 @@
     {
      "en": "Our Berlin office, which opened in May, already has forty staff.",
      "de": "Unser Berliner Büro, das im Mai eröffnet wurde, hat schon vierzig Leute.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "office, which opened in May,"
     },
     {
      "en": "I spoke to Dana, who runs the Chicago team.",
      "de": "Ich habe mit Dana gesprochen, die das Chicagoer Team leitet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Dana, who runs"
     },
     {
      "en": "He missed the call, which put the schedule at risk.",
      "de": "Er verpasste den Anruf, was den Zeitplan gefährdete.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "call, which put"
     }
    ],
    "trap": {
@@ -287,17 +296,20 @@
     {
      "en": "That's the office where we signed the deal.",
      "de": "Das ist das Büro, in dem wir den Deal unterschrieben haben.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "office where we signed"
     },
     {
      "en": "Please explain the reason why the launch slipped.",
      "de": "Bitte erkläre den Grund, warum sich der Start verschoben hat.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "reason why the launch slipped"
     },
     {
      "en": "I remember the day when we won our first client.",
      "de": "Ich erinnere mich an den Tag, an dem wir unseren ersten Kunden gewannen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "day when we won"
     }
    ],
    "trap": {
@@ -364,17 +376,20 @@
     {
      "en": "The colleague with whom I wrote the proposal has left.",
      "de": "Der Kollege, mit dem ich den Vorschlag schrieb, ist gegangen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "with whom I wrote"
     },
     {
      "en": "Here is the agenda you asked about.",
      "de": "Hier ist die Agenda, nach der du gefragt hast.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "agenda you asked about"
     },
     {
      "en": "The partner we're negotiating with is based in Lyon.",
      "de": "Der Partner, mit dem wir verhandeln, sitzt in Lyon.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "partner we're negotiating with"
     }
    ],
    "trap": {
@@ -442,12 +457,14 @@
     {
      "en": "Everything that we discussed is in the notes.",
      "de": "Alles, was wir besprochen haben, steht in den Notizen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Everything that we discussed"
     },
     {
      "en": "All that matters is the deadline.",
      "de": "Alles, was zählt, ist die Frist.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "All that matters"
     },
     {
      "en": "What I need now is a clear timeline.",

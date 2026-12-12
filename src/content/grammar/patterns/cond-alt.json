@@ -61,17 +61,20 @@
     {
      "en": "The rollout starts Monday unless legal objects.",
      "de": "Der Rollout startet am Montag, es sei denn, die Rechtsabteilung widerspricht.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "unless legal objects"
     },
     {
      "en": "Unless we hear back today, we'll proceed as planned.",
      "de": "Wenn wir heute nichts hören, machen wir wie geplant weiter.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Unless we hear back"
     },
     {
      "en": "I won't sign unless the terms are in writing.",
      "de": "Ich unterschreibe nur, wenn die Bedingungen schriftlich vorliegen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "unless the terms are in writing"
     }
    ],
    "trap": {
@@ -139,17 +142,20 @@
     {
      "en": "We'll extend the contract as long as the price stays fixed.",
      "de": "Wir verlängern den Vertrag, solange der Preis stabil bleibt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "as long as the price stays"
     },
     {
      "en": "Remote work is fine providing you join the daily call.",
      "de": "Homeoffice ist in Ordnung, sofern du am täglichen Call teilnimmst.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "providing you join"
     },
     {
      "en": "I'll cover your shift on condition that you return the favor.",
      "de": "Ich übernehme deine Schicht unter der Bedingung, dass du dich revanchierst.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "on condition that you return"
     }
    ],
    "trap": {
@@ -214,17 +220,20 @@
     {
      "en": "Submit your expenses by Friday. Otherwise, they'll be paid next month.",
      "de": "Reichen Sie die Spesen bis Freitag ein. Sonst werden sie erst nächsten Monat erstattet.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Otherwise, they'll be paid"
     },
     {
      "en": "We need a clear owner. Otherwise, nothing will move.",
      "de": "Wir brauchen einen klaren Verantwortlichen. Sonst bewegt sich nichts.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Otherwise, nothing will move"
     },
     {
      "en": "I have to leave at five. Otherwise, I'd stay for the demo.",
      "de": "Ich muss um fünf gehen. Sonst würde ich für die Demo bleiben.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Otherwise, I'd stay"
     }
    ],
    "trap": {
@@ -290,17 +299,20 @@
     {
      "en": "But for the early warning, we would have missed the recall.",
      "de": "Ohne die Frühwarnung hätten wir den Rückruf verpasst.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "But for the early warning … we would have missed"
     },
     {
      "en": "Without the extra budget, we would have had to cancel.",
      "de": "Ohne das Zusatzbudget hätten wir absagen müssen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Without the extra budget … we would have had to cancel"
     },
     {
      "en": "But for a late flight, I would have joined the kickoff.",
      "de": "Wäre der Flug nicht verspätet gewesen, hätte ich am Kickoff teilgenommen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "But for a late flight … I would have joined"
     }
    ],
    "trap": {
@@ -368,17 +380,20 @@
     {
      "en": "Should you need further details, please call me.",
      "de": "Falls Sie weitere Angaben brauchen, rufen Sie mich bitte an.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "Should you need"
     },
     {
      "en": "Were we to lose the client, we'd have to restructure.",
      "de": "Sollten wir den Kunden verlieren, müssten wir umstrukturieren.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "Were we to lose … we'd have to restructure"
     },
     {
      "en": "Had we known about the delay, we would have rescheduled.",
      "de": "Hätten wir von der Verzögerung gewusst, hätten wir umgeplant.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "Had we known … we would have rescheduled"
     }
    ],
    "trap": {
@@ -434,17 +449,20 @@
     {
      "en": "Take a charger in case the meeting runs long.",
      "de": "Nimm ein Ladegerät mit, für den Fall, dass das Meeting länger dauert.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "in case the meeting runs long"
     },
     {
      "en": "I'll send the files now in case the server goes down.",
      "de": "Ich schicke die Dateien jetzt, für den Fall, dass der Server ausfällt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "in case the server goes down"
     },
     {
      "en": "Bring a copy of the contract in case the client asks.",
      "de": "Bring eine Kopie des Vertrags mit, für den Fall, dass der Kunde danach fragt.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "in case the client asks"
     }
    ],
    "trap": {

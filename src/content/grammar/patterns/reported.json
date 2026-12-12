@@ -61,17 +61,20 @@
     {
      "en": "She said the vendor was still waiting for our feedback.",
      "de": "Sie sagte, der Anbieter warte noch auf unser Feedback.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "said the vendor was still waiting"
     },
     {
      "en": "He wrote that he had not received the signed contract.",
      "de": "Er schrieb, er habe den unterschriebenen Vertrag nicht erhalten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "wrote that he had not received"
     },
     {
      "en": "Mark said he couldn't join because his flight was delayed.",
      "de": "Mark sagte, er könne nicht kommen, weil sein Flug Verspätung habe.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "said he couldn't join"
     }
    ],
    "trap": {
@@ -141,17 +144,20 @@
     {
      "en": "She said the budget review would take place the following week.",
      "de": "Sie sagte, die Budgetrunde finde in der Woche darauf statt.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "the following week"
     },
     {
      "en": "He wrote that the delivery had arrived the day before.",
      "de": "Er schrieb, die Lieferung sei am Vortag angekommen.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "the day before"
     },
     {
      "en": "Jana told me she was starting her new job that day.",
      "de": "Jana sagte mir, sie fange an diesem Tag ihren neuen Job an.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "that day"
     }
    ],
    "trap": {
@@ -219,17 +225,20 @@
     {
      "en": "She asked whether the numbers had been checked.",
      "de": "Sie fragte, ob die Zahlen geprüft worden seien.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "asked whether the numbers had been checked"
     },
     {
      "en": "He wanted to know when the invoice would be paid.",
      "de": "Er wollte wissen, wann die Rechnung bezahlt würde.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "when the invoice would be paid"
     },
     {
      "en": "My colleague asked where I had parked.",
      "de": "Meine Kollegin fragte, wo ich geparkt hätte.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "asked where I had parked"
     }
    ],
    "trap": {
@@ -296,17 +305,20 @@
     {
      "en": "The CFO told the team that costs had risen.",
      "de": "Der Finanzchef sagte dem Team, die Kosten seien gestiegen.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "told the team that"
     },
     {
      "en": "He said that the files were attached.",
      "de": "Er sagte, die Dateien seien angehängt.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "said that"
     },
     {
      "en": "She told me she would be late.",
      "de": "Sie sagte mir, sie komme später.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "told me"
     }
    ],
    "trap": {
@@ -375,17 +387,20 @@
     {
      "en": "Our manager asked us to send the figures by noon.",
      "de": "Unsere Chefin bat uns, die Zahlen bis mittags zu schicken.",
-     "ctx": "meeting"
+     "ctx": "meeting",
+     "mark": "asked us to send"
     },
     {
      "en": "She asked me not to forward the draft.",
      "de": "Sie bat mich, den Entwurf nicht weiterzuleiten.",
-     "ctx": "mail"
+     "ctx": "mail",
+     "mark": "asked me not to forward"
     },
     {
      "en": "My boss told me to take Friday off.",
      "de": "Mein Chef sagte mir, ich solle Freitag freinehmen.",
-     "ctx": "talk"
+     "ctx": "talk",
+     "mark": "told me to take"
     }
    ],
    "trap": {
