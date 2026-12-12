@@ -536,7 +536,8 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
                 ({cur.word.de})
               </span>
             )}{' '}
-            <span className={`inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
+            {/* Zustand immer in eigener Zeile (sprang sonst beim Tippen um, ux-reviewer Nachprüfung). */}
+            <span className={`flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
               <span className={`inline-block size-2 rounded-full ${inText ? 'bg-ok' : 'bg-line-strong'}`} aria-hidden="true" />
               {t(inText ? 'axBInText' : 'axBNotInText')}
             </span>
@@ -662,7 +663,8 @@ function Round({ targets, unit, saveKey, stored, onClose }: RoundProps) {
           }
           hint={!res && limited ? { text: t('axLimit'), tone: 'near' } : !res && miss ? { text: t('axBWordMissing', { word: cur.word.word }), tone: 'near' } : null}
           state={!res && (miss || limited) ? 'retry' : undefined}
-          secondary={[{ id: 'skip', label: t('rxSkip'), onClick: next, testId: 'bx-skip', disabled: busy }]}
+          // Während Claude prüft, steht „Weiter ohne Prüfung“ im Wartefeld – „Überspringen“ daneben wäre doppelt (ux-reviewer Nachprüfung).
+          secondary={busy ? [] : [{ id: 'skip', label: t('rxSkip'), onClick: next, testId: 'bx-skip' }]}
           primary={
             res
               ? { label: last ? ((unit ? stepNextLabel(t) : null) ?? t('axDone')) : t('rxNext'), onClick: next, testId: 'bx-next' }
