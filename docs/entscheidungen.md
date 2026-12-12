@@ -917,3 +917,9 @@ Anlass: Live-Kommentar 10.12.2026 – „stroke ist als Wort neu heute. Ich hab 
 - **Rückmeldung: A – gefragte groß, andere klein.** Nach dem Prüfen zeigen Wortkarte („Mehr zum Wort“), Wortpartner, weitere Beispielsätze, Satz auf Deutsch, Lehrer-Zeile und Claudes Erklärung die GEFRAGTE Bedeutung; darunter nur eine kleine Zeile „Weitere Bedeutungen: …“.
 - **„Welche Bedeutung ist hier gemeint?“** bleibt wie gehabt.
 - Ergänzt den Eintrag „30.11.2026 (später)“ (eine Karte je Wort, alle Bedeutungen üben); dessen Einführung „groß die wichtigste, darunter die übrigen klein“ ist damit abgelöst.
+
+## 12.12.2026 – Polierrunde 2 „Qualität als System“ (Emrah, Auswahlfenster; Plan `docs/umbau/politur-2/plan.md`)
+- F1 Beispielsätze im Bestand: **A** – nur auffällige Wörter bekommen einen neuen, kurzen Business-Satz (Lehrer-geprüft); der alte Satz bleibt klein als „Gefunden in“.
+- F2 „Eigener Satz“: **A** – drei Zeilen (Wort, Muster, einfache Erklärung) + Schreibfeld direkt darunter, Rest hinter „Hilfe“; bei neuem Muster ist das Beispiel offen.
+- F3 Alte Fehlersätze: **A** – Lehrer prüft alle einmal, nur echte Fehler bleiben, der Rest ruht (nichts gelöscht); kurze Liste an Emrah zum Abnicken.
+- F4 Wochenlauf: **A** – Lehrer prüft sonntags neue Karten und Meldungen und spielt Verbesserungen selbst ein, Notiz „Diese Woche verbessert: …“ im Reiter Wörter; vorher Probe gegen die Test-App.

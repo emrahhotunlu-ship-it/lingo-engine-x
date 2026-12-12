@@ -1,3 +1,4 @@
+# [Entschieden 12.12.2026: F1–F4 jeweils A, siehe docs/entscheidungen.md]
 # Polierrunde 2 „Qualität als System“ – Plan-Entwurf (12.12.2026)
 
 Auftrag Emrah: „Mach dir … Gedanken für eine Polierrunde.“ Dies ist nur ein Entwurf: kein Code, keine Datenänderung, kein Veröffentlichen, kein Commit.
