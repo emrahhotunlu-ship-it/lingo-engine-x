@@ -2,6 +2,7 @@ import { isDrillSentence, lemmaCandidates } from '../shared';
 import { inflections, normalize, PARTICLES, PREPOSITIONS, type Target } from './check';
 import { CUE_MAX_LV, leaks, pickSentence } from './forms';
 import { hash32 } from './rand';
+import { exampleKey, exDeKey } from './sentKey';
 import type { Lex } from './types';
 import { type Fam, famAsked, famOf, type FamPos } from './care';
 
@@ -11,17 +12,8 @@ import { type Fam, famAsked, famOf, type FamPos } from './care';
 
 // ---------------------------------------------------------------- Satzschlüssel (gleich wie src/domain/srs/exDeKey, Test vergleicht beide)
 
-/** Normalisierter Satz: klein, typografische Apostrophe vereinheitlicht, nur Buchstaben, Ziffern, Apostroph und einfache Leerzeichen. */
-export const exampleKey = (s: string): string =>
-  s
-    .toLowerCase()
-    .replace(/[’‘]/g, "'")
-    .replace(/[^a-z0-9' ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-/** Schlüssel der gespeicherten Übersetzung (`exDe`) eines Beispielsatzes. */
-export const exDeKey = (en: string): string => `s${hash32(exampleKey(en)).toString(36)}`;
+// In `sentKey.ts`, damit auch die Pflege (`care.ts`, von hier importiert) sie ohne Kreis-Import nutzen kann.
+export { exampleKey, exDeKey } from './sentKey';
 
 /** Schlüssel eines Satzes in `lex.sn`: `a` = Ankersatz, sonst `h` + Hash (≤ 8 Zeichen). */
 export const sentenceKey = (en: string): string => `h${hash32(exampleKey(en)).toString(36)}`;

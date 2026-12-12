@@ -74,6 +74,24 @@ test.describe('Handy 390', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Polierrunde 2 Q1: neuer Hauptsatz mit Übersetzung, der alte Satz bleibt klein als „Gefunden in“', async ({ page }) => {
+    const OLD = 'They [postponed] the meeting until Friday.';
+    const NEW = 'We had to [postpone] the kickoff because the client changed the scope.';
+    const fix = { k: 'fix', t: NOW - 60_000, st: 'open', by: 'politur2-q1@1', why: 'Neuer Hauptsatz.', p: 'vocab/postpone', set: { ex: { from: OLD, to: NEW } }, exDe: 'Wir mussten den Projektstart verschieben, weil der Kunde den Umfang geändert hat.' };
+    const patch = { ...base(), [CARE]: { v: 1, ops: { 'q1-postpone': fix } }, 'vocab/postpone': { lex: lexAt(5, 2) } };
+    const { errors } = await bootAt(page, { name: 'vword', path: 'vocab/postpone' }, { migrated: false, fake: { patch } });
+    await screen(page, 'vword');
+    await expect.poll(async () => ((await dump(page))[CARE]?.ops as Record<string, Doc> | undefined)?.['q1-postpone']?.st, { timeout: 15_000 }).toBe('done');
+    const card = (await dump(page))['vocab/postpone']!;
+    expect(card.ex).toBe(NEW);
+    expect(card.found).toMatchObject({ en: OLD, by: 'care:q1-postpone' });
+    expect(Object.values(card.exDe as Doc)).toContain(fix.exDe);
+    await expect(page.getByTestId('vw-origin-text')).toContainText('We had to postpone the kickoff');
+    await expect(page.getByTestId('vw-found')).toContainText('Gefunden in');
+    await expect(page.getByTestId('vw-found-text')).toHaveText('They postponed the meeting until Friday.');
+    expect(errors).toEqual([]);
+  });
+
   test('Wortseite des stillgelegten Doppels: Hinweis mit Verweis auf den Gewinner, keine Aktionen', async ({ page }) => {
     const patch = {
       ...base(),

@@ -1,6 +1,7 @@
 import { TOPICS } from '../content';
 import { dayKey } from '../date';
 import { repairNorm } from '../repair/repair';
+import { isHeldError } from '../grammar/held';
 
 // Persönliche „Deutsch-Fallen“ (Lernberatung 27.09., V3): alle eigenen Fehler aus allen Quellen
 // in EINER Form – Rollenspiel-Analyse (`talk/*.runs[].report.focus`), Schreibkorrektur
@@ -57,6 +58,7 @@ function push(out: Mistake[], src: MistakeSrc, wrong: string, right: string, t: 
 function grammarMistakes(grammar: ReadonlyMap<string, Doc>, out: Mistake[]): void {
   for (const d of grammar.values()) {
     for (const e of arr(d.errors)) {
+      if (isHeldError(e)) continue; // Polierrunde 2 Q3: ruhend = kein Beleg
       const q = str(e.q);
       const given = str(e.given);
       const ans = str(e.ans);

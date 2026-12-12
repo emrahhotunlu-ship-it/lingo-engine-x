@@ -32,6 +32,8 @@ import { capToday, readPace, writePace } from '../data/shrink';
 import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
 import { mshPatch } from '../domain/senses';
 import { famAsked, famOf } from '../domain/care';
+import { type CardIssue, checkCard } from '../domain/cardCheck';
+import { writeHealth } from '../data/health';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
 import { type Form, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
@@ -298,6 +300,8 @@ export class LearnRun {
   /** Geschätzte Wörter-Zeit, die heute schon vor dieser Runde lief (erledigte Planeinträge × Planungszeit) – der Deckel gilt für den ganzen Tag. */
   private priorMs = 0;
   private shownAt: number | null = null;
+  /** Polierrunde 2 Q1: Gründe der Kartenprüfung je gezeigter Karte dieser Runde (leer = sauber); geht beim Ende/Verlassen nach `vmod/health`. */
+  private readonly health = new Map<string, CardIssue[]>();
   private right = 0;
   private day: string | null = null;
   private reported = false;
@@ -785,7 +789,26 @@ export class LearnRun {
     const lex = this.cat?.get(task.path)?.lex;
     if (!doc || !lex) return null;
     const head = task.path.startsWith('chunk/') ? doc.en : doc.word;
-    return cardOf({ task, doc, lex, teach: teachOf(typeof head === 'string' ? head : ''), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null });
+    const h = typeof head === 'string' ? head : '';
+    // Was die Karte als unbrauchbar erkennt, nicht mehr wegwerfen (Q1 Punkt 5): einmal je Karte und Runde merken.
+    if (!this.health.has(task.path)) this.health.set(task.path, checkCard(doc, h, { chunk: task.path.startsWith('chunk/'), pv: lex.k === 'pv', nowMs: this.env.now(), sbGate: this.sbGate }).issues);
+    return cardOf({ task, doc, lex, teach: teachOf(h), nowMs: this.env.now(), sbGate: this.sbGate, avoid: this.lastSent.get(task.path) ?? null });
+  }
+
+  /** Gesammelte Kartenprüfung nach `vmod/health` (hinter den Buchungen, einmal je Anlass; nur bei Änderung geschrieben). */
+  private flushHealth(): void {
+    if (!this.health.size) return;
+    const notes = new Map(this.health);
+    this.health.clear();
+    const t = this.env.now();
+    const deps = this.env.deps;
+    this.chain = this.chain.then(async () => {
+      try {
+        await writeHealth(deps.writer, notes, dayKey(t), t);
+      } catch (err) {
+        logError('vocab:health', err);
+      }
+    });
   }
 
   /** Bedeutungs-Auswahl (S4): Möglichkeit `i` gewählt. Gebucht als `meaning` (Verstehen) mit `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“). */
@@ -1731,6 +1754,7 @@ export class LearnRun {
 
   /** Rundenende melden (höchstens einmal, siehe `report`) und an den Empfänger geben. */
   end(partial: boolean): void {
+    this.flushHealth();
     const r = this.report(partial);
     if (!r || !this.endFn) return;
     try {
@@ -1752,6 +1776,7 @@ export class LearnRun {
       else if (abort) this.useCtl?.abort();
     }
     if (this.pending) this.book(this.pending);
+    this.flushHealth();
     return this.chain;
   }
 

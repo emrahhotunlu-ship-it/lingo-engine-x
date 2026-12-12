@@ -10,6 +10,7 @@ import { addLocalDays, learningDayEnd } from '../date';
 import { legacyNorm, legacyTaskKey } from './key';
 import { isRetired, mapEntryOf } from './patterns';
 import { seedExplOf } from './seedExpl';
+import { isHeldError } from './held';
 
 // Fehler-Wiederholung (phase2-plan D1, §4.3, §5.3): Die Boxen 1/3/9 der alten App steuern
 // (`box`, `due`, `done`, `last`). FSRS läuft nur als Schatten in `errors[i].fsrs` mit (ab der
@@ -44,7 +45,14 @@ export type ErrorEntry = Doc & {
   pts?: unknown;
   /** Paket FK: Zeitpunkt von „Kann ich nicht nachvollziehen“ (Merker, nie löschen, zählt nicht als falsch). */
   unclear?: unknown;
+  /**
+   * Polierrunde 2 Q3 (Emrah F3 = A, 12.12.2026): Der Eintrag ruht, weil die Lehrkraft ihn nicht als echten, eindeutigen Fehler bestätigt hat
+   * (`{r: Grund, d?: Begründung, t}` wie `held` in `app/repair`). Nie gelöscht; Box und Fälligkeit bleiben stehen; zählt und kommt nicht mehr.
+   */
+  held?: unknown;
 };
+
+export { isHeldError } from './held';
 
 export const MORE_MAX = 3;
 export const RH_MAX = 6;
@@ -72,7 +80,8 @@ export function errorsOf(doc: Readonly<Doc> | undefined): ErrorEntry[] {
  * Funktion; schreibende Pfade bleiben bei `errorsOf`, damit nichts verloren geht. Ohne `topic` zählt der Schlüssel des Satzes allein.
  */
 export function liveErrorsOf(doc: Readonly<Doc> | undefined, topic?: string): ErrorEntry[] {
-  return errorsOf(doc).filter((e) => !isRetired(e.q, topic));
+  // Polierrunde 2 Q3: ruhende Einträge (`held`) zählen wie stillgelegte nicht mehr; geschrieben wird weiter über `errorsOf` (nichts geht verloren).
+  return errorsOf(doc).filter((e) => !isRetired(e.q, topic) && !isHeldError(e));
 }
 
 /**
@@ -82,7 +91,8 @@ export function liveErrorsOf(doc: Readonly<Doc> | undefined, topic?: string): Er
 export function capErrors(list: readonly ErrorEntry[], max = ERRORS_MAX): ErrorEntry[] {
   const out = [...list];
   while (out.length > max) {
-    const doneIdx = out.findIndex((e) => e.done === true);
+    // Ruhende Einträge (`held`, Q3) werden nie verdrängt: nichts, was die Lehrkraft markiert hat, geht verloren.
+    const doneIdx = out.findIndex((e) => e.done === true && !isHeldError(e));
     if (doneIdx < 0) break;
     out.splice(doneIdx, 1);
   }
@@ -101,7 +111,7 @@ export function errorSentences(q: string, given: string, fill: string): { wrong:
 }
 
 /** Ist dieselbe Frage schon als offener Fehler da? (Dann ist „nichts anlegen“ richtig und kein Überlauf.) */
-export const hasOpenError = (list: readonly ErrorEntry[], q: string): boolean => list.some((x) => x.done !== true && legacyNorm(x.q) === legacyNorm(q));
+export const hasOpenError = (list: readonly ErrorEntry[], q: string): boolean => list.some((x) => x.done !== true && !isHeldError(x) && legacyNorm(x.q) === legacyNorm(q));
 
 export const EXPL_MAX = 300;
 /** Erklärung der Aufgabe für das „Warum“ beim Wiederholen: nur nicht leere Teile, gekürzt; sonst `null`. */
@@ -122,14 +132,15 @@ export function addError(
   max = ERRORS_MAX,
 ): readonly ErrorEntry[] {
   const k = legacyNorm(e.q);
-  if (list.some((x) => x.done !== true && legacyNorm(x.q) === k)) return list;
+  // Ein ruhender Eintrag (`held`, Q3) ist nicht offen: ein neuer echter Fehler zur selben Frage oder zum selben Muster wird neu angelegt.
+  if (list.some((x) => x.done !== true && !isHeldError(x) && legacyNorm(x.q) === k)) return list;
   const pat = typeof e.pat === 'string' && e.pat.trim() ? e.pat.trim().slice(0, PAT_MAX) : '';
   // c1x: die Aufgaben-ID und die Punkte der letzten falschen Antwort; eine nicht c1x-Antwort lässt vorhandene Felder stehen.
   const c1 = { ...(e.cid ? { cid: e.cid.slice(0, 40), ...(e.pts ? { pts: [e.pts[0], e.pts[1]] as [number, number] } : {}) } : {}), ...(e.h ? { h: e.h.slice(0, 12) } : {}) };
   // Ein offener Eintrag je Muster (§5.7): Ein zweiter Fehler auf dasselbe Muster setzt den vorhandenen auf Box 0, morgen fällig,
   // und hängt den neuen falschen Satz an `more` an. Der Eintrag selbst und seine Felder bleiben erhalten; nur der älteste Zusatzsatz in `more` wird verdrängt, wenn es mehr als 3 werden (die Regel zählt, nicht der Satz).
   if (pat) {
-    const idx = list.findIndex((x) => x.done !== true && x.pat === pat);
+    const idx = list.findIndex((x) => x.done !== true && !isHeldError(x) && x.pat === pat);
     if (idx >= 0) {
       const cur = list[idx] as ErrorEntry;
       const dup = Array.isArray(cur.more) && (cur.more as unknown[]).some((m) => m && typeof m === 'object' && legacyNorm((m as Doc).q) === k);
@@ -141,8 +152,10 @@ export function addError(
       return out;
     }
   }
-  const out = capErrors(list, max - 1);
-  if (out.length >= max) return list;
+  // Ruhende Einträge (Q3) belegen keinen der `max` Plätze: sie bleiben stehen, ein neuer echter Fehler hat trotzdem Platz.
+  const held = list.filter(isHeldError).length;
+  const out = capErrors(list, max - 1 + held);
+  if (out.length - held >= max) return list;
   const expl = explPair(e.expl);
   return [...out, { q: e.q, given: e.given.slice(0, GIVEN_MAX), ans: e.ans, t: e.t, src: e.src, ...(pat ? { pat } : {}), ...(expl ? { expl } : {}), ...c1 }];
 }

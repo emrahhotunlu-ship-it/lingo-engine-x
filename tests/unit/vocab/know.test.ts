@@ -86,7 +86,9 @@ describe('acceptKnow', () => {
 describe('needsKnow / knowPatch / knowRecent', () => {
   it('Bedarf ohne Wortpartner oder mit weniger als 3 Sätzen; ausgeblendete nie', () => {
     expect(needsKnow({ word: 'x', ex: 'A.' })).toBe(true);
-    expect(needsKnow({ word: 'x', ex: 'A.', col: [{ p: 'a x' }], sb: [{ en: 'B.' }, { en: 'C.' }] })).toBe(false);
+    expect(needsKnow({ word: 'invoice', ex: 'Please send the [invoice] by Friday.', col: [{ p: 'an invoice' }], sb: [{ en: 'B.' }, { en: 'C.' }] })).toBe(false);
+    // Polierrunde 2 Q1: ein Hauptsatz, der die Kartenprüfung nicht besteht (hier ohne das Stichwort), zählt nicht mit.
+    expect(needsKnow({ word: 'x', ex: 'A.', col: [{ p: 'a x' }], sb: [{ en: 'B.' }, { en: 'C.' }] })).toBe(true);
     expect(needsKnow({ word: 'x', hidden: true })).toBe(false);
   });
 

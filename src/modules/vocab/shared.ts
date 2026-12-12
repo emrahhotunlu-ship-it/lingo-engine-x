@@ -5,7 +5,7 @@ export { addDays, dayKey, dayStartOf, daysBetween, isDayKey, learningDayEnd, lea
 export type { Writer, TransformOp } from '../../data/writer';
 export { logError, logWarn } from '../../platform/diagnostics';
 // V2: britische Schreibweise ist in Emrahs Eingaben richtig (A7, Tippfehler-Regel (h)); dieselbe Liste wie im Rest der App.
-export { toUSText } from '../../domain/text/british';
+export { britishSpelling, toUSText } from '../../domain/text/british';
 // UX-Neuanfang C (02.11.2026): Die Wörter-Zeit kommt aus dem Tagesziel (eine Quelle für Heute, Runde und Einstellungen). Rein.
 export { dayMinutes } from '../../domain/plan/dayMinutes';
 export { normGoalMin } from '../../domain/progress/settings';

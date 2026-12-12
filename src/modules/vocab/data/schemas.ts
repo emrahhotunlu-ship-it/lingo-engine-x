@@ -149,6 +149,28 @@ export const vmodTempoWriteSchema = z
   })
   .strict();
 
+/** `vmod/health` (Polierrunde 2 Q1): je Karte die Gründe der Kartenprüfung, erster/letzter Lerntag, Zahl der Lerntage, wieder sauber seit. */
+export const vmodHealthWriteSchema = z
+  .object({
+    v: z.literal(1),
+    t: int.positive(),
+    items: z
+      .array(
+        z
+          .object({
+            p: z.string().regex(/^(vocab|chunk)\/[^/]{1,80}$/),
+            r: z.array(z.string().min(1).max(24)).max(16),
+            f: day,
+            d: day,
+            n: int.min(1),
+            ok: day.optional(),
+          })
+          .strict(),
+      )
+      .max(300),
+  })
+  .strict();
+
 /** Großpaket A S5c: höchstens so viele Texte warten auf „Später prüfen lassen“ (die ältesten fallen weg). */
 export const USE_LATER_MAX = 6;
 const useFrame = z.enum(['mail', 'slack', 'call', 'pitch', 'life']);
@@ -266,8 +288,14 @@ export const careFixSchema = z
     p: cardPath,
     /** Felder: `de`, `pos`, `ex`, `def` (englische Kurzdefinition, Mehrere Bedeutungen 30.11.2026) und `word` (Vokabel) bzw. `en` (Wendung). */
     set: z.partialRecord(z.enum(['de', 'word', 'en', 'pos', 'ex', 'def']), fixField).refine((s) => Object.keys(s).length > 0, { message: 'mindestens ein Feld' }),
+    /**
+     * Polierrunde 2 Q1 (Emrah F1 = A): deutsche Übersetzung des neuen Hauptsatzes `set.ex`. Die App legt sie unter dem Schlüssel des neuen Satzes
+     * in `exDe` ab und behält den früheren Hauptsatz als `found` (Wortseite „Gefunden in“). Nur zusammen mit `set.ex`.
+     */
+    exDe: z.string().trim().min(4).max(300).optional(),
   })
-  .strict();
+  .strict()
+  .refine((o) => o.exDe === undefined || o.set.ex !== undefined, { message: 'exDe nur mit set.ex' });
 export const careMergeSchema = z
   .object({
     ...opBase,

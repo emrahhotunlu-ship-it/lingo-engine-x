@@ -161,3 +161,23 @@ Status: `done` · `done`/`same` (alle Bedeutungen schon da) · `skip` mit `missi
 Wirkung: am passenden Eintrag `bad: 1`, `why`, `care: <kennung>` (nie gelöscht; die vorhandene Melde-Mechanik: stillgelegte Sätze und Wortpartner erscheinen in keiner Abfrage und auf keiner Seite mehr). Mit `to` geschieht beides in EINEM Schreibschritt an der Karte (Satz in `mns[i]`, Quelle stillgelegt). Der Ankersatz `ex` wird so nicht stillgelegt, dafür `fix` mit `ex`. Status: `done`, `done`/`same` (schon stillgelegt bzw. schon am Ziel), `skip` mit `missing`, `missing:sent`, `missing:to` (`mns[i]` fehlt), `err` mit `not_sibling` (`to` ist nicht `<p>~2`/`~3`), `to_full` (die Bedeutung hat schon 8 Sätze in `wx`).
 
 Tests: `tests/unit/vocab/careSense.test.ts`.
+
+## 7. Neuer Hauptsatz und Kartenprüfung (Polierrunde 2 Q1, Emrah F1 = A, 12.12.2026)
+
+**Eine Kartenprüfung** (`src/modules/vocab/domain/cardCheck.ts`) gilt überall gleich: in der Runde (Beobachtungen nach `vmod/health`), beim Ergänzen durch `word-know@1` (`sentFault`, `needsKnow`), im Bestandsbericht und für die Routine. Gründe am Satz (`sentenceIssues`): `fragment` (Ausschnitt mit „…“, klein begonnen, ohne Satzzeichen), `multi` (mehr als ein Satz), `too_long` (> 22 Wörter), `head_missing` (Stichwort nicht auffindbar), `mark_partial` (die `[Klammer]` deckt nicht das ganze Stichwort; Artikel und „be“ bei „to be …“ zählen nicht), `british`, `off_work` (erkennbar berufsfremd, außer das Stichwort ist selbst ein Alltagswort). An der Karte zusätzlich: `no_sentence`, `no_usable` (hart) und weich `no_de`, `no_pos`, `sense_no_sentence`, `skipped`. **Hart** = neuer Hauptsatz nötig.
+
+**Regel für neue Hauptsätze** (`mainSentenceIssues` muss leer sein): ein Satz, 8–18 Wörter, US-Schreibung, Stichwort genau in der Bedeutung der Karte, ganze Stelle in genau einer `[Klammer]` (Phrasal Verb ungetrennt; Platzhalter samt Objekt: `[keep the rollout on track]`; „to be …“ ab der gebeugten be-Form: `[are aware of]`), Emrahs Beruf (DMS-Software, Vertrieb, Partner, Verhandlungen, Präsentationen); deutsche Übersetzung. `english-teacher` schreibt, eine zweite unabhängige Lehrer-Lesung prüft.
+
+**Auftrag:** `fix` mit `set.ex {from, to}` und dem neuen Feld `exDe` (Übersetzung, 4–300 Zeichen, nur zusammen mit `set.ex`):
+
+```json
+"q1-recognize": { "k": "fix", "t": 1797120000000, "st": "open", "by": "politur2-q1@1", "why": "Neuer Hauptsatz: Satzstück, britische Schreibung.",
+  "p": "vocab/recognize", "set": { "ex": { "from": "…market has not yet [recognised]. They buy…", "to": "Our CFO quickly [recognized] the savings potential of the new archive." } },
+  "exDe": "Unser Finanzchef erkannte schnell das Sparpotenzial des neuen Archivs." }
+```
+
+Wirkung in EINEM Schreibschritt (`fixStep`): `ex` neu; `exDe[Schlüssel des neuen Satzes]` = Übersetzung; der frühere Hauptsatz bleibt als `found` `{en, de?, t, by: "care:<Kennung>"}` (nur der erste, nie überschrieben; nicht, wenn nur die Klammer wechselt) und wie immer im Pflege-Verlauf `care`. Die Wortseite zeigt den neuen Satz als „Beispielsatz“ und darunter klein „Gefunden in · Quelle, Datum“ mit dem alten Satz; abgefragt wird `found` nie. **Erst schreiben, wenn die App-Fassung mit `exDe` live ist** (ältere Fassungen: `err`/`shape`, danach `st` wieder `open`).
+
+## 8. Sammel-Dokument `vmod/health` (Polierrunde 2 Q1 Punkt 5)
+
+`{v: 1, t, items: [{p, r: [Gründe], f: erster Lerntag, d: letzter Lerntag, n: Zahl der Lerntage, ok?: wieder sauber seit}]}`, höchstens 300 Karten (zuerst fallen wieder saubere, dann die am längsten nicht gesehenen). Die Wörter-Runde prüft jede gezeigte Karte einmal (`checkCard`) und schreibt beim Rundenende und beim Verlassen EIN `transform`, nur bei Änderung; `no_de` zählt hier nicht. Futter für den Wochen-Durchgang (Q5). Code: `domain/health.ts`, `data/health.ts`, Schema `vmodHealthWriteSchema`.

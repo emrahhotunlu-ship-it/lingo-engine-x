@@ -4,6 +4,8 @@
 // Nichts wird gelöscht: alte Werte gehen in den Pflege-Verlauf der Karte (`care`), ein Doppel wird stillgelegt (`hidden`, `merged`, `lex.of`).
 // Lesen der neuen Felder (`famx`, `rel`, `merged`) ohne zod: tolerant, Ungültiges fällt weg.
 
+import { exampleKey, exDeKey } from './sentKey';
+
 type Doc = Record<string, unknown>;
 const isObj = (v: unknown): v is Doc => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
@@ -81,7 +83,8 @@ export function mergedInto(doc: Doc | undefined): string | null {
 // ---------------------------------------------------------------- Operationen
 
 type Base = { t: number; st: string; why?: string };
-export type FixOp = Base & { k: 'fix'; p: string; set: Partial<Record<'de' | 'word' | 'en' | 'pos' | 'ex' | 'def', { from: string | null; to: string }>> };
+/** `exDe`: deutsche Übersetzung des neuen Hauptsatzes `set.ex` (Polierrunde 2 Q1). */
+export type FixOp = Base & { k: 'fix'; p: string; set: Partial<Record<'de' | 'word' | 'en' | 'pos' | 'ex' | 'def', { from: string | null; to: string }>>; exDe?: string };
 export type MergeOp = Base & { k: 'merge'; keep: string; drop: string; kw: string; dw: string; ok: string };
 export type LinkOp = Base & { k: 'link'; hs: Record<string, string> };
 export type FamOp = Base & { k: 'fam'; p: string; w: string; from: Fam[] | null; fam: Fam[] };
@@ -113,6 +116,27 @@ export function same(a: unknown, b: unknown): boolean {
 
 const futureLex = (doc: Doc): boolean => isObj(doc.lex) && typeof doc.lex.v === 'number' && doc.lex.v > 1;
 
+/** Satz ohne Klammern (so wird er gezeigt und so ist seine Übersetzung `exDe` geschlüsselt). */
+const plainSentence = (s: string): string => s.replace(/\[([^\]]*)\]/g, '$1').replace(/\s+/g, ' ').trim();
+
+/**
+ * Neuer Hauptsatz (Polierrunde 2 Q1, Emrah F1 = A): die Übersetzung kommt nach `exDe` (unter dem Schlüssel des neuen Satzes), der frühere
+ * Hauptsatz bleibt als `found` `{en, de?, t, by}` stehen (Wortseite „Gefunden in“) – nur der ERSTE (der Fundsatz), nie überschrieben,
+ * und nur, wenn sich der Satz wirklich ändert (eine neue Markierung desselben Satzes ist kein neuer Satz).
+ */
+function exExtras(cur: Doc, oldEx: string, newEx: string, de: string | undefined, id: string, t: number): Doc {
+  const out: Doc = {};
+  const curExDe = isObj(cur.exDe) ? cur.exDe : {};
+  const key = exDeKey(plainSentence(newEx));
+  if (de && str(curExDe[key]) !== de) out.exDe = { ...curExDe, [key]: de };
+  const oldPlain = plainSentence(oldEx);
+  if (oldPlain && exampleKey(oldPlain) !== exampleKey(plainSentence(newEx)) && !isObj(cur.found)) {
+    const oldDe = str(curExDe[exDeKey(oldPlain)]);
+    out.found = { en: oldEx, ...(oldDe ? { de: oldDe } : {}), t, by: `care:${id}` };
+  }
+  return out;
+}
+
 /** Korrektur (`fix`): jedes Feld nur, wenn es noch den erwarteten alten Wert hat; alle oder keins. */
 export function fixStep(cur: Doc | undefined, op: FixOp, id: string, t: number): DocStep {
   if (!cur) return { kind: 'skip', msg: 'missing' };
@@ -130,6 +154,11 @@ export function fixStep(cur: Doc | undefined, op: FixOp, id: string, t: number):
     update[f] = to;
     old[f] = typeof cur[f] === 'string' ? cur[f] : null;
   }
+  // Neuer Hauptsatz: Übersetzung und Fundsatz im selben Schritt. Steht der Satz schon da (Abbruch zwischen Schreiben und Status), fehlt aber
+  // seine Übersetzung, wird nur sie nachgetragen (idempotent).
+  const exTo = op.set.ex?.to.trim();
+  const de = op.exDe?.trim() || undefined;
+  if (exTo) Object.assign(update, exExtras(cur, typeof update.ex === 'string' ? str(cur.ex) : '', exTo, de, id, t));
   if (!Object.keys(update).length) return { kind: 'same' };
   return { kind: 'write', update: { ...update, care: histWith(cur, { id, t, k: 'fix', old }) } };
 }
@@ -354,3 +383,32 @@ export function mergedFrom(path: string, cols: Cols): CardRef[] {
 
 /** Stichwort einer Karte im Bestand (für den Verweis auf den Gewinner), sonst der Pfad. */
 export const headAt = (cols: Cols, p: string): string => refOf(cols, p)?.head ?? p;
+
+/**
+ * Früherer Hauptsatz (`found`, Polierrunde 2 Q1): gezeigter Satz ohne Klammern, Lage der Markierung und Übersetzung. Tolerant: fehlt oder
+ * ungültig → `null`. Nur für die Wortseite („Gefunden in“), nie für Abfragen.
+ */
+export function foundOf(doc: Doc | undefined): { en: string; mark: [number, number] | null; de: string | null } | null {
+  const f = doc?.found;
+  if (!isObj(f)) return null;
+  const raw = str(f.en);
+  if (!raw || raw.length > 600) return null;
+  const m = /\[([^\]]*)\]/.exec(raw);
+  const start = m ? raw.slice(0, m.index).replace(/\[([^\]]*)\]/g, '$1').length : -1;
+  return { en: plainSentence(raw), mark: m && start >= 0 ? [start, start + m[1]!.length] : null, de: str(f.de) || null };
+}
+
+/** Datum, das ein neuer Hauptsatz für die Satzwahl als „zuletzt gezeigt“ bekommt: lange her, also kommt er bald dran. */
+export const ANCHOR_NEW_DAY = '2000-01-01';
+
+/**
+ * Hat die Pflege den Hauptsatz ersetzt (`found`), seit der Ankersatz zuletzt gezeigt wurde (oder nie)? Dann gilt der neue Satz für die
+ * Satzwahl als lange nicht gezeigt (learning-scientist 12.12.2026, Q1 Punkt 2a): Sonst käme er bei einem schon eingeführten Wort nie in eine
+ * Abfrage (`pickSentence` nimmt den Anker nach Tag 1 nur, wenn er schon gezeigt wurde) oder erbte das Datum des alten Satzes.
+ */
+export function anchorRenewed(doc: Doc | undefined, sn: readonly (readonly [string, string])[], dayOf: (ms: number) => string): boolean {
+  const f = doc?.found;
+  if (!isObj(f) || typeof f.t !== 'number' || !Number.isFinite(f.t) || f.t <= 0) return false;
+  const shown = sn.find(([k]) => k === 'a')?.[1];
+  return !shown || shown < dayOf(f.t);
+}

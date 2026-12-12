@@ -1,5 +1,6 @@
 import { addDays, isDayKey } from '../date';
 import { lapsesOf } from '../srs/lapses';
+import { isHeldError } from '../grammar/held';
 
 // Tolerante Leser je Quelle (Plan §0.1, §4.2): der EINE Adapter zwischen den Formaten aus
 // Phase 1–5 (und der alten App) und dem Belegpaket. Eine fehlende oder fremd geformte Quelle
@@ -44,7 +45,8 @@ export function grammarSources(grammar: ReadonlyMap<string, Doc>): GrammarSource
   for (const [id, d] of grammar) {
     const errors = arr(d.errors)
       .map(obj)
-      .filter((e) => e.done !== true && str(e.q))
+      // Polierrunde 2 Q3: ruhende Fehler (`held`, Lehrkraft: kein echter Fehler) sind kein Beleg.
+      .filter((e) => e.done !== true && str(e.q) && !isHeldError(e))
       .sort((a, b) => num(b.t) - num(a.t))
       .slice(0, 3)
       .map((e) => ({ q: str(e.q), given: str(e.given), ans: str(e.ans) }));

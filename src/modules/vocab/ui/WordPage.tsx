@@ -6,7 +6,7 @@ import { writeManage } from '../data/store';
 import { readVlogRange } from '../data/history';
 import { partnersOf } from '../domain/band';
 import { sentencesOf } from '../domain/card';
-import { famRows, headAt, mergedFrom, mergedInto, relRows } from '../domain/care';
+import { famRows, foundOf, headAt, mergedFrom, mergedInto, relRows } from '../domain/care';
 import { type Meaning, meaningsOf, rankOf } from '../domain/senses';
 import { exDeKey as exDeKeyOf } from '../domain/card';
 import { needsKnow, reportPatch } from '../domain/know';
@@ -484,6 +484,8 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
     return [start, start + m[1]!.length];
   })();
   const added = str(isChunk ? doc.created : doc.added);
+  const addedDate = /^\d{4}-\d{2}-\d{2}$/.test(added) ? dayDate(lang, dayMs(added)) : added;
+  const found = foundOf(doc);
   const srcKey = SRC_KEYS[str(doc.src)];
   const partners = partnersOf(doc.col, 4);
   const firstDay = lex.mig ? dayKey(lex.mig.t) : (lex.intro ?? (/^\d{4}-\d{2}-\d{2}$/.test(added) ? added : null));
@@ -575,9 +577,16 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
       {/* Ursprungssatz */}
       {origin && (
         <section className="flex flex-col gap-1.5" data-testid="vw-origin">
-          <Label>{srcKey && added ? t('vmWpOriginFrom', { src: t(srcKey), date: /^\d{4}-\d{2}-\d{2}$/.test(added) ? dayDate(lang, dayMs(added)) : added }) : t('vmWpOrigin')}</Label>
+          <Label>{found ? t('vmWpMainSentence') : srcKey && added ? t('vmWpOriginFrom', { src: t(srcKey), date: addedDate }) : t('vmWpOrigin')}</Label>
           <EnglishText as="p" className="lx-t-body m-0 text-lg" testId="vw-origin-text" text={origin} area="lookup" source={path} title={head} highlight={mark} />
           <SpeakRow text={origin} testId="vw-origin-listen" />
+          {/* Polierrunde 2 Q1 (Emrah F1 = A): der frühere Satz, in dem das Wort gefunden wurde, bleibt klein darunter stehen. */}
+          {found && (
+            <div className="mt-1 flex flex-col gap-0.5" data-testid="vw-found">
+              <p className="lx-t-meta m-0 text-subtle">{srcKey && added ? t('vmWpFoundFrom', { src: t(srcKey), date: addedDate }) : t('vmWpFound')}</p>
+              <EnglishText as="p" className="lx-t-support m-0 text-muted" testId="vw-found-text" text={found.en} area="lookup" source={path} title={head} highlight={found.mark} />
+            </div>
+          )}
         </section>
       )}
 

@@ -13,7 +13,7 @@ import { topicById, TOPICS } from '../../domain/content';
 import { ruleExamples } from '../../domain/grammar/rules';
 import { laptopDeepen, practicedToday } from '../../domain/metrics';
 import { useTodayPlan } from '../today/store';
-import { errorsOf } from '../../domain/grammar/errors';
+import { liveErrorsOf } from '../../domain/grammar/errors';
 import { alignWords } from '../../domain/answer/align';
 import { normText } from '../../domain/text/normText';
 import { usesChunk } from '../../domain/text/chunkMatch';
@@ -67,7 +67,7 @@ function comboPairsOf({ cards, grammar, today, log, gtTopics }: PairsIn): ComboP
   const words = cards
     .filter((c) => !c.hidden && !c.isNew && c.stage >= 1 && c.word.trim() && c.word.trim().split(/\s+/).length <= 2)
     .map((c) => ({ word: c.word.trim(), lapses: lapsesOf(c.doc) + boost(c.word.trim().toLowerCase()), stage: c.stage, key: c.key }));
-  const errorTopics = [...(grammar ?? new Map<string, Record<string, unknown>>()).entries()].filter(([, d]) => errorsOf(d).some((e) => e.done !== true)).map(([id]) => id);
+  const errorTopics = [...(grammar ?? new Map<string, Record<string, unknown>>()).entries()].filter(([id, d]) => liveErrorsOf(d, id).some((e) => e.done !== true)).map(([id]) => id);
   return pickPairs(words, TOPICS, errorTopics, today, undefined, gtTopics ?? []);
 }
 
