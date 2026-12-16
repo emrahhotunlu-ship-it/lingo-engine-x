@@ -1248,3 +1248,7 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
   - Q3: ein Batch mit 15 Schreibvorgängen: `app/repair` v178 (+27 Ersatz-Fehlersätze, kein doppelter `repairId`) und 14 `grammar/<thema>`. 50 Fehlersätze ruhen (`held`, 8 ruhten schon). Vorher geprüft: sonst kein Feld verändert. Rückweg: Originale in `scratchpad/live132/q3orig/`.
 - Kommentar ba9bf6dd („stroke“) beantwortet und erledigt.
 - **Pause auf Emrahs Wunsch.** Offen für später: Q5 Sonntags-Qualitätslauf, Kartenbreite am Laptop, „ok mit Tipp“ zählt voll als frei verwendet, Lehrer-Hinweise zu Muster-Beispielsätzen, „certain“-Definition, „insist on“, shore/shores. Der Bedeutungs-Lauf am Sonntag 13.12. (19:37) läuft wie geplant mit der Nützlichkeits-Regel.
+
+## 16.12.2026 – „Gesucht: …“ auf jeder Stufe
+- Live-Kommentar 15.12. (b79bd1ff, „Unfaire Karte wo ist der Tipp für das Wort“, vermutlich `eventually` Stufe 5 in „We ___ found the hotel.“). **Emrah: „A: Immer Gesucht“.** `CUE_MAX_LV` 4 → 99 (`e8a223d9`): jede Lückenkarte mit Satz zeigt die deutsche Bedeutung; Schwere kommt über Formen ohne Satz und Hören. learning-scientist: kein Blocker („Gesucht“ zählt nicht als Hilfe, zeigt bei mehreren Bedeutungen die gefragte). Restrisiko (schon vorher): deutsche Bedeutung enthält das englische Wort selbst („Deadline“).
+- **Test-Link `AXHkh6…` v125 `1797412150-a067`** (Rückweg v124 `1797119558-505b`). Tests: 8.114 Unit, E2E gapCue/senses/vlearn 18/18, Budget und Plattform frei.
