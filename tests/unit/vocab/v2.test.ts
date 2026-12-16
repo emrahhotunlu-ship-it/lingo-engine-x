@@ -131,10 +131,15 @@ describe('Formen je Stufe (M22)', () => {
     fq = updateFq({ ...l2, fq }, { form: 'nosent', track: 'b', correct: true, anchor: null, wrong: false, counted: true });
     expect(fq.nb).toBe(0);
   });
-  it('„Gesucht: …“ bis Stufe 4, ab Stufe 5 ohne deutsche Bedeutung (M25)', () => {
+  it('„Gesucht: …“ an jeder Lücke mit Satz, auf jeder Stufe (Emrah 16.12.2026, „Unfaire Karte“)', () => {
     expect(pickForm(at(learned(), 4), 'b', { de: true }).cue).toBe(true);
-    const f5 = pickForm({ ...at(learned(), 5), fq: emptyFq() }, 'b', { de: true });
-    expect(f5.cue).toBe(false);
+    let seen = 0;
+    for (let lv = 1; lv <= 7; lv++) {
+      const f = pickForm({ ...at(learned(), lv), fq: emptyFq() }, 'b', { de: true });
+      expect(f.cue).toBe(f.sent === 's');
+      if (f.sent === 's' && lv >= 5) seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
   });
   it('nur Verstehen fällig: nie eine Auswahl', () => {
     for (let lv = 1; lv <= 7; lv++) expect(FORM_SPEC[pickForm(at(learned(), lv), 'u', { audio: true }).form].track).toBe('u');

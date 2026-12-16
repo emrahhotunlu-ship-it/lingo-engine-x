@@ -33,7 +33,7 @@ export const CONTRAST_MAX = 2;
 export const MAX_PER_ROUND = 3;
 
 /** `step`: 0 kein Lernschritt · 1 Schritt A · 2 Schritt B · 3 Wiederkehr nach Fehler. */
-/** V2: `sent` mit/ohne englischen Satz, `cue` „Gesucht: …“ an der Lücke (M25, bis Stufe 4). */
+/** V2: `sent` mit/ohne englischen Satz, `cue` „Gesucht: …“ an der Lücke (M25; seit 16.12.2026 auf jeder Stufe, `CUE_MAX_LV`). */
 export type Task = { path: string; form: Form; step: 0 | 1 | 2 | 3; intro: boolean; planned: boolean; why: string; group?: string[]; sent: 's' | 'n' | '-'; cue: boolean };
 
 type Slot = { path: string; form: Form; step: 0 | 1 | 2 | 3; intro?: boolean; why: string; group?: string[]; afterCard?: number; afterMs?: number; evidence?: boolean; /** Großpaket WT: freies Üben eines nicht fälligen Wortes – zählt als Übung, verschiebt den Plan nicht. */ practice?: boolean };

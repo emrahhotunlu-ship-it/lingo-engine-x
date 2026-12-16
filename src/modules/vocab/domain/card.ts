@@ -463,7 +463,7 @@ export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach
   };
 }
 
-/** „Gesucht: …“ an der Lücke (bis Stufe 4): deutsche Bedeutung, bei falschen Freunden mit Fallen-Hinweis. */
+/** „Gesucht: …“ an der Lücke (bis `CUE_MAX_LV`, seit 16.12.2026 jede Stufe): deutsche Bedeutung, bei falschen Freunden mit Fallen-Hinweis. */
 export function cueOf(lex: Lex, de: string, teach: Teach): { de: string; ff: boolean } | null {
   if (!de.trim() || lex.lv > CUE_MAX_LV) return null;
   return { de: de.trim(), ff: !!teach.ff };

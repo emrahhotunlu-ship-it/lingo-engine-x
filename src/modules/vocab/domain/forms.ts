@@ -105,8 +105,12 @@ export const BOUND_TERMS = 2;
 export const BOUND_MISSES = 2;
 /** Derselbe Satz kommt für den Formabruf frühestens nach so vielen Tagen wieder (M57). */
 export const SENTENCE_REST_DAYS = 30;
-/** „Gesucht: …“ (deutsche Bedeutung an der Lücke) bis einschließlich dieser Stufe (M25). */
-export const CUE_MAX_LV = 4;
+/**
+ * „Gesucht: …“ (deutsche Bedeutung an der Lücke) bis einschließlich dieser Stufe (M25).
+ * Emrah 16.12.2026 (Kommentar „Unfaire Karte“, Wahl A): auf jeder Stufe. Ein Satz allein macht das Wort selten eindeutig
+ * („We ___ found the hotel.“: eventually, finally, soon …); schwerer wird es über die Formen ohne Satz und das Hören.
+ */
+export const CUE_MAX_LV = 99;
 
 export const emptyFq = (): Fq => ({ l: null, c: 0, h: {}, nb: 0, ak: null, ew: [] });
 export const fqOf = (l: Lex): Fq => l.fq ?? emptyFq();
