@@ -20,3 +20,4 @@ dist/.vite/
 
 # Stimmen-Paket (scripts/voice/build-pack.mjs, ~210 MB), wird separat veröffentlicht
 .voice-pack/
+*.tsbuildinfo

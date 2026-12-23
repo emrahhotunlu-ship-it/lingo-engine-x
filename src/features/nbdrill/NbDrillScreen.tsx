@@ -103,7 +103,7 @@ function CollocItem({ s, c }: { s: DrillSession; c: Colloc }) {
     <div data-testid="colloc-item" data-id={c.id} data-state={done ? (verdict ?? 'done') : 'open'}>
       <ExerciseShell
         meta={{ ex: 'colloc', id: c.id, kind: 'gap' }}
-        status={{ area: 'words', state: null, kindLabel: t('nbTrainingColloc'), badge: t('nbTrainingCollocNeed', { n: need }) }}
+        status={{ area: 'words', state: null, kindLabel: t('nbTrainingColloc'), badge: t('nbTrainingCollocNeed', { n: need }), badgeTone: 'neutral' }}
         task={{ text: t('nbTrainingCollocTask'), purpose: t('nbTrainingCollocPurpose') }}
         prompt={
           <div className="flex flex-col items-center gap-2 text-center">
