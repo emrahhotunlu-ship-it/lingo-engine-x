@@ -297,15 +297,13 @@
   gap: 0.75rem;
   padding: 0.625rem 0.875rem;
   border-radius: 0.875rem;
-  border: 1px solid var(--lx-border);
-  background: var(--lx-surface);
-  color: var(--lx-fg);
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
   cursor: pointer;
   text-align: left;
-  transition: background-color 150ms ease;
 }
 .lx-fm-launch:hover {
-  background: var(--lx-surface-strong);
+  background: var(--glass-hi);
 }
 .lx-fm-launch-icon {
   display: inline-grid;

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { ExplainLine, ExplanationModel } from '../../domain/explain/types';
 import { clearExamples, exampleSpans, techName } from '../../domain/grammar/patterns';
 import type { Pattern } from '../../domain/grammar/patternTypes';
@@ -8,7 +8,7 @@ import type { GrammarTask } from '../../domain/learn/types';
 import { EnglishText } from '../../engine/EnglishText';
 import { useT } from '../../i18n';
 import { Button } from '../../ui/Button';
-import { ExerciseShell, type ExerciseShellProps } from '../../ui/exercise';
+import { ExerciseShell, FootRow, type ExerciseShellProps } from '../../ui/exercise';
 import { SentenceDe } from '../../ui/exercise/SentenceDe';
 import { Sheet } from '../../ui/Sheet';
 import { easierFor, takeEasier } from './session';
@@ -60,33 +60,23 @@ export function GrammarShell({ gtask, pattern, noHelp = false, lead, ...shell }:
   const ex = termExplainer(lang);
   const fb = shell.feedback ?? null;
   const link = (
-    <button
-      type="button"
-      className="lx-vu-link self-start text-muted"
-      style={{ margin: 0 }}
-      data-testid="gu-open"
+    <FootRow
+      testId="gu-open"
+      label={t('guLink')}
       onClick={() => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         markTaskUnclear(gtask, pattern?.id ?? gtask.pat ?? null, !!fb);
         setOpen(true);
       }}
-    >
-      {t('guLink')}
-    </button>
+    />
   );
   const typing = useTouchTyping();
-  const answer: ReactNode = noHelp || fb || typing ? shell.answer : (
-    <>
-      {shell.answer}
-      {link}
-    </>
-  );
   return (
     <>
       <ExerciseShell
         {...shell}
         {...(lead ? { aid: <><LeadLine text={lead} />{shell.aid}</> } : {})}
-        answer={answer}
+        foot={noHelp || typing ? null : link}
         hint={shell.hint ? { ...shell.hint, text: ex(shell.hint.text) } : (shell.hint ?? null)}
         feedback={
           fb
@@ -94,14 +84,6 @@ export function GrammarShell({ gtask, pattern, noHelp = false, lead, ...shell }:
                 ...fb,
                 ...(fb.sub ? { sub: ex(fb.sub) } : {}),
                 ...(fb.explanation ? { explanation: plainModel(fb.explanation, ex) } : {}),
-                late: noHelp ? (
-                  fb.late
-                ) : (
-                  <div className="flex flex-wrap items-center gap-x-5">
-                    {fb.late}
-                    {link}
-                  </div>
-                ),
               }
             : null
         }

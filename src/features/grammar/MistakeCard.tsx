@@ -17,8 +17,6 @@ import { Button } from '../../ui/Button';
 // Zeile zum Zielfehler (`lead`) und eine ruhige Zeile „Claude prüft deine Antwort …“, bis Claudes Erklärung da ist.
 
 /** Links der Wege-Zeile: ohne eigenen negativen Rand (den trägt die Zeile). */
-const LINK = { margin: 0 } as const;
-
 /**
  * Claudes Prüfung, die die Aufgabe selbst führt (Satzkorrektur, Emrah 01.12.2026): von selbst nach der Antwort oder über „Claude fragen, warum“
  * (`onAsk`, `null` = schon gefragt). Ein `ok` bucht die Aufgabe als „Auch richtig“ – dann steht die Karte nicht mehr da.
@@ -111,26 +109,24 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
           {t('dxAskFailed')}
         </p>
       )}
-      {/* Die Links tragen 44 px Tippfläche mit negativem Rand (`.lx-vu-link`); beim Umbruch (Außendisplay) überlappten die Zeilen. Deshalb sitzt
-          der negative Rand an der Zeile, die Links selbst haben keinen: eine Zeile bleibt so flach wie bisher, umbrochene Zeilen überlappen nicht. */}
-      <div className="flex flex-wrap items-center gap-x-5" style={{ margin: '-8px 0 -10px' }} data-testid="mistake-actions">
+      <div className="flex flex-wrap gap-2 pt-1" data-testid="mistake-actions">
         {onRetype && (
-          <button type="button" className="lx-vu-link" style={LINK} onClick={onRetype} data-testid="mistake-retype">
+          <button type="button" className="lx-leise" onClick={onRetype} data-testid="mistake-retype">
             {t('dxRetype')}
           </button>
         )}
         {again && (
-          <button type="button" className="lx-vu-link" style={LINK} aria-expanded={open === 'again'} onClick={() => setOpen(open === 'again' ? null : 'again')} data-testid="mistake-again-open">
+          <button type="button" className="lx-leise" aria-expanded={open === 'again'} onClick={() => setOpen(open === 'again' ? null : 'again')} data-testid="mistake-again-open">
             {t('dxAgain')}
           </button>
         )}
         {rule && (
-          <button type="button" className="lx-vu-link" style={LINK} aria-expanded={open === 'rule'} onClick={() => setOpen(open === 'rule' ? null : 'rule')} data-testid="mistake-rule">
+          <button type="button" className="lx-leise" aria-expanded={open === 'rule'} onClick={() => setOpen(open === 'rule' ? null : 'rule')} data-testid="mistake-rule">
             {open === 'rule' ? t('dxRuleHide') : t('dxRule')}
           </button>
         )}
         {onUnfair && (
-          <button type="button" className="lx-vu-link text-muted" style={LINK} onClick={onUnfair} data-testid="gm-unfair">
+          <button type="button" className="lx-leise" onClick={onUnfair} data-testid="gm-unfair">
             {t('gmUnfairLink')}
           </button>
         )}

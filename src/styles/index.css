@@ -1127,11 +1127,8 @@ h3 {
     display: none;
   }
 }
-/* Split-Layout am Laptop: Leiste unter der linken Spalte, am unteren Rand haftend. */
+/* Split-Layout am Laptop: Leiste unter der linken Spalte, am Inhalt (nie schwebend). */
 .lx-actionbar-column {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 5;
   padding-top: 0.5rem;
 }
 /* Paket FK: Passen die Zusatzknöpfe („Weiß ich nicht“, „Kann ich nicht nachvollziehen“) nicht neben den Hauptknopf, rutschen sie in eine eigene Zeile,

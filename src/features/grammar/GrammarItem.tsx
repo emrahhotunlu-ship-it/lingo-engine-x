@@ -1667,7 +1667,7 @@ function LegacyGrammarItem({
       ...(mod && !dxNode && !held && !noHelp && !fb.void && !fb.override && (fb.verdict === 'wrong' || fb.verdict === 'near')
         ? {
             late: (
-              <button type="button" className="self-start text-sm text-muted underline underline-offset-4 min-h-11" onClick={() => setReportOpen(true)} data-testid="gm-unfair">
+              <button type="button" className="lx-leise" onClick={() => setReportOpen(true)} data-testid="gm-unfair">
                 {t('gmUnfairLink')}
               </button>
             ),

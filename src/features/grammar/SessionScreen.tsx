@@ -310,8 +310,8 @@ function focusEndLine(f: FocusRun | null, day: string, t: ReturnType<typeof useT
 function bookHead(b: ReturnType<typeof useGrammarSession.getState>['book'], t: ReturnType<typeof useT>['t'], lang: 'de' | 'en'): string | undefined {
   if (!b) return undefined;
   if (b.part === 'X') return t('bkExam', { n: bookChapters().find((c) => c.id === b.chapter)?.n ?? 1 });
-  // Seite zuerst: am iPhone wird der Kopf gekürzt, dann bleibt „Übung A“ stehen (Nachprüfung 09.11.2026).
-  return b.topic ? `${t(b.part === 'A' ? 'bkPartShortA' : b.part === 'B' ? 'bkPartShortB' : b.part === 'C' ? 'bkPartShortC' : 'bkPartT')} · ${topicName(b.topic, lang)}` : undefined;
+  // Seite zuerst; das Beispiel nach dem Doppelpunkt („: we test …“) steht auf der Lektionsseite, im Kopf machte es am iPhone drei Zeilen (O3b).
+  return b.topic ? `${t(b.part === 'A' ? 'bkPartShortA' : b.part === 'B' ? 'bkPartShortB' : b.part === 'C' ? 'bkPartShortC' : 'bkPartT')} · ${topicName(b.topic, lang).split(':')[0]}` : undefined;
 }
 
 /**

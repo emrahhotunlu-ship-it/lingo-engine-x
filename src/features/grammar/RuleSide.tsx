@@ -68,7 +68,7 @@ export function RuleSide({ topic, pattern = null, onWhole }: { topic: string; pa
           {signals.join(' · ')}
         </p>
       )}
-      <button type="button" className="lx-vu-link" onClick={onWhole} data-testid="rule-side-whole">
+      <button type="button" className="lx-leise" onClick={onWhole} data-testid="rule-side-whole">
         {t('vuRuleWhole')}
       </button>
     </div>
@@ -205,7 +205,7 @@ export function RuleSteps({ topic, start, pattern, why, mistake, example, signal
         ) : (
           more.map((sec, i) => step(sec, i))
         ))}
-      <button type="button" className="lx-vu-link" onClick={onWhole} data-testid="rule-side-whole">
+      <button type="button" className="lx-leise" onClick={onWhole} data-testid="rule-side-whole">
         {t('kernRuleWhole')}
       </button>
     </div>

@@ -161,6 +161,7 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
 .lx-kh-free .lx-vh-more-all {
   justify-content: flex-start;
 }
+.lx-leise,
 :is(.lx-kh-foot, .lx-kh-free) .lx-vh-link {
   min-height: 44px;
   padding: 0 14px;
@@ -168,6 +169,16 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   background: var(--knopf);
   box-shadow: var(--knopf-s);
   color: var(--fg);
+}
+/* Leiser Knopf für Nebenhandlungen auf jeder Seite (statt eines losen Textlinks). */
+.lx-leise {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  font-size: var(--t-hint);
+  font-weight: 600;
+  text-align: left;
 }
 
 /* ------------------------------------------------------------------ Übung */
@@ -216,14 +227,7 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
 .lx-exercise .lx-word {
   white-space: nowrap;
 }
-/* Große Flächen füllen (Design-Prüfung 23.12.2026): die Übungskarte ist auf Handy und Innendisplay ein ganzes Blatt bis unten (die Tastatur legt sich
-   über den leeren Teil, die Knöpfe bleiben direkt unter der Antwort); am großen Schirm wachsen Karte, Ränder und Knöpfe mit der Schrift. */
-@media (max-width: 1023.98px) and (min-height: 760px) {
-  .lx-exercise[data-kern]:not([data-kres]),
-  .lx-exercise[data-kres] .lx-kcard.lx-result {
-    min-height: calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-}
+/* Die Übungskarte ist immer so hoch wie ihr Inhalt (O3b); am großen Schirm wachsen Karte, Ränder und Knöpfe mit der Schrift. */
 /* Schiene links: „Grammatik“ und „Fortschritt“ stehen auch in der größeren Schrift ganz da. */
 @media (min-width: 600px) {
   html[data-theme] .lx-nav-tabs .lx-nav-item {
@@ -375,10 +379,6 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   border-radius: 8px 8px 3px 3px;
   font-weight: 700;
 }
-:root .lx-exercise[data-kern][data-kres] .lx-kleft [data-block='why'] {
-  padding: 0;
-  background: none;
-}
 /* Kurzer Bildschirm (Außendisplay): schmales Zeichen, das Warum folgt ohne eigene Überschrift – so steht auch „Weiter“ noch im Bild. */
 @media (max-height: 759.98px) and (max-width: 767.98px) {
   .lx-kstrip {
@@ -423,6 +423,15 @@ html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
     background: none;
     box-shadow: none;
   }
+}
+/* Wortkarte offen unter „Weiter“ (Handy, richtig): nur eine Linie darüber; was oben schon steht, nicht noch einmal. */
+.lx-exercise[data-kres] .lx-kbody .lx-kside[data-inline] {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.lx-kside[data-inline] .lx-kintro-label,
+[data-ex='vm:nosent'] .lx-kside[data-inline] .lx-kintro-de {
+  display: none;
 }
 /* Einsprüche („Das wusste ich eigentlich“, „Meine Antwort passt auch“): zwei gleich breite Hälften. */
 @media (max-width: 1023.98px) {

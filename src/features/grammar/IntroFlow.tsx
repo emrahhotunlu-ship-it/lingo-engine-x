@@ -63,7 +63,7 @@ export function IntroFlow({ topic, pats, fresh, onGo, kurzMiss = false }: { topi
   const eyebrow = t(fresh ? 'gxIntroEyebrowNew' : 'gxIntroEyebrowNext');
 
   return (
-    <article ref={box} className="lx-glass lx-exercise flex flex-col gap-4" data-testid="intro-flow" data-topic={topic} data-card={idx}>
+    <article ref={box} className="lx-glass lx-exercise flex flex-col gap-6" data-kern="" data-testid="intro-flow" data-topic={topic} data-card={idx}>
       <header className="flex flex-col gap-2">
         <IntroLine label={eyebrow} />
         <h2 className="lx-vu-h5-q" data-testid="task">
@@ -82,7 +82,7 @@ export function IntroFlow({ topic, pats, fresh, onGo, kurzMiss = false }: { topi
           <i key={i} data-on={i === idx || undefined} />
         ))}
       </div>
-      <ActionBar stateKey={`intro-${idx}`}>
+      <ActionBar stateKey={`intro-${idx}`} placement={split ? 'column' : 'fixed'}>
         <PrimaryAction iconAfter="arrowRight" onClick={go} testId={last ? 'mini-go' : 'intro-next'}>
           {t(last ? 'gxIntroGo' : 'gxIntroNext')}
         </PrimaryAction>
@@ -98,7 +98,6 @@ function IntroLine({ label }: { label: string }) {
   const { t } = useT();
   return (
     <p className="lx-vu-blockline" data-testid="intro-line">
-      <span className="lx-v-dot" data-ch="g" aria-hidden="true" />
       <span>{t('vuAreaGrammar')}</span>
       <span className="lx-vu-sep">{label}</span>
     </p>
@@ -145,9 +144,12 @@ function ContextBlock({ pat, tp, pick }: { pat: Pattern; tp: TopicPatterns; pick
   return (
     <div className="flex flex-col gap-3" data-testid="intro-context">
       <p className="lx-vu-lbl">{t('gxIntroContext')}</p>
-      <p className="lx-t-prompt">
-        <span className="font-semibold">{pick(pat.name)}</span>
-      </p>
+      {/* Heißt das Muster wie das Thema, steht der Name schon als Überschrift da. */}
+      {pat.name[lang] !== topicName(tp.topic, lang) && (
+        <p className="lx-t-prompt">
+          <span className="font-semibold">{pick(pat.name)}</span>
+        </p>
+      )}
       {pat.say && (
         <p className="lx-t-support m-0" lang={lang} data-testid="intro-say">
           {pat.say[lang]}
@@ -237,11 +239,11 @@ function OneCard({ card, tp, pick }: { card: Card; tp: TopicPatterns; pick: (b: 
 function SplitCard({ pat, tp, first, pick }: { pat: Pattern; tp: TopicPatterns; first: boolean; pick: (b: { de: string; en: string }) => string }) {
   return (
     <section className="lx-vu-card grid grid-cols-2 gap-6" data-testid="intro-card" data-kind="split">
-      <div className="flex flex-col gap-4">
-        <ContextBlock pat={pat} tp={tp} pick={pick} />
+      <ContextBlock pat={pat} tp={tp} pick={pick} />
+      <div className="flex flex-col gap-6">
         <FormulaBlock pat={pat} tp={tp} first={first} pick={pick} />
+        <TrapBlock pat={pat} tp={tp} pick={pick} />
       </div>
-      <TrapBlock pat={pat} tp={tp} pick={pick} />
     </section>
   );
 }
@@ -254,7 +256,7 @@ function LegacyCard({ topic, onGo }: { topic: string; onGo: () => void }) {
   const examples = examplesFor(topic, { max: 3 });
   const why = trap?.why || rule?.why || '';
   return (
-    <article className="lx-glass lx-exercise flex flex-col gap-4" data-testid="intro-flow" data-topic={topic} data-legacy="">
+    <article className="lx-glass lx-exercise flex flex-col gap-6" data-kern="" data-testid="intro-flow" data-topic={topic} data-legacy="">
       <header className="flex flex-col gap-2">
         <IntroLine label={t('nbLernenMiniEyebrow')} />
         <h2 className="lx-vu-h5-q" data-testid="task">
