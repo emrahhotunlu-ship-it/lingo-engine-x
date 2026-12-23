@@ -79,9 +79,10 @@ test.describe('Handy 360', () => {
     await expect(sky).toHaveAttribute('data-zoom', '1');
     await cv.dblclick({ position: { x: box.width / 2, y: box.height / 3 } });
     await expect(sky).toHaveAttribute('data-zoom', '3');
-    const ms = Number(await cv.getAttribute('data-draw-ms'));
-    expect(ms).toBeGreaterThan(0);
-    expect(ms).toBeLessThanOrEqual(50);
+    // Gemessen wird auf 0,1 ms genau: ein sehr schnelles Bild steht als „0.0“ da.
+    const ms = await cv.getAttribute('data-draw-ms');
+    expect(ms).toMatch(/^\d+\.\d$/);
+    expect(Number(ms)).toBeLessThanOrEqual(50);
     expect(errors).toEqual([]);
   });
 
