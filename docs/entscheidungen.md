@@ -937,3 +937,4 @@ Wortlaut (gekürzt): „willst du eine extra richtig gute Politur durchführen? 
 ### 23.12.2026 – Aussehen der Offensive
 Emrah hat im Auswahlfenster zu den Bildern „Jetzt/Neu“ gewählt: „B: Ja, mit etwas Farbe“. Neutraler Look bleibt, eine zurückhaltende Farbe für Hauptknopf und Fortschritt kommt dazu; vorher zwei Vorschläge als Bild (`claude/offensive-farbe`). Der Feinschliff aller übrigen Seiten läuft parallel (`auftrag-o3b.md`).
 **Farbe (18:10 UTC):** statt Kupfer oder Kastanie „So ein Flieder aber nur schwach transparent mit farbverlauf“. Zwei Stärken folgen als Bild.
+**Farbe entschieden (18:50 UTC):** „2: Auch Knopf“ – Flieder-Verlauf im Hintergrund, an Hauptknopf und Fortschritt; Standard der App, „Graphit“ wählbar.
