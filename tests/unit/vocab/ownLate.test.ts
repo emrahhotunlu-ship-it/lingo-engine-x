@@ -197,6 +197,21 @@ describe('Eigener Satz ohne Warten', () => {
     expect(s.vlog()).toBe(1);
   });
 
+  it('Zeitdeckel: ein abgegebener Satz ist getan, nicht „kommt morgen“, und bleibt im Tagesplan (Nahtstelle 23.12.2026)', async () => {
+    const s = setup();
+    await s.toOwn();
+    s.send();
+    s.run.next();
+    const plan = () => ((s.h.dump()['vmod/day'] as { plan: unknown[][] }).plan ?? []).map((e) => e[0]);
+    expect(plan()).toEqual([A]);
+    await (s.run as unknown as { capNow(): Promise<void> }).capNow();
+    expect(s.run.get()).toMatchObject({ k: 'done', capped: 0 });
+    expect(plan()).toEqual([A]);
+    await s.f.answer('ok');
+    await s.run.settled();
+    expect(s.vlog()).toBe(1);
+  });
+
   it('Fehler: Text bleibt, „Erneut“ fragt dieselbe Abgabe, „Weiter“ geht trotzdem', async () => {
     const s = setup();
     await s.toOwn();

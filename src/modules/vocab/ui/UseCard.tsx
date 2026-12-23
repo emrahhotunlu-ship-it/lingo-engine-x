@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Button, EnglishText, ExerciseShell, Icon, lookupOpenMs, MicButton, PrimaryAction, SentenceInput, useHotkeys, useT, type MessageKey } from '../sharedUi';
+import { Button, EnglishText, ExerciseShell, Icon, lookupOpenMs, MicButton, PrimaryAction, SentenceInput, useHotkeys, useSettled, useT, type MessageKey } from '../sharedUi';
 import { hasTarget } from '../prompts/common';
 import type { UseVerdict } from '../prompts/common';
 import type { UseModel, UseTarget } from '../domain/use';
@@ -153,11 +153,17 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
     if (later) run.useCheck(later.text, later.spoken, measure());
     else run.useCheck(text, spoken(), measure(), spokenKeys());
   };
-  // „Weiter“ steht dort, wo eben „Prüfen“ stand: ein Doppeltipp überspringt nichts.
+  // „Weiter, ohne zu warten“ steht dort, wo eben „Prüfen“ stand: ein Doppeltipp überspringt nichts. Es wirkt nur, solange geprüft wird.
   const goOn = () => {
-    if (performance.now() - sentAt.current >= DOUBLE_TAP_MS) run.next();
+    const now = run.get();
+    if (now.k === 'use' && now.st.s === 'checking' && performance.now() - sentAt.current >= DOUBLE_TAP_MS) run.next();
   };
-  const next = () => run.next();
+  // Trifft das Urteil ein, während der Finger schon unterwegs ist, steht am selben Platz „Weiter“: 400 ms gesperrt, sonst wäre das Ergebnis nie zu sehen.
+  const resultShown = st.s === 'judged' || st.s === 'self';
+  const settled = useSettled(resultShown ? st.s : null);
+  const next = () => {
+    if (settled) run.next();
+  };
   // Urteil zuerst: steht da, sobald Claude es fertig geschrieben hat; die Begründung folgt mit der ganzen Antwort.
   const early = useSyncExternalStore(run.onLate, () => run.earlyOwn());
 
@@ -310,7 +316,7 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
             {redoOpen ? t('vmUseRedoDone') : t('vmUseRedo')}
           </Button>
         ) : null}
-        <PrimaryAction onClick={next} iconAfter="arrowRight" testId="vm-use-next">
+        <PrimaryAction onClick={next} held={!settled} iconAfter="arrowRight" testId="vm-use-next">
           {t('vmBtnNext')}
         </PrimaryAction>
       </>
@@ -330,14 +336,13 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
             {t(st.later ? 'vmBtnUndo' : 'vmBtnLater')}
           </Button>
         )}
-        <PrimaryAction onClick={next} iconAfter="arrowRight" testId="vm-use-next">
+        <PrimaryAction onClick={next} held={!settled} iconAfter="arrowRight" testId="vm-use-next">
           {t('vmBtnNext')}
         </PrimaryAction>
       </>
     );
   }
   // Nach dem Prüfen einmal zum Ergebnis (Handy: sonst steht es unter der Leiste); bei reduzierter Bewegung ohne Gleiten.
-  const resultShown = st.s === 'judged' || st.s === 'self';
   useLayoutEffect(() => {
     if (!resultShown) return;
     const el = document.querySelector<HTMLElement>('[data-testid="vm-use-judged"], [data-testid="vm-use-self"]');
