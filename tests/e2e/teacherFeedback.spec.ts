@@ -49,7 +49,14 @@ test('Notizen → Runde: Korrektur, Wendung, eigene Antwort; Karten und Fehlers�
 
   // Grammatik zum Thema (nur geprüfter Bestand, schon begonnene Themen), dann die eigene Antwort.
   const round = page.getByTestId('lesson-round');
-  for (let i = 0; i < 3 && (await round.getAttribute('data-kind')) === 'gram'; i++) {
+  let grams = 0;
+  for (; grams < 3 && (await round.getAttribute('data-kind')) === 'gram'; grams++) {
+    // Nahtstelle 23.12.2026: „Verstehe ich nicht“ vor der Antwort – diese Aufgabe zählt am Ende nicht als Fehler.
+    if (grams === 0) {
+      await page.getByTestId('gu-open').click();
+      await expect(page.getByTestId('gu-note')).toContainText('nicht als Fehler');
+      await page.getByTestId('gu-back').click();
+    }
     await page.getByTestId('dont-know').click();
     await page.getByTestId('next').click();
   }
@@ -66,6 +73,9 @@ test('Notizen → Runde: Korrektur, Wendung, eigene Antwort; Karten und Fehlers�
   await expect(page.getByTestId('ls-gap')).toHaveAttribute('data-state', 'ok');
   await page.getByTestId('ls-next').click();
   await expect(page.getByTestId('ls-end')).toBeVisible();
+  // Korrektur, Lücke, eigene Antwort und die übrigen Grammatik-Aufgaben – ohne die nicht verstandene.
+  expect(grams).toBeGreaterThan(0);
+  await expect(page.getByTestId('session-end')).toHaveAttribute('data-total', String(3 + grams - 1));
 
   await expect.poll(async () => (await lessons(page))[0]?.done).toMatchObject({ sw: 1, sr: 1, c0: 1, w0: 0, o0: 1 });
   await page.getByTestId('session-end-next').click();

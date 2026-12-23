@@ -4,7 +4,7 @@ import { useClock } from '../../app/clock';
 import { useNav } from '../../app/nav';
 import { StepBoundary } from '../../app/shell/Boundary';
 import { recurring } from '../../domain/lesson/recurring';
-import { buildRound, LIMITS, openSteps, type LessonStep } from '../../domain/lesson/round';
+import { buildRound, gramResult, LIMITS, openSteps, type LessonStep } from '../../domain/lesson/round';
 import type { Lesson } from '../../domain/lesson/types';
 import { sentenceFixes } from '../../domain/lesson/fixes';
 import { useLive } from '../../data/live';
@@ -122,11 +122,9 @@ function Round({ lesson }: { lesson: Lesson }) {
               badgeTone="hint"
               mod
               onDone={(a) => {
-                if (!a.void) {
-                  void learnRecorder.grammar(a);
-                  const ok = a.verdict !== 'wrong' && !a.dontKnow;
-                  book(cur, { ok, given: a.given, right: a.task.answer, why: '' });
-                }
+                if (!a.void) void learnRecorder.grammar(a);
+                const ok = gramResult(a);
+                if (ok !== null) book(cur, { ok, given: a.given, right: a.task.answer, why: '' });
                 next();
                 return null;
               }}
