@@ -1,0 +1,333 @@
+/* Material (Emrah 23.12.2026: „wir polieren das Jetzige extrem“, neutral; docs/umbau/offensive/geschmack.md). Letzte Teil-Datei: sie legt fest,
+   woraus Knöpfe, Tafeln, Felder und Zeichen bestehen – für alle Bildschirme und alle drei Modi gleich. Nur Rollen aus index.css, keine Farbwerte.
+   Drei Ebenen, nie mehr: Grund → Glas → Tafel. EIN glänzender Hauptknopf je Fläche (Graphit hell, Platin dunkel); alles andere ist leise. */
+
+/* ------------------------------------------------------------------ Hauptknopf */
+:is(.lx-btn-primary, .lx-v-btn[data-variant='pri'], .lx-ask-send, .lx-vg-pill):not(:disabled) {
+  background-image: var(--act-btn-glanz);
+  box-shadow: var(--voll-s);
+}
+html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
+  border-radius: 14px;
+  letter-spacing: -0.005em;
+}
+:is(.lx-btn-primary, .lx-v-btn[data-variant='pri']):not(:disabled):active {
+  filter: brightness(0.96);
+}
+/* Runde Marken aus demselben Stoff: Logo der Schiene, laufender Schritt, Urteilszeichen „richtig“. */
+html[data-theme] .lx-nav-mark,
+.lx-kh-st[data-st='now'] .lx-kh-dot,
+.lx-kstrip .lx-vi[data-mark='ok'] {
+  background: var(--act-btn-glanz), var(--act-btn);
+  box-shadow: var(--voll-s);
+  color: var(--act-btn-fg);
+}
+
+/* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */
+html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, button.lx-v-chip:not([aria-pressed='true']), .lx-ask-chip),
+html[data-theme] .lx-exercise .lx-btn-quiet {
+  border-color: transparent;
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
+}
+html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, .lx-btn-quiet):hover {
+  background: var(--glass-hi);
+}
+html[data-theme] :is(.lx-kspeak, .lx-btn-quiet, .lx-btn.lx-glass) {
+  border-radius: 12px;
+}
+
+/* ------------------------------------------------------------------ Tafeln auf dem Glas */
+html[data-theme] :is(.lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
+html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) :is(.lx-card, .lx-v-card, .lx-glass:not(.lx-btn), .lx-kh-tile) {
+  background: var(--tafel);
+  box-shadow: var(--tafel-s);
+}
+
+/* Kontextspalte: enger Schatten, sonst schneidet die rollende Spalte ihn an den Seiten sichtbar ab. */
+html[data-theme] :is(.lx-kh-ctx > section, .lx-ctx > :not(.lx-kh-ctx)) {
+  box-shadow: var(--licht), var(--shadow-sm);
+}
+/* ------------------------------------------------------------------ Felder */
+html[data-theme] .lx-exercise .lx-kretype input,
+.lx-vw-search,
+.lx-ax-input,
+.lx-ask-input {
+  border-color: transparent;
+  background: var(--feld);
+  box-shadow: var(--feld-s);
+}
+/* Die Lücke im Satz: ruhig eingelassen statt nur ein Strich; der Strich bleibt als Schreiblinie. */
+.lx-exercise .lx-gap[data-state='input']:not([data-masked]) {
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(0deg, var(--act-soft), transparent 92%);
+}
+/* Ohne Satz ist die Antwort das Wichtigste der Karte: ein ganzes Feld. */
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='input']:not([data-masked]) {
+  display: block;
+  min-width: 100%;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--feld);
+  box-shadow: var(--feld-s);
+  animation: none;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='input'][data-focused]:not([data-masked]) {
+  outline: 2px solid var(--act);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ Überzeilen: Satzschreibung statt Großbuchstaben */
+html[data-theme] :is(.lx-kh-eye, .lx-kh-lbl, .lx-kintro-label, .lx-kintro-k) {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-2);
+}
+
+/* ------------------------------------------------------------------ Heute */
+/* EINE Kante: alle Schritte haben dieselben Ränder, die Zeichen stehen auf einer Linie, eine feine Verbindung zeigt den Weg. */
+.lx-kh-steps {
+  gap: 2px;
+}
+html[data-theme] .lx-kh-st {
+  position: relative;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+}
+html[data-theme] .lx-kh-st .lx-kh-dot {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  font-weight: 700;
+}
+html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
+  color: var(--fg);
+}
+.lx-kh-st:not([data-st='now']):not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 54px;
+  bottom: -10px;
+  left: 32px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--line-2);
+}
+.lx-kh-segs-none {
+  display: none;
+}
+.lx-kh-st-s {
+  text-wrap: pretty;
+}
+/* Das Abzeichen sagt auf anderen Reitern, was heute offen ist; auf Heute selbst steht es schon in der Karte. */
+.lx-nav-item[aria-current='page'] .lx-nav-badge {
+  display: none;
+}
+/* Links auf Heute sind leise Knöpfe, kein loser Text am Rand. */
+.lx-kh-foot {
+  align-items: flex-start;
+}
+.lx-kh-foot .lx-vh-goal {
+  margin-top: 0;
+}
+.lx-kh-free .lx-vh-more-all {
+  justify-content: flex-start;
+}
+:is(.lx-kh-foot, .lx-kh-free) .lx-vh-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------------ Übung */
+/* Handy: die Leiste geht über die ganze Breite (vorher ein Kasten mit sichtbaren Kanten neben der Karte). */
+@media (max-width: 1023.98px) {
+  /* Kopf auf Handy und Innendisplay: drei gleiche Symbole, keines als Knopf hervorgehoben. */
+  html[data-theme] .lx-vh-head .lx-v-phead-right > .lx-vh-ask.lx-v-iconbtn {
+    background: none;
+    box-shadow: none;
+  }
+}
+@media (max-width: 599.98px) {
+  /* Handy: Reiter und Unterseiten stehen direkt auf dem Grund. Das Glasblatt dahinter endete mitten im Rand – sichtbare helle Kanten (Befund 9). */
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])::before {
+    content: none;
+  }
+  html[data-theme] .lx-exbar.lx-kbar[data-kern] {
+    margin-inline: calc(-1 * var(--lx-dmain-pad, 1rem));
+    padding-inline: var(--lx-dmain-pad, 1rem);
+    box-shadow: 0 1px 0 var(--line);
+  }
+}
+.lx-exercise .lx-vu-blockline {
+  margin: 0 0 -10px;
+}
+/* Fortschritt: schlanke Spur, auf jedem Grund sichtbar. */
+:root .lx-kbar-prog .lx-segs,
+:root .lx-kbar-prog .lx-segs > i {
+  height: 5px;
+}
+.lx-kbar-prog .lx-segs > i:not([data-done]) {
+  background: var(--act-soft);
+}
+/* Lösung rückt an ihre Vorgabe. */
+.lx-exercise[data-ex='vm:nosent'][data-kres] [data-slot='answer'] {
+  margin-top: -12px;
+}
+/* Knopfzeile vor dem Prüfen: Nebenknöpfe teilen sich die Breite, der Hauptknopf steht darunter in voller Breite – eine Kante links wie rechts. */
+@media (max-width: 699.98px) {
+  html:root body .lx-actionbar-column [data-slot='secondary'] button {
+    flex: 1 1 auto;
+    min-height: 48px;
+  }
+}
+/* Laptop: Hauptknopf links am Inhalt, Nebenknöpfe daneben; nach dem Prüfen steht „Weiter“ an derselben Kante. */
+@media (min-width: 1024px) {
+  .lx-kstrip {
+    --lx-vi: 40px;
+  }
+  html:root body .lx-exercise .lx-actionbar-column .lx-actionbar-inner > .lx-actionbar-main {
+    order: -1;
+    flex: 0 0 auto;
+    min-width: 12rem;
+    margin-left: 0;
+  }
+}
+/* Urteil: Bernstein heißt „noch nicht“ (fast richtig und noch nicht richtig), Graphit mit Häkchen heißt richtig. Die Farbe liegt im Zeichen und läuft
+   im Grund weich aus – kein farbiger Balken mit harter Kante. */
+:root .lx-kstrip[data-slot] {
+  background: none;
+  padding-bottom: 0;
+}
+:root .lx-kstrip[data-slot]:is([data-verdict='wrong'], [data-verdict='near']) {
+  background: linear-gradient(180deg, var(--near-soft), transparent 78%);
+}
+.lx-kstrip .lx-vi:is([data-mark='wrong'], [data-mark='near']) {
+  background: var(--near-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--near) 32%, transparent);
+  color: var(--near);
+}
+.lx-kstrip [data-testid='verdict'] {
+  color: var(--fg);
+}
+/* „Kommt … wieder“ beginnt unter dem Urteil, nicht unter dem Zeichen (Zeichen + 12 px Abstand). */
+.lx-kstrip:has(.lx-vi) .lx-knext {
+  margin-left: calc(var(--lx-vi, 34px) + 12px);
+}
+/* Lösung zuerst und am größten; die eigene Antwort steht klein und durchgestrichen darunter. */
+:root .lx-exercise .lx-gap[data-revealed] .lx-gap-reveal {
+  font-weight: 750;
+}
+/* Im Satz wie eine Korrektur mit dem Stift: durchgestrichene Antwort klein davor, Lösung fett in derselben Zeile (vorher als eigener Kasten mit
+   versetzter Grundlinie, der die Zeile auseinanderdrückte und die Unterlängen durchstrich). */
+:root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) {
+  display: inline;
+  margin: 0 0.12em;
+  padding: 0;
+  box-shadow: none;
+  white-space: normal;
+}
+:root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) :is(.lx-gap-given, .lx-gap-inner, .lx-gap-reveal) {
+  display: inline;
+}
+:root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) .lx-gap-given {
+  margin-right: 0.4em;
+}
+:root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) .lx-gap-reveal {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.2em;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] .lx-gap-reveal,
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
+  font-size: calc(var(--t-main) + 8px);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.lx-exercise .lx-gap[data-state='correct'] {
+  border-radius: 8px 8px 3px 3px;
+  font-weight: 700;
+}
+:root .lx-exercise[data-kern][data-kres] .lx-kleft [data-block='why'] {
+  padding: 0;
+  background: none;
+}
+/* Kurzer Bildschirm (Außendisplay): schmales Zeichen, das Warum folgt ohne eigene Überschrift – so steht auch „Weiter“ noch im Bild. */
+@media (max-height: 759.98px) and (max-width: 767.98px) {
+  .lx-kstrip {
+    --lx-vi: 28px;
+  }
+  .lx-exercise[data-tight] [data-block='why'] > h3 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+/* Rückmeldung ohne Kästen in der Karte: Warum, Nachtippen und Claudes Erklärung stehen flach auf dem Glas bzw. der rechten Tafel. */
+.lx-exercise[data-kres] [data-slot='tutor'] .lx-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.lx-exercise[data-kres] .lx-kside > [data-slot='tutor'] {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
+  background: var(--tafel);
+  box-shadow: var(--tafel-s);
+}
+@media (max-width: 1023.98px) {
+  html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
+    background: none;
+    box-shadow: none;
+  }
+}
+/* Einsprüche („Das wusste ich eigentlich“, „Meine Antwort passt auch“): zwei gleich breite Hälften. */
+@media (max-width: 1023.98px) {
+  .lx-exercise [data-slot='act'] > div:has(> .lx-btn-quiet + .lx-btn-quiet) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lx-exercise [data-slot='act'] > div > .lx-btn-quiet {
+    min-height: 52px;
+    padding: 6px 10px;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+}
+.lx-exercise [data-slot='tutor'] [data-testid='tutor-more'] {
+  margin-left: -1rem;
+}
+/* „Mehr zum Wort“: linksbündig wie alles andere, Pfeil rechts. */
+.lx-vu-dmore [data-testid='explanation-more'] > span:first-child {
+  text-align: left;
+}

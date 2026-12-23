@@ -28,7 +28,7 @@ function pickRoot(start: Element | null, box: Box): HTMLElement {
 
 function bg(): string {
   const c = getComputedStyle(document.body).backgroundColor;
-  return c && c !== 'rgba(0, 0, 0, 0)' ? c : getComputedStyle(document.documentElement).backgroundColor || '#141614';
+  return c && c !== 'rgba(0, 0, 0, 0)' ? c : getComputedStyle(document.documentElement).backgroundColor || '#1A1A1C';
 }
 
 /**

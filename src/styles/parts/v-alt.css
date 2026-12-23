@@ -35,7 +35,7 @@ a.lx-btn-primary {
   color: var(--act-btn-fg);
   border: 0;
 }
-button.lx-btn-primary:hover:not(:disabled) { filter: none; background: var(--act-btn); }
+button.lx-btn-primary:hover:not(:disabled) { filter: none; background-color: var(--act-btn); }
 .lx-btn.lx-glass {
   background: var(--surface-2);
   border-color: transparent;
@@ -63,9 +63,13 @@ button.lx-btn-primary:hover:not(:disabled) { filter: none; background: var(--act
   color: var(--fg-2);
 }
 .lx-seg[role='tablist'] > [role='tab'][aria-selected='true'] {
-  background: var(--surface);
+  background: var(--knopf);
   color: var(--fg);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: var(--knopf-s);
+}
+[role='radio'] > .bg-surface-solid {
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
 }
 
 /* ------------------------------------------------------------------ Beschriftung und Titel (style.css:316 `.lbl`, :148 `.phead`) */
@@ -79,13 +83,6 @@ button.lx-btn-primary:hover:not(:disabled) { filter: none; background: var(--act
   line-height: 1.3;
   font-weight: 700;
   letter-spacing: -0.022em;
-}
-/* Seitentitel unter „‹ Herkunft“ (Seiten mit Rahmen-Kopf): 26/32 wie die Unterseiten der Vorschau (screens.js `h2` in `.scroll`). */
-.lx-pagetitle {
-  font-size: 26px;
-  line-height: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 /* ------------------------------------------------------------------ Eingabefeld (style.css:367 `.field`) */

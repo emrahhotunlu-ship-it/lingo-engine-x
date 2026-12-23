@@ -41,8 +41,6 @@
 .lx-vh-blocks > li { list-style: none; }
 .lx-vh-blocks > li > .lx-v-st { border-bottom: 1px solid var(--line); }
 .lx-vh-blocks > li:last-child > .lx-v-st { border-bottom: 0; }
-.lx-vh-fixnone { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: -8px 0 0; font-size: 15px; color: var(--fg-2); }
-.lx-vh-fixnone .lx-v-st-mk { background: var(--act-soft); color: var(--act-text); }
 
 /* Abschluss (H1 `done`): Häkchen, „28 Min.“, Zustand in der Mitte; Bilanz als Titel. */
 .lx-vh-done-ring { display: flex; justify-content: center; }
@@ -59,9 +57,7 @@
 }
 
 /* Skelett (H1 `skeleton`, screens.js:108–113). */
-.lx-vh-sk-ring { width: 188px; height: 188px; margin-inline: auto; }
 .lx-vh-sk-t { width: 72%; height: 22px; margin-inline: auto; }
-.lx-vh-sk-next { width: 54%; height: 16px; margin-inline: auto; }
 .lx-vh-sk-go { width: 100%; height: 52px; border-radius: 14px; }
 
 /* ------------------------------------------------------------------ Woche und „Wenn du mehr willst“ (style.css:186–200) */
@@ -82,13 +78,6 @@
 .lx-vh-wl-d { flex: none; width: 2.4em; color: var(--fg-2); }
 .lx-vh-wl-foot { margin: 0; padding: 0.5rem 0 0.4rem; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--fg-2); }
 .lx-vh-weeklist .lx-vh-weekly { margin: 0; border-top: 1px solid var(--line); }
-
-/* ------------------------------------------------------------------ Laptop-Mitte (L1 `l1mid`, style-soll.css:172) */
-.lx-vh-mid { display: flex; flex-direction: column; gap: 4px; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); max-width: 45rem; }
-.lx-vh-mid h2 { margin: 0 0 2px; order: -2; } /* G8 (UX K1): die Überschrift bleibt oben, auch über der Kapitelzeile (order -1). */
-.lx-vh-mid-item { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg-2); }
-.lx-vh-lbl { font-size: 13px; font-weight: 550; color: var(--fg-2); }
-.lx-vh-p2 { margin: 0; font-size: 15px; line-height: 21px; color: var(--fg-2); }
 
 /* ------------------------------------------------------------------ Laptop (L1, desk.js:79–106): Karte quer, Kopf mit „Fragen“-Knopf */
 @media (min-width: 1024px) {
@@ -113,8 +102,7 @@
   .lx-vh-day .lx-v-ringc b { font-size: 3rem; line-height: 1; }
   .lx-vh-day .lx-v-ringc span { font-size: 0.85rem; }
   .lx-vh-done-min { font-size: 2.1rem !important; line-height: 1.2 !important; }
-  .lx-vh-sk-ring { width: 13rem; height: 13rem; }
-  .lx-vh-blocks .lx-v-st, .lx-vh-fixnone { min-height: 2.4rem; font-size: 0.92rem; }
+  .lx-vh-blocks .lx-v-st { min-height: 2.4rem; font-size: 0.92rem; }
   .lx-vh-blocks.lx-v-statelist { margin: 0; }
 }
 
@@ -136,51 +124,12 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-fx='full'] [data-testid='start'].lx-v-btn::after { animation: none; }
 }
-.lx-vh-mid-first { order: -1; }
 /* Abschluss: kein Knopf, also keine feste Höhe (die Karte ersetzt kein Skelett mit Knopf). */
 .lx-vh-day.lx-vh-done.lx-v-card { min-height: 0; }
-
-/* ------------------------------------------------------------------ UX-Neuanfang B: Tagesweg (Vorschau `5Zwv5noCiNwzrzzfQsfzXy`, „Heute“)
-   Emrah 02.11.2026 „Passt, so einbauen“. Kopf (Datum · Serie, „Schritt x von n“, Titel), Karte „Dein Tag“ mit dem Weg (Punkte 32 px, Linie
-   dazwischen, aktueller Schritt hinterlegt), Balken 6 px, EIN Hauptknopf 52 px, darunter „Freiwillig · zählt als Extra“ und „Tagesziel ändern“.
-   Start-Bild (index.html), Skelett, Startbild und echte Karte haben denselben Aufbau. */
-.lx-vh-today { display: flex; flex-direction: column; gap: 24px; }
-.lx-vh-hello { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
-.lx-vh-hello .lx-vh-topic { gap: 8px; text-align: left; }
-.lx-vh-hello-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 13px; line-height: 18px; color: var(--fg-2); }
-.lx-vh-meta { margin: 0; font-size: 13px; line-height: 18px; color: var(--fg-2); }
-.lx-vh-hello .lx-vh-t { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.lx-vh-pathcard.lx-v-card { display: flex; flex-direction: column; padding: 8px 0 16px; border: 1px solid var(--line); border-radius: 16px; }
-.lx-vh-path { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.lx-vh-st { position: relative; display: grid; grid-template-columns: 32px 1fr auto; gap: 16px; align-items: start; margin: 0 8px; padding: 12px 8px; border-radius: 10px; }
-.lx-vh-st:not(:last-child)::after { content: ''; position: absolute; left: 23px; top: 44px; bottom: -12px; width: 2px; background: var(--line); }
-.lx-vh-st[data-st='done']:not(:last-child)::after { background: var(--act); }
-.lx-vh-st[data-st='now'] { background: var(--act-soft); }
-.lx-vh-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--fg-3); font-size: 13px; font-weight: 600; }
-.lx-vh-st[data-st='done'] .lx-vh-dot { border-color: var(--act); background: var(--act); color: var(--act-fg); }
-.lx-vh-st[data-st='now'] .lx-vh-dot { border-color: var(--act); color: var(--act-text); box-shadow: 0 0 0 4px var(--act-soft); }
-.lx-vh-st-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lx-vh-st-n { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--fg); }
-.lx-vh-st[data-st='done'] .lx-vh-st-n { color: var(--fg-2); }
-.lx-vh-st-min { padding-top: 4px; font-size: 13px; color: var(--fg-2); white-space: nowrap; }
-.lx-vh-prog { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; }
-.lx-vh-bar { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
-.lx-vh-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--act); transition: width 0.4s ease; }
-.lx-vh-pathcard .lx-vh-fixnone { margin: 4px 16px 0; }
-.lx-vh-today .lx-vh-go { margin-top: 0; }
-.lx-vh-today .lx-vh-go .lx-v-btn { width: 100%; min-height: 52px; }
 /* Skelett des Wegs */
 .lx-vh-sk-row { width: 46%; height: 14px; }
 .lx-vh-sk-meta { width: 38%; height: 14px; }
-.lx-vh-hello .lx-vh-sk-t { width: 78%; height: 28px; margin-inline: 0; }
 .lx-vh-sk-n { width: 52%; height: 16px; margin-top: 4px; }
 .lx-vh-sk-s { width: 70%; height: 12px; }
-.lx-vh-dot.lx-v-sk { border: 0; }
 /* „Freiwillig · zählt als Extra“ (Vorschau `.sec .row`) und „Tagesziel ändern“. */
-.lx-vh-free-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 24px 0 4px; }
-.lx-vh-label { margin: 0; font-size: var(--t-small); line-height: 1.2; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-2); }
 .lx-vh-goal { align-self: flex-start; margin-top: 16px; }
-@media (min-width: 1024px) {
-  .lx-vh-today { max-width: 45rem; gap: 32px; }
-  .lx-vh-hello .lx-vh-t { font-size: 32px; }
-}

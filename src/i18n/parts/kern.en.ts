@@ -35,7 +35,7 @@ export const kernEn: Record<keyof typeof kernDe, string> = {
   kernBecauseNo: "it hasn't stuck yet",
   kernBecauseAlmost: 'you almost had it',
   kernBecauseNew: 'new words come up several times on day one',
-  kernBecauseOk: 'you knew it well, so the gap gets longer',
+  kernBecauseOk: 'you knew it well',
   kernKindKnown: 'From the old app',
   kernTeachTask: 'You already know this word, so take a quick look at it.',
   kernTeachWozu: "Have a quick look, then we'll quiz you on it.",

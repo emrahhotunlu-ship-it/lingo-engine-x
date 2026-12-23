@@ -34,7 +34,7 @@ export const kernDe = {
   kernBecauseNo: 'es noch nicht saß',
   kernBecauseAlmost: 'es knapp war',
   kernBecauseNew: 'neue Wörter am ersten Tag mehrmals drankommen',
-  kernBecauseOk: 'du es sicher wusstest, also wird der Abstand größer',
+  kernBecauseOk: 'du es sicher wusstest',
   kernKindKnown: 'Aus der alten App',
   kernTeachTask: 'Dieses Wort kennst du schon – sieh es dir einmal kurz an.',
   kernTeachWozu: 'Einmal in Ruhe ansehen, dann fragen wir es gleich ab.',

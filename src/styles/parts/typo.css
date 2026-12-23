@@ -35,6 +35,7 @@ html:root body .lx-exercise .lx-vu-contrast-k {
 html:root body .lx-exercise [data-testid='purpose'],
 html:root body .lx-exercise [data-testid='vm-cue'],
 html:root body .lx-exercise .lx-kintro-tr,
+html:root body .lx-exercise .lx-knext,
 html:root body .lx-gap-given,
 html:root body .lx-exercise .lx-vu-link {
   font-size: var(--t-hint);
@@ -92,8 +93,7 @@ html:root body .lx-exercise .lx-kintro-sec [data-testid='vm-sentence'],
 html:root body .lx-exercise .lx-vu-contrast,
 html:root body .lx-exercise [data-testid='vm-why'],
 html:root body .lx-exercise .lx-kpairs,
-html:root body .lx-exercise .lx-kwordcard > .lx-t-support,
-html:root body .lx-exercise .lx-knext {
+html:root body .lx-exercise .lx-kwordcard > .lx-t-support {
   font-size: var(--t-text);
   line-height: var(--t-lh-text);
 }
@@ -116,7 +116,7 @@ html:root body .lx-exercise :is([data-block='why'], [data-block='remember']) > h
 /* Knöpfe der Leiste: Text-Größe, 52 px hoch (§3) – Handy, Touch und die feste Laptop-Leiste gleich (ux-reviewer 05.11.2026 Nr. 4).
    Ältere Größen in v-uebung/kern (16/19 px, 48/56 px) sind gestrichen; hier steht die eine Regel. */
 html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner > .lx-actionbar-main,
-html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner :is(button:not(.lx-actionbar-main), .lx-kask-about) {
+html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner :is(button:not(.lx-actionbar-main)) {
   font-size: var(--t-text);
   font-weight: 600;
   min-height: 52px;

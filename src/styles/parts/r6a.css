@@ -111,10 +111,6 @@
     animation: none;
   }
 }
-/* Die Funken des Tagesmoments kommen jetzt aus der Effekt-Ebene (16 Funken, P56); die CSS-Funken würden sie verdoppeln. */
-.dz-done-ring .dz-sparks {
-  display: none;
-}
 
 /* ------------------------------------------------------------------ P54 Kartenstapel */
 .lx-stack {

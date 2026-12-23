@@ -51,8 +51,7 @@
 }
 
 /* Reduzierte Bewegung / Stufe „Aus“: Endzustand, nur sanft eingeblendet (200 ms). */
-:root[data-fx='off'] .lx-done,
-:root[data-fx='off'] .lx-fade-in {
+:root[data-fx='off'] .lx-done {
   animation: lx-fade-in 200ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -60,8 +59,7 @@
   .lx-done-check {
     animation: none !important;
   }
-  .lx-done,
-  .lx-fade-in {
+  .lx-done {
     animation: lx-fade-in 200ms ease-out both;
   }
 }

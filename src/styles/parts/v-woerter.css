@@ -11,9 +11,8 @@
 /* Karte „Wörter üben“: Titel + Unterzeile links, EIN Knopf rechts. */
 .lx-vw-practice {
   display: flex; align-items: center; gap: 1em; padding: 1em 1em 1em 1.15em;
-  border-radius: calc(var(--r) + 4px); background: var(--surface); box-shadow: 0 0 0 1px var(--line) inset;
+  border-radius: calc(var(--r) + 4px); background: var(--tafel); box-shadow: var(--tafel-s);
 }
-.lx-vw-practice[data-state='done'] { background: var(--act-soft); box-shadow: none; }
 .lx-vw-practice-t { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .lx-vw-practice-t b { font-size: 17px; font-weight: 650; color: var(--fg); }
 .lx-vw-practice-t > span { font-size: var(--t-hint); color: var(--fg-2); }

@@ -18,6 +18,7 @@
 @import './parts/kern.css';
 @import './parts/glas.css';
 @import './parts/typo.css';
+@import './parts/material.css';
 @import './bridge.css';
 
 /* ==========================================================================
@@ -48,170 +49,184 @@
    src/styles/bridge.css. tests/unit/contrast.test.ts rechnet jeden Wert nach (3 Modi × 2 Akzente).
    Ergänzungen gegenüber der Vorschau (die App braucht sie, die Vorschau nicht): --ok-soft, --near-soft, --bad-soft, --words-soft (Füllung hinter
    Schrift), --fg-on (Schrift auf einer Zustandsfarbe) und --swatch-* (Farbpunkte der Akzent-Auswahl).
-   Kern zuerst (03.11.2026, Emrahs Freigabe der Vorschau 9pdpfT8E… v13): Dunkel und Hell tragen die Farben der Vorschau – Hell warm
-   (Papier #F5F3EE, Karte weiß, Grün #2F6B58), Dunkel grünlich-schwarz (#141614, Grün #7CC3A6 mit dunkler Knopfschrift). Der
-   interne Akzentname bleibt „iris“ (gespeicherte Werte), sein Wert ist jetzt das Grün; Bernstein bleibt wählbar. Gedämpft ist
-   unverändert. Falsch-Farbe (bad) ist das Terrakotta der Vorschau.
-   Hauptknopf (--act-btn/--act-btn-fg): überall gleich der Handlungsfarbe mit ihrer Knopfschrift (tests/unit/contrast.test.ts).
-   Glas (Emrah 03.11.2026, Kommentar „dieses Grün gefällt mir nicht … glassy und dunkel glassy“): Hell und Dunkel tragen die Farbwelten
-   „Glas“ und „Carbon“ aus Emrahs Küchenstudio-Projekt (apps/web/src/v8/tokens/tokens.css, Abschnitt 3c): Steingrund mit drei weichen
-   Flecken (--fleck-1..3), Karten aus mattem Glas (--glass, --glanz, --glass-rim; deckend --surface), Akzent Petrol. Gedämpft bleibt.
-   Rollen wie im Küchenstudio: --glass/--glass-soft = Blätter, Schiene, Kopfleiste (52 %/55 %), --glass-dense = Angaben rechts,
-   --glass-hi = helle Innenkarte/aktive Pille, --kapsel = Kapselknöpfe. */
+   Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler … nicht Flieder“; docs/umbau/offensive/geschmack.md): Grau und Graphit ohne
+   sichtbaren Farbstich in allen drei Modi, drei Stufen Grund (--fleck-*) → Glas (--glass*) → Tafel (--tafel). Handlung ist Graphit (hell) bzw.
+   Platin (dunkel, gedämpft); der interne Akzentname bleibt „iris“ (gespeicherte Werte), „amber“ ist Kupfer. Farbe nur mit Bedeutung: Bernstein
+   (--near) = noch nicht/handeln, Rot (--bad) = echter Fehler, richtig (--ok) = Graphit mit Häkchen. Kein Grün, Petrol, Blau, Lila.
+   Rollen: --glass/--glass-soft = Blätter, Schiene, Kopfleiste · --glass-dense = Pop-ups, untere Leiste · --tafel/-s = helle Innenkarte ·
+   --knopf/-s = leiser Knopf · --feld/-s = Eingabe · --act-btn-glanz/--voll-s = Glanz und Schatten des EINEN Hauptknopfs. */
 
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: oklch(0.237 0.011 254);
-  --bg-deep: oklch(0.21 0.01 254);
-  --surface: oklch(0.279 0.015 257);
-  --surface-2: oklch(0.31 0.015 252);
-  --surface-3: oklch(0.34 0.015 252);
+  --bg: oklch(0.215 0.003 270);
+  --bg-deep: oklch(0.175 0.003 270);
+  --surface: oklch(0.29 0.003 270);
+  --surface-2: oklch(0.32 0.004 270);
+  --surface-3: oklch(0.36 0.004 270);
   --line: oklch(1 0 0 / 0.09);
-  --line-2: oklch(1 0 0 / 0.18);
-  --fg: oklch(0.966 0.003 248);
-  --fg-2: oklch(0.86 0.015 253);
-  --fg-3: oklch(0.711 0.023 253);
-  --fg-on: oklch(0.201 0.022 252);
-  --act: oklch(0.55 0.094 185);
-  --act-fg: oklch(1 0 0);
-  --act-btn: oklch(0.55 0.094 185);
-  --act-btn-fg: oklch(1 0 0);
-  --act-text: oklch(0.742 0.111 184);
-  --act-soft: oklch(0.55 0.094 185 / 0.22);
-  --ok: oklch(0.8 0.182 152);
-  --ok-soft: oklch(0.8 0.182 152 / 0.14);
-  --near: oklch(0.837 0.164 84);
-  --near-soft: oklch(0.837 0.164 84 / 0.14);
-  --bad: oklch(0.74 0.15 22);
-  --bad-soft: oklch(0.711 0.166 22 / 0.12);
-  --ch-words: oklch(0.742 0.111 184);
-  --ch-gram: oklch(0.78 0.09 250);
-  --ch-listen: oklch(0.74 0.11 245);
-  --ch-speak: oklch(0.77 0.12 60);
-  --words-soft: oklch(0.742 0.111 184 / 0.12);
-  --mark: oklch(0.742 0.111 184 / 0.26);
-  --swatch-iris: oklch(0.55 0.094 185);
-  --swatch-amber: oklch(0.74 0.16 55);
-  --kb: oklch(0.3 0.006 268);
-  --kb-key: oklch(0.44 0.006 268);
-  --kb-key-2: oklch(0.36 0.006 268);
+  --line-2: oklch(1 0 0 / 0.16);
+  --fg: oklch(0.968 0.002 270);
+  --fg-2: oklch(0.875 0.004 270);
+  --fg-3: oklch(0.74 0.005 270);
+  --fg-on: oklch(0.2 0.003 270);
+  --act: oklch(0.88 0.002 270);
+  --act-fg: oklch(0.2 0.003 270);
+  --act-btn: oklch(0.88 0.002 270);
+  --act-btn-fg: oklch(0.2 0.003 270);
+  --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.5) 46%, oklch(1 0 0 / 0));
+  --act-text: oklch(0.93 0.002 270);
+  --act-soft: oklch(1 0 0 / 0.13);
+  --ok: oklch(0.94 0.002 270);
+  --ok-soft: oklch(1 0 0 / 0.1);
+  --near: oklch(0.83 0.12 72);
+  --near-soft: oklch(0.83 0.12 72 / 0.15);
+  --bad: oklch(0.785 0.105 25);
+  --bad-soft: oklch(0.785 0.105 25 / 0.12);
+  --ch-words: oklch(0.88 0.004 270);
+  --ch-gram: oklch(0.79 0.004 270);
+  --ch-listen: oklch(0.73 0.004 270);
+  --ch-speak: oklch(0.67 0.004 270);
+  --words-soft: oklch(1 0 0 / 0.09);
+  --mark: oklch(1 0 0 / 0.15);
+  --swatch-iris: oklch(0.88 0.002 270);
+  --swatch-amber: oklch(0.74 0.14 42);
+  --kb: oklch(0.3 0.004 270);
+  --kb-key: oklch(0.44 0.004 270);
+  --kb-key-2: oklch(0.36 0.004 270);
   --kb-fg: oklch(0.97 0 0);
-  --scrim: oklch(0.1 0.01 254 / 0.62);
-  --shadow: 0 1px 0 0 oklch(1 0 0 / 0.06) inset, 0 18px 40px -24px oklch(0 0 0 / 0.7);
-  --shadow-sm: 0 1px 0 0 oklch(1 0 0 / 0.06) inset, 0 8px 22px -14px oklch(0 0 0 / 0.6);
-  --fleck-1: oklch(0.322 0.023 78);
-  --fleck-2: oklch(0.324 0.041 203);
-  --fleck-3: oklch(0.287 0.013 253);
-  --glass: oklch(0.285 0.014 257 / 0.55);
-  --glass-soft: oklch(0.285 0.014 257 / 0.55);
-  --glass-dense: oklch(0.285 0.014 257 / 0.86);
-  --glass-hi: oklch(1 0 0 / 0.08);
-  --glass-track: oklch(1 0 0 / 0.4); /* Spur für Balken/Regler auf Carbon (UX 04.11.: ≥ 3:1 zur Fläche) */
+  --scrim: oklch(0.1 0.003 270 / 0.62);
+  --shadow: 0 0 0 1px oklch(0 0 0 / 0.26), 0 2px 4px oklch(0 0 0 / 0.18), 0 26px 48px -24px oklch(0 0 0 / 0.72);
+  --shadow-sm: 0 0 0 1px oklch(0 0 0 / 0.2), 0 8px 18px -12px oklch(0 0 0 / 0.62);
+  --fleck-1: oklch(0.305 0.003 270);
+  --fleck-2: oklch(0.25 0.003 270);
+  --fleck-3: oklch(0.195 0.003 270);
+  --glass: linear-gradient(118deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.07) 38%, oklch(1 0 0 / 0.055) 62%, oklch(1 0 0 / 0.09));
+  --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.07) 38%, oklch(1 0 0 / 0.055) 62%, oklch(1 0 0 / 0.09));
+  --glass-dense: oklch(0.275 0.003 270 / 0.94);
+  --glass-hi: oklch(1 0 0 / 0.085);
+  --glass-track: oklch(1 0 0 / 0.4); /* Spur für Balken/Regler (UX 04.11.: ≥ 3:1 zur Fläche) */
   --kapsel: oklch(1 0 0 / 0.08);
-  --glanz: oklch(1 0 0 / 0.1);
-  --glass-rim: oklch(1 0 0 / 0.08);
+  --glanz: oklch(1 0 0 / 0.15);
+  --glass-rim: oklch(1 0 0 / 0.055);
+  --tafel: linear-gradient(180deg, oklch(1 0 0 / 0.12), oklch(1 0 0 / 0.08));
+  --tafel-s: inset 0 1px 0 oklch(1 0 0 / 0.13), 0 0 0 1px oklch(0 0 0 / 0.18), 0 10px 22px -14px oklch(0 0 0 / 0.7);
+  --knopf: linear-gradient(180deg, oklch(1 0 0 / 0.17), oklch(1 0 0 / 0.1));
+  --knopf-s: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 0 0 1px oklch(0 0 0 / 0.24), 0 5px 10px -6px oklch(0 0 0 / 0.65);
+  --feld: oklch(0 0 0 / 0.24);
+  --feld-s: inset 0 1px 3px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(1 0 0 / 0.13);
+  --voll-s: inset 0 1px 0 oklch(1 0 0), 0 0 0 1px oklch(0 0 0 / 0.3), 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 24px -12px oklch(0 0 0 / 0.75);
 }
 
 :root[data-theme='dim'] {
   color-scheme: dark;
-  --bg: oklch(0.285 0.01 268);
-  --bg-deep: oklch(0.25 0.01 268);
-  --surface: oklch(0.325 0.012 268);
-  --surface-2: oklch(0.365 0.013 268);
-  --surface-3: oklch(0.41 0.013 268);
-  --line: oklch(0.96 0.01 268 / 0.1);
-  --line-2: oklch(0.96 0.01 268 / 0.15);
-  --fg: oklch(0.94 0.006 268);
-  --fg-2: oklch(0.86 0.012 268);
-  --fg-3: oklch(0.76 0.014 268);
-  --act: oklch(0.62 0.16 275);
-  --act-fg: oklch(0.16 0.03 275);
-  --act-btn: oklch(0.62 0.16 275);
-  --act-btn-fg: oklch(0.16 0.03 275);
-  --act-text: oklch(0.83 0.1 275);
-  --act-soft: oklch(0.62 0.16 275 / 0.18);
-  --ok: oklch(0.82 0.15 155);
-  --ok-soft: oklch(0.82 0.15 155 / 0.14);
-  --near: oklch(0.86 0.12 92);
-  --near-soft: oklch(0.86 0.12 92 / 0.1);
-  --bad: oklch(0.82 0.12 25);
-  --bad-soft: oklch(0.82 0.12 25 / 0.1);
-  --ch-words: oklch(0.8 0.11 195);
-  --words-soft: oklch(0.8 0.11 195 / 0.1);
-  --shadow: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 18px 40px -26px oklch(0 0 0 / 0.7);
-  --shadow-sm: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 8px 22px -14px oklch(0 0 0 / 0.6);
+  --bg: oklch(0.295 0.003 270);
+  --bg-deep: oklch(0.255 0.003 270);
+  --surface: oklch(0.355 0.003 270);
+  --surface-2: oklch(0.385 0.004 270);
+  --surface-3: oklch(0.42 0.004 270);
+  --line: oklch(1 0 0 / 0.09);
+  --line-2: oklch(1 0 0 / 0.14);
+  --fg: oklch(0.955 0.002 270);
+  --fg-2: oklch(0.9 0.004 270);
+  --fg-3: oklch(0.8 0.005 270);
+  --act: oklch(0.86 0.002 270);
+  --act-btn: oklch(0.86 0.002 270);
+  --near: oklch(0.86 0.11 72);
+  --near-soft: oklch(0.86 0.11 72 / 0.12);
+  --bad: oklch(0.85 0.08 25);
+  --bad-soft: oklch(0.85 0.08 25 / 0.1);
+  --ch-words: oklch(0.9 0.004 270);
+  --ch-gram: oklch(0.82 0.004 270);
+  --ch-listen: oklch(0.77 0.004 270);
+  --ch-speak: oklch(0.72 0.004 270);
+  --fleck-1: oklch(0.355 0.003 270);
+  --fleck-2: oklch(0.31 0.003 270);
+  --fleck-3: oklch(0.255 0.003 270);
+  --glass: linear-gradient(118deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.065) 38%, oklch(1 0 0 / 0.05) 62%, oklch(1 0 0 / 0.08));
+  --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.065) 38%, oklch(1 0 0 / 0.05) 62%, oklch(1 0 0 / 0.08));
+  --glass-dense: oklch(0.35 0.003 270 / 0.94);
+  --tafel: linear-gradient(180deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.07));
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: oklch(0.854 0.011 244);
-  --bg-deep: oklch(0.808 0.012 244);
-  --surface: oklch(0.972 0.003 229);
-  --surface-2: oklch(0.935 0.007 248);
-  --surface-3: oklch(0.9 0.008 248);
-  --line: oklch(0.201 0.022 252 / 0.1);
-  --line-2: oklch(0.201 0.022 252 / 0.18);
-  --fg: oklch(0.201 0.022 252);
-  --fg-2: oklch(0.36 0.027 255);
-  --fg-3: oklch(0.41 0.026 255);
+  --bg: oklch(0.875 0.002 270);
+  --bg-deep: oklch(0.845 0.003 270);
+  --surface: oklch(0.985 0.001 270);
+  --surface-2: oklch(0.948 0.002 270);
+  --surface-3: oklch(0.905 0.002 270);
+  --line: oklch(0.22 0.005 270 / 0.1);
+  --line-2: oklch(0.22 0.005 270 / 0.17);
+  --fg: oklch(0.2 0.005 270);
+  --fg-2: oklch(0.38 0.007 270);
+  --fg-3: oklch(0.46 0.007 270);
   --fg-on: oklch(1 0 0);
-  --act: oklch(0.49 0.08 205);
+  --act: oklch(0.25 0.004 270);
   --act-fg: oklch(1 0 0);
-  --act-btn: oklch(0.49 0.08 205);
+  --act-btn: oklch(0.25 0.004 270);
   --act-btn-fg: oklch(1 0 0);
-  --act-text: oklch(0.39 0.064 205);
-  --act-soft: oklch(0.49 0.08 205 / 0.12);
-  --ok: oklch(0.42 0.095 158);
-  --ok-soft: oklch(0.516 0.109 158 / 0.1);
-  --near: oklch(0.44 0.09 85);
-  --near-soft: oklch(0.626 0.125 85 / 0.12);
-  --bad: oklch(0.46 0.16 29);
-  --bad-soft: oklch(0.548 0.18 29 / 0.07);
-  --ch-words: oklch(0.39 0.064 205);
-  --ch-gram: oklch(0.5 0.1 250);
-  --ch-listen: oklch(0.53 0.13 245);
-  --ch-speak: oklch(0.52 0.13 55);
-  --words-soft: oklch(0.49 0.08 205 / 0.08);
-  --mark: oklch(0.49 0.08 205 / 0.2);
-  --swatch-iris: oklch(0.49 0.08 205);
-  --swatch-amber: oklch(0.65 0.16 52);
-  --kb: oklch(0.86 0.006 89);
+  --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.07) 46%, oklch(1 0 0 / 0));
+  --act-text: oklch(0.27 0.005 270);
+  --act-soft: oklch(0.25 0.004 270 / 0.09);
+  --ok: oklch(0.28 0.004 270);
+  --ok-soft: oklch(0.25 0.004 270 / 0.07);
+  --near: oklch(0.45 0.1 68);
+  --near-soft: oklch(0.8 0.135 68 / 0.26);
+  --bad: oklch(0.47 0.15 28);
+  --bad-soft: oklch(0.55 0.17 28 / 0.07);
+  --ch-words: oklch(0.3 0.005 270);
+  --ch-gram: oklch(0.42 0.005 270);
+  --ch-listen: oklch(0.49 0.005 270);
+  --ch-speak: oklch(0.55 0.005 270);
+  --words-soft: oklch(0.25 0.004 270 / 0.06);
+  --mark: oklch(0.25 0.004 270 / 0.12);
+  --swatch-iris: oklch(0.25 0.004 270);
+  --swatch-amber: oklch(0.65 0.14 40);
+  --kb: oklch(0.86 0.003 270);
   --kb-key: oklch(1 0 0);
-  --kb-key-2: oklch(0.74 0.008 89);
+  --kb-key-2: oklch(0.75 0.004 270);
   --kb-fg: oklch(0.15 0 0);
-  --scrim: oklch(0.201 0.022 252 / 0.38);
-  --shadow: 0 1px 2px oklch(0.201 0.022 252 / 0.06), 0 10px 30px oklch(0.201 0.022 252 / 0.1);
-  --shadow-sm: 0 1px 2px oklch(0.201 0.022 252 / 0.06), 0 6px 18px oklch(0.201 0.022 252 / 0.06);
-  --fleck-1: oklch(0.9 0.029 78);
-  --fleck-2: oklch(0.808 0.032 201);
-  --fleck-3: oklch(0.935 0.007 248);
-  --glass: oklch(1 0 0 / 0.52);
-  --glass-soft: oklch(1 0 0 / 0.52);
-  --glass-dense: oklch(1 0 0 / 0.84);
+  --scrim: oklch(0.2 0.005 270 / 0.4);
+  --shadow: 0 0 0 1px oklch(0.2 0.005 270 / 0.07), 0 1px 1px oklch(0.2 0.005 270 / 0.05), 0 6px 10px -6px oklch(0.2 0.005 270 / 0.14), 0 26px 48px -26px oklch(0.2 0.005 270 / 0.4);
+  --shadow-sm: 0 0 0 1px oklch(0.2 0.005 270 / 0.06), 0 1px 2px oklch(0.2 0.005 270 / 0.06), 0 10px 20px -14px oklch(0.2 0.005 270 / 0.3);
+  --fleck-1: oklch(0.955 0.001 270);
+  --fleck-2: oklch(0.898 0.002 270);
+  --fleck-3: oklch(0.822 0.002 270);
+  --glass: linear-gradient(118deg, oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.6) 38%, oklch(1 0 0 / 0.52) 62%, oklch(1 0 0 / 0.66));
+  --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.6) 38%, oklch(1 0 0 / 0.52) 62%, oklch(1 0 0 / 0.66));
+  --glass-dense: oklch(0.975 0.001 270 / 0.94);
   --glass-hi: oklch(1 0 0);
-  --glass-track: oklch(0.3 0.015 250 / 0.45); /* Spur für Balken/Regler auf Glas (UX 04.11.: ≥ 3:1 zur Fläche) */
+  --glass-track: oklch(0.25 0.004 270 / 0.44); /* Spur für Balken/Regler (UX 04.11.: ≥ 3:1 zur Fläche) */
   --kapsel: oklch(1 0 0 / 0.55);
-  --glanz: oklch(1 0 0 / 0.85);
-  --glass-rim: oklch(1 0 0 / 0.55);
+  --glanz: oklch(1 0 0 / 0.96);
+  --glass-rim: oklch(1 0 0 / 0.42);
+  --tafel: linear-gradient(180deg, oklch(1 0 0), oklch(1 0 0 / 0.82));
+  --tafel-s: inset 0 1px 0 oklch(1 0 0), 0 0 0 1px oklch(0.2 0.005 270 / 0.055), 0 1px 2px oklch(0.2 0.005 270 / 0.06), 0 12px 22px -14px oklch(0.2 0.005 270 / 0.3);
+  --knopf: linear-gradient(180deg, oklch(1 0 0), oklch(1 0 0 / 0.7));
+  --knopf-s: inset 0 1px 0 oklch(1 0 0), 0 0 0 1px oklch(0.2 0.005 270 / 0.1), 0 1px 1px oklch(0.2 0.005 270 / 0.07), 0 5px 9px -6px oklch(0.2 0.005 270 / 0.34);
+  --feld: oklch(1 0 0 / 0.8);
+  --feld-s: inset 0 1px 2px oklch(0.2 0.005 270 / 0.12), 0 0 0 1px oklch(0.2 0.005 270 / 0.16);
+  --voll-s: inset 0 1px 0 oklch(1 0 0 / 0.26), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0.2 0.005 270 / 0.6), 0 1px 2px oklch(0.2 0.005 270 / 0.3), 0 14px 22px -12px oklch(0.2 0.005 270 / 0.6);
 }
 
 :root[data-accent='amber'] {
-  --act: oklch(0.74 0.16 55);
-  --act-fg: oklch(0.2 0.04 60);
-  --act-btn: oklch(0.74 0.16 55);
-  --act-btn-fg: oklch(0.2 0.04 60);
-  --act-text: oklch(0.8 0.13 60);
-  --act-soft: oklch(0.74 0.16 55 / 0.18);
+  --act: oklch(0.74 0.14 42);
+  --act-fg: oklch(0.2 0.035 45);
+  --act-btn: oklch(0.74 0.14 42);
+  --act-btn-fg: oklch(0.2 0.035 45);
+  --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
+  --act-text: oklch(0.8 0.11 45);
+  --act-soft: oklch(0.74 0.14 42 / 0.18);
 }
 
 :root[data-theme='light'][data-accent='amber'] {
-  --act: oklch(0.52 0.14 52);
+  --act: oklch(0.52 0.13 40);
   --act-fg: oklch(1 0 0);
-  --act-btn: oklch(0.52 0.14 52);
+  --act-btn: oklch(0.52 0.13 40);
   --act-btn-fg: oklch(1 0 0);
-  --act-text: oklch(0.42 0.11 52);
-  --act-soft: oklch(0.65 0.16 52 / 0.12);
+  --act-text: oklch(0.42 0.1 40);
+  --act-soft: oklch(0.65 0.14 40 / 0.12);
 }
 
 /* Form: ein Radius, 8-px-Raster, eine Schattenstufe (--shadow), Bewegungskurven der Vorschau. */
@@ -348,19 +363,6 @@ h3 {
     background: var(--lx-surface-solid);
     border: 1px solid var(--lx-border);
     border-radius: var(--radius-card);
-  }
-
-  /* U2: Platzhalter der Reiterleiste im Start-Bild (gleiche Höhe wie die Knöpfe der echten Leiste). */
-  .lx-boot-tabs {
-    display: block;
-    width: 100%;
-    min-height: 3rem;
-  }
-  @media (min-width: 48rem) {
-    .lx-boot-tabs {
-      width: 30rem;
-      min-height: 2.75rem;
-    }
   }
 
   .lx-eyebrow {
@@ -626,12 +628,6 @@ h3 {
     box-shadow: var(--shadow);
     outline: none;
   }
-  /* Aktiver Reiter: auch im Hell-Modus deutlich (Rand und Akzentstrich, F9). */
-  .lx-tab-active {
-    box-shadow:
-      inset 0 0 0 1px var(--lx-border),
-      inset 0 -2px 0 0 var(--lx-accent);
-  }
   /* Blatt am Handy: senkrechtes Scrollen per Finger ausdrücklich erlauben. */
   .lx-sheet {
     touch-action: pan-y;
@@ -893,25 +889,6 @@ h3 {
     background: var(--lx-ok-soft);
     box-shadow: inset 0 -2px 0 0 var(--lx-ok);
   }
-  /* Zeitbalken (speed): ruhig, ohne Rot-Alarm; reduzierte Bewegung ohne Übergang. */
-  .lx-speed {
-    height: 0.375rem;
-    border-radius: 999px;
-    background: var(--lx-surface-strong);
-    overflow: hidden;
-  }
-  .lx-speed > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--lx-cyan);
-    transition: width 0.1s linear;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .lx-speed > span {
-      transition: none;
-    }
-  }
 
   /* Bausteine im Satzbau: tippen oder ziehen. */
   .lx-tile {
@@ -1067,31 +1044,6 @@ h3 {
     box-shadow:
       0 0 0 2px var(--lx-bg),
       0 0 0 4px var(--lx-accent-text);
-  }
-
-  /* Ladepunkt am Reiter (M13): eine KI-Korrektur läuft im Hintergrund. */
-  .lx-busy-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 999px;
-    background: var(--lx-cyan-text);
-    animation: lx-breathe 1.6s ease-in-out infinite;
-  }
-}
-
-@keyframes lx-breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lx-busy-dot {
-    animation: none;
   }
 }
 
