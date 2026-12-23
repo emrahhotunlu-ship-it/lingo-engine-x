@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stunde zu Text</title>
+<meta name="claude:search" content="Prototyp, der die Tonaufnahme einer Englischstunde direkt im Browser in eine Mitschrift mit zwei Sprechern verwandelt. Man wählt eine Audiodatei oder den künstlichen Testton, sieht Fortschritt und Rechenzeit und kopiert den Text. Ruhige einspaltige Seite, Transkription, Spracherkennung, Sprechertrennung.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf4);--soft:light-dark(#5c5a66,#a9a7b8);--field:light-dark(#eef0f6,#191b2a);--a:light-dark(#1d2bd8,#8d97ff);--on:light-dark(#fff,#0d0e18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:32px 20px 64px;display:grid;gap:24px}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:20px;margin:0}p{margin:0}.s{color:var(--soft);font-size:15px}
+section{display:grid;gap:14px}
+button,.file{font:600 17px/1.2 system-ui,sans-serif;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.p{background:var(--a);color:var(--on)}button:disabled{opacity:.5}
+:focus-visible,.file:focus-within{outline:3px solid var(--a);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}.row{display:flex;flex-wrap:wrap;gap:12px}
+progress{width:100%;height:12px;accent-color:var(--a)}
+#who button{display:grid;justify-content:start;text-align:start;gap:4px;width:100%}#who span{font-weight:400;color:var(--soft)}
+textarea{width:100%;height:320px;font:16px/1.5 system-ui,sans-serif;padding:14px;border-radius:12px;border:0;background:var(--field);color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Aus dem Ton deiner Stunde wird Text</h1>
+<p>Die Aufnahme bleibt auf diesem Gerät. Sie wird nirgendwo hochgeladen und nicht gespeichert.</p></header>
+<section id="pick">
+<div class="row"><label class="file p">Aufnahme wählen<input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav"></label><button id="demo">Testton ausprobieren</button></div>
+<p class="s">Der Testton ist ein erfundenes Gespräch mit künstlichen Stimmen (4 Minuten). Beim ersten Mal lädt die Seite 76 MB, danach nicht mehr. Lass die Seite offen, bis sie fertig ist.</p>
+</section>
+<section id="run" hidden aria-live="polite"><h2 id="state">Wird vorbereitet …</h2><progress id="bar" max="100" value="0"></progress><p class="s" id="eta"></p><p id="live"></p><div><button id="stop">Abbrechen</button></div></section>
+<section id="who" hidden><h2>Welche Stimme bist du?</h2><button id="w0"></button><button id="w1"></button></section>
+<section id="done" hidden><h2>Fertig</h2><p class="s" id="stat"></p><label for="out" class="s">Mitschrift. Kopieren und in der Englisch-App unter „Nach der Stunde“ einfügen.</label><textarea id="out" readonly></textarea><div class="row"><button class="p" id="copy">Text kopieren</button><button id="again">Neue Aufnahme</button></div></section>
+<p id="err" role="alert"></p>
+</main>
+<script type="module">
+import { pieces } from './audio.js';
+const $ = (i) => document.getElementById(i);
+const show = (...ids) => ['pick', 'run', 'who', 'done'].forEach((i) => ($(i).hidden = !ids.includes(i)));
+const min = (s) => (s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten');
+let w = null, job = 0, list = [], info = {}, lock = null;
+const fail = (m) => { console.error(m); w?.terminate(); w = null; $('err').textContent = 'Das hat nicht geklappt: ' + String(m).split('\n')[0]; show('pick'); lock?.release?.(); };
+
+async function start(blob) {
+  const me = ++job; $('err').textContent = ''; $('live').textContent = ''; $('eta').textContent = ''; $('bar').value = 0; show('run');
+  try { lock = await navigator.wakeLock?.request('screen'); } catch { lock = null; }
+  w ??= new Worker('./worker.js', { type: 'module' });
+  let t0 = 0; const open = new Map(); const ack = (at) => new Promise((r, no) => open.set(at, [r, no]));
+  const seen = new Promise((res, rej) => {
+    w.onerror = (e) => rej(e.message || 'Der Rechner im Hintergrund startet nicht.');
+    w.onmessage = ({ data: d }) => {
+      if (d.t === 'load') { $('state').textContent = 'Wird einmalig geladen … ' + d.pct + ' %'; $('bar').value = d.pct; }
+      if (d.t === 'ready') { info.load = d; t0 = performance.now(); $('state').textContent = 'Hört zu …'; $('bar').value = 0; }
+      if (d.t === 'seg') $('live').textContent = '„' + d.x + '“';
+      if (d.t === 'did') { open.get(d.at)?.[0](); open.delete(d.at); }
+      if (d.t === 'err') rej(d.m);
+      if (d.t === 'done') res(d);
+    };
+  });
+  seen.catch((e) => open.forEach((x) => x[1](e)));
+  try {
+    w.postMessage({ t: 'load' }); w.postMessage({ t: 'reset' });
+    let sec = 0; t0 = performance.now();
+    // Erst rechnen, dann das nächste Stück entpacken: so bleibt der Speicher klein.
+    for await (const p of pieces(blob)) {
+      if (me !== job) return;
+      const len = p.x.length / 16000;
+      const done = ack(p.at); w.postMessage({ t: 'chunk', x: p.x, at: p.at }, [p.x.buffer]);
+      await done;
+      if (me !== job) return;
+      sec += len; $('state').textContent = min(sec) + ' Ton geschafft'; $('bar').value = p.of * 100;
+      const el = (performance.now() - t0) / 1000; if (p.of < 1 && el > 5) $('eta').textContent = 'Noch etwa ' + min((el / p.of) * (1 - p.of));
+    }
+    if (!sec) throw 'In der Datei ist kein lesbarer Ton.';
+    w.postMessage({ t: 'end' });
+    const d = await seen; if (me !== job) return;
+    list = d.list; info.sec = sec; info.ms = d.T.seg + d.T.spk + d.T.asr;
+    lock?.release?.();
+    if (!list.length) throw 'Es war keine Sprache zu hören.';
+    [0, 1].forEach((k) => { const b = $('w' + k), own = list.filter((s) => s.w === k); const long = own.sort((a, c) => c.x.length - a.x.length)[0]; b.hidden = !long; b.replaceChildren('Das bin ich', Object.assign(document.createElement('span'), { lang: 'en', textContent: long ? '„' + long.x.slice(0, 140) + '“' : '' })); });
+    show('who');
+  } catch (e) { if (me === job) fail(e?.message ?? e); }
+}
+function finish(k) {
+  const lines = [];
+  for (const s of [...list].sort((a, b) => a.s - b.s)) { const n = s.w === k ? 'Ich' : 'Lehrkraft'; const l = lines.at(-1); if (l && l[0] === n) l[1] += ' ' + s.x; else lines.push([n, s.x]); }
+  $('out').value = lines.map((l) => l.join(': ')).join('\n');
+  $('stat').textContent = `${min(info.sec)} Ton in ${min(info.ms / 1000)} Rechenzeit (${info.load?.threads ?? 1} Rechenkern${(info.load?.threads ?? 1) > 1 ? 'e' : ''}). Eine ganze Stunde von 50 Minuten dauert auf diesem Gerät etwa ${min((info.ms / 1000 / info.sec) * 3000)}.`;
+  show('done');
+}
+$('w0').onclick = () => finish(0); $('w1').onclick = () => finish(1);
+$('file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) start(f); };
+$('demo').onclick = async () => { try { start(await (await fetch('./testton.mp3')).blob()); } catch (e) { fail(e); } };
+$('stop').onclick = () => { job++; w?.terminate(); w = null; info = {}; lock?.release?.(); show('pick'); };
+$('again').onclick = () => { $('out').value = ''; list = []; show('pick'); };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('out').value); $('copy').textContent = 'Kopiert'; setTimeout(() => ($('copy').textContent = 'Text kopieren'), 2000); } catch { $('out').select(); $('copy').textContent = 'Markiert, jetzt kopieren'; } };
+</script>
+</body>
+</html>

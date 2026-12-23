@@ -1051,6 +1051,12 @@ export const teacherSchema = z.looseObject({
         corrections: looseArr,
         words: looseArr,
         tasks: strArr,
+        // Stunden-Runde (O5, additiv, tolerant): Lücken der Lehrkraft, eigene Antworten, Themen, Auswertung des Sprechens, geübte Aufgaben.
+        gaps: loose,
+        own: loose,
+        topics: loose,
+        talk: loose,
+        done: loose,
       }),
     )
     .nullish(),

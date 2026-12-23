@@ -58,12 +58,14 @@ type Props = {
   /** Paket FK: „Kann ich nicht nachvollziehen“ – nimmt den Satz dauerhaft heraus, zählt nicht als falsch. Ohne Angabe gibt es den Knopf nicht. */
   onUnclear?: () => void;
   nextLabel?: string;
+  /** Eigener Zweck statt „Diesen Satz hast du schon einmal falsch gemacht“ (Beispiel zur Notiz der Lehrkraft, O5). */
+  purpose?: string;
 };
 
 const VERDICT: Record<RepairVerdict, ResultVerdict> = { exact: 'ok', ok: 'ok', close: 'near', no: 'wrong' };
 const BOXES = 3;
 
-export function RepairItem({ item, mode, area, source, status = null, profile: profileProp, onResult, onNext, onSkip, onUnclear, nextLabel }: Props) {
+export function RepairItem({ item, mode, area, source, status = null, profile: profileProp, onResult, onNext, onSkip, onUnclear, nextLabel, purpose }: Props) {
   const { t, lang } = useT();
   const ai = useAiAvailable();
   const ask = useAsk(repairCheck);
@@ -275,7 +277,7 @@ export function RepairItem({ item, mode, area, source, status = null, profile: p
       <ExerciseShell
         meta={{ ex: 'repair', id: item.id, kind: form }}
         status={{ area: 'grammar', state: null, kindLabel: t('rxKind'), topic: null, pattern: boxLabel, badge, badgeTone: 'neutral' }}
-        task={{ text: multi ? t(taskKey, { n: stepNo, total }) : t(taskKey), purpose: t('fxRPurpose') }}
+        task={{ text: multi ? t(taskKey, { n: stepNo, total }) : t(taskKey), purpose: purpose ?? t('fxRPurpose') }}
         prompt={prompt}
         answer={
           answer || origin ? (

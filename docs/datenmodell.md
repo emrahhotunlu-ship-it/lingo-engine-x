@@ -118,13 +118,17 @@ Korrekturen und Übungsideen. Nur auf Tipp, kein eigener Timer, keine automatisc
 
 | Dokument | Felder | Schreibweg |
 |---|---|---|
-| `teacher/<JJJJ-MM>` | `{v: 1, items: [{id, t, lang, raw, title, summary, corrections: [{wrong, right, why}], words: [{en, de, pos, ex, fromLesson}], tasks: string[]}]}` | `src/features/teacher/actions.ts::saveTeacherFeedback` (`writer.transform`, `src/domain/teacher/store.ts`: ≤ 200 Einträge, `raw` ≤ 4 KB, Dokument < 200 KiB, wie `out/<Monat>`) |
+| `teacher/<JJJJ-MM>` | `{v: 1, items: [{id, t, lang, raw, title, summary, corrections: [{wrong, right, why}], words: [{en, de, pos, ex, fromLesson}], tasks: string[]}]}` | `src/features/lesson/store.ts::saveNotes`/`saveTalk` (bis v133 `features/teacher/actions.ts`; `writer.transform`, `src/domain/teacher/store.ts`: ≤ 200 Einträge, `raw` ≤ 4 KB, Dokument < 200 KiB, wie `out/<Monat>`) |
 | `vocab/<id>` | Kartenvorschlag übernehmen: `src: 'teacher'`, `origin.kind: 'teacher'` | über `addWord`/`saveCardOp` (Ursprungssatz Pflicht, Kap. 15) |
 | `app/repair` | Korrektur übernehmen: Reparatur-Satz mit `src: 'teacher'` | `domain/repair/sources.ts::repairsFromTeacher` → `saveRepairs` |
 | `app/repair` | C1-Check (P40): höchstens 8 Fehlersätze je Check mit `src: 'check'`, `ctx` = Muster, nur beantwortete und nicht volle Aufgaben („Weiß ich nicht“ ergibt keinen Satz), nach Muster geordnet, nur beim ersten Speichern (nicht bei `unchanged`) | `domain/c1/check/score.ts::checkRepairs` → `saveRepairs` |
 
-„Jetzt üben" startet die vorhandene Übung „Mach mir eine Übung dazu" (`claude-drill@1`,
-`src/features/companion/drill.ts`) mit dem Feedback als Kontext – keine neue Übungs-Engine.
+**Stunden-Runde (Offensive O5, 23.12.2026), nur ergänzend, alle Felder freiwillig und tolerant gelesen** (`src/domain/lesson/types.ts`): je Eintrag
+`gaps: [{s, a, accept, de, why, ai?, opts?, base?}]` (Lücken der Lehrkraft), `own: [{q, de, target}]`, `topics: string[]`, `talk: {own, other, types, full?, cut?, good, up}`
+(Auswertung einer Mitschrift), `done: {<Aufgabe>: 0|1}` (1 bleibt 1; `sw`/`sr` = Wörter/Fehlersätze übernommen). Korrekturen zusätzlich `key`, `said`, `type`, `style`; Wörter `exDe`.
+`tasks` enthält weiter die Anweisungen als Text (Rückweg). Bei einer Mitschrift oder gesprächsähnlichem Text ist `raw` leer. Zu großes Dokument: erst `raw`, dann `talk.good`/`up`,
+dann `gaps`/`own` der ältesten, zuletzt ganze Einträge. Korrekturen aus einer Mitschrift stehen in `app/repair` mit `src: 'talk'`; aus früheren Stunden werden nur
+noch nicht vorhandene Sätze ergänzt (`features/lesson/save.ts::repairPicks`). Vorlagen: `teacher-feedback@2`, `lesson-speaking@1`, `lesson-answer@1`.
 Ohne Claude (`not_granted`): Hinweis und ein reiner Zeilen-Rückfall (`src/domain/teacher/fallback.ts`,
 Muster „Wort – Bedeutung"), ohne Speicherweg (kein Ursprungssatz, Kap. 15).
 ## Phase 4: Lesen, Hören, Schreiben, Entdecken
