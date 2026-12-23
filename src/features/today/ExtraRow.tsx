@@ -38,12 +38,12 @@ export function useExtraLines(today: string, done: boolean, before: () => void =
   const { t, tn } = useT();
   const api = useHiddenInput();
   const go = useNav((s) => s.go);
-  const cards = useVocabCards();
   const appProfile = useLive((s) => s.docs['app/profile']);
   const now = useClock((s) => s.now);
   // Großpaket B2 (alte Wege abklemmen): mit der neuen Wörter-App führen „Wörter üben“ und „Fehlwörter“ in ihre Runden `free` und `mistakes`,
   // nie mehr in den alten Trainer. Die Zahl der Fehlwörter rechnet wie der Wörter-Reiter (einmal je Lerntag gelesen).
   const vmod = vocabModuleOn(appProfile);
+  const cards = useVocabCards(vmod);
   const [mistakes, setMistakes] = useState(0);
   useEffect(() => {
     if (!vmod) return;

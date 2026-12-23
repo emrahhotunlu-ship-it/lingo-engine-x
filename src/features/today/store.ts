@@ -418,6 +418,8 @@ function lateIntake(today: string, nowMs: number): void {
   void intake(today, nowMs).catch((err: unknown) => logError('day:daily', err, 'Abgleich am Abend'));
 }
 
+/** Der Tagesstand für den Verlauf wartet, bis Heute steht. */
+const HISTORY_DELAY_MS = 1500;
 let historyDay: string | null = null;
 
 /**
@@ -442,12 +444,14 @@ async function afterPlan(today: string, nowMs: number): Promise<void> {
   const s = useTodayPlan.getState();
   if (s.day !== today || !s.plan) return;
   setPflichtResolver(resolvePflicht);
-  if (s.status === 'ready') ensureHistory(today, nowMs);
+  // Erst nach dem ersten Bild: rechnet alle Karten (rund 0,4 s auf langsamen Geräten) und hielt sonst den Start-Knopf auf (O3b).
+  if (s.status === 'ready') window.setTimeout(() => ensureHistory(today, nowMs), HISTORY_DELAY_MS);
   const writer = getWriter();
   if (!writer) return;
   const live = useLive.getState();
   const profile = live.docs['app/profile'];
-  if (s.status === 'ready' && profile && readPlan(profile.plan, today)) {
+  // `pflichtSince` steht nach dem ersten Mal fest; danach nicht noch einmal alle Karten rechnen (O3b).
+  if (s.status === 'ready' && profile && !live.docs['app/schema']?.pflichtSince && readPlan(profile.plan, today)) {
     const lang = useSettings.getState().lang;
     const cards = buildTrainCards(live.collections.vocab ?? new Map(), nowMs, invalidIdsOf(live.invalid, 'vocab'));
     const data = feasibleData(cards, lang, nowMs);

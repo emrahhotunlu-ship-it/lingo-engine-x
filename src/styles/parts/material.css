@@ -166,6 +166,7 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   margin-top: 0;
 }
 .lx-kh-free .lx-vh-more-all {
+  margin-top: 10px;
   justify-content: flex-start;
 }
 .lx-leise,

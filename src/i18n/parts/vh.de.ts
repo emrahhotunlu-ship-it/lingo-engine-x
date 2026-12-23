@@ -39,4 +39,9 @@ export const vhDe = {
   vhFree: 'Freiwillig',
   vhFreeNote: 'zählt als Extra',
   vhGoalChange: 'Tagesziel {min} Min. ändern',
+  // Der eine Zusatz auf Heute (O3b).
+  dnLate: 'Dein Satz ist geprüft',
+  dnLessonOpen: 'Aus deiner Stunde üben',
+  dnLessonAsk: 'Heute eine Stunde gehabt?',
+  dnOwn: 'Das hast du selbst geschrieben',
 };

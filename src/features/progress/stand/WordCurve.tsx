@@ -28,14 +28,14 @@ export function WordCurve({ points, height = 72 }: { points: readonly CurvePoint
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 block h-full w-full overflow-visible" role="img" aria-label={t('moSCurve', { from, a: a.n, b: b.n })}>
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--lx-fg)" stopOpacity="0.14" />
-              <stop offset="1" stopColor="var(--lx-fg)" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--act)" stopOpacity="0.14" />
+              <stop offset="1" stopColor="var(--act)" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={`${line}L${W} ${H}L0 ${H}Z`} fill={`url(#${id})`} />
-          <path d={line} fill="none" stroke="var(--lx-fg)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" stroke="var(--act)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" style={{ left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
+        <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
       </div>
       <figcaption className="lx-tnum flex justify-between text-xs text-muted" aria-hidden="true">
         <span>{`${from} · ${num(a.n)}`}</span>

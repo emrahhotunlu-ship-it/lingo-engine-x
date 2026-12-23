@@ -30,12 +30,15 @@ export function vocabCardsNow(): TrainCard[] {
   return cardsFor(s.collections.vocab ?? EMPTY, s.collections.chunk ?? EMPTY, useClock.getState().now, s.invalid);
 }
 
-export function useVocabCards(): TrainCard[] {
+const NONE: TrainCard[] = [];
+
+/** `off`: nichts bauen (Heute mit der Wörter-App braucht die Karten nicht; O3b). */
+export function useVocabCards(off = false): TrainCard[] {
   const now = useClock((s) => s.now);
   const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const chunks = useLive((s) => s.collections.chunk) ?? EMPTY;
   const invalid = useLive((s) => s.invalid);
-  return useMemo(() => cardsFor(vocab, chunks, now, invalid), [vocab, chunks, now, invalid]);
+  return useMemo(() => (off ? NONE : cardsFor(vocab, chunks, now, invalid)), [off, vocab, chunks, now, invalid]);
 }
 
 /** Rest-Kontingent neuer Karten heute (EIN Kontingent für alle Wege, anki-regeln §5) und Tageswert. */
