@@ -22,6 +22,8 @@ import { audioReady } from './hear';
 // Wörter-Modul V3 Schritt 2b-2: Bildschirm der neuen Lernrunde (Route `vlearn`, nur bei `vcfg.mod = 1`). Liest die Live-Daten einmal beim
 // Start (die Runde rechnet danach mit ihrem eigenen Bestand), bucht jede Antwort beim Weiter und beim Verlassen genau einmal.
 
+export { defineOwn, LateOwn } from './LateOwn';
+
 const PENDING_KEY = 'lx:vm-pending';
 
 const drafts: DraftStore = {

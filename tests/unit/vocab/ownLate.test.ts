@@ -13,8 +13,8 @@ import { ownResult } from '../../../src/modules/vocab/ui/ownLate';
 
 // Offensive O8 Punkt 1: eigener Satz ohne Warten. Nie doppelt buchen, nie verlieren – auf der Karte, nach „Weiter“, nach dem Verlassen.
 
-const env = vi.hoisted(() => ({ cur: null }));
-vi.mock('../../../src/modules/vocab/ui/evidenceCtx', () => ({ evidenceCtx: () => Promise.resolve(env.cur) }));
+const env = vi.hoisted((): { cur: unknown; ready: Promise<void> | null } => ({ cur: null, ready: null }));
+vi.mock('../../../src/modules/vocab/ui/evidenceCtx', () => ({ evidenceCtx: () => Promise.resolve(env.cur), liveReady: () => env.ready ?? Promise.resolve() }));
 
 type Doc = Record<string, unknown>;
 const T0 = Date.parse('2026-11-02T18:00:00Z');
@@ -176,6 +176,25 @@ describe('Eigener Satz ohne Warten', () => {
     await s.f.rebook();
     expect(s.vlog()).toBe(1);
     expect(s.f.late.items()[0]?.booked).toBe(true);
+  });
+
+  it('App-Start, Bestand noch nicht geladen: wartet mit dem Buchen, statt das Wort für gelöscht zu halten', async () => {
+    const s = setup();
+    await s.toOwn();
+    s.send();
+    await s.run.leave();
+    const full = env.cur as { docs: unknown };
+    env.cur = { ...full, docs: [] };
+    let go: () => void = () => undefined;
+    env.ready = new Promise((r) => (go = r));
+    const done = s.f.answer('ok');
+    await tick();
+    expect(s.f.late.items()[0]?.booked).toBeUndefined();
+    env.cur = full;
+    go();
+    await done;
+    env.ready = null;
+    expect(s.vlog()).toBe(1);
   });
 
   it('Fehler: Text bleibt, „Erneut“ fragt dieselbe Abgabe, „Weiter“ geht trotzdem', async () => {

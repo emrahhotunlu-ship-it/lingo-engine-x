@@ -23,6 +23,8 @@ export type OwnMeta = {
   path: string;
   /** Wort, wie die Karte es zeigt. */
   word: string;
+  /** Gefragte Bedeutung (Anzeige). */
+  de?: string;
   sentence: string;
   /** Zeitpunkt der Abgabe: Schlüssel der Buchung. */
   now: number;
@@ -70,7 +72,8 @@ async function bookOwn(id: string, meta: Readonly<Record<string, unknown>>, out:
     logWarn('vocab:own-late', { message: 'Abgabe ohne lesbare Angaben' }, id);
     return;
   }
-  const { evidenceCtx } = await import('./evidenceCtx');
+  const { evidenceCtx, liveReady } = await import('./evidenceCtx');
+  await liveReady();
   const env = await evidenceCtx();
   const cfg = vocabCfg(env?.profile ?? null);
   if (!env || cfg.mod !== 1) throw new Error('Wörter-App nicht bereit');

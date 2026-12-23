@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Button, Icon, useT, type IconName } from '../sharedUi';
 import { dismissCheck, retryCheck, useChecks } from '../sharedStep';
 import { patternById, termExplainer } from '../shared';
-import { bridgeVerdict, hasFix } from '../domain/bridgeResult';
+import { bridgeVerdict, evaded, hasFix } from '../domain/bridgeResult';
 import { BRIDGE_CHECK, metaOf, outOf } from './bridgeCheck';
 
 // Ergebnisse der Sätze, die Emrah abgegeben und nicht abgewartet hat (Offensive O4 Punkt 7): am Ende der Runde und auf der Seite „Anwenden“, nie über
@@ -15,7 +15,7 @@ const TONE = { ok: 'bg-ok-soft text-ok-text', near: 'bg-surface-strong text-mute
 export function LateResults({ ids }: { ids?: readonly string[] }) {
   const { t, lang } = useT();
   const all = useChecks((s) => s.items);
-  const items = all.filter((x) => x.kind === BRIDGE_CHECK && metaOf(x) && (!ids || ids.includes(x.id)));
+  const items = all.filter((x) => x.kind === BRIDGE_CHECK && !x.gone && metaOf(x) && (!ids || ids.includes(x.id)));
   const key = ids?.join('|') ?? null;
   useEffect(() => {
     if (key === null) return;
@@ -35,7 +35,7 @@ export function LateResults({ ids }: { ids?: readonly string[] }) {
           const v = o ? bridgeVerdict(o) : null;
           const ex = termExplainer(lang);
           const pat = patternById(m.target.pat);
-          const why = o ? (o.word.v !== 'ok' ? o.word.why : '') || (o.pat.v !== 'ok' ? o.pat.why : '') || o.extra?.why || o.pat.why : '';
+          const why = o ? (evaded(o) ? `${t('vmUseWhy_evade', { at: o.word.at, w: m.target.word.word })} ${o.word.why}`.trim() : o.word.v !== 'ok' ? o.word.why : '') || (o.pat.v !== 'ok' ? o.pat.why : '') || o.extra?.why || o.pat.why : '';
           return (
             <li key={it.id} className="flex flex-col gap-1.5" data-testid="late-item" data-state={it.state} data-verdict={v ?? undefined}>
               <p className="lx-t-body m-0" lang="en">

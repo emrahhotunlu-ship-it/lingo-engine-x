@@ -20,6 +20,8 @@ type T = ReturnType<typeof useT>['t'];
 const MIN: Record<UseModel['form'], number> = { transfer: 3, own: 1 };
 /** Ab dieser Stufe ist der eigene Satz frei (ohne Lage, plan.md §7). */
 const FREE_LV = 6;
+/** So lange nach „Prüfen“ gilt ein Tipp auf dieselbe Stelle als Doppeltipp. */
+const DOUBLE_TAP_MS = 500;
 /** Gesprochen zählt der Text, wenn mindestens dieser Anteil aus diktierten Stücken besteht, die noch im Text stehen. */
 const SPOKEN_SHARE = 0.5;
 
@@ -145,7 +147,16 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
   };
   // Enter = Weiter, sobald das Ergebnis steht (nie aus einem Eingabefeld heraus: dort prüft Enter).
   useHotkeys({ enter: st.s === 'judged' || st.s === 'self' ? () => run.next() : undefined }, isField);
-  const check = () => (later ? run.useCheck(later.text, later.spoken, measure()) : run.useCheck(text, spoken(), measure(), spokenKeys()));
+  const sentAt = useRef(0);
+  const check = () => {
+    sentAt.current = performance.now();
+    if (later) run.useCheck(later.text, later.spoken, measure());
+    else run.useCheck(text, spoken(), measure(), spokenKeys());
+  };
+  // „Weiter“ steht dort, wo eben „Prüfen“ stand: ein Doppeltipp überspringt nichts.
+  const goOn = () => {
+    if (performance.now() - sentAt.current >= DOUBLE_TAP_MS) run.next();
+  };
   const next = () => run.next();
   // Urteil zuerst: steht da, sobald Claude es fertig geschrieben hat; die Begründung folgt mit der ganzen Antwort.
   const early = useSyncExternalStore(run.onLate, () => run.earlyOwn());
@@ -260,7 +271,7 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
     );
     const ready = (later ? later.text : text).trim().length > 0;
     bar = sent ? (
-      <PrimaryAction onClick={next} iconAfter="arrowRight" testId="vm-use-next-wait">
+      <PrimaryAction onClick={goOn} iconAfter="arrowRight" testId="vm-use-next-wait">
         {t('axBWaitNext')}
       </PrimaryAction>
     ) : (

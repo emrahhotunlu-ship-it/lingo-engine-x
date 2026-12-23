@@ -4,7 +4,7 @@ import { dismissCheck, KeyboardRoom, readPartial, recordFlag, retryCheck, submit
 import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, LADDER_CARDS, ladderOf, ladderStep, ladderTask, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, LadderEvent, LadderState, PatVerdict, PatWhy, WordWhy } from '../shared';
 import { bridgeExample } from '../domain/bridgeExample';
-import { bridgeAskVars, bridgeHelpVars, bridgeVerdict, frameTask, hasFix, patMark, starterUsed, unfinished, wordMark, type BridgeTask, type Mark } from '../domain/bridgeResult';
+import { bridgeAskVars, bridgeHelpVars, bridgeVerdict, evaded, frameTask, hasFix, patMark, starterUsed, unfinished, wordMark, type BridgeTask, type Mark } from '../domain/bridgeResult';
 import { BRIDGE_CHECK, onSaved, outOf, useBridgeCheck, usePartialText, type BridgeMeta } from './bridgeCheck';
 import { useBridgeTargets } from './bridgeData';
 import type { BridgeSaved } from './bridgeSave';
@@ -547,7 +547,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
   const head = o && (
     <div className="flex flex-col gap-3" data-testid="bx-result">
       <ul className="m-0 flex list-none flex-col gap-3 p-0" aria-label={t('axBResult')}>
-        {row(wordMark(o.word.v), wordTitle, t(WORD_LABEL[o.word.v]), ex(o.word.why || t(WORD_FALLBACK[o.word.v])), 'bx-row-word', o.word.v)}
+        {row(wordMark(o.word.v), wordTitle, t(WORD_LABEL[o.word.v]), ex(evaded(o) ? `${t('vmUseWhy_evade', { at: o.word.at, w: cur.word.word })} ${o.word.why}`.trim() : o.word.why || t(WORD_FALLBACK[o.word.v])), 'bx-row-word', o.word.v)}
         {row(patMark(o.pat.v), patTitle, t(PAT_LABEL[o.pat.v]), ex(o.pat.why || t(PAT_FALLBACK[o.pat.v])), 'bx-row-pat', o.pat.v)}
       </ul>
       {o.extra && (

@@ -90,6 +90,24 @@ describe('Prüfen, ohne zu warten', () => {
     expect(pending).toHaveLength(1);
   });
 
+  it('Wegwischen vor der Buchung verliert nichts: bleibt liegen, bucht beim nächsten Anmelden, verschwindet danach', async () => {
+    booked.length = 0;
+    define(() => {
+      throw new Error('db');
+    });
+    const id = submitCheck('own', { s: 'x' });
+    await vi.waitFor(() => expect(pending).toHaveLength(1));
+    pending[0]!.resolve();
+    await vi.waitFor(() => expect(items()[0]?.state).toBe('done'));
+    dismissCheck(id);
+    expect(items()).toMatchObject([{ id, gone: true }]);
+    // Ohne Neuladen: die Art meldet sich erneut an (z. B. Runde geöffnet).
+    define();
+    await vi.waitFor(() => expect(booked).toEqual([id]));
+    await vi.waitFor(() => expect(items()).toHaveLength(0));
+    expect(pending).toHaveLength(1);
+  });
+
   it('Fehler: Text bleibt, erneut nur auf Tipp', async () => {
     define();
     const id = submitCheck('own', { s: 'x' });

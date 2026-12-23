@@ -14,5 +14,5 @@ export const TONE: Record<UseVerdict, { text: string; line: string; dot: string;
 /** Ein Satz warum. Ausgewichen: erst, was dastand – sonst wirkt „nicht benutzt“ neben der Begründung widersprüchlich (Offensive O8). */
 export function whyOf(t: ReturnType<typeof useT>['t'], r: Pick<WordJudgement, 'v' | 'at' | 'why'>, w: string): string {
   if (isEvade(r)) return `${t('vmUseWhy_evade', { at: r.at, w })} ${r.why}`.trim();
-  return r.why || t(r.v === 'thin' ? 'vmUseWhy_thin' : r.v === 'unused' ? 'vmUseWhy_unused' : 'vmUseWhy_ok', { w });
+  return r.why || t(r.v === 'thin' ? 'vmUseWhy_thin' : r.v === 'unused' ? 'vmUseWhy_unused' : r.v === 'ok' ? 'vmUseWhy_ok' : 'vmUseWhy_err', { w });
 }

@@ -11,7 +11,7 @@ import { vcfgSchema } from './data/schemas';
 import type { BridgeLex, BridgeUseInput, BridgeUseResult } from './data/bridge';
 import type { VlogTuple } from './domain/vlog';
 export type { RoundReport } from './domain/session';
-export type { VocabAi } from './aiPort';
+export type { VocabAi, VocabLate } from './aiPort';
 import type { VocabAi } from './aiPort';
 
 // Wörter-Modul, Tür nach außen (plan.md §2.2). Andere Bereiche nutzen NUR diese Funktionen; sie planen nie selbst.
@@ -343,9 +343,9 @@ export function loadOverview() {
   return import('./ui/Overview');
 }
 
-/** Nachgekommene Ergebnisse eigener Sätze (Offensive O8), nachgeladen. */
+/** Nachgekommene Ergebnisse eigener Sätze (Offensive O8): in der Teil-Datei der Runde (keine zusätzlichen Dateien). */
 export function loadLate() {
-  return import('./ui/LateOwn');
+  return import('./ui/LearnScreen');
 }
 
 /** Reiter Wörter im neuen Aussehen (Großpaket B3): Üben-Karte, Suche, Liste, freie Runden. Eigene Teil-Datei, erst beim Öffnen geladen. */

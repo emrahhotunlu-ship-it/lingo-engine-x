@@ -158,8 +158,7 @@ export type UseAi = {
 };
 /** Fehlertexte, bei denen Claude hier gar nicht geht (dann Muster und Selbstvergleich). */
 const NO_AI: ReadonlySet<string | undefined> = new Set(['aiUnavailable', 'aiSignin', 'aiRefused']);
-/** So lange nach „Prüfen“ gilt ein Tipp auf „Weiter“ als Doppeltipp (gleiche Stelle). */
-const DOUBLE_TAP_MS = 500;
+
 
 const isUseFail = (e: unknown): e is UseFail => e instanceof UseFail;
 
@@ -331,7 +330,6 @@ export class LearnRun {
   private readonly own = new Map<string, { v: Extract<LearnView, { k: 'use' }>; m: OwnMeta; free: boolean; off: () => void }>();
   /** Wörter mit abgegebenem Satz von heute: zählen im Zähler als erledigt und kommen in dieser Runde nicht noch einmal. */
   private readonly ownDay = new Set<string>();
-  private ownAt = 0;
   /** Angezeigte Anwenden-Karte schon gebucht (Weiter und Verlassen zugleich). */
   private useBooked = false;
   /** Politur P2: „Kann gerade nicht hören“ getippt – bis zum Ende der Runde nur noch Textformen. */
@@ -497,7 +495,7 @@ export class LearnRun {
       this.med = planMed(null);
     }
     this.sbGate = s.profile?.sbGate ?? null;
-    const items = [];
+    const items: Item[] = [];
     let i = 0;
     // Eigener Satz (Stufe 5/6) nur, wenn Claude ihn prüfen kann (forms.ts `available('own')`); sonst die Grundformen.
     const ai = this.aiReady();
@@ -546,8 +544,9 @@ export class LearnRun {
       }
     }
     // Offensive O8: Wörter aus dem Unterricht kommen bei der Einführung zuerst.
-    const taught = items.filter((it) => this.docs.get(it.path)?.src === 'teacher');
-    const rank = new Map(teacherOrder(taught.map((it) => teacherCand(it.path, this.docs.get(it.path)!)), TEACHER_PER_DAY - 1).map((p, k) => [p, k]));
+    const today = dayKey(dayNow);
+    const taught = (keep: (it: Item) => boolean) => items.filter((it) => this.docs.get(it.path)?.src === 'teacher' && keep(it)).map((it) => teacherCand(it.path, this.docs.get(it.path)!));
+    const rank = new Map(teacherOrder(taught(freshOk), TEACHER_PER_DAY - 1, taught((it) => it.lex.intro === today)).map((p, k) => [p, k]));
     const cat = new Catalog(items.map((it) => (rank.has(it.path) ? { ...it, teacher: rank.get(it.path)! } : it)));
     this.cat = cat;
     // Offensive O1: ein neuer Pflicht-Plan rechnet die Zeit je Karte frisch aus dem Verlauf (heilt überhöhte Werte von selbst).
@@ -1048,7 +1047,6 @@ export class LearnRun {
   /** Eigenen Satz abgeben (Offensive O8). `prev` = fehlgeschlagene Abgabe dieser Karte: derselbe Text → noch einmal fragen, sonst verwerfen. */
   private sendOwn(late: NonNullable<UseAi['late']>, v: Extract<LearnView, { k: 'use' }>, prev: string | null, prevText: string): void {
     const t = this.env.now();
-    this.ownAt = t;
     if (prev && this.own.has(prev) && prevText === v.text) {
       this.set({ ...v, st: { s: 'checking', id: prev } });
       late.retry(prev);
@@ -1059,6 +1057,7 @@ export class LearnRun {
     const m: OwnMeta = {
       path: tg.path,
       word: tg.word,
+      de: tg.de,
       sentence: v.text,
       now: t,
       lv: this.lvAt(v, tg.path),
@@ -1243,6 +1242,7 @@ export class LearnRun {
     const jobs: (() => Promise<unknown>)[] = [];
     if (v.st.s === 'judged') {
       const t0 = this.stampOf(v.st);
+      const own = !!v.st.id;
       const drafts: Draft[] = [];
       for (const { path, u } of this.inputs(v, v.st.rows, t0)) {
         const lex = cat.get(path)?.lex;
@@ -1256,7 +1256,8 @@ export class LearnRun {
         const d: Draft = { v: 1, kind: 'use', path, planned, a: answerOfUse(u, lex.k, this.useMs, !!v.later), u };
         drafts.push(d);
         jobs.push(async () => {
-          await writeUse(deps, path, d.a, u, { cfg, cat, med: this.med, planned });
+          // Eigener Satz: Regel `applyLate` (ein anderes Gerät war inzwischen dran → der Beleg zählt trotzdem).
+          await (own ? writeOwnLate : writeUse)(deps, path, d.a, u, { cfg, cat, med: this.med, planned });
           writeDrafts(
             this.env.drafts,
             readDrafts(this.env.drafts).filter((x) => !(x.path === d.path && x.a.t === d.a.t && x.kind === 'use')),
@@ -1302,8 +1303,8 @@ export class LearnRun {
   private useNext(v: Extract<LearnView, { k: 'use' }>): void {
     const now = this.env.now();
     if (v.st.s === 'write' || v.st.s === 'checking') {
-      // Eigener Satz abgegeben: weiter, ohne zu warten (nicht beim Doppeltipp auf „Prüfen“).
-      if (!v.st.id || now - this.ownAt < DOUBLE_TAP_MS) return;
+      // Eigener Satz abgegeben: weiter, ohne zu warten.
+      if (!v.st.id) return;
       this.ownDay.add(v.task.path);
     } else {
       this.bookUse(v);

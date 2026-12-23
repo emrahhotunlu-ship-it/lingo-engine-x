@@ -11,6 +11,8 @@ export type LateItem = {
   meta: Readonly<Record<string, unknown>>;
   data?: unknown;
   booked?: boolean;
+  /** Gesehen, aber noch nicht gebucht: nicht mehr zeigen. */
+  gone?: boolean;
   error?: string;
 };
 

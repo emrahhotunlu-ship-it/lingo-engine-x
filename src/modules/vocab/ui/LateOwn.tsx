@@ -13,12 +13,11 @@ export { defineOwn } from './ownLate';
 export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolean }) {
   const { t, lang } = useT();
   const all = useSyncExternalStore(late.subscribe, late.items);
-  const items = all.filter((x) => ownMeta(x));
+  const items = all.filter((x) => !x.gone && ownMeta(x));
   useEffect(() => {
     if (!seen) return;
-    // Nur Gebuchtes: sonst ginge ein noch nicht gespeichertes Ergebnis mit dem Eintrag verloren.
     return () => {
-      for (const x of late.items()) if (ownMeta(x) && x.state === 'done' && x.booked) late.dismiss(x.id);
+      for (const x of late.items()) if (ownMeta(x) && x.state === 'done') late.dismiss(x.id);
     };
   }, [late, seen]);
   if (!items.length) return null;
@@ -54,7 +53,14 @@ export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolea
                       <Icon name={TONE[o.v].icon} size={14} />
                     </span>
                     <span>
-                      <strong lang="en">{m.word}</strong> <span className={`lx-t-meta ${TONE[o.v].text}`}>· {t(`vmUseV_${o.v}` as MessageKey)}</span>
+                      <strong lang="en">{m.word}</strong>
+                      {m.de ? (
+                        <span className="text-muted" lang="de">
+                          {' '}
+                          · {m.de}
+                        </span>
+                      ) : null}{' '}
+                      <span className={`lx-t-meta ${TONE[o.v].text}`}>· {t(`vmUseV_${o.v}` as MessageKey)}</span>
                     </span>
                   </p>
                   <p className="lx-t-support m-0" lang={lang}>
@@ -70,10 +76,22 @@ export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolea
                     </p>
                   ) : null}
                   {o.fixed || o.better ? (
-                    <p className="lx-t-body m-0" data-testid="vm-late-better">
-                      <span className="lx-t-meta text-muted">{t(o.fixed ? (o.fixedUnsure ? 'vmUseFixedUnsure' : 'vmUseFixed') : 'vmUseBetter')}: </span>
-                      <span lang="en">{o.fixed || o.better}</span>
-                    </p>
+                    // Nach einem Fehler erst auf Tipp (selbst überlegen, dann vergleichen), wie auf der Karte.
+                    <details open={o.v === 'ok'} data-testid="vm-late-better">
+                      <summary className="lx-t-support cursor-pointer text-muted">{t('vmUseShowBetter')}</summary>
+                      {o.fixed ? (
+                        <p className="lx-t-body m-0">
+                          <span className="lx-t-meta text-muted">{t(o.fixedUnsure ? 'vmUseFixedUnsure' : 'vmUseFixed')}: </span>
+                          <span lang="en">{o.fixed}</span>
+                        </p>
+                      ) : null}
+                      {o.better ? (
+                        <p className="lx-t-body m-0">
+                          <span className="lx-t-meta text-muted">{t('vmUseBetter')}: </span>
+                          <span lang="en">{o.better}</span>
+                        </p>
+                      ) : null}
+                    </details>
                   ) : null}
                 </>
               ) : null}

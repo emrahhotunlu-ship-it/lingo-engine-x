@@ -7,6 +7,7 @@ import { tierOf } from '../../../src/modules/vocab/domain/ladder';
 import { teacherOrder } from '../../../src/modules/vocab/domain/pick';
 import { emptyLex } from '../../../src/modules/vocab/domain/planner';
 import { SessionRun } from '../../../src/modules/vocab/domain/session';
+import { whyOf } from '../../../src/modules/vocab/ui/tone';
 import { DEFAULT_CFG } from '../../../src/modules/vocab/domain/types';
 
 // Offensive O8: Lehrer-Wörter zuerst (Punkt 5), eine Regel für „sicher“ (6), Grenze langer Mitschriften (10).
@@ -47,7 +48,18 @@ describe('Lehrer-Wörter zuerst', () => {
   it('älteste Stunde zuerst, Ähnliches nicht direkt nebeneinander', () => {
     const c = (path: string, head: string, de: string, at: string) => ({ path, head, de, pos: null, at });
     expect(teacherOrder([c('3', 'invoice', 'Rechnung', '2026-11-20'), c('1', 'adapt', 'anpassen', '2026-11-06'), c('2', 'adopt', 'übernehmen', '2026-11-06')], 4)).toEqual(['1', '3', '2']);
+    // Heute schon eingeführt: Ähnliches rückt nach hinten.
+    expect(teacherOrder([c('2', 'adopt', 'übernehmen', 'a'), c('3', 'invoice', 'Rechnung', 'b')], 4, [c('1', 'adapt', 'anpassen', 'a')])).toEqual(['1', '3', '2']);
     expect(teacherOrder([c('1', 'adapt', 'anpassen', 'a'), c('2', 'adopt', 'übernehmen', 'a')], 4)).toEqual(['1', '2']);
+  });
+});
+
+describe('Warum-Satz', () => {
+  const t = ((k: string, v?: Record<string, string>) => `${k}${v?.at ? `:${v.at}` : ''}`) as unknown as Parameters<typeof whyOf>[0];
+  it('ohne Begründung nie „Passt“ bei falsch; ausgewichen sagt zuerst, was dastand', () => {
+    for (const v of ['odd', 'wrong'] as const) expect(whyOf(t, { v, at: 'x', why: '' }, 'postpone')).toBe('vmUseWhy_err');
+    expect(whyOf(t, { v: 'ok', at: 'x', why: '' }, 'postpone')).toBe('vmUseWhy_ok');
+    expect(whyOf(t, { v: 'unused', at: 'delay', why: 'Grund.' }, 'postpone')).toBe('vmUseWhy_evade:delay Grund.');
   });
 });
 
