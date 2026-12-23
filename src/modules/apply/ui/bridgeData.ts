@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { comboPairsNow, getDb, loadBridgeWords, outPath, readDoc, useLive, useTodayPattern, type BridgeLex } from '../sharedUi';
-import { bridgeFrames, bridgeHistory, bridgeHistoryDays, knownPatterns, logWarn, patternById, patternPracticed, pickBridge, safePatterns } from '../shared';
+import { bridgeFrames, bridgeHistory, bridgeHistoryDays, knownPatterns, logWarn, patternById, pickBridge, safePatterns } from '../shared';
 import type { BridgeHistory, BridgeTarget, BridgeWord } from '../shared';
 
 // Ziele der Brücken-Sätze aus dem Lernstand (P4). Einmal je Öffnen gerechnet (der Bildschirm friert sie für den Lerntag ein, Kap. 15):
@@ -81,15 +81,14 @@ export function useBridgeTargets(i: { day: string; n: number; free: boolean; fro
       const tp = live.current.todayPat;
       const safe = safePatterns(grammar, day, known);
       const begun = knownPatterns(grammar, day, known);
-      // Live-Kommentar 07.12.2026: das Muster von heute nur, wenn schon geübt – sonst rückt ein sicheres bzw. begonnenes nach. Gibt es keines,
-      // bleibt es beim Muster von heute (lieber ein neues Muster mit Beispiel und Hilfe als gar kein eigener Satz).
-      const todayOk = !!tp && (patternPracticed(grammar, tp.id, tp.topic) || (!safe.length && !begun.length));
+      // Offensive O4: das Muster von heute darf neu sein – die Stufen (`domain/apply/ladder.ts`) beginnen dann beim Ansehen und Ergänzen statt beim eigenen Satz
+      // (vorher rückte ein anderes Muster nach, Live-Kommentar 07.12.2026).
       const targets = pickBridge({
         words: (lex ?? []).map(lexWord),
         // Tempo 24.11.2026: die Paare des alten Wegs erst hier, einmal je Öffnen (vorher ein Abo, das bei jeder Kartenänderung und alle 30 s
         // alle Karten neu baute, während Emrah tippte – mit 2.500 Wörtern über 300 ms je Tastendruck, 4-fach gedrosselt).
         legacy: legacyWords(comboPairsNow(), s.collections.vocab),
-        todayPat: tp && todayOk ? { id: tp.id, topic: tp.topic } : null,
+        todayPat: tp ? { id: tp.id, topic: tp.topic } : null,
         safe,
         known: begun,
         frames: bridgeFrames(),

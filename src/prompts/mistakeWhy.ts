@@ -3,6 +3,7 @@ import { isWrongLang } from '../domain/lang/detect';
 import type { Deviation } from '../domain/grammar/sentenceFix';
 import { clip, header } from './common';
 import { looseBool } from './produceCheck';
+import { PLAIN_RULE } from './plainRule';
 import type { PromptTemplate, UiLang } from './types';
 
 // mistake-why@1 „Warum genau meine Antwort?“ (Emrah 08.11.2026: „ich checke meinen Fehler nicht, weil du ihn nicht erklärst, sondern mir generelle Regeln gibst“; Lehrer-Stichprobe:
@@ -51,7 +52,8 @@ export type MistakeWhyOut = {
 };
 
 const ID = 'mistake-why';
-const VERSION = 2;
+// @3 (Offensive O4): Alltagssprache statt Fachwörter (`PLAIN_RULE`).
+const VERSION = 3;
 /** Prompt-Version für `fitAlt.pv` (Claudes Ja über die Fehler-Karte). */
 export const MISTAKE_WHY_PV = `${ID}@${VERSION}`;
 export const MISTAKE_WHY_EXAMPLE_JSON = '{"ok":false,"fitsGoal":true,"warum":{"de":"…","en":"…"},"nochmal":{"en":"…","answer":"…","accepted":[]}}';
@@ -194,6 +196,7 @@ function buildSentence(v: MistakeWhyVars, s: NonNullable<MistakeWhyVars['sentenc
     '- fitsGoal: true if the learner sentence still uses the practiced grammar point correctly (for a correction task: the target mistake is fixed); otherwise false.',
     '- warum: German "de" and English "en", one to three short sentences each, at most 50 words. Quote the learner words in „…“ (de) and “…” (en). If the target mistake is fixed, confirm it first in a few words. Explain the most important difference first: what is wrong and what fits instead; group small ones in a few words; if a difference is fine, say so in a few words. If ok is true, say briefly why the learner version also works; if the words differ in nuance or register, name it in one short clause (e.g. client = rather a client of a service or consultancy, customer = a buyer; both fit here). Name the German habit only if it is a real transfer; never invent one. No general rules, no grammar terms beyond tense names, no abbreviations.',
     '- nochmal: always null.',
+    PLAIN_RULE,
     '- Never invent grammar rules. Never use the straight double quote character inside text values.',
   ]
     .filter(Boolean)
@@ -228,6 +231,7 @@ export const mistakeWhy: PromptTemplate<MistakeWhyVars, MistakeWhyOut> = {
       `- warum: ONE sentence, max 22 words, German "de" and English "en". Start with the learner form in „…“ (de) and “…” (en) (${clip(v.du || v.richtig, 60)}), say what it signals or means, then quote the word in THIS sentence that rules it out (signal word, key word, meaning); "the sentence needs X" is not a reason. Name the German habit only if this is a real German transfer (seit + Präsens, gestern habe ich …, Wenn … wird, Informationen); never invent one. Tense names (Past Simple) are fine; no other grammar terms, no abbreviations, no "always/never" rules.`,
       '- fitsGoal: true if the learner answer uses the practiced grammar point; otherwise false.',
       '- If the learner form is only a typo, say so and nothing else.',
+      PLAIN_RULE,
       '- nochmal: ONE new business sentence (8 to 18 words). Keep the SAME trigger (same signal word, conjunction or key word) and the same answer form; change only the topic. Exactly one gap ___; exactly one natural solution; base verb in brackets if the point is a verb form, otherwise no hint. "answer" is the gap text; put contractions or other equally correct gap texts in "accepted" (at most 3).',
       '- Key word transformation task: nochmal is again a transformation in one line: "<new source sentence> → <frame with ___> (KEYWORD)". In warum, say what the learner version changes (meaning, missing word around the key word, key word changed).',
       '- Choice task: nochmal is a gap to type, not a choice. Never reuse the task sentence.',

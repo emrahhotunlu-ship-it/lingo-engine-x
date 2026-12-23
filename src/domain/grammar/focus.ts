@@ -5,6 +5,7 @@ import { patsOf } from '../metrics/pattern';
 import { topicP } from './bkt';
 import { familyOf, patternsOf } from './patterns';
 import { isNewTopic, nextNewTopic, pathTopics } from './path';
+import { isUnclear } from './unclear';
 
 // Fokus-Thema (Großpaket P „Politur“, P3; Emrahs Entscheidung E1 „A“ vom 13.11.2026): eine Runde = EIN Thema über mehrere Tage.
 // Am ersten Tag eine kurze Regel (Einführungskarten, höchstens 2 Muster), dann leicht → schwer in vier Stufen; das Thema bleibt, bis es sitzt.
@@ -381,7 +382,8 @@ export function focusDay(topic: string, doc: Doc | undefined, today: string, sta
   const rate = (id: string): number => {
     const e = entries[id];
     const n = num(e?.n);
-    return n > 0 ? (n - num(e?.c)) / n : 0.5;
+    // „Verstehe ich nicht“ (O4): ein kürzlich nicht verstandenes Muster steht vor allen anderen.
+    return (isUnclear(doc, id, today) ? 1 : 0) + (n > 0 ? (n - num(e?.c)) / n : 0.5);
   };
   const pats = [...(pool.length ? pool : (groups[0] as string[]))].sort((a, b) => rate(b) - rate(a) || num(entries[a]?.n) - num(entries[b]?.n) || order.indexOf(a) - order.indexOf(b)).slice(0, 2);
   return { pats, rule: stage === 1 && !open, more: false };

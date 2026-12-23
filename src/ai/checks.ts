@@ -104,16 +104,22 @@ export function dismissCheck(id: string): void {
   save(useChecks.getState().items.filter((x) => x.id !== id));
 }
 
+/** Antworttext bis hierher je laufender Prüfung (roh; `readPartial` liest das fertige Urteil daraus). Nur Anzeige, nie gebucht, nicht gespeichert. */
+export const useCheckText = create<Readonly<Record<string, string>>>(() => ({}));
+const dropText = (id: string): void => useCheckText.setState((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== id)), true);
+
 async function run(id: string, refresh: boolean): Promise<void> {
   const it = find(id);
   const def = it && defs.get(it.kind);
   if (!it || !def) return;
   started.add(id);
   try {
-    const r = await askJson({ template: def.template, vars: it.vars, signal: new AbortController().signal, refresh });
+    const r = await askJson({ template: def.template, vars: it.vars, signal: new AbortController().signal, refresh, onPartial: (text) => useCheckText.setState({ [id]: text }) });
+    dropText(id);
     patch(id, { state: 'done', data: r.data });
   } catch (err) {
     if (!isAiFailure(err)) logError('ai:checks', err, it.kind);
+    dropText(id);
     patch(id, { state: 'failed', error: (isAiFailure(err) ? err.messageKey : null) ?? 'aiFailed' });
     return;
   }

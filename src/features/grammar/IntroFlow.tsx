@@ -1,3 +1,4 @@
+import { explainTerms, termExplainer } from '../../domain/grammar/terms';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { exampleSpans, patternsOf } from '../../domain/grammar/patterns';
 import type { Pattern, TopicPatterns } from '../../domain/grammar/patternTypes';
@@ -55,7 +56,9 @@ export function IntroFlow({ topic, pats, fresh, onGo, kurzMiss = false }: { topi
   if (!tp || !cards.length) return <LegacyCard topic={topic} onGo={onGo} />;
   const card = cards[Math.min(idx, total - 1)] as Card;
   const go = () => (last ? onGo() : setIdx((i) => i + 1));
-  const pick = (b: { de: string; en: string }): string => (lang === 'de' ? b.de : b.en);
+  // O4: jede Karte erklärt ihre Fachwörter selbst (Klammer beim ersten Vorkommen).
+  const ex = termExplainer(lang);
+  const pick = (b: { de: string; en: string }): string => ex(lang === 'de' ? b.de : b.en);
   // UX-Prüfung W4: EIN sichtbarer Zähler – der Kopf zählt die Runde; die Kartenpunkte stehen ohne Text (Zahl nur für Vorleseprogramme).
   const eyebrow = t(fresh ? 'gxIntroEyebrowNew' : 'gxIntroEyebrowNext');
 
@@ -110,7 +113,7 @@ function Ccq({ q, s, a, topic }: { q: { de: string; en: string }; s: string; a: 
     <div className="lx-inset flex flex-col gap-2" data-testid="intro-ccq">
       <EnglishText as="p" className="lx-t-support" text={s} {...src(topic)} />
       <p className="lx-t-support font-semibold" lang={lang}>
-        {lang === 'de' ? q.de : q.en}
+        {explainTerms(lang === 'de' ? q.de : q.en, lang)}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {([true, false] as const).map((v) => (
@@ -145,6 +148,11 @@ function ContextBlock({ pat, tp, pick }: { pat: Pattern; tp: TopicPatterns; pick
       <p className="lx-t-prompt">
         <span className="font-semibold">{pick(pat.name)}</span>
       </p>
+      {pat.say && (
+        <p className="lx-t-support m-0" lang={lang} data-testid="intro-say">
+          {pat.say[lang]}
+        </p>
+      )}
       {ex && (
         <div className="flex flex-col gap-0.5">
           <EnglishText as="p" className="lx-t-prompt" text={ex.en} {...src(tp.topic)} highlights={exampleSpans(ex.en, ex.mark)} />
@@ -159,9 +167,6 @@ function ContextBlock({ pat, tp, pick }: { pat: Pattern; tp: TopicPatterns; pick
         <Ccq key={c.s + c.q.de} q={c.q} s={c.s} a={c.a} topic={tp.topic} />
       ))}
       <FilmLauncher film={filmFor(tp.topic, pat.id)} />
-      <span lang={lang} className="sr-only">
-        {pick(pat.use)}
-      </span>
     </div>
   );
 }
@@ -182,7 +187,7 @@ function FormulaBlock({ pat, tp, first, pick }: { pat: Pattern; tp: TopicPattern
         <div className="flex flex-col gap-1" data-testid="intro-decide">
           <p className="lx-vu-lbl">{t('gxIntroDecide')}</p>
           <ul className="m-0 flex list-none flex-col gap-1 p-0 lx-t-support" lang={lang}>
-            {decide.slice(0, 2).map((d) => (
+            {decide.slice(0, 2).map((d) => pick({ de: d, en: d })).map((d) => (
               <li key={d}>{d}</li>
             ))}
           </ul>
@@ -260,12 +265,12 @@ function LegacyCard({ topic, onGo }: { topic: string; onGo: () => void }) {
       <section className="lx-vu-card" data-testid="intro-card">
         {rule?.core && (
           <p className="lx-t-prompt" lang={lang}>
-            {rule.core}
+            {explainTerms(rule.core, lang)}
           </p>
         )}
         {rule?.contrast && (
           <p className="lx-t-support text-muted" lang={lang}>
-            {rule.contrast}
+            {explainTerms(rule.contrast, lang)}
           </p>
         )}
         {examples.length > 0 && (
@@ -285,7 +290,7 @@ function LegacyCard({ topic, onGo }: { topic: string; onGo: () => void }) {
             <EnglishText as="span" className="font-semibold" text={`✓ ${trap.good}`} {...src(topic)} />
             {why && (
               <span className="text-muted" lang={lang} data-testid="mini-why">
-                {why}
+                {explainTerms(why, lang)}
               </span>
             )}
           </p>

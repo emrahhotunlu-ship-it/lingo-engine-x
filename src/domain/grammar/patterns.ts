@@ -86,6 +86,13 @@ function idMap(): Map<string, Pattern & { topic: string }> {
   return out;
 }
 
+const FIXED_PARTICIPLE = /^(based on|given|according to|considering)\b/i;
+/** Beispiele, die das Muster deutlich zeigen, zuerst: feste Wendungen (Based on …, Given …) und Sätze ohne Übersetzung stehen hinten. */
+export const clearExamples = (p: Pick<Pattern, 'ex'>): Pattern['ex'] => {
+  const score = (e: Pattern['ex'][number]): number => (FIXED_PARTICIPLE.test(e.en) ? 2 : 0) + (e.de ? 0 : 1);
+  return [...p.ex].sort((a, b) => score(a) - score(b));
+};
+
 /** Fachname eines Musters (für Claude-Aufträge und die kleine Zeile dahinter); ohne eigenen Alltagsnamen der Name selbst. */
 export const techName = (p: Pick<Pattern, 'name' | 'tech'>, lang: 'de' | 'en'): string => (p.tech ?? p.name)[lang];
 

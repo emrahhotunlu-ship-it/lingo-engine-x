@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { unitDone } from '../../app/unit/done';
+import { easierTask } from '../../domain/grammar/easier';
+import { afterUnclear } from '../../domain/grammar/unclear';
+import { wasUnclear } from './unclear';
 import type { UnitBlockNo } from '../../app/unit/types';
 import { useClock } from '../../app/clock';
 import { useSettings } from '../../app/settings';
@@ -637,7 +640,9 @@ type Enriched = { a: GrammarAnswer; intro: State['intro']; tasks: GrammarTask[];
 /** M0: c1x-Arten, deren Antworten aus einer Praxis-Runde `ext` tragen (kwt/err buchen nur Grammatik, wf nur Wörter). */
 const EXT_KINDS: ReadonlySet<C1Kind> = new Set<C1Kind>(['kwt', 'err', 'wf']);
 
-function enrichGrammar(s: State, a0: GrammarAnswer, repeating: boolean): Enriched {
+function enrichGrammar(s: State, given: GrammarAnswer, repeating: boolean): Enriched {
+  // „Verstehe ich nicht“ (O4): nie „ohne Hilfe“, nie ein Fehler – für beide Aufgaben-Oberflächen an EINER Stelle.
+  const a0 = wasUnclear(given.task) ? afterUnclear(given) : given;
   const kind = a0.task.c1?.kind;
   let a = s.ext && kind && EXT_KINDS.has(kind) ? { ...a0, ext: s.ext } : a0;
   let intro = s.intro;
@@ -958,6 +963,27 @@ export function restoreGrammar(snap: GrammarSnap): boolean {
   });
   if (useTutorSession.getState().day !== snap.day) tutorRoundStart(snap.day, snap.ctx === 'duty');
   return true;
+}
+
+/** Leichtere Aufgabe zum selben Muster („Verstehe ich nicht“, O4), solange `task` die laufende Aufgabe einer Übungsrunde ist; sonst `null`. */
+export function easierFor(task: GrammarTask): GrammarTask | null {
+  const s = useGrammarSession.getState();
+  if (!s.active || s.status !== 'running' || s.tasks[s.pos]?.key !== task.key || inVortest(s) || (s.test && s.pos < s.test.n) || s.book) return null;
+  const doc = useLive.getState().collections.grammar?.get(task.topic);
+  return easierTask(task, { seen: new Set(Array.isArray(doc?.seen) ? (doc.seen as unknown[]).map(String) : []), avoid: new Set(s.tasks.map((t) => t.key)), profile: s.profile });
+}
+
+/**
+ * Leichtere Aufgabe übernehmen. Vor dem Prüfen ersetzt sie die laufende (nichts wird gebucht); nach dem Prüfen (`after`) kommt sie als nächste.
+ */
+export function takeEasier(task: GrammarTask, easier: GrammarTask, after: boolean): void {
+  const s = useGrammarSession.getState();
+  if (!s.active || s.status !== 'running' || s.tasks[s.pos]?.key !== task.key) return;
+  const tasks = [...s.tasks];
+  if (after) tasks.splice(s.pos + 1, 0, easier);
+  else tasks[s.pos] = easier;
+  // Einfügen verschiebt die Marke der Wiederholung am Ende.
+  useGrammarSession.setState({ ...s, tasks, ...(after ? { repeatAt: s.repeatAt === null ? null : s.repeatAt + 1 } : { step: s.step + 1 }) });
 }
 
 /** Fehlergrenze (G4): kaputte Aufgabe ohne Bewertung überspringen. */

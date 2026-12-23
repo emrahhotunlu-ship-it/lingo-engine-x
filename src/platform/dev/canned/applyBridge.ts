@@ -82,3 +82,16 @@ export function applyBridgeHelpReply(input: string): string {
     at,
   });
 }
+
+/** Feste Antwort für apply-bridge-goal@1: je Satz eine Situation und eine Aussage (Offensive O4). */
+export function applyBridgeGoalReply(input: string): string {
+  const de = /^German$/i.test(line(input, 'Language of sit and say'));
+  const ids = [...input.matchAll(/^Item (\S+): /gm)].map((m) => m[1] ?? '');
+  return JSON.stringify({
+    goals: ids.map((id) => ({
+      id,
+      sit: de ? 'Dein Chef fragt nach dem verlorenen Auftrag.' : 'Your boss asks about the lost order.',
+      say: de ? 'Sag ihm, was ihr mit einem früheren Anruf geschafft hättet.' : 'Say what you would have managed with an earlier call.',
+    })),
+  });
+}

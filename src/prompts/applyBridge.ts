@@ -22,6 +22,7 @@ import {
 import { comboContextProblem } from './comboCheck';
 import { clip, header, langName } from './common';
 import { correctionRules, withFixedGate } from './fixedGate';
+import { PLAIN_RULE, TYPO_RULE } from './plainRule';
 import { clipped } from './tolerant';
 import type { PromptTemplate, UiLang } from './types';
 
@@ -84,7 +85,8 @@ export type BridgeOut = {
 
 const ID = 'apply-bridge';
 // @3 (Polierrunde 2, learning-scientist): fehlt nur der Zusammenhang, den das Muster braucht, ist das ein Hinweis, kein Fehler – die Form zählt.
-const VERSION = 3;
+// @4 (Offensive O4): Alltagssprache statt Fachwörter; Vertipper machen Wort und Muster nie falsch.
+const VERSION = 4;
 const KEY = 'w1';
 export const BRIDGE_SENTENCE_MAX = 400;
 export const BRIDGE_BETTER_MAX_WORDS = 25;
@@ -239,6 +241,8 @@ export const applyBridge: PromptTemplate<BridgeVars, BridgeOut> = {
       '  Keep the target word if the learner used it correctly, and keep his idea. Do not rewrite the sentence in your own style and do not add new or rarer words. If the pattern needs a context, add the shortest natural clause that provides it; never return a sentence that uses the form without the context it needs.',
       `- better: the learner's own idea as a fluent American professional would say it in this situation, using the target word in the meaning given AND the target pattern (at most ${BRIDGE_BETTER_MAX_WORDS} words). Use only the learner's words, the target and very common words; never a word rarer than the target. Give it also when both verdicts are "ok".`,
       `- keep: ONE takeaway for next time, one sentence in the explanation language with at most ${BRIDGE_KEEP_WORDS} words: the most important error if there is one (name the form, the pattern part or the partner word), otherwise the specific thing he did well and should keep doing. Never generic praise.`,
+      PLAIN_RULE,
+      `${TYPO_RULE} Ignore slips in "word", "pat" and "extra"; just spell them correctly in "fixed" and "better".`,
       falseFriendRule(),
       ...sharedRules(),
     ].join('\n');

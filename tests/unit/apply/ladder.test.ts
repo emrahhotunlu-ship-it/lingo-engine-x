@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { ladderOf, ladderPatch, ladderStep, ladderTask, type LadderState } from '../../../src/domain/apply/ladder';
+import { patternById, patternsOf, topicsWithPatterns } from '../../../src/domain/grammar/patterns';
+import { easierTask } from '../../../src/domain/grammar/easier';
+import { afterUnclear, isUnclear, unclearPatch } from '../../../src/domain/grammar/unclear';
+import { allSeedTasks } from '../../../src/domain/grammar/tasks';
+import type { GrammarAnswer } from '../../../src/domain/learn/types';
+
+const D = '2026-12-23';
+const st = (s: LadderState['s'], k = 0, w = 0): LadderState => ({ s, k, w, d: D });
+
+describe('Anwenden: Stufen statt Sprung', () => {
+  it('Einstieg aus dem Grammatik-Stand: neu → ansehen, einmal richtig → ergänzen, gut geübt → umbauen, frei benutzt → eigener Satz', () => {
+    expect(ladderOf(null, 'cp.pp', D).s).toBe(1);
+    expect(ladderOf({ n: 3, pats: { 'cp.pp': { n: 0, c: 0 } } }, 'cp.pp', D).s).toBe(1);
+    // Emrahs Stand am 23.12.2026: 3 Antworten, 2 richtig – vorher sofort „eigener Satz“ (abgebrochen).
+    expect(ladderOf({ pats: { 'cp.pp': { n: 3, c: 2 } } }, 'cp.pp', D).s).toBe(2);
+    expect(ladderOf({ pats: { 'cp.pp': { n: 5, c: 4 } } }, 'cp.pp', D).s).toBe(3);
+    expect(ladderOf({ pats: { 'cp.pp': { n: 5, c: 4 } }, fu: { 'cp.pp': { n: 1, d: D } } }, 'cp.pp', D).s).toBe(4);
+  });
+
+  it('steigt erst nach zwei sauberen Antworten, geht bei zwei Fehlern eine Stufe zurück; Hilfe bewegt nichts', () => {
+    const one = ladderStep(st(2), 'clean', D);
+    expect(one).toMatchObject({ s: 2, k: 1 });
+    expect(ladderStep(one, 'helped', D)).toMatchObject({ s: 2, k: 1 });
+    expect(ladderStep(one, 'clean', D)).toMatchObject({ s: 3, k: 0 });
+    const miss = ladderStep(st(4), 'wrong', D);
+    expect(miss).toMatchObject({ s: 4, w: 1 });
+    expect(ladderStep(miss, 'wrong', D)).toMatchObject({ s: 3, w: 0 });
+    expect(ladderStep(miss, 'clean', D)).toMatchObject({ s: 4, w: 0 });
+    expect(ladderStep(st(1), 'seen', D).s).toBe(2);
+    expect(ladderStep(st(2, 0, 1), 'wrong', D).s).toBe(1);
+  });
+
+  it('„Verstehe ich nicht“: höchstens Stufe 2; ein später in der Grammatik nicht verstandenes Muster beginnt beim Ansehen', () => {
+    expect(ladderStep(st(4), 'unclear', D).s).toBe(2);
+    expect(ladderStep(st(2), 'unclear', D).s).toBe(1);
+    expect(ladderOf({ ap: { 'cp.pp': { s: 4, k: 0, w: 0, d: '2026-12-20' } }, nu: { 'cp.pp': { n: 1, d: '2026-12-22' } } }, 'cp.pp', D).s).toBe(1);
+    expect(ladderOf({ ap: { 'cp.pp': { s: 3, k: 0, w: 0, d: D } }, nu: { 'cp.pp': { n: 1, d: '2026-12-22' } } }, 'cp.pp', D).s).toBe(3);
+  });
+
+  it('Speicherform nur ergänzend: ein Feld, nie in Unerwartetes, nie ohne Dokument', () => {
+    expect(ladderPatch(null, 'cp.pp', 'clean', D)).toBeNull();
+    expect(ladderPatch({ ap: 'x' }, 'cp.pp', 'clean', D)).toBeNull();
+    expect(ladderPatch({ ap: { 'cp.pp': { s: 9 } } }, 'cp.pp', 'clean', D)).toBeNull();
+    expect(ladderPatch({ pats: { 'cp.pp': { n: 3, c: 2 } } }, 'cp.pp', 'clean', D)).toEqual({ ap: { 'cp.pp': { s: 2, k: 1, w: 0, d: D } } });
+  });
+
+  it('für fast jedes Muster gibt es eine Aufgabe zum Ergänzen; Aufgaben gehören zum Muster', () => {
+    const ids = topicsWithPatterns().flatMap((t) => patternsOf(t)!.patterns.map((p) => p.id));
+    const none = { 2: [] as string[], 3: [] as string[] };
+    for (const id of ids)
+      for (const s of [2, 3] as const) {
+        const t = ladderTask(id, s, { day: D });
+        if (!t) none[s].push(id);
+        else {
+          expect(t.topic).toBe(patternById(id)!.topic);
+          expect(ladderTask(id, s, { day: D })!.key).toBe(t.key);
+        }
+      }
+    expect(none[2], `ohne Lücke: ${none[2].join(' ')}`).toHaveLength(0);
+    expect(none[3].length, `ohne Umformung: ${none[3].join(' ')}`).toBeLessThan(25);
+  });
+});
+
+describe('„Verstehe ich nicht“', () => {
+  it('leichtere Aufgabe: dasselbe Muster, leichtere Form', () => {
+    const hard = allSeedTasks().filter((t) => t.type === 'kwt' || t.type === 'find');
+    const easy = hard.slice(0, 200).map((t) => [t, easierTask(t, { profile: 'touch' })] as const);
+    const got = easy.filter(([, e]) => e);
+    expect(got.length / easy.length).toBeGreaterThan(0.95);
+    for (const [t, e] of got) {
+      expect(e!.topic).toBe(t.topic);
+      expect(['mc', 'meaning', 'gap', 'find']).toContain(e!.type);
+    }
+  });
+
+  it('zählt nie als „ohne Hilfe“ und nie als Fehler', () => {
+    const a = { kind: 'g', help: { level: 0 }, grade: 4, verdict: 'correct' } as unknown as GrammarAnswer;
+    expect(afterUnclear(a)).toMatchObject({ help: { level: 2 }, grade: 2 });
+    expect(afterUnclear(a).aside).toBeUndefined();
+    expect(afterUnclear({ ...a, verdict: 'wrong', grade: 1 })).toMatchObject({ aside: true, help: { level: 2 } });
+  });
+
+  it('Merker je Muster und Lerntag einmal, 21 Tage wirksam', () => {
+    const p = unclearPatch({}, 'cp.pp', D);
+    expect(p).toEqual({ nu: { 'cp.pp': { n: 1, d: D } } });
+    expect(unclearPatch(p!, 'cp.pp', D)).toBeNull();
+    expect(isUnclear(p, 'cp.pp', '2027-01-10')).toBe(true);
+    expect(isUnclear(p, 'cp.pp', '2027-01-20')).toBe(false);
+  });
+});
