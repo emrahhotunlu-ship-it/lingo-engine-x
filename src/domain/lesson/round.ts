@@ -1,4 +1,8 @@
 import { hash32, mulberry32, shuffle } from '../random';
+import { alignWords } from '../answer/align';
+import { checkTyped } from '../answer/check';
+import { normalize } from '../answer/normalize';
+import { wordTypo } from '../grammar/check';
 import { locate } from '../srs/context';
 import type { GrammarTask } from '../learn/types';
 import type { Lesson, LessonCorrection, LessonOwn } from './types';
@@ -21,6 +25,8 @@ export type GapStep = {
   after: string;
   /** Grundform für die Prüfung („andere Form desselben Worts“). */
   lemma: string;
+  /** Vorgegebenes Wort, dessen Form gesucht ist. */
+  base?: string;
   /** Wortkasten der Übung (gemischt), leer bei Wendungen. */
   bank: string[];
   ai: boolean;
@@ -41,11 +47,11 @@ export function lessonSteps(l: Lesson, first: readonly number[] = []): LessonSte
   const order = [...first, ...l.corrections.map((_, i) => i).filter((i) => !first.includes(i))];
   for (const i of order) {
     const c = l.corrections[i];
-    if (c && plain(c.wrong) !== plain(c.right)) out.push({ kind: 'fix', id: `c${i}`, c });
+    if (c && !c.style && plain(c.wrong) !== plain(c.right)) out.push({ kind: 'fix', id: `c${i}`, c });
   }
   const gaps = l.gaps ?? [];
   const bank = shuffle([...new Set(gaps.filter((g) => !g.opts).map((g) => g.a))], mulberry32(hash32(l.id)));
-  gaps.forEach((g, i) => out.push({ kind: 'gap', id: `g${i}`, src: 'exercise', s: g.s, a: g.a, accept: g.accept, de: g.de, after: g.why, lemma: g.a, bank: g.opts ?? (bank.length > 2 ? bank : []), ai: !!g.ai }));
+  gaps.forEach((g, i) => out.push({ kind: 'gap', id: `g${i}`, src: 'exercise', s: g.s, a: g.a, accept: g.accept, de: g.de, after: g.why, lemma: g.base ?? g.a, ...(g.base ? { base: g.base } : {}), bank: g.opts ?? (bank.length > 2 ? bank : []), ai: !!g.ai }));
   const covered = gaps.map((g) => g.s.replace(GAP, g.a));
   l.words.forEach((w, i) => {
     // Schon in einer Übung der Lehrkraft geübt: nicht doppelt.
@@ -54,6 +60,10 @@ export function lessonSteps(l: Lesson, first: readonly number[] = []): LessonSte
     if (!hit) return;
     const a = w.ex.slice(hit.start, hit.end);
     out.push({ kind: 'gap', id: `w${i}`, src: 'word', s: `${w.ex.slice(0, hit.start)}${GAP}${w.ex.slice(hit.end)}`, a, accept: [], de: w.de, after: w.exDe ?? '', lemma: w.en, bank: [], ai: false });
+  });
+  // Natürlichere Fassung: frei umformulieren mit der Wendung der Lehrkraft (die Lösung wortgenau zu erraten wäre unfair).
+  l.corrections.forEach((c, i) => {
+    if (c.style) out.push({ kind: 'own', id: `c${i}`, o: { q: `Say this more naturally: “${c.wrong}”`, de: '', target: c.key ?? '' } });
   });
   (l.own ?? []).forEach((o, i) => out.push({ kind: 'own', id: `o${i}`, o }));
   return out;
@@ -73,7 +83,24 @@ export function buildRound(l: Lesson, o: { first?: readonly number[]; gram?: rea
   const word = take((s) => s.kind === 'gap' && s.src === 'word', fix.length || gap.length ? LIMITS.word : WORDS_ALONE);
   const gram: LessonStep[] = (o.gram ?? []).slice(0, LIMITS.gram).map((task) => ({ kind: 'gram', id: `t:${task.key}`, task }));
   const own = o.ai ? take((s) => s.kind === 'own', LIMITS.own) : [];
-  return [...fix, ...gap, ...word, ...gram, ...own];
+  const main = [...fix, ...gap, ...word];
+  // Grammatik liegt nur bei, solange die Stunde selbst noch Aufgaben hat (erledigt heißt erledigt).
+  return main.length || own.length ? [...main, ...gram, ...own] : [];
+}
+
+/**
+ * Getippte Lücke bewerten. Ein Tippfehler zählt nur, wenn jedes abweichende Wort für sich einer ist: „interested on“, „manage“ statt „managed“ und
+ * das andere Wort aus dem Wortkasten („affect“/„effect“) sind echte Fehler, auch wenn nur ein Buchstabe fehlt.
+ */
+export function checkGapAnswer(step: Pick<GapStep, 'a' | 'accept' | 'lemma' | 'bank'>, given: string): 'ok' | 'typo' | 'form' | 'wrong' {
+  const targets = [step.a, ...step.accept];
+  const other = new Set(step.bank.map(normalize).filter((b) => !targets.some((t) => normalize(t) === b)));
+  if (other.has(normalize(given))) return 'wrong';
+  const r = checkTyped(given, targets, { lemma: step.lemma });
+  if (r.verdict === 'correct') return 'ok';
+  if (r.kind === 'form') return 'form';
+  if (r.verdict !== 'near') return 'wrong';
+  return targets.some((t) => alignWords(given, t, { typo: wordTypo }).every((o) => o.op === 'eq' || o.op === 'typo')) ? 'typo' : 'wrong';
 }
 
 const MIN: Record<LessonStep['kind'], number> = { fix: 0.7, gap: 0.4, gram: 0.6, own: 1.5 };

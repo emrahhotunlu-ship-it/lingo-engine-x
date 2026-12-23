@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { recurring, keyFromDiff, keysOfCorrection } from '../../src/domain/lesson/recurring';
-import { buildRound, lessonSteps, LIMITS, openSteps } from '../../src/domain/lesson/round';
-import { compareTalk, countTypes, ownText, parseTranscript, selfSpeaker, talkCount, talkForPrompt, TALK_MAX_BYTES } from '../../src/domain/lesson/transcript';
+import { sentenceFixes } from '../../src/domain/lesson/fixes';
+import { buildRound, checkGapAnswer, lessonSteps, LIMITS, openSteps } from '../../src/domain/lesson/round';
+import { compareTalk, countTypes, looksLikeTalk, ownText, parseTranscript, selfSpeaker, talkCount, talkForPrompt, TALK_MAX_BYTES } from '../../src/domain/lesson/transcript';
 import type { Lesson } from '../../src/domain/lesson/types';
 import { checkCorrections, checkGaps, quoted, tidyPhrase, wordGate } from '../../src/domain/lesson/verify';
-import { markTeacherDone, teacherPath, upsertTeacher } from '../../src/domain/teacher/store';
+import { repairPicks } from '../../src/features/lesson/save';
+import { repairId } from '../../src/domain/repair/repair';
+import { compactTeacher, markTeacherDone, teacherPath, upsertTeacher } from '../../src/domain/teacher/store';
 import { lessonAnswerReply, lessonSpeakingReply, teacherFeedbackReply } from '../../src/platform/dev/canned/teacherFeedback';
 import { PROMPT_MAX_BYTES, promptBytes } from '../../src/prompts/common';
 import { LESSON_ANSWER_EXAMPLE, lessonAnswer } from '../../src/prompts/lessonAnswer';
@@ -189,6 +192,80 @@ describe('Runde', () => {
     expect(saved.done).toEqual({ c0: 1, g0: 1 });
     expect(saved.gaps).toHaveLength(1);
     expect(openSteps(saved).map((s) => s.id)).toEqual(['c1', 'w0', 'w2', 'w3', 'o0']);
+  });
+});
+
+describe('Prüfbefunde 23.12.2026', () => {
+  it('nur echte Tippfehler zählen als gekonnt; Präposition, Endung und das andere Kastenwort sind falsch', () => {
+    const st = (a: string, bank: string[] = [], lemma = a) => ({ a, accept: [], lemma, bank });
+    expect(checkGapAnswer(st('interested in'), 'interested on')).toBe('wrong');
+    expect(checkGapAnswer(st('effect', ['effect', 'affect']), 'affect')).toBe('wrong');
+    expect(checkGapAnswer(st('managed'), 'manage')).not.toBe('typo');
+    expect(checkGapAnswer(st('has worked', [], 'work'), 'work')).toBe('form');
+    expect(checkGapAnswer(st('implementation'), 'implementaton')).toBe('typo');
+    expect(checkGapAnswer(st('come up with'), 'Come up with')).toBe('ok');
+  });
+
+  it('eigene Antwort: nur der betroffene Satz wird Fehlersatz, nie ein abgeschnittener Absatz', () => {
+    expect(sentenceFixes('I like it. We discuss about it. Fine.', 'I like it. We discuss it. Fine.')).toEqual([{ wrong: 'We discuss about it.', right: 'We discuss it.' }]);
+    expect(sentenceFixes(`${'word '.repeat(80)}. Two.`, 'One.')).toEqual([]);
+    expect(sentenceFixes('All good.', '')).toEqual([]);
+  });
+
+  it('frühere Stunde: schon vorhandene Fehlersätze werden nicht wieder geöffnet; Stil nie gespeichert', () => {
+    const c = (wrong: string, style = false) => ({ wrong, right: 'x', why: '', ...(style ? { style } : {}) });
+    const l = L({ t: Date.parse('2026-09-10T10:00:00Z'), corrections: [c('He said me.'), c('It is new one.'), c('Nice for me.', true)] });
+    const have = new Set([repairId('He said me.')]);
+    expect(repairPicks(l, [0, 1, 2], have, '2026-09-20')).toEqual([1]);
+    expect(repairPicks(l, [0, 1, 2], have, '2026-09-10')).toEqual([0, 1]);
+  });
+
+  it('zwei verschiedene Artikelfehler gelten nicht als derselbe', () => {
+    expect(keysOfCorrection({ wrong: 'the end of project', right: 'the end of the project', why: '' })).toEqual([]);
+  });
+
+  it('vorgegebenes Verb in Klammern bleibt als Aufgabe erhalten', () => {
+    const g = checkGaps('She ______ (work) here since 2020.\nAnswers: has worked', [gap('She ___ here since 2020.', 'has worked')])[0]!;
+    expect(g).toMatchObject({ base: 'work' });
+    expect(g.ai).toBeUndefined();
+    expect(lessonSteps(L({ gaps: [g] }))[0]).toMatchObject({ base: 'work', lemma: 'work' });
+  });
+
+  it('erledigte Stunde bietet keine Grammatik mehr an', () => {
+    const task = { key: 'k' } as never;
+    expect(buildRound(L({ own: [{ q: 'Why?', de: '', target: '' }] }), { ai: true, gram: [task] })).toHaveLength(2);
+    expect(buildRound(L({ own: [{ q: 'Why?', de: '', target: '' }], done: { o0: 1 } }), { ai: true, gram: [task] })).toEqual([]);
+  });
+
+  it('gesprächsähnlicher Text wird nicht im Wortlaut gespeichert, Notizen schon', () => {
+    expect(looksLikeTalk('[00:12] hello there\n[00:15] hi')).toBe(true);
+    expect(looksLikeTalk('Anna: hi\nMax: hello\nAnna: how are you')).toBe(true);
+    expect(looksLikeTalk(SHEET)).toBe(false);
+    expect(looksLikeTalk('depend on: abhängen\nrely on: verlassen')).toBe(false);
+  });
+
+  it('Verdichten behält Stunden mit Korrekturen und Fortschritt, bevor eine ganz wegfällt', () => {
+    const big = (i: number) => ({ id: `tf-${i}`, t: i, raw: '', corrections: [{ wrong: 'a', right: 'b' }], done: { c0: 1 }, gaps: Array.from({ length: 20 }, () => gap('x'.repeat(250), 'y')), talk: { own: 1, other: 1, good: ['g'.repeat(900)], up: ['u'.repeat(900)] } });
+    const out = compactTeacher(Array.from({ length: 40 }, (_, i) => big(i)), '2026-12', 'tf-39') as Lesson[];
+    expect(out).toHaveLength(40);
+    expect(out.every((x) => x.done?.c0 === 1 && x.corrections.length === 1)).toBe(true);
+    expect(out[0]!.gaps).toEqual([]);
+    expect(out[39]!.gaps).toHaveLength(20);
+  });
+
+  it('Natürlichere Fassung wird frei umformuliert, nie als Fehler abgefragt oder gezählt', () => {
+    const c = { wrong: 'It was very interesting for me.', right: 'I found it really useful.', why: '', key: 'find sth useful', style: true };
+    const l = L({ corrections: [c] });
+    expect(lessonSteps(l)).toMatchObject([{ kind: 'own', id: 'c0', o: { target: 'find sth useful' } }]);
+    expect(recurring(L({ id: 'tf-2', t: l.t + 1, corrections: [c] }), [l])).toEqual([]);
+  });
+
+  it('Wortkasten ohne Lösungsteil: die Zuordnung stammt von Claude; Sätze der Lehrkraft werden keine Karten', () => {
+    expect(checkGaps('touch base / cut corners\nLet us ____ next week.', [gap('Let us ___ next week.', 'touch base')])[0]?.ai).toBe(true);
+    const ex = JSON.parse(SPEAKING_EXAMPLE) as { words: Array<Record<string, unknown>> };
+    const w = ex.words[0]!;
+    const out = speakingSchema({ uiLang: 'de', own: 'x', talk: 'ME: x\nTEACHER: We will settle in soon, I promise.' }).parse({ ...ex, errors: [], words: [w, { ...w, ex: 'We will settle in soon, I promise.' }] });
+    expect(out.words).toHaveLength(1);
   });
 });
 

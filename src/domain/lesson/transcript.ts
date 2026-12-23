@@ -50,6 +50,21 @@ export function parseTranscript(raw: string): Transcript | null {
   return full.length >= MIN_TURNS ? { turns: full, speakers } : null;
 }
 
+/**
+ * Klingt der Text nach einem Gespräch, auch ohne dass die App die Sprecher sicher trennen kann? Dann wird sein Wortlaut nicht gespeichert
+ * (Datenschutz der Lehrkraft).
+ */
+export function looksLikeTalk(raw: string): boolean {
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.filter((l) => PREFIX.test(l) || HEAD.test(l) || VTT.test(l)).length >= 2) return true;
+  const count = new Map<string, number>();
+  for (const l of lines) {
+    const w = LABEL.exec(l)?.[1];
+    if (w) count.set(w, (count.get(w) ?? 0) + 1);
+  }
+  return [...count.values()].some((n) => n >= 2) || (lines.length < 5 && raw.length > 2500);
+}
+
 const ME = /^(?:ich|me|emrah|learner|student|schüler)$/i;
 /** Steht schon am Namen, wer Emrah ist („Ich“)? Sonst fragt die App – geraten wird nicht. */
 export const selfSpeaker = (t: Transcript): string | null => t.speakers.find((s) => ME.test(s)) ?? null;

@@ -67,9 +67,9 @@ test('Notizen â†’ Runde: Korrektur, Wendung, eigene Antwort; Karten und FehlersÃ
   await page.getByTestId('ls-next').click();
   await expect(page.getByTestId('ls-end')).toBeVisible();
 
-  await expect.poll(async () => (await lessons(page))[0]?.done).toMatchObject({ saved: 1, c0: 1, w0: 0, o0: 0 });
+  await expect.poll(async () => (await lessons(page))[0]?.done).toMatchObject({ sw: 1, sr: 1, c0: 1, w0: 0, o0: 1 });
   await page.getByTestId('session-end-next').click();
-  await expect(page.getByTestId('ls-card')).toHaveAttribute('data-open', '2');
+  await expect(page.getByTestId('ls-card')).toHaveAttribute('data-open', '1');
   expect(errors).toEqual([]);
 });
 

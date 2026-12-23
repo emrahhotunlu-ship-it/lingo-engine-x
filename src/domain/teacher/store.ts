@@ -49,6 +49,7 @@ export function clipRaw(s: string, max = TEACHER_RAW_MAX_BYTES): string {
   return `${chars.slice(0, lo).join('').trimEnd()}…`;
 }
 
+const arrLen = (v: unknown): number => (Array.isArray(v) ? v.length : 0);
 const objOf = (x: unknown): Doc => (x && typeof x === 'object' && !Array.isArray(x) ? { ...(x as Doc) } : {});
 
 /**
@@ -73,6 +74,19 @@ export function compactTeacher(items: readonly unknown[], month = '0000-00', kee
     total += after - before;
     list[i] = next;
   }
+  // Dann stufenweise das Entbehrliche der ältesten Stunden: Lob und C1-Fassungen, zuletzt Lücken und eigene Fragen. Korrekturen, Wörter und `done` bleiben.
+  const slim: Array<(x: Doc) => Doc | null> = [
+    (x) => (x.talk && typeof x.talk === 'object' && (arrLen(objOf(x.talk).good) || arrLen(objOf(x.talk).up)) ? { ...x, talk: { ...objOf(x.talk), good: [], up: [] } } : null),
+    (x) => (arrLen(x.gaps) || arrLen(x.own) ? { ...x, gaps: [], own: [] } : null),
+  ];
+  for (const step of slim)
+    for (let i = 0; i < list.length && total > TEACHER_DOC_MAX_BYTES; i++) {
+      const cur = list[i];
+      const next = cur && (keepId === undefined || cur.id !== keepId) ? step(cur) : null;
+      if (!cur || !next) continue;
+      total += jsonBytes(next) - jsonBytes(cur);
+      list[i] = next;
+    }
   let dropped = 0;
   while (total > TEACHER_DOC_MAX_BYTES && list.length > 1) {
     const i = list.findIndex((x) => keepId === undefined || x.id !== keepId);

@@ -27,7 +27,9 @@ const PAREN = /\([^()\n]{1,80}\)/g;
 /** Lücken der Lehrkraft: genau eine Lücke, der Satz steht im Text, die Lösung passt. Ungültige fallen weg. */
 export function checkGaps(raw: string, gaps: readonly LessonGap[]): LessonGap[] {
   const text = plain(raw.replace(PAREN, ' '));
-  const all = plain(raw);
+  // Lösungsteil des Blatts; ein Wortkasten allein sagt nicht, welche Wendung in welchen Satz gehört.
+  const at = raw.search(/\b(?:answer key|answers|key|solutions?|lösung(?:en|sschlüssel)?)\b\s*:?/i);
+  const solved = at < 0 ? '' : plain(raw.slice(at));
   const lines = raw.split('\n').filter((l) => /\([^()]*\/[^()]*\)/.test(l));
   const out: LessonGap[] = [];
   const seen = new Set<string>();
@@ -39,11 +41,13 @@ export function checkGaps(raw: string, gaps: readonly LessonGap[]): LessonGap[] 
     if (!a || key.split(' ').length < 3 || !within(text, key) || seen.has(key)) continue;
     seen.add(key);
     const opts = lines.filter((l) => within(plain(l.replace(PAREN, ' ')), key)).flatMap((l) => (/\(([^()]*\/[^()]*)\)/.exec(l)?.[1] ?? '').split('/')).map((o) => o.trim()).filter(Boolean);
-    const { ai: _ai, opts: _opts, ...rest } = g;
+    const base = raw.split('\n').filter((l) => within(plain(l.replace(PAREN, ' ')), key)).map((l) => /_{2,}\s*\(([^()/]{2,30})\)/.exec(l)?.[1]?.trim() ?? '').find((b) => b && b.split(/\s+/).length <= 3);
+    const { ai: _ai, opts: _opts, base: _base, ...rest } = g;
+    void _base;
     void _ai;
     void _opts;
-    // Steht die Lösung nirgends im Text oder ist sie nur eine von mehreren zur Wahl, hat Claude sie bestimmt.
-    out.push({ ...rest, s, a, ...(within(all, plain(a)) && !opts.length ? {} : { ai: true }), ...(opts.some((o) => plain(o) === plain(a)) ? { opts } : {}) });
+    // Steht die Lösung nicht im Lösungsteil und der ausgefüllte Satz nirgends, hat Claude sie bestimmt.
+    out.push({ ...rest, s, a, ...(within(solved, plain(a)) || within(text, plain(s.replace(GAP, a))) ? {} : { ai: true }), ...(opts.some((o) => plain(o) === plain(a)) ? { opts } : {}), ...(base ? { base } : {}) });
   }
   return out;
 }

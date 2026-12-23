@@ -32,15 +32,17 @@ const ID = 'lesson-speaking';
 const VERSION = 1;
 
 export const SPEAKING_EXAMPLE =
-  '{"title":"Gespräch über ein Softwareprojekt","summary":"Du erklärst Zusammenhänge verständlich. Am meisten hakt es bei Zeitformen mit „since“.","errors":[{"quote":"We work with this customer since three years.","better":"We have worked with this customer for three years.","why":"Es hat früher begonnen und gilt noch: have worked. Bei einer Dauer steht „for“.","key":"since + present perfect","type":"tense","sure":true}],"good":[{"quote":"you should look at the bigger picture","why":"Natürliche Wendung, mit der du ruhig auf einen Einwand antwortest."}],"up":[{"quote":"it makes no sense to pay for a software","say":"There is little point in paying for software nobody uses.","why":"„There is little point in …“ klingt überlegter als „it makes no sense“."}],"words":[{"en":"pay off","de":"sich auszahlen","pos":"phrasal verb","ex":"The solution pays off after about eight months.","exDe":"Die Lösung zahlt sich nach etwa acht Monaten aus.","fromLesson":true}],"own":[{"q":"How long have you worked with your most important customer?","de":"Antworte in ein bis zwei Sätzen mit „for“ oder „since“.","target":""}],"topics":["pres-perf-cont"]}';
+  '{"title":"Umzug ins neue Büro","summary":"Du beschreibst Abläufe klar und bleibst beim Thema. Am meisten hakt es nach „suggest“ und „enjoy“.","errors":[{"quote":"I suggested him to wait until March","better":"I suggested that he wait until March.","why":"Nach „suggest“ kommt keine Person mit „to“, sondern „that he wait“.","key":"suggest that sb do","type":"verb_form","sure":true}],"good":[{"quote":"let me walk you through the plan","why":"So führst du Zuhörer natürlich durch einen Ablauf."}],"up":[{"quote":"I think this is too expensive for us","say":"I\'m afraid that\'s beyond what we had budgeted for.","why":"Klingt höflicher und nennt zugleich den Grund."}],"words":[{"en":"settle in","de":"sich einleben","pos":"phrasal verb","ex":"It took us a month to settle in at the new office.","exDe":"Wir haben einen Monat gebraucht, um uns im neuen Büro einzuleben.","fromLesson":false}],"own":[{"q":"What would you suggest to a colleague who has too many meetings?","de":"Antworte in ein bis zwei Sätzen mit „suggest that“.","target":"suggest that"}],"topics":["verb-patterns"]}';
 
 const typeOf = (v: unknown): ErrorType => {
   const s = typeof v === 'string' ? v.trim().toLowerCase().replace(/[\s-]+/g, '_') : '';
   return (ERROR_TYPES as readonly string[]).includes(s) ? (s as ErrorType) : 'other';
 };
 
-export function speakingSchema(v: Pick<SpeakingVars, 'uiLang' | 'own'>): z.ZodType<SpeakingOut> {
+export function speakingSchema(v: Pick<SpeakingVars, 'uiLang' | 'own'> & { talk?: string }): z.ZodType<SpeakingOut> {
   const ui = (min: number, max: number) => clipped(min, max).refine((s) => !isWrongLang(s, v.uiLang), { message: `must be written in ${langName(v.uiLang)}` });
+  // Sätze der Lehrkraft werden nicht gespeichert (Datenschutz): eine Karte mit ihrem wörtlichen Satz fällt weg.
+  const teacher = plain((v.talk ?? '').split('\n').filter((l) => l.startsWith('TEACHER: ')).join('\n'));
   const quote = z.string().trim().min(3).max(300);
   return z
     .object({
@@ -77,7 +79,7 @@ export function speakingSchema(v: Pick<SpeakingVars, 'uiLang' | 'own'>): z.ZodTy
         full: errors.length >= ERRORS_MAX,
         good: quoted(v.own, o.good).filter((x) => !clash(x.quote)),
         up: quoted(v.own, o.up).filter((x) => !clash(x.quote) && !fixedProblems(x.say).length),
-        words: o.words,
+        words: o.words.filter((w) => !within(teacher, plain(w.ex))),
         own: o.own,
         topics: o.topics,
       };
@@ -106,15 +108,20 @@ export const lessonSpeaking: PromptTemplate<SpeakingVars, SpeakingOut> = {
       'Rules:',
       '- Address the learner as "du" (German) or "you" (English). Plain words, no grammar jargon without a short explanation. Never state numbers, percentages or a CEFR level.',
       '- quote: always copied word for word from ONE ME line, 4-25 words, long enough to understand the sentence. Never fix, shorten inside, or translate a quote.',
-      `- errors: real mistakes in grammar, word choice or word order, most important and most frequent first, at most ${ERRORS_MAX}. better = the same sentence, corrected with as few changes as possible, fully correct American English. why = one short sentence.`,
+      `- errors: real mistakes in grammar, word choice or word order, most important and most frequent first, at most ${ERRORS_MAX}. better = the same words, corrected with as few changes as possible, fully correct American English. why = one short sentence.`,
       '  key = the corrected point as a short English label in base form, always the same for the same mistake: "depend on", "since + present perfect", "information (no plural)".',
       `  type: ${ERROR_TYPES.join(' | ')}.`,
+      '  First go through every TEACHER line: whenever the tutor corrects a ME sentence or repeats it in a better form, also without saying so ("so you called them yesterday"), that ME sentence is an entry. Then check the remaining ME lines one by one, especially: present perfect with a finished time, uncountable nouns (software, training, advice), make/do, word order.',
+      '  One entry = one main point. If a long sentence has mistakes in two clauses, make two entries and quote only the clause concerned (at least 4 words, quotes must not overlap). why explains only the point named in key.',
       '  sure: false if the words could be a recognition error (a similar-sounding word that makes no sense, a missing ending) and the tutor did not correct it.',
       '  Not mistakes: normal spoken grammar, contractions, fillers, false starts, repeating a word, British forms, and a sentence the learner corrects right away.',
       '- good: up to 4 phrases the learner used well, with the reason. The quote itself must be free of mistakes. Only real strengths, no polite praise. [] if none.',
-      '- up: up to 5 correct but simple ME sentences that a C1 speaker would say differently in business. say = the C1 version, one sentence, same meaning. why = what is better about it. Do not repeat sentences from errors.',
-      '- words: up to 8 useful words or phrases for flashcards: taught by the tutor, or from your "say" versions. ex = a full correct sentence that contains the word (6-16 words, fromLesson: true if it is in the transcript). exDe = German translation of ex. de = meaning, 1-4 words. en in base form, lower case.',
+      '- up: up to 5 correct but simple ME sentences that a C1 speaker would say differently in business. say = the C1 version, one sentence, same meaning. why = what is better about it. The quote must be free of mistakes; if it has any, put it in errors instead.',
+      '- words: up to 8 useful words or phrases for flashcards: taught by the tutor, or from your "say" versions. ex = a NEW correct sentence that contains the word (6-16 words, fromLesson: false), never copied from a TEACHER line. exDe = German translation of ex. de = meaning, 1-4 words. en in base form, lower case.',
+      '  de must lead a German speaker to exactly this expression: natural German, not word for word, no German word that suggests a different English word.',
+      '  ex must sound like something a US colleague would really say: you/we/a concrete person, never "someone" as a filler, American prepositions ("on a tight deadline"). en without a leading a/an/the unless it is fixed. German translations address business partners with "Sie".',
       '- own: 2 short speaking or writing tasks that make the learner use the corrected points or new phrases. q = English question. de = instruction in the explanation language. target = English phrase in base form or "".',
+      '  One question, one phrase: de always asks for one or two sentences and names only the phrase in target.',
       `- topics: at most 3 grammar topics behind the errors, only these ids: ${topicLines()}.`,
       '- Empty lists are fine. If something is not in the transcript, leave it out.',
     ].join('\n');

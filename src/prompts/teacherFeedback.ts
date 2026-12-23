@@ -34,7 +34,7 @@ const VERSION = 2;
 
 /** Beispielantwort (UI Deutsch); besteht selbst das Schema (Test). */
 export const TEACHER_EXAMPLE =
-  '{"title":"Stunde: Präpositionen und Vorlieben","summary":"Ihr habt Verben mit festen Präpositionen und das Ausdrücken von Vorlieben geübt.","corrections":[{"wrong":"It depends of the budget.","right":"It depends on the budget.","why":"Nach „depend“ steht immer „on“.","key":"depend on"}],"words":[{"en":"would rather","de":"lieber wollen","pos":"phrase","ex":"I\'d rather start with a pilot.","exDe":"Ich würde lieber mit einem Pilotprojekt anfangen.","fromLesson":true}],"gaps":[{"s":"The team managed to ___ a practical solution.","a":"come up with","accept":[],"de":"sich ausdenken, entwickeln","why":"„come up with“ = eine Idee oder Lösung finden."}],"own":[{"q":"What would you rather do: work from home or in the office?","de":"Antworte in ein bis zwei Sätzen mit „would rather“.","target":"would rather"}],"topics":["prepositions"]}';
+  '{"title":"Stunde: Präpositionen und Vorlieben","summary":"Ihr habt Verben mit festen Präpositionen und das Ausdrücken von Vorlieben geübt.","corrections":[{"wrong":"It depends of the budget.","right":"It depends on the budget.","why":"Nach „depend“ steht immer „on“.","key":"depend on","style":false}],"words":[{"en":"would rather","de":"lieber wollen","pos":"phrase","ex":"I\'d rather start with a pilot.","exDe":"Ich würde lieber mit einem Pilotprojekt anfangen.","fromLesson":true}],"gaps":[{"s":"The team managed to ___ a practical solution.","a":"come up with","accept":[],"de":"sich ausdenken, entwickeln","why":"„come up with“ = eine Idee oder Lösung finden."}],"own":[{"q":"What would you rather do: work from home or in the office?","de":"Antworte in ein bis zwei Sätzen mit „would rather“.","target":"would rather"}],"topics":["prepositions"]}';
 
 /** Themen des geprüften Bestands, die Claude zuordnen darf (Kennung: Name). */
 export const topicLines = (): string => TOPICS.map((t) => `${t.id}: ${t.name_en ?? t.name}`).join('; ');
@@ -98,6 +98,7 @@ export function teacherFeedbackSchema(vars: Pick<TeacherVars, 'uiLang'> & { raw?
                   if (isWrongLang(s, vars.uiLang)) ctx.addIssue({ code: 'custom', message: `must be written in ${langName(vars.uiLang)}` });
                 }),
               key: clipped(0, 40).optional(),
+              style: z.boolean().optional(),
             })
             .refine((c) => c.wrong.trim().toLowerCase() !== c.right.trim().toLowerCase(), { message: 'wrong and right must differ', path: ['right'] }),
         )
@@ -139,16 +140,20 @@ export const teacherFeedback: PromptTemplate<TeacherVars, TeacherOut> = {
       '  Copy the learner sentence word for word if the text has it. If the text only gives a fragment ("depend of -> depend on"), write one short workplace sentence with exactly that mistake.',
       '  Keep everything that was not corrected; right must be fully correct American English.',
       '  key = the corrected point as a short English label in base form, always the same for the same mistake: "depend on", "since + present perfect", "information (no plural)".',
+      '  style = true if the learner sentence is correct or understandable and the tutor only offers a more natural version with other words; then key = the phrase of the better version ("find sth useful"). Otherwise false.',
       '  A worksheet, a word list or an example of the tutor is NOT a correction.',
       '- words: new words or phrases the tutor taught, including lists of useful expressions. Every expression of a list is one entry, in base form as on a flashcard: no quotation marks, no "...", no "someone"/"something" at the end ("get back to"), lower case unless it is a name or "I".',
       '  If the text has two variants of one phrase, take one. Leave out basic words a B2 learner surely knows.',
       '  ex = the full sentence from the text that contains the word (fromLesson: true). If there is none, or it is only a definition ("... is called ..."), write one natural American workplace sentence of 6-16 words (fromLesson: false). ex must contain the word and must not contain a blank.',
       '  exDe = natural translation of ex into German. de = the meaning in this sentence, 1-4 words.',
+      '  de must lead a German speaker to exactly this expression: natural German, not word for word, no German word that suggests a different English word.',
+      '  ex must sound like something a US colleague would really say: you/we/a concrete person, never "someone" as a filler, American prepositions ("on a tight deadline"). en without a leading a/an/the unless it is fixed. German translations address business partners with "Sie".',
       '- gaps: every fill-in-the-blank or choose-the-word sentence of an exercise in the text, one entry per blank sentence, copied word for word with ___ for the blank.',
       '  a = the solution in the form that fits the blank (use the answer key if there is one, otherwise solve it). accept = other solutions that are fully correct here, usually [].',
-      '  de = German meaning of the solution, 1-5 words. why = one short sentence in the explanation language. Never write new gap sentences yourself. [] if the text has no such exercise.',
+      '  de = German meaning of the solution, 1-5 words, same quality as in words and the same de for the same expression. If the blank is only part of a fixed expression, give the meaning of the whole expression ("in Kraft treten", not "Kraft"). why = one short sentence in the explanation language. Never write new gap sentences yourself. [] if the text has no such exercise.',
       '- own: homework, discussion questions and practice ideas of the tutor, each turned into ONE small writing task the learner solves in one or two sentences, also if the tutor asked for more ("write 5 sentences ..."). Max 4.',
       '  q = the English question or situation the learner answers in one or two sentences (copy the question of the tutor if there is one). de = the instruction in the explanation language. target = the English phrase to use in base form, or "" if none fits.',
+      '  One question, one phrase: de always asks for one or two sentences, never another number, and names only the phrase in target.',
       '  If the text has no question or idea but teaches phrases, write 2 workplace questions that invite two of these phrases. Do not turn a fill-in exercise into an own task.',
       `- topics: at most 3 grammar topics that the corrections or the tutor clearly deal with, only these ids: ${topicLines()}. [] if the text is only about vocabulary.`,
       '- Empty lists are fine when the text has nothing for them.',

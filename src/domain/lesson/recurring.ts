@@ -29,20 +29,22 @@ export function keyFromDiff(wrong: string, right: string): string {
   return '';
 }
 
-export const keysOfCorrection = (c: LessonCorrection): string[] => [...new Set([keyForm(c.key ?? ''), keyFromDiff(c.wrong, c.right)])].filter((k) => k && !SMALL.has(k));
+export const keysOfCorrection = (c: LessonCorrection): string[] => [...new Set([keyForm(c.key ?? ''), keyFromDiff(c.wrong, c.right)])].filter((k) => k && !k.split(' ').every((w) => SMALL.has(w)));
 
 export type Recurring = { label: string; n: number; idx: number };
 type Past = { id: string; t: number; corrections?: unknown };
 
 const asCorr = (v: unknown): LessonCorrection[] =>
-  Array.isArray(v) ? v.filter((c): c is LessonCorrection => !!c && typeof c === 'object' && typeof (c as LessonCorrection).wrong === 'string' && typeof (c as LessonCorrection).right === 'string') : [];
+  Array.isArray(v) ? v.filter((c): c is LessonCorrection => !!c && typeof c === 'object' && typeof (c as LessonCorrection).wrong === 'string' && typeof (c as LessonCorrection).right === 'string' && !(c as LessonCorrection).style) : [];
 
 /** Fehler dieser Stunde, die schon in früheren Stunden vorkamen; `n` = in wie vielen Stunden insgesamt. Häufigste zuerst. */
 export function recurring(cur: Past, all: readonly Past[]): Recurring[] {
   const earlier = all.filter((x) => x.id !== cur.id && x.t <= cur.t).map((x) => new Set(asCorr(x.corrections).flatMap(keysOfCorrection)));
   const out: Recurring[] = [];
   const seen = new Set<string>();
-  asCorr(cur.corrections).forEach((c, idx) => {
+  (Array.isArray(cur.corrections) ? (cur.corrections as unknown[]) : []).forEach((raw, idx) => {
+    const c = asCorr([raw])[0];
+    if (!c) return;
     const keys = keysOfCorrection(c);
     const n = earlier.filter((s) => keys.some((k) => s.has(k))).length;
     const label = c.key?.trim() || keys[0] || '';

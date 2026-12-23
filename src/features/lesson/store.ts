@@ -7,8 +7,8 @@ import { roundPicker } from '../../domain/grammar/tasks';
 import { addDays, dayKey } from '../../domain/date';
 import { monthOf } from '../../domain/monthDoc';
 import type { GrammarTask } from '../../domain/learn/types';
-import { countTypes, ownText, talkCount, talkForPrompt, type Transcript } from '../../domain/lesson/transcript';
-import type { Lesson } from '../../domain/lesson/types';
+import { countTypes, looksLikeTalk, ownText, talkCount, talkForPrompt, type Transcript } from '../../domain/lesson/transcript';
+import type { Lesson, LessonTalk } from '../../domain/lesson/types';
 import { markTeacherDone, teacherId, teacherPath, upsertTeacher } from '../../domain/teacher/store';
 import { getDb } from '../../platform/capabilities';
 import { logError } from '../../platform/diagnostics';
@@ -25,6 +25,12 @@ export const useLessons = create<State>(() => ({ status: 'idle', all: [], cur: n
 export const MONTHS_BACK = 6;
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const numbers = (v: unknown): Record<string, number> => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter((x): x is [string, number] => typeof x[1] === 'number')) : {});
+function withTalk(v: unknown): { talk?: Lesson['talk'] } {
+  if (!v || typeof v !== 'object' || typeof (v as LessonTalk).own !== 'number' || typeof (v as LessonTalk).other !== 'number') return { talk: undefined };
+  const k = v as LessonTalk;
+  return { talk: { ...k, types: numbers(k.types), good: arr(k.good), up: arr(k.up) } };
+}
 /** Tolerant lesen: Listen fehlen in alten oder verdichteten Einträgen. */
 function lessonOf(raw: unknown): Lesson | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -43,6 +49,8 @@ function lessonOf(raw: unknown): Lesson | null {
     gaps: ok<NonNullable<Lesson['gaps']>[number]>(e.gaps, ['s', 'a', 'de']).map((g) => ({ ...g, accept: arr<string>(g.accept), why: g.why ?? '' })),
     own: ok(e.own, ['q', 'de', 'target']),
     topics: arr<string>(e.topics).filter((x) => typeof x === 'string'),
+    ...withTalk(e.talk),
+    done: numbers(e.done),
   };
 }
 
@@ -61,9 +69,12 @@ export async function loadLessons(nowMs: number = Date.now()): Promise<void> {
   try {
     const docs = await Promise.all([...months].map((d) => readDoc(db, teacherPath(d))));
     const all = docs.flatMap((r) => (r.status === 'valid' ? arr(r.doc.items).map(lessonOf) : [])).filter((x): x is Lesson => !!x);
+    // Eine Antwort, die noch in der Schreib-Warteschlange steht, geht beim Nachladen nicht verloren: je Aufgabe gilt der bessere Stand.
+    const local = new Map(useLessons.getState().all.map((x) => [x.id, x.done ?? {}]));
+    const merged = all.map((x) => ({ ...x, done: Object.fromEntries([...Object.entries(local.get(x.id) ?? {}), ...Object.entries(x.done ?? {})].sort((a, b) => a[1] - b[1])) }));
     // Ein gerade gespeicherter Eintrag, den die Datenbank noch nicht zurückgibt, bleibt stehen.
     const seen = new Set(all.map((x) => x.id));
-    useLessons.setState((s) => ({ status: 'ready', all: [...all, ...s.all.filter((x) => !seen.has(x.id))].sort((a, b) => b.t - a.t) }));
+    useLessons.setState((s) => ({ status: 'ready', all: [...merged, ...s.all.filter((x) => !seen.has(x.id))].sort((a, b) => b.t - a.t) }));
   } catch (err) {
     logError('lesson:load', err);
     useLessons.setState({ status: 'error' });
@@ -88,7 +99,7 @@ async function save(l: Lesson): Promise<boolean> {
 /** Aus Lehrer-Notizen: Ergebnis als Stunde speichern (immer, unabhängig davon, was Emrah übernimmt). */
 export function saveNotes(raw: string, o: TeacherOut, lang: string): Promise<boolean> {
   const t = Date.now();
-  return save({ id: teacherId(t), t, lang, raw, title: o.title, summary: o.summary, corrections: o.corrections, words: o.words, tasks: o.own.map((x) => x.de), gaps: o.gaps, own: o.own, topics: o.topics });
+  return save({ id: teacherId(t), t, lang, raw: looksLikeTalk(raw) ? '' : raw, title: o.title, summary: o.summary, corrections: o.corrections, words: o.words, tasks: o.own.map((x) => x.de), gaps: o.gaps, own: o.own, topics: o.topics });
 }
 
 /** Aus einer Mitschrift: nur die Auswertung mit ihren Zitaten, nie der ganze Wortlaut (Datenschutz der Lehrkraft). */

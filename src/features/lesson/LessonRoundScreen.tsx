@@ -6,7 +6,9 @@ import { StepBoundary } from '../../app/shell/Boundary';
 import { recurring } from '../../domain/lesson/recurring';
 import { buildRound, LIMITS, openSteps, type LessonStep } from '../../domain/lesson/round';
 import type { Lesson } from '../../domain/lesson/types';
-import { repairId } from '../../domain/repair/repair';
+import { sentenceFixes } from '../../domain/lesson/fixes';
+import { useLive } from '../../data/live';
+import { dueRepairs, readRepairs, repairId } from '../../domain/repair/repair';
 import { useHiddenInput } from '../../engine/HiddenInput';
 import { useT } from '../../i18n';
 import { Button } from '../../ui/Button';
@@ -40,6 +42,12 @@ export function LessonRoundScreen({ id }: { id: string }) {
       <Button onClick={back}>{t('close')}</Button>
     </div>
   );
+}
+
+/** Fehlersatz-Boxen: nur wenn der Satz heute ohnehin fällig ist, und dann in beide Richtungen. Sonst bleibt die Box, wie sie ist (die Runde ist freiwillig). */
+function bookRepair(wrong: string, ok: boolean, near: boolean): void {
+  const id = repairId(wrong);
+  if (dueRepairs(readRepairs(useLive.getState().docs['app/repair'] ?? undefined), Date.now()).some((e) => e.id === id)) void recordRepair(id, ok, near);
 }
 
 type Row = StepResult & { id: string };
@@ -89,15 +97,15 @@ function Round({ lesson }: { lesson: Lesson }) {
           {cur.kind === 'fix' ? (
             <RepairItem
               key={pos}
-              item={{ id: repairId(cur.c.wrong), wrong: cur.c.wrong, right: cur.c.right, why: cur.c.why, src: 'teacher' }}
+              item={{ id: repairId(cur.c.wrong), wrong: cur.c.wrong, right: cur.c.right, why: cur.c.why, src: lesson.talk ? 'talk' : 'teacher' }}
+              {...(cur.c.said === false ? { purpose: t('lsFixPurposeNote') } : {})}
               mode="step"
               area="teacher"
               source="teacher-feedback"
               status={badge ?? t(cur.c.said === false ? 'lsFixNote' : 'lsFixSaid')}
-              onResult={({ ok, given }) => {
+              onResult={({ ok, near, given }) => {
                 book(cur, { ok, given, right: cur.c.right, why: cur.c.why });
-                // Direkt nach der Stunde ist ein Treffer noch kein freier Abruf (wie `RepairStep`): nur ein Fehler wird eingetragen.
-                if (!ok && !again) void recordRepair(repairId(cur.c.wrong), false);
+                if (!again) bookRepair(cur.c.wrong, ok, near);
               }}
               onNext={next}
               onSkip={next}
@@ -130,7 +138,8 @@ function Round({ lesson }: { lesson: Lesson }) {
               status={null}
               onResult={(r) => {
                 book(cur, { ok: r.ok, given: r.given, right: r.right, why: r.why });
-                if (r.fixed) void saveRepairs([{ wrong: r.given, right: r.fixed, why: r.why, src: 'write', ctx: lesson.title }]);
+                const fixes = sentenceFixes(r.given, r.fixed);
+                if (fixes.length) void saveRepairs(fixes.map((f) => ({ ...f, why: r.why, src: 'write' as const, ctx: lesson.title })));
               }}
               onNext={next}
             />
@@ -153,7 +162,7 @@ function Round({ lesson }: { lesson: Lesson }) {
             ms={Math.max(1, endedAt - startedAt)}
             items={[]}
             mistakes={wrong.slice(0, 5).map((r) => ({ wrong: r.given || '–', right: r.right, rule: r.why, when: '' }))}
-            {...(wrong.length ? { mistakesNote: t('lsMistakesNote') } : {})}
+            {...(wrong.some((r) => !r.id.startsWith('t:')) ? { mistakesNote: t('lsMistakesNote') } : {})}
             next={{ label: t('lsBack'), run: leave, step: false }}
             facts={left ? [t(left === 1 ? 'lsLeftOne' : 'lsLeft', { n: left })] : [t('lsAllDone')]}
           />

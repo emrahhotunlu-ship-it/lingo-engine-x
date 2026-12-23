@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAsk } from '../../ai/useAsk';
 import { alignWords } from '../../domain/answer/align';
-import { checkTyped } from '../../domain/answer/check';
 import { maskOf } from '../../domain/answer/mask';
 import type { ResultVerdict } from '../../domain/explain/types';
-import type { GapStep } from '../../domain/lesson/round';
+import { checkGapAnswer, type GapStep } from '../../domain/lesson/round';
 import type { LessonOwn } from '../../domain/lesson/types';
 import { GAP } from '../../domain/lesson/verify';
 import { EnglishText } from '../../engine/EnglishText';
@@ -41,11 +40,11 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
   }, [api]);
 
   const finish = (given: string) => {
-    const r = given ? checkTyped(given, [step.a, ...step.accept], { lemma: step.lemma }) : null;
-    const v: ResultVerdict = !r ? 'dontKnow' : r.verdict === 'correct' ? 'ok' : r.verdict === 'near' ? 'near' : 'wrong';
-    setRes({ v, given, form: r?.kind === 'form' });
+    const r = given ? checkGapAnswer(step, given) : null;
+    const v: ResultVerdict = !r ? 'dontKnow' : r === 'ok' || r === 'wrong' ? r : 'near';
+    setRes({ v, given, form: r === 'form' });
     // Ein Tippfehler zählt als gekonnt, eine andere Form („come“ statt „came“) kommt noch einmal.
-    onResult({ ok: v === 'ok' || (v === 'near' && r?.kind === 'typo'), given, right: step.a, why: step.after });
+    onResult({ ok: r === 'ok' || r === 'typo', given, right: step.a, why: step.after });
   };
   const check = () => {
     if (!res && value.trim()) finish(value.trim());
@@ -79,7 +78,7 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
       <ExerciseShell
         meta={{ ex: 'lesson', id: step.id, kind: 'gap' }}
         status={{ area: 'words', state: null, kindLabel: t(exercise ? 'lsKindExercise' : 'lsKindWord'), badge: status, badgeTone: 'neutral' }}
-        task={{ text: t('lsGapTask', { de: step.de }), purpose: t(exercise ? 'lsGapPurposeEx' : 'lsGapPurposeWord') }}
+        task={{ text: step.base ? t('lsGapForm', { base: step.base }) : t('lsGapTask', { de: step.de }), purpose: t(exercise ? 'lsGapPurposeEx' : 'lsGapPurposeWord') }}
         aid={
           step.bank.length && !res ? (
             // Nur Text, keine Knopfform: getippt wird die Lösung selbst (Abruf statt Antippen).
@@ -133,7 +132,8 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
     // Claude nicht erreichbar: nie als falsch werten; „Prüfen“ fragt erneut, „Weiter ohne Prüfung“ geht immer.
     if (!out) return;
     setRes({ out, given });
-    onResult({ ok: out.verdict === 'correct', given, right: out.fixed, why: out.why, fixed: out.verdict === 'correct' ? '' : out.fixed.trim() });
+    // Ein kleiner Fehler hält die Frage nicht offen: Der Inhalt stimmt, der Fehler selbst wird als Fehlersatz geübt.
+    onResult({ ok: out.verdict !== 'wrong', given, right: out.fixed, why: out.why, fixed: out.verdict === 'correct' ? '' : out.fixed.trim() });
   };
   const out = res?.out;
   const verdict: ResultVerdict = out?.verdict === 'correct' ? 'ok' : out?.verdict === 'minor' ? 'near' : 'wrong';
@@ -143,7 +143,7 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
       <ExerciseShell
         meta={{ ex: 'lesson', id: `own|${o.q}`, kind: 'produce' }}
         status={{ area: 'words', state: null, kindLabel: t('lsKindOwn'), badge: status, badgeTone: 'neutral' }}
-        task={{ text: o.de, purpose: t('lsOwnPurpose') }}
+        task={{ text: o.de || t('lsStyleTask'), purpose: t('lsOwnPurpose') }}
         prompt={
           <div className="flex flex-col gap-2">
             <EnglishText text={o.q} area="teacher" source="teacher-feedback" testId="ls-question" />

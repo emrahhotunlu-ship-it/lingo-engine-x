@@ -15,7 +15,7 @@ import { Card } from '../../ui/Card';
 import { Disclosure } from '../../ui/Disclosure';
 import { toast } from '../../ui/Toast';
 import { knownKeys, wordKey } from '../vocab/list/actions';
-import { defaultWords, SAVED, takeLesson, type TakeResult } from './save';
+import { defaultWords, isSaved, startedLesson, takeLesson, type TakeResult } from './save';
 import { lessonGrammar, useLessons } from './store';
 
 // Eine Stunde (O5): oben EIN Knopf „Runde starten“, darunter wiederkehrende Fehler, die Auswertung des Sprechens und – eingeklappt – die Listen
@@ -34,16 +34,16 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
   const today = useClock((s) => s.today);
   const ai = useAiAvailable();
   const all = useLessons((s) => s.all);
-  const saved = lesson.done?.[SAVED] === 1;
+  const saved = isSaved(lesson);
   const [known] = useState(knownKeys);
   const [words, setWords] = useState<ReadonlySet<number>>(() => new Set(defaultWords(lesson)));
-  const [corr, setCorr] = useState<ReadonlySet<number>>(() => new Set(lesson.corrections.map((_, i) => i)));
+  const [corr, setCorr] = useState<ReadonlySet<number>>(() => new Set(lesson.corrections.map((_, i) => i).filter((i) => !lesson.corrections[i]!.style)));
   const [taking, setTaking] = useState(false);
   const again = useMemo(() => recurring(lesson, all), [lesson, all]);
   const cmp = useMemo(() => compareTalk(lesson, all), [lesson, all]);
   const steps = useMemo(() => buildRound(lesson, { gram: lessonGrammar(lesson, LIMITS.gram), ai }), [lesson, ai]);
   const open = openSteps(lesson).length;
-  const started = Object.keys(lesson.done ?? {}).some((k) => k !== SAVED);
+  const started = startedLesson(lesson);
   const topics = (lesson.topics ?? []).map(topicById).filter((x) => !!x);
 
   const count = (kind: string, n: number): string | null => (n ? t(`lsCount_${kind}${n === 1 ? 'One' : ''}` as MessageKey, { n }) : null);
@@ -104,7 +104,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
           </>
         ) : (
           <p className="text-sm text-muted" data-testid={started ? 'ls-all-done' : 'tf-empty'}>
-            {t(started ? 'lsAllDone' : 'tfEmpty')}
+            {t(open ? 'lsNeedsAi' : started ? 'lsAllDone' : 'tfEmpty')}
           </p>
         )}
       </Card>
@@ -148,14 +148,15 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
             {lesson.corrections.map((c, i) => (
               <li key={i}>
                 <label className="flex min-h-11 items-start gap-3 text-sm">
-                  <input type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--lx-accent)]" checked={saved || corr.has(i)} disabled={saved} onChange={() => setCorr((s) => toggled(s, i))} aria-label={`${c.wrong} → ${c.right}`} data-testid="tf-corr-check" />
+                  <input type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--lx-accent)]" checked={!c.style && (saved || corr.has(i))} disabled={saved || !!c.style} onChange={() => setCorr((s) => toggled(s, i))} aria-label={`${c.wrong} → ${c.right}`} data-testid="tf-corr-check" />
                   <span className="flex flex-col gap-0.5">
-                    <span lang="en" className="text-wrong-text line-through">
+                    <span lang="en" className={c.style ? 'text-muted' : 'text-wrong-text line-through'}>
                       {c.wrong}
                     </span>
                     <span lang="en">{c.right}</span>
                     <span className="text-xs text-muted">{c.why}</span>
-                    {c.said === false && <span className="text-xs text-subtle">{t('lsFixNoteLong')}</span>}
+                    {c.style && <span className="text-xs text-subtle">{t('lsStyle')}</span>}
+                    {c.said === false && !c.style && <span className="text-xs text-subtle">{t('lsFixNoteLong')}</span>}
                   </span>
                 </label>
               </li>
