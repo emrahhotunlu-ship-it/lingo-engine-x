@@ -16,7 +16,7 @@
           var a = s.getItem('lx:accent');
           if (t === 'auto') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           if (t !== 'dark' && t !== 'dim' && t !== 'light') t = 'dark';
-          if (a !== 'amber') a = 'iris';
+          if (a !== 'lilac') a = 'iris';
           d.setAttribute('data-theme', t);
           d.setAttribute('data-accent', a);
           d.lang = s.getItem('lx:lang') === 'en' ? 'en' : 'de';

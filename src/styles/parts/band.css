@@ -348,7 +348,7 @@ html[data-band][data-actionbar] #main {
 html[data-lx-area] [data-testid='exercise-bar'].lx-exbar [role='progressbar']:not(.lx-segs) > div,
 [data-testid='exercise-bar'].lx-exbar [role='progressbar']:not(.lx-segs) > div {
   border-radius: 3px;
-  background-color: var(--act);
+  background: var(--fort, var(--act));
 }
 .lx-segs {
   display: flex;
@@ -366,13 +366,13 @@ html[data-lx-area] [data-testid='exercise-bar'].lx-exbar [role='progressbar']:no
   background: var(--surface-3);
 }
 .lx-segs > i[data-done] {
-  background: var(--act);
+  background: var(--fort, var(--act));
 }
 .lx-segs > i > b {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 3px;
-  background: var(--act);
+  background: var(--fort, var(--act));
   transition: width 380ms var(--ease-spring);
 }
 .lx-segs > i[data-pulse] {

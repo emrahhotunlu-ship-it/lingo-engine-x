@@ -194,12 +194,12 @@ test('M21 + M22: Akzent statt Farbthema (theme.p bleibt stehen), umschaltbar; be
   await openSettings(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Pflaume' })).toHaveCount(0);
-  await dialog.getByRole('radio', { name: 'Kupfer' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'amber');
-  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'dark', p: 'ocean', a: 'amber' });
+  await dialog.getByRole('radio', { name: 'Flieder' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'lilac');
+  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'dark', p: 'ocean', a: 'lilac' });
   await dialog.getByRole('radio', { name: 'Hell' }).click();
-  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'light', p: 'ocean', a: 'amber' });
-  expect(await tokenDelta(page, '--act', 'oklch(0.42 0.094 39)')).toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'light', p: 'ocean', a: 'lilac' });
+  expect(await tokenDelta(page, '--flieder', 'oklch(0.59 0.075 293)')).toBeLessThanOrEqual(1);
 
   const ctx = dialog.getByTestId('work-ctx');
   await expect(ctx.getByTestId('work-ctx-save')).toBeDisabled();

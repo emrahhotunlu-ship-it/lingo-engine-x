@@ -4,14 +4,14 @@ import { local, KEY_PREFIX } from '../platform/storage';
 // Oberflächensprache und Darstellung. Maßgeblich gespeichert in `app/profile`
 // (`lang`, `theme.m` wie in der alten App, dazu `theme.a` für den Akzent). localStorage hält nur
 // eine Kopie für den ersten Bildaufbau (Kap. 3.1: Bequemlichkeit).
-// Akzent (Relaunch P1 S1-TOK): Iris (Standard) oder Amber, feste Tokens je Modus in src/styles/index.css
+// Akzent (Relaunch P1 S1-TOK): Graphit (intern iris, Standard) oder Flieder (lilac), feste Tokens je Modus in src/styles/index.css
 // ([data-accent] auf <html>). Die alten Farbthemen (`theme.p`: Ozean, Pflaume, Graphit) werden nicht mehr
 // angeboten; das gespeicherte Feld `theme.p` bleibt unangetastet stehen (Rückweg auf die alte Version).
 
 export type Lang = 'de' | 'en';
 export type ThemeMode = 'dark' | 'dim' | 'light' | 'auto';
 export type ResolvedTheme = 'dark' | 'dim' | 'light';
-export const ACCENTS = ['iris', 'amber'] as const;
+export const ACCENTS = ['iris', 'lilac'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 const LANG_KEY = `${KEY_PREFIX}lang`;
@@ -20,7 +20,7 @@ export const ACCENT_KEY = `${KEY_PREFIX}accent`;
 
 export const isLang = (v: unknown): v is Lang => v === 'de' || v === 'en';
 export const isThemeMode = (v: unknown): v is ThemeMode => v === 'dark' || v === 'dim' || v === 'light' || v === 'auto';
-export const isAccent = (v: unknown): v is Accent => v === 'iris' || v === 'amber';
+export const isAccent = (v: unknown): v is Accent => v === 'iris' || v === 'lilac';
 
 type SettingsState = {
   lang: Lang;

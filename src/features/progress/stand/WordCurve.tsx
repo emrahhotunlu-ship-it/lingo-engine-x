@@ -31,11 +31,16 @@ export function WordCurve({ points, height = 72 }: { points: readonly CurvePoint
               <stop offset="0" stopColor="var(--lx-fg)" stopOpacity="0.14" />
               <stop offset="1" stopColor="var(--lx-fg)" stopOpacity="0" />
             </linearGradient>
+            {/* Linie: ohne Farbfassung einfarbig; bei Flieder ein zarter Verlauf (`--flieder` in index.css). */}
+            <linearGradient id={`${id}l`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">
+              <stop offset="0" stopColor="var(--lx-fg)" />
+              <stop offset="1" stopColor="var(--flieder, var(--lx-fg))" />
+            </linearGradient>
           </defs>
           <path d={`${line}L${W} ${H}L0 ${H}Z`} fill={`url(#${id})`} />
-          <path d={line} fill="none" stroke="var(--lx-fg)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <path d={line} fill="none" stroke={`url(#${id}l)`} strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" style={{ left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
+        <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'var(--flieder, var(--fg))', left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
       </div>
       <figcaption className="lx-tnum flex justify-between text-xs text-muted" aria-hidden="true">
         <span>{`${from} · ${num(a.n)}`}</span>

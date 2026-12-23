@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------ Hauptknopf */
 :is(.lx-btn-primary, .lx-v-btn[data-variant='pri'], .lx-ask-send, .lx-vg-pill):not(:disabled) {
-  background-image: var(--act-btn-glanz);
+  background-image: var(--act-btn-glanz), var(--schimmer, none);
   box-shadow: var(--voll-s);
 }
 html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
@@ -15,38 +15,24 @@ html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
   filter: brightness(0.96);
 }
 /* Runde Marken aus demselben Stoff: Logo der Schiene, laufender Schritt, Urteilszeichen „richtig“. */
-.lx-kh-st[data-st='now'] .lx-kh-dot {
-  background: var(--act-btn-glanz), var(--act-btn);
+html[data-theme] .lx-nav-mark,
+.lx-kh-st[data-st='now'] .lx-kh-dot,
+.lx-kstrip .lx-vi[data-mark='ok'] {
+  background: var(--act-btn-glanz), var(--schimmer, none), var(--act-btn);
   box-shadow: var(--voll-s);
   color: var(--act-btn-fg);
 }
-/* Logo und „richtig“ bleiben in jeder Farbfassung neutral (Farbe heißt Handlung oder Fortschritt, nie Urteil). */
-html[data-theme] .lx-nav-mark,
-.lx-kstrip .lx-vi[data-mark='ok'] {
-  background: var(--marke-glanz), var(--marke);
-  box-shadow: var(--marke-s);
-  color: var(--marke-fg);
+
+/* Flieder: derselbe leise Ton liegt durchscheinend im Hauptknopf (`--schimmer`, unter dem Glanz), im laufenden Schritt, in Balken, Lerntagen und Kurve
+   (`--fort`, `--flieder`) und am Symbol des aktiven Reiters. Logo, Häkchen und Schrift bleiben Graphit bzw. Platin. */
+:is(.lx-nav-mark, .lx-vi) {
+  --schimmer: none;
 }
-html[data-theme] .lx-nav-mark::before {
-  color: var(--marke-fg);
+[data-testid='learn-day'][data-state='learned'] > span:first-child > span {
+  background-image: var(--fort, none);
 }
-/* Farbfassungen (Emrah 23.12.2026 „mit etwas Farbe“): die eine Farbe steht nur am Hauptknopf (`--act-btn`), im Fortschritt und am Symbol des
-   aktiven Reiters (`--act`). Schrift, Flächen und leise Knöpfe bleiben neutral. */
-html[data-accent]:not([data-accent='iris']) :is([data-testid='word-curve'] path[stroke], [data-testid='word-curve'] svg + span, [data-testid='learn-day']:is([data-state='learned'], [data-state='today']) > span:first-child) {
-  --fg: var(--act);
-  --lx-fg: var(--act);
-}
-/* Die kleine Zahl am Reiter ist Auskunft, kein Alarm: neutral. */
-html[data-accent]:not([data-accent='iris']) .lx-nav-badge {
-  background: var(--marke);
-  color: var(--marke-fg);
-}
-/* Auf der Übungskarte ist nur der Hauptknopf farbig: Ein rotbrauner Rahmen ums Eingabefeld sähe wie ein Fehler aus. */
-html[data-accent]:not([data-accent='iris']) .lx-exercise {
-  --act: var(--act-text);
-}
-html:root:root[data-accent]:not([data-accent='iris']) .lx-nav-item[aria-current='page'] .lx-nav-icon {
-  color: var(--act);
+html:root:root[data-accent='lilac'] .lx-nav-item[aria-current='page'] .lx-nav-icon {
+  color: color-mix(in oklab, var(--flieder), var(--fg));
 }
 
 /* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */
