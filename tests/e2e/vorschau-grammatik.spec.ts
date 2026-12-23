@@ -34,19 +34,19 @@ const LIST: Check[] = [
   { name: 'kapitelstand', vorschau: '#ch-1 .rt span', app: '[data-testid="path-chapter-sub"]', props: ['fontSize'] },
   { name: 'gesperrt', vorschau: '#ch-2 .rt b', app: '[data-testid="path-chapter"][data-kind="later"] .lx-v-row-t b', props: ['fontSize', 'fontWeight'] },
   // Höhe nicht: die Vorschau hat 41 px (2,75em), die App hält die Mindestgröße 44 px für Bedienelemente (stufe1-plan §6.6).
-  { name: 'mehr', vorschau: '#g-more', app: '[data-testid="hub-extra"]', props: ['fontSize', 'fontWeight', 'borderRadius'] },
+  // Gewicht und Rundung nicht: seit O3b (23.12.2026) derselbe leise Knopf wie auf dem abgesegneten „Heute“.
+  { name: 'mehr', vorschau: '#g-more', app: '[data-testid="hub-extra"]', props: ['fontSize'] },
 ];
 const DETAIL: Check[] = [
   { name: 'kapitellabel', vorschau: '.springopen .lbl', app: '[data-testid="chapter-eyebrow"]', props: ['x', 'fontSize', 'fontWeight'] },
   { name: 'kapiteltitel', vorschau: '.springopen .h2', app: '.lx-vg-dh2', props: ['x', 'fontSize', 'lineHeight', 'fontWeight'] },
   { name: 'themenkarte', vorschau: '.springopen .card', app: '.lx-vg-topics', props: ['x', 'width', 'borderRadius'] },
-  // Höhe nicht: sie hängt am Themennamen (die Vorschau bricht „past simple vs. present perfect“ um); die Mindesthöhe 58 px ist gleich.
+  // Höhe nicht: sie hängt am Themennamen (die Vorschau bricht „past simple vs. present perfect“ um); O3b gibt jeder Zeile 10 px Luft (Prüfbefund).
   { name: 'thema', vorschau: '.springopen .st', app: '[data-testid="chapter-topic"]', props: ['x', 'width', 'fontSize'] },
-  { name: 'themenmin', vorschau: '.springopen .st:last-child', app: '[data-testid="chapter-topic"]:last-child', props: ['height'] },
   { name: 'themenzeichen', vorschau: '.springopen .st .mk', app: '[data-testid="chapter-topic"] .lx-v-st-mk', props: ['x', 'width', 'height'] },
-  { name: 'fehlerzeile', vorschau: '#ch-errors', app: '[data-testid="chapter-errors"]', props: ['x', 'width', 'height'] },
+  // Lage und Breite nicht: die Zeilen liegen seit O3b auf einer gemeinsamen Tafel (16 px eingerückt).
+  { name: 'fehlerzeile', vorschau: '#ch-errors', app: '[data-testid="chapter-errors"]', props: ['height'] },
   { name: 'fehlertitel', vorschau: '#ch-errors .rt b', app: '[data-testid="chapter-errors"] .lx-v-row-t b', props: ['fontSize', 'fontWeight'] },
-  { name: 'lehrerzeile', vorschau: '#ch-teacher', app: '[data-testid="chapter-teacher"]', props: ['x', 'width', 'height'] },
 ];
 /** Laptop: Größen und Schrift (die Lage hängt an Seitenleiste und Spalte des Rahmens). */
 const DESK: Check[] = [

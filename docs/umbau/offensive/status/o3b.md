@@ -29,3 +29,43 @@ Branch `claude/offensive-feinschliff`, Basis `3542a52d` (Stand von `claude/umbau
 - `e5dee4eb` Grammatikfrage beginnt oben, Wochenziel übertroffen verständlich, Senden-Knopf gleich
 - `0dd52807` Knopfzeile am Tablet
 - `1d128882` Befunde der Prüfer
+- `77fbcd03` Reste der Nachprüfung, dieser Status, Bilder
+- danach: Tests an die neue Lage von „Weiter“ und die Tafeln angepasst
+
+## Prüfer
+- **ux-reviewer:** Runde 1 ohne sicheren Blocker, 10 Punkte. Der einzige Verdacht (leere Fortschritt-Reiter) war ein Fehler meines Foto-Skripts; neue Bilder zeigen die Reiter gefüllt. Nachprüfung: **kein Blocker**. „Gedämpft“ und Englisch hat der Prüfer nicht angesehen; „Gedämpft“ habe ich selbst am Laptop durchgesehen.
+- **learning-scientist:** Runde 1 kein Blocker, 6 Befunde (3 wichtig). Nachprüfung: **alle sechs behoben**, aus Lernsicht frei. Der kleine Rest (Wort kommt „heute noch“) ist danach eingebaut und nicht mehr geprüft.
+
+## Tests
+- **Einzeltests auf dem Endstand:** 8.328 von 8.328 grün. Typen und Stil ohne Fehler, Plattform-Prüfung frei.
+- **`verify:fast` einmal gegen die Basis:** 580 Klicktests grün, 71 übersprungen, **7 rot**, daher insgesamt „ROT“. Nicht noch einmal ganz wiederholt; die Ursachen:
+  - `trainer.spec:14`: nur unter Last rot, einzeln grün.
+  - `band.spec:221` (2×): verlangte in der Grammatik noch die alte feste Leiste. Jetzt gilt für alle Bereiche die strengere Regel der Wörter („Weiter“ in der Karte, direkt nach dem Warum).
+  - `vorschau-grammatik.spec` (4×): Vergleich mit der alten Design-Vorschau. Herausgenommen sind nur die bewusst geänderten Maße: Rundung und Gewicht des Knopfs „Extra-Übungen“, Zeilenhöhe der Themen, Lage und Breite von „Deine Fehler“, die Zeile „Für die Lehrkraft“.
+  - Danach `band`, `trainer`, `vorschau-grammatik`, `vlearn`, `progress`, `wortKern`, `senses` auf dem Endstand: 84 von 84 grün.
+- **Weiter wackelig: `anwendenBruecke.spec:305` („O4 Stufen“).** Zuletzt 1 von 3 Läufen rot (Zeitgrenze). Auch auf dem alten Stand rot, also nicht aus diesem Paket: Am Ende steht teils die Schlussseite statt Heute.
+- **`anwenden.spec:291`** war einmal rot (Lage während des Rollens gemessen), danach 3 von 3 grün.
+- **Weitere angepasste Tests:** `progress.spec:74` stoppt erst, wenn die zweite Anfrage läuft; vorher traf der Klick oft schon das Datensammeln davor. `metricsGolden`, `heute`, `heuteAbschluss`, `doneCard3`: Wochenziel 5 statt fest 6.
+- **Nicht gelaufen:** `perf.spec` (Startzeit) und der volle `npm run verify`. Bitte vor dem Test-Link.
+
+## Größen (nichts freigegeben)
+Alles unter den Grenzen, zwei sind knapp: englische Texte 83.856 von 84.000, Gestaltung 43.355 von 43.800. Vorschlag: englische Texte beim nächsten Paket auf 86.000 anheben.
+
+## Offene Punkte
+- „Noch nicht richtig“ am Laptop (1280 × 800): Antwort und Regel sind ganz im Bild, „Beispiel für dich“ von Claude braucht noch etwas Scrollen.
+- „Nach der Stunde“: „Korrekturen“ und „Wörter und Wendungen“ sind noch einzelne Aufklapp-Knöpfe.
+- Auf dem Außendisplay des Duo liegen Feld und Knöpfe beim eigenen Satz weiter unter dem Bildrand.
+- Seite „Datenbank nicht verfügbar“ nur in Dunkel gesehen.
+
+## Fragen an Emrah (mit Empfehlung gebaut, umkehrbar)
+1. **„Nach der Stunde“ auf Heute:** Die App kennt deinen Stundenplan nicht. Sie zeigt den Hinweis an dem Wochentag, an dem du in den letzten drei Wochen eine Stunde eingetragen hast, und am Tag danach, solange Aufgaben offen sind. **Empfehlung: so lassen.** Sonst müsstest du feste Tage eintragen.
+2. **Breite der Übungskarte am Laptop:** Rechts bleibt auf Karten ohne Wort-Tafel etwa ein Viertel frei, wie auf der abgesegneten Wort-Karte. **Empfehlung: so lassen,** weil lange Zeilen schwerer zu lesen sind.
+
+## So testest du es (sobald der Test-Link da ist)
+1. **Heute** öffnen: sieben Punkte, darunter „… von 5 Lerntagen“, höchstens ein Zusatz.
+2. Auf den großen Knopf tippen, ein Wort **richtig** beantworten: „Weiter“ steht in der Karte, die Wort-Karte darunter ist offen.
+3. **Grammatik → Runde starten**, absichtlich falsch antworten: „Weiter“ steht in der Karte, „Verstehe ich nicht“ als Zeile ganz unten.
+4. Beim **eigenen Satz** schnell zweimal auf „Prüfen“ tippen: Der Satz bleibt stehen, nichts wird übersprungen.
+5. **Fortschritt** öffnen und „Grammatik“ und „Einschätzung“ antippen: überall gleiche Tafeln.
+
+Stimmt etwas nicht: Stift antippen, Stelle markieren, abschicken.
