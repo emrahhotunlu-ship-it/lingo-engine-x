@@ -3,7 +3,9 @@
 **Ziel:** Eine App, die Emrah gern öffnet: ruhig, klar, hochwertig, schnell zu bedienen, auf jedem seiner Geräte richtig aufgeteilt.
 Emrah: „Das Designsystem und die UI und UX ist noch nicht perfekt“, „iPhone Duo Anpassung, 40 Zoll Anpassung“, „es ist einfach nicht angenehm mehr, mit dieser App zu arbeiten“. Wahl vom 23.12.2026: **A – drei Richtungen zeigen, eine auswählen, dann die ganze App umbauen.** Motivation laut Wahl: sichtbar wachsender Wortschatz, klarer Weg zu C1, Wochenziel mit Rückblick. Keine Punkte-Spielerei.
 
-## Teil 1 – Musterseiten (jetzt)
+> **Überholt (23.12.2026):** Die drei Richtungen aus Teil 1 hat Emrah abgelehnt („billig“). Es gilt `geschmack.md`; der neue Entwurf entsteht im Hauptchat.
+
+## Teil 1 – Musterseiten (abgelehnt)
 1. Ist-Stand ansehen: Screenshots von Heute, Wort-Karte (vor/nach dem Prüfen), Grammatik-Aufgabe, Anwenden, Wortseite, Fortschritt auf iPhone Duo außen und innen, iPad, Laptop, 40 Zoll (großer, breiter Monitor), in Hell und Dunkel. Die 10 größten Schwächen mit Bild benennen: `docs/umbau/offensive/design-befund.md`.
 2. **Drei deutlich verschiedene Richtungen** entwerfen, jede mit einer klaren Idee (Aufbau und Bedienung, nicht nur Farbe). Mindestens eine bricht mit dem Glas-Look. Keine Nachbildung einer bestehenden App oder Marke.
 3. Je Richtung vier Bildschirme: **Heute**, **Wort-Karte vor und nach dem Prüfen**, **Grammatik-Aufgabe**, **Mein Stand** (Wortschatz wächst, Weg zu C1, Wochenrückblick). Alles mit erfundenen Daten, aber echten Textlängen.

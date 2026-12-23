@@ -1,0 +1,17 @@
+# Emrahs Geschmack (für jeden Design-Auftrag zuerst lesen)
+
+Neueste Aussage schlägt ältere. Quelle: eigene Aussagen in diesem Projekt und sein Küchen-Projekt (`Saas-Product-Kitchen-Stores-on-GitHub`, Skill `ui-ux-meister`, Dateien `geschmack.md`, `designsystem.md`, Bilder `vorbilder/gelobt-*`).
+
+## Maßstab
+Der Look „Kontakte“ aus seinem Küchen-Projekt, abgenommen am 22.12.2026, hell („Ja, so passt die Farbe“) und dunkel („Gefällt mir extrem gut“): gedämpftes Glas, leiser Flieder/Aprikose nur im Hintergrund, weiße Tafeln, neutrale Glas-Bedienteile, **ein glänzender Graphit-Knopf**, Lichtkanten, weiche Schatten.
+
+## Mag er
+Glas, Tiefe, Glanz, weiche Verläufe über den ganzen Schirm · Angaben in weichen Flächen mit Zeichen davor · klare Stufen zwischen Grund, Fläche und Auswahl · ruhige, kurze Bewegung.
+
+## Lehnt er ab
+- **23.12.2026, drei Musterrichtungen (Klartext, Zwei Seiten, Wortblume): „sieht ja mal richtig billig aus?“** Flache Farbflächen, leere Hälften, dicke Balken, Moosgrün mit Punktblume.
+- Grün/Petrol als Leitfarbe („dieses Grün gefällt mir nicht“, 03.11.) · Blau · Gold/Gelb · kräftiges Flieder auf Knöpfen.
+- Flache helle Kästen ohne Tiefe · loser Text · Leerraum und Schiefes · zu viel auf einmal, Wiederholungen.
+
+## So ist es gemeint
+„Billig“ = Tiefe, Glanz und Sorgfalt fehlen, nicht: andere Farbe. Immer vom zuletzt Gelobten ausgehen. Zweimal abgelehnt = zurück zum Gelobten. Prüfer-Noten zählen nur im Vergleich mit dem Gelobten (die abgelehnten Muster hatten 7–9 von 10 bekommen).
