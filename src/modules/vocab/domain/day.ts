@@ -1,14 +1,15 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
-import { pickDay } from './balance';
-import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshOk, isNewLex, loadByDay } from './catalog';
+import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshOk, isNewLex } from './catalog';
 import { nextSrc, type Src, weightsOf } from './sources';
+import { safeDays } from './tracks';
 import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 
 // Wörter-Modul V1: Tagesplan, eingefroren je Lerntag (`vmod/day`, Kap. 15; plan.md §4.4; M12, M13, M21).
-//  - Fällige nach Gefährdung (gefährdetste zuerst), Kernwörter vor Randwörtern.
-//  - Rückstand: höchstens 1 Tagesbudget je Tag (Emrah 04.11.2026, Wahl A: „88 Wörter in einem Durchgang“ – der Plan passt in die eingestellte
-//    Wörter-Zeit; vorher 2 Budgets). Der Rest: Randwörter werden nach Gefährdung auf die nächsten 7 Tage verteilt (Lastausgleich),
-//    jedes höchstens 3-mal (`lex.mv`); Kernwörter und dreimal verschobene bleiben fällig und kommen am nächsten Tag zuerst.
+//  - Offensive O1 (23.12.2026, Befunde B2/B3): Ein Rückstand wird ABGEBAUT, nicht mehr verschoben. Vorher legte der Plan täglich 20–30 Randwörter
+//    auf die nächsten Tage (`lex.mv`, bis zu dreimal); dort lagen sie wieder ungeübt, 146 Karten waren im Mittel 18 Tage überfällig. Jetzt bleibt
+//    fällig, was fällig ist; der Plan füllt die Wörter-Zeit in der Reihenfolge von `orderDue`. Reicht die Zeit nicht für alles, bekommen Wörter,
+//    die noch sicher sitzen (fällig nur wegen des Abstands-Deckels), einmal den Termin, an dem sie zu kippen beginnen (`safeUntil`). Das Feld
+//    `lex.mv` alter Stände bleibt stehen und hat keine Wirkung mehr.
 //  - Politur P2 (Emrah 13.11.2026, E3 „A: Wiederholungen zuerst“; ersetzt „das Kontingent kommt immer“ vom 08.11.): Im Minuten-Modus kommen
 //    die WIEDERHOLUNGEN ZUERST. Der erste Abruf nach dem Einführungstag („gestern gelernt“) steht immer im Plan. Die Wiederholungen bekommen
 //    mindestens 60 % der Wörter-Zeit (`REVIEW_SHARE`) und alles darüber hinaus, was sie brauchen – bis auf den Platz für die Mindestzahl neuer
@@ -17,11 +18,15 @@ import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 //    Bei Tempo 0 keine neuen (Emrahs Antwort 5). Nie zwei verwechselbare neue am selben Tag, nie eine Kollokation am Einführungstag ihres Kernworts.
 //  - Wörter-Zahl-Modus (`cfg.cnt`, Großpaket WT): unverändert – jedes Wort zählt 1, das ganze Kontingent neuer Wörter kommt.
 
-export const MOVE_MAX = 3;
 export const BACKLOG_BUDGETS = 1;
 export const SPREAD_DAYS = 7;
-/** Mindestens so viele neue Wörter je Lerntag (wenn das Tempo sie erlaubt); so viele behält auch der kurze Tag beim Verkleinern (`shrinkDayPlan`). */
-export const MIN_NEW = 2;
+/** Ziel neuer Wörter je Lerntag auch bei Rückstand, soweit sie in den Anteil passen, der nicht den Wiederholungen gehört (`minNewFor`; wenn das Tempo sie erlaubt); so viele behält auch der kurze Tag beim Verkleinern (`shrinkDayPlan`). */
+export const MIN_NEW = 3;
+/** Bei Rückstand: Ziel für gefestigte Wörter und ab welcher Stufe es gilt (`backlogRet`). */
+export const BACKLOG_RET = 0.85;
+export const BACKLOG_MIN_LV = 3;
+/** Jeder so vielte Platz gehört dem am längsten wartenden Wort. */
+export const OLDEST_EVERY = 5;
 /** Politur P2 (E3): mindestens dieser Anteil der Wörter-Zeit gehört den Wiederholungen. */
 export const REVIEW_SHARE = 0.6;
 
@@ -63,7 +68,9 @@ export type PlanEntry = [string, TrackKey | 'n', Form];
 /** `sp` (V3 Schritt 4): Rückstand, der heute nicht drankommt, je Lerntag (verschoben bzw. als Kernwort morgen zuerst); fehlt ohne Rückstand. */
 /** `ry` (Großpaket A S6): Ziel-Behaltensrate junger Wörter für diesen Lerntag, wenn die App nachsteuert („Junge Wörter früher“). */
 export type DayPlan = { d: string; plan: PlanEntry[]; min: number; due: number; fresh: number; ahead: number; moved: number; why: string; sp?: [string, number][]; ry?: number };
-export type Move = { path: string; track: TrackKey; to: string };
+
+/** Neuer Termin für ein Wort, das noch sicher sitzt (nur bei Rückstand): der Tag, an dem es zu kippen beginnt. */
+export type Move = { path: string; to: string };
 
 /** Der erste Abruf nach der Einführung gilt so viele Lerntage als „immer im Plan“ (danach ordnet ihn die Gefährdung ohnehin nach vorn). */
 export const FIRST_RECALL_DAYS = 3;
@@ -75,6 +82,42 @@ export const FIRST_RECALL_DAYS = 3;
  */
 export function firstRecallOpen(l: Pick<Lex, 'intro' | 'day'>, day: string): boolean {
   return l.intro !== null && l.intro < day && daysBetween(l.intro, day) <= FIRST_RECALL_DAYS && (l.day === null || l.day <= l.intro);
+}
+
+type Ranked = { path: string; lex: Lex; r: number; first: boolean };
+
+/**
+ * Ziel-Behaltensrate bei Rückstand: Passt nicht alles in die Zeit, darf ein gefestigtes Wort (ab Stufe `BACKLOG_MIN_LV`) bis `BACKLOG_RET` sinken,
+ * bevor es Zeit bekommt; junge Wörter behalten das eingestellte Ziel. Ohne Rückstand gilt das eingestellte Ziel für alle.
+ */
+export const backlogRet = (l: Pick<Lex, 'lv'>, ret: number): number => (l.lv >= BACKLOG_MIN_LV ? Math.min(ret, BACKLOG_RET) : ret);
+
+/**
+ * Reihenfolge der Fälligen (Offensive O1, Befund B3): erste Abrufe („gestern gelernt“) · gefährdete Wörter · was noch sicher sitzt. Unter den
+ * gefährdeten die Kernwörter, dann, was am ehesten noch zu retten ist (höchste Abrufwahrscheinlichkeit: weniger Fehler, mehr Wörter in derselben Zeit); jeder
+ * `OLDEST_EVERY`. Platz gehört dem am längsten wartenden Wort, damit keins liegen bleibt. Passt alles in den Tag, ändert die
+ * Reihenfolge nichts daran, was drankommt.
+ */
+export function orderDue<T extends Ranked>(due: readonly T[], ret: number): T[] {
+  const by = (key: (x: T) => number) => (a: T, b: T) => key(a) - key(b) || a.path.localeCompare(b.path);
+  const first = due.filter((x) => x.first).sort(by((x) => x.r));
+  const rest = due.filter((x) => !x.first);
+  const safe = rest.filter((x) => x.r >= backlogRet(x.lex, ret)).sort(by((x) => x.r));
+  const risk = rest.filter((x) => x.r < backlogRet(x.lex, ret));
+  const save = [...risk].sort(by((x) => (x.lex.pri === 'core' ? 0 : 1) - x.r / 2));
+  const oldest = [...risk].sort(by((x) => (x.lex.b ?? x.lex.u).last ?? 0));
+  const out: T[] = [];
+  const seen = new Set<string>();
+  const take = (l: T[]) => {
+    let x: T | undefined;
+    while ((x = l.shift()) && seen.has(x.path));
+    if (x) {
+      seen.add(x.path);
+      out.push(x);
+    }
+  };
+  while (out.length < risk.length) take(out.length % OLDEST_EVERY === OLDEST_EVERY - 1 ? oldest : save);
+  return [...first, ...out, ...safe];
 }
 
 /** Minuten für ein neues Lexem: Einführung + Schritt A + Schritt B. */
@@ -99,9 +142,8 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
     const d = dueOn(it.lex, day, it.av);
     if (d) due.push({ path: it.path, lex: it.lex, ...d, ms: costOf(d.form), r: danger(it.lex, nowMs), first: firstRecallOpen(it.lex, day) });
   }
-  const mustOf = (x: Due) => (x.lex.pri === 'core' || x.lex.mv >= MOVE_MAX ? 0 : 1);
   // Der erste Abruf nach dem Einführungstag zuerst (E3: „Abrufe für gestern eingeführte Wörter immer“), dann Kernwörter, dann nach Gefährdung.
-  due.sort((a, b) => Number(b.first) - Number(a.first) || mustOf(a) - mustOf(b) || a.r - b.r || a.path.localeCompare(b.path));
+  const queue = orderDue(due, cfg.ret);
 
   const quota = Math.max(0, cfg.newPerDay - introducedToday);
   const nc = byCount ? 1 : newCostMs(med);
@@ -112,24 +154,18 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const cap = byCount ? (short ? 1 : BACKLOG_BUDGETS) * budgetMs - minNew * nc : reviewCapMs(quota, budgetMs, nc);
   const taken: Due[] = [];
   const rest: Due[] = [];
+  const moves: Move[] = [];
   let used = 0;
-  for (const x of due) {
+  for (const x of queue) {
     // Erste Abrufe stehen immer im Plan (am kurzen Tag gilt auch für sie die Zeit).
     if ((x.first && !short) || used + x.ms <= Math.max(cap, x.ms) || taken.length === 0) {
       taken.push(x);
       used += x.ms;
-    } else rest.push(x);
-  }
-  // Rückstand verteilen: nur Randwörter, je höchstens 3-mal.
-  const moves: Move[] = [];
-  const load = loadByDay(cat, med);
-  for (const x of rest) {
-    if (short || mustOf(x) === 0) continue;
-    const sib = cat.siblingOffsets(x.path, day);
-    const off = pickDay({ lo: 1, hi: SPREAD_DAYS, load: (i) => load.get(addDays(day, i)) ?? 0, siblings: sib, seed: `${x.path}|mv|${x.lex.mv}|${day}` });
-    const to = addDays(day, off);
-    load.set(to, (load.get(to) ?? 0) + x.ms / 60_000);
-    moves.push({ path: x.path, track: x.track, to });
+    } else {
+      const to = short ? null : safeUntil(x.lex, day, backlogRet(x.lex, cfg.ret));
+      if (to) moves.push({ path: x.path, to });
+      else rest.push(x);
+    }
   }
   // Neue Lexeme.
   const nFresh = byCount ? (quota === 0 ? 0 : Math.min(quota, Math.max(minNew, Math.floor(Math.max(0, budgetMs - used) / nc)))) : freshFor({ quota, budgetMs, reviewMs: used, nc });
@@ -188,28 +224,32 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   // Minuten immer als echte Schätzung (Anzeige), auch im Wörter-Modus.
   const estMs = byCount ? [...taken, ...ahead].reduce((a, x) => a + formMs(x.form, med), 0) + fresh.length * newCostMs(med) : total;
   const minutes = Math.round((estMs / 60_000) * 10) / 10;
-  const why = `${taken.length} due, most at risk first · ${fresh.length} new${ahead.length ? ` · ${ahead.length} ahead` : ''}${moves.length ? ` · ${moves.length} spread` : ''}`;
-  // Verteilung des Rückstands für den Start-Bildschirm (ruhige Rückkehr): Verschobene am Zieltag, Kernwörter bleiben fällig und kommen morgen.
-  const spread = new Map<string, number>();
-  const moved = new Map(moves.map((m) => [m.path, m.to]));
-  const tomorrow = addDays(day, 1);
-  for (const x of rest) {
-    const to = moved.get(x.path) ?? tomorrow;
-    spread.set(to, (spread.get(to) ?? 0) + 1);
+  const why = `${taken.length} due, most at risk first · ${fresh.length} new${ahead.length ? ` · ${ahead.length} ahead` : ''}${rest.length ? ` · ${rest.length} waiting` : ''}`;
+  // Vorschau des Rückstands für den Start-Bildschirm: so viele Wiederholungen wie heute je Lerntag, höchstens `SPREAD_DAYS` Tage weit.
+  const sp: [string, number][] = [];
+  for (let i = 1, left = rest.length; left > 0 && i <= SPREAD_DAYS; i++) {
+    const n = Math.min(left, Math.max(1, taken.length));
+    sp.push([addDays(day, i), n]);
+    left -= n;
   }
-  const sp = [...spread.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   return { plan: { d: day, plan, min: minutes, due: taken.length, fresh: fresh.length, ahead: ahead.length, moved: moves.length, why, ...(sp.length ? { sp } : {}) }, moves };
 }
 
-/** Termin einer Spur auf einen anderen Lerntag legen (Rückstand verteilen), `mv` + 1. Ändert keine FSRS-Werte außer `due`. */
+/**
+ * Sitzt das fällige Wort noch sicher? Dann der Lerntag (nach `day`), an dem die Abrufwahrscheinlichkeit der führenden Spur auf `ret` fällt, sonst
+ * `null`. Fällig ist es dann nur wegen des Abstands-Deckels (cap.ts): eine Vorsicht, die bei Rückstand den gefährdeten Wörtern Zeit wegnimmt.
+ */
+export function safeUntil(l: Lex, day: string, ret: number): string | null {
+  const tr = l.b ?? l.u;
+  if (tr.last === null || !(tr.s > 0) || l.ct) return null;
+  const to = addDays(dayKey(tr.last), safeDays(tr, ret));
+  return to > day ? to : null;
+}
+
+/** Fällige Termine auf den Lerntag `to` legen (nur spätere, nie frühere). Stabilität, Stufe und Belege bleiben, wie sie sind. */
 export function applyMove(lex: Lex, m: Move, startOf: (day: string) => number): Lex {
-  const l: Lex = { ...lex, u: { ...lex.u }, b: lex.b ? { ...lex.b } : null, mv: lex.mv + 1 };
   const at = startOf(m.to);
-  if (m.track === 'b' && l.b) l.b.due = at;
-  else l.u.due = at;
-  // Die andere Spur nicht am selben Tag allein fällig lassen: Benutzen kommt mit, Verstehen folgt über die Kopplung.
-  if (m.track === 'b' && l.u.due < at) l.u.due = at;
-  return l;
+  return { ...lex, u: { ...lex.u, due: Math.max(lex.u.due, at) }, b: lex.b ? { ...lex.b, due: Math.max(lex.b.due, at) } : null };
 }
 
 /** Tage seit dem Plan (für den Abbau-Test). */

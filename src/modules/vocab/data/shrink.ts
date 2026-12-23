@@ -1,5 +1,5 @@
 import { addDays, dayKey, logError, type Writer } from '../shared';
-import { capPlanToDone, nextPace } from '../domain/pace';
+import { capPlanToDone } from '../domain/pace';
 import type { Form, FormStats } from '../domain/types';
 import { shrinkDayPlan, SHORT_DAY_MIN, type DayPlan } from '../domain/day';
 import { VMOD_DAY_PATH, VMOD_PACE_PATH } from '../registry';
@@ -81,9 +81,13 @@ export function readPace(raw: unknown): FormStats | null {
   return r.success ? (r.data.med) : null;
 }
 
-/** Messwerte einer Runde einrechnen und speichern (frisch gelesen; unerwarteter Aufbau wird nie angefasst). */
-export async function writePace(writer: Writer, nowMs: number, obs: ReadonlyMap<Form, readonly number[]>): Promise<void> {
-  if (![...obs.values()].some((xs) => xs.length >= 2)) return;
+/** Aus dem Verlauf gerechnete Planungszeiten speichern (frisch gelesen; unerwarteter Aufbau wird nie angefasst, Gleiches nicht geschrieben). */
+export async function writePace(writer: Writer, nowMs: number, next: { med: FormStats; n: Partial<Record<Form, number>> }): Promise<void> {
+  const ok = vmodPaceWriteSchema.safeParse({ v: 1, med: next.med, n: next.n, t: nowMs });
+  if (!ok.success) {
+    logError('vocab:pace', ok.error, VMOD_PACE_PATH);
+    return;
+  }
   await writer.createIfMissing(VMOD_PACE_PATH, { v: 1, med: {}, n: {}, t: nowMs });
   await writer.transform(VMOD_PACE_PATH, (cur) => {
     if (!cur) return null;
@@ -92,13 +96,8 @@ export async function writePace(writer: Writer, nowMs: number, obs: ReadonlyMap<
       logError('vocab:pace', new Error('db_invalid'), VMOD_PACE_PATH);
       return null;
     }
-    const next = nextPace(old.data.med, obs);
-    if (!next) return null;
-    const ok = vmodPaceWriteSchema.safeParse({ v: 1, med: next.med, n: next.n, t: nowMs });
-    if (!ok.success) {
-      logError('vocab:pace', ok.error, VMOD_PACE_PATH);
-      return null;
-    }
+    const same = (Object.keys(ok.data.med) as Form[]).every((f) => old.data.med[f] === ok.data.med[f]);
+    if (same) return null;
     // Nur Werte ergänzen oder ändern, nie Formen entfernen: `update` reicht (`replace` ist nur für `vmod/day` erlaubt).
     return { update: { v: 1, med: ok.data.med, n: ok.data.n, t: ok.data.t } };
   });

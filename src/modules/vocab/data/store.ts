@@ -412,8 +412,7 @@ export async function freezeDay(deps: VocabDeps, cat: Catalog, nowMs: number, cf
           if (!lex || lex.day === day) return null;
           // Echte Idempotenz (zwei Geräte gleichzeitig): ist die Spur schon auf den Zieltag oder später gelegt, nicht noch einmal verschieben.
           const at = dayStartOf(m.to);
-          const lane = m.track === 'b' && lex.b ? lex.b.due : lex.u.due;
-          if (lane >= at) return null;
+          if (Math.min(lex.u.due, lex.b?.due ?? Infinity) >= at) return null;
           const next = lexWriteSchema.safeParse(applyMove(lex, m, dayStartOf));
           if (!next.success) {
             logError('vocab:move', next.error, m.path);

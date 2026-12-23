@@ -27,7 +27,8 @@ import { type PickCand, type PickModel, pickOptions } from '../domain/pick';
 const PICK_AFTER = 2;
 import { tuple } from '../domain/vlog';
 import { doneToday, planCount } from '../domain/dayCount';
-import { planMed } from '../domain/pace';
+import { paceFromLog, planMed } from '../domain/pace';
+import { windowActivity } from '../data/activity';
 import { capToday, readPace, writePace } from '../data/shrink';
 import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
 import { mshPatch } from '../domain/senses';
@@ -36,7 +37,7 @@ import { type CardIssue, checkCard, waitsForSentence } from '../domain/cardCheck
 import { writeHealth } from '../data/health';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
-import { type Form, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
+import { type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
 import { vocabCfg, wordsMinShown } from '../api';
 import { type ReadDoc, readVlogRecent } from '../data/history';
 import { retention, RET_WINDOW_DAYS, youngBoost } from '../domain/stats';
@@ -174,6 +175,8 @@ export type LearnEnv = {
   loadSources?: () => Promise<SourceData>;
   /** Politur P2 (E3 „Hören“): kann das Gerät gerade vorlesen? Fehlt = nein (dann keine Hör-Karten). */
   audio?: () => boolean;
+  /** Offensive O1: Leerlauf (ms) zwischen zwei Zeitpunkten (Hintergrund, lange nichts getippt). Fehlt = Aufzeichnung dieses Fensters. */
+  idle?: (from: number, to: number) => number;
 };
 
 export type LearnStart = { kind: SessionKind; docs: Iterable<readonly [string, Doc]>; profile: Doc | null; schema: Doc | null; paths?: string[] };
@@ -281,14 +284,6 @@ export class LearnRun {
   /** Falsch beantwortet in dieser Runde (für „Gestolpert“). */
   private readonly slips = new Set<string>();
   private activeMs = 0;
-  /** Emrah 07.11.2026 (Tageszeit „A“): echte Kosten je Lexem in dieser Runde (alle Auftritte zusammen) – für `vmod/pace`. */
-  private spent = new Map<string, number>();
-  /**
-   * Politur P2: echte Kosten der neuen Wörter dieser Runde – `spentIntro` = alles vor dem ersten getippten Abruf („Kennst du es?“, Einführung,
-   * Auswahl, erneutes Zeigen), `spentA` = Schritt A samt Rückmeldung. Beides geht als Form `intro` bzw. `gap_hint` nach `vmod/pace`.
-   */
-  private spentIntro = new Map<string, number>();
-  private spentA = new Map<string, number>();
   /** Die Zeit wurde knapp: neue Wörter stehen hinter den Wiederholungen (einmal je Runde, `SessionRun.holdFresh`). */
   private heldFresh = false;
   /** Geplante Zeit der schon beantworteten Karten dieser Runde und ihre Zahl: daraus das echte Tempo der Runde (`paceFactor`). */
@@ -296,7 +291,6 @@ export class LearnRun {
   private cardsDone = 0;
   /** Zeitdeckel erreicht: so viele geplante Wörter kommen morgen (`null` = nicht gedeckelt). */
   private capped: number | null = null;
-  private paceDone = false;
   /** Geschätzte Wörter-Zeit, die heute schon vor dieser Runde lief (erledigte Planeinträge × Planungszeit) – der Deckel gilt für den ganzen Tag. */
   private priorMs = 0;
   private shownAt: number | null = null;
@@ -403,6 +397,7 @@ export class LearnRun {
   async start(s: LearnStart): Promise<void> {
     if (this.started) return;
     this.started = true;
+    if (!this.env.idle) windowActivity();
     const gate = writeGate(s.profile, s.schema);
     if (gate !== 'ok') {
       this.set({ k: 'closed', why: gate });
@@ -515,10 +510,12 @@ export class LearnRun {
     }
     const cat = new Catalog(items);
     this.cat = cat;
+    // Offensive O1: ein neuer Pflicht-Plan rechnet die Zeit je Karte frisch aus dem Verlauf (heilt überhöhte Werte von selbst).
+    if (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) await this.paceFor(dayNow);
     // „Junge Wörter früher“ (Großpaket A S6): steht fest im heutigen Plan; nur ein neuer Pflicht-Plan rechnet es aus dem Verlauf.
     const planned = !!cur && cur.d === dayKey(dayNow);
     if (planned) cfg.retY = typeof cur.ry === 'number' ? cur.ry : null;
-    else if (s.kind === 'pflicht') cfg.retY = await this.youngTarget(cfg, dayNow);
+    else if (s.kind === 'pflicht') cfg.retY = this.behind(cat, cfg, dayNow) ? null : await this.youngTarget(cfg, dayNow);
     // Politur P2 (E3): Tempo neuer Wörter nach Behalten. Es steht je Lerntag fest; nur ein neuer Pflicht-Plan rechnet es fort.
     cfg.newPerDay = await this.tempoFor(cat, cfg, dayNow, s.kind === 'pflicht' && !planned);
     await this.replay();
@@ -568,6 +565,32 @@ export class LearnRun {
     return this.hist;
   }
 
+  /** Planungszeiten aus dem Verlauf rechnen, benutzen und als Zwischenstand speichern; ohne Verlauf bleibt es beim gespeicherten Stand. */
+  private async paceFor(nowMs: number): Promise<void> {
+    if (!this.env.read) return;
+    try {
+      const next = paceFromLog(await this.history(nowMs));
+      if (!next) return;
+      this.med = planMed(next.med);
+      await writePace(this.env.deps.writer, nowMs, next);
+    } catch (err) {
+      logError('vocab:pace', err);
+    }
+  }
+
+  /**
+   * Bleiben heute gefährdete Wiederholungen liegen? (Probe-Plan, nichts wird gespeichert.) Offensive O1: dann keine kürzeren Abstände für junge
+   * Wörter – die Rate ist niedrig, weil Wörter zu spät drankommen, und noch mehr Termine vergrößern den Rückstand.
+   */
+  private behind(cat: Catalog, cfg: VocabCfg, nowMs: number): boolean {
+    try {
+      return (buildDayPlan(cat, nowMs, cfg, this.med).plan.sp ?? []).length > 0;
+    } catch (err) {
+      logError('vocab:tempo-plan', err);
+      return false;
+    }
+  }
+
   /** Ziel für junge Wörter aus der echten Rate der letzten 30 Tage (`null` = nicht nachsteuern; ein Lesefehler steuert nie nach). */
   private async youngTarget(cfg: VocabCfg, nowMs: number): Promise<number | null> {
     if (!this.env.read) return null;
@@ -606,14 +629,9 @@ export class LearnRun {
       return same.n;
     }
     if (!fresh) return same ? same.n : startTempo(setting);
-    // Rückstand: bleiben mit dem bisherigen Tempo heute fällige Wiederholungen liegen? (Probe-Plan, nichts wird gespeichert.)
+    // Rückstand: bleiben mit dem bisherigen Tempo heute fällige Wiederholungen liegen?
     const cur = same ? same.n : startTempo(setting);
-    let backlog = false;
-    try {
-      backlog = (buildDayPlan(cat, nowMs, { ...cfg, newPerDay: cur }, this.med).plan.sp ?? []).length > 0;
-    } catch (err) {
-      logError('vocab:tempo-plan', err);
-    }
+    const backlog = this.behind(cat, { ...cfg, newPerDay: cur }, nowMs);
     const next = nextTempo(same, setting, rec, backlog, today);
     let stored: Tempo | null = null;
     try {
@@ -1123,7 +1141,7 @@ export class LearnRun {
     if (v.st.s === 'write' || v.st.s === 'checking') return;
     this.bookUse(v);
     const now = this.env.now();
-    if (this.shownAt !== null) this.activeMs += Math.min(CARD_MS_MAX * 2, Math.max(0, now - this.shownAt));
+    if (this.shownAt !== null) this.activeMs += this.activeSince(now, CARD_MS_MAX * 2);
     this.shownAt = now;
     if (v.later) {
       this.advance();
@@ -1398,7 +1416,7 @@ export class LearnRun {
   pickNext(): void {
     const v = this.view;
     if (v.k !== 'pick' || v.chosen === null) return;
-    this.spendIntro(v.path);
+    this.spendIntro();
     this.n += 1;
     if (v.chosen !== v.right) {
       const task: Task = { path: v.path, form: 'intro', step: 0, intro: true, planned: false, why: 'again', sent: '-', cue: false };
@@ -1416,17 +1434,23 @@ export class LearnRun {
     const v = this.view;
     if (v.k !== 'card' || !v.again) return;
     if (v.look && v.card.meanings) this.markShown(v.task.path, v.card.meanings.map((m) => m.i));
-    this.spendIntro(v.task.path);
+    this.spendIntro();
     this.advance();
   }
 
-  /** Zeit seit der letzten Karte dem neuen Wort `path` zurechnen (Auswahl, erneutes Zeigen): aktive Zeit und Messwert „Einführung“. */
-  private spendIntro(path: string): void {
+  /** Aktive Zeit seit dem Erscheinen der Karte: ohne Leerlauf (Hintergrund, lange nichts getippt), höchstens `max`. */
+  private activeSince(now: number, max: number): number {
+    if (this.shownAt === null) return 0;
+    const idle = this.env.idle ? this.env.idle(this.shownAt, now) : (windowActivity()?.idle(this.shownAt, now) ?? 0);
+    return Math.min(max, Math.max(0, now - this.shownAt - idle));
+  }
+
+  /** Zeit für Auswahl und erneutes Zeigen eines neuen Worts zur aktiven Zeit der Runde zählen. */
+  private spendIntro(): void {
     const now = this.env.now();
     if (this.shownAt !== null) {
-      const d = Math.min(CARD_MS_MAX, Math.max(0, now - this.shownAt));
+      const d = this.activeSince(now, CARD_MS_MAX);
       this.activeMs += d;
-      this.spentIntro.set(path, (this.spentIntro.get(path) ?? 0) + d);
     }
     this.shownAt = now;
   }
@@ -1564,12 +1588,8 @@ export class LearnRun {
     this.pending = null;
     const now = this.env.now();
     if (this.shownAt !== null) {
-      const d = Math.min(CARD_MS_MAX, Math.max(0, now - this.shownAt));
+      const d = this.activeSince(now, CARD_MS_MAX);
       this.activeMs += d;
-      this.spent.set(p.card.path, (this.spent.get(p.card.path) ?? 0) + d);
-      // Neue Wörter echt messen (Politur P2): Einführung (samt Probe davor) und Schritt A je für sich.
-      if (p.kind !== 'answer') this.spentIntro.set(p.card.path, (this.spentIntro.get(p.card.path) ?? 0) + d);
-      else if (p.task.step === 1) this.spentA.set(p.card.path, (this.spentA.get(p.card.path) ?? 0) + d);
       this.plannedDoneMs += formMs(p.kind === 'answer' ? p.card.form : 'intro', this.med);
       this.cardsDone += 1;
     }
@@ -1668,29 +1688,7 @@ export class LearnRun {
     this.set(this.doneView());
   }
 
-  /**
-   * Echte Kosten dieser Runde → `vmod/pace` (einmal je Runde). Je geplanter Wiederholung die ganze Zeit des Worts (alle Auftritte). Politur P2:
-   * auch die neuen Wörter werden gemessen – `intro` = alles vor dem ersten getippten Abruf, `gap_hint` = Schritt A; Schritt B kostet wie eine
-   * Lücke. Vorher rechnete der Plan neue Wörter immer mit dem Startwert (156 s), nie mit Emrahs echter Zeit (Prüfbericht S1).
-   */
-  private savePace(): void {
-    if (this.paceDone || this.kind !== 'pflicht' || !this.dayPlan) return;
-    this.paceDone = true;
-    const obs = new Map<Form, number[]>();
-    const add = (f: Form, ms: number | undefined) => {
-      if (ms) obs.set(f, [...(obs.get(f) ?? []), ms]);
-    };
-    for (const [path, track, form] of this.dayPlan.plan) {
-      if (track === 'n') {
-        add('intro', this.spentIntro.get(path));
-        add('gap_hint', this.spentA.get(path));
-      } else add(form, this.spent.get(path));
-    }
-    void writePace(this.env.deps.writer, this.env.now(), obs).catch((err: unknown) => logError('vocab:pace', err));
-  }
-
   private doneView(): LearnView {
-    this.savePace();
     const { fresh, review, extra } = this.tally;
     // Ein neues Wort zählt nur als neu, auch wenn es heute schon seine Lernschritte hatte; eine Wiederholung zählt nicht zusätzlich als Übung.
     const rev = [...review].filter((x) => !fresh.has(x));
