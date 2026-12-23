@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-promise-reject-errors -- contract/tts.d.ts: `speak` lehnt mit schlichten Objekten {code, message} ab. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installFakeSpeech, type FakeSpeechHandle } from '../../src/platform/dev/fakeSpeech';
 import { initSpeech, onSpeechPlan, planSpeech, previewVoice, resetSpeech, speak, stopSpeech, useSpeech } from '../../src/platform/speech';
