@@ -15,7 +15,8 @@ const topicDoc = (p: number, last: number): Doc => ({ id: 'gerund-inf', p, ancho
 const start = (page: Page, p: number, last: number) => bootAt(page, { name: 'grammarSession', mode: 'errors' }, { localStorage: { 'lx:flags': 'err' }, fake: { patch: { 'grammar/gerund-inf': topicDoc(p, last) } } });
 const logOf = async (page: Page): Promise<Doc[]> => (((await dump(page))[`log/${DAY}`]?.entries as Doc[] | undefined) ?? []).filter((e) => e.k === 'g');
 const entry = async (page: Page): Promise<Doc> => {
-  await expect.poll(async () => (await logOf(page)).some((e) => e.cid === 'err-9001')).toBe(true);
+  // Das Tagesprotokoll wird erst nach 8 s Ruhe geschrieben (`FLUSH_IDLE_MS`): unter Last reichen die üblichen 10 s nicht.
+  await expect.poll(async () => (await logOf(page)).some((e) => e.cid === 'err-9001'), { timeout: 20_000 }).toBe(true);
   return (await logOf(page)).find((e) => e.cid === 'err-9001') as Doc;
 };
 
@@ -129,12 +130,9 @@ test.describe('Laptop', () => {
     const { errors } = await start(page, 0.5, OLD);
     const item = page.getByTestId('gr-item');
     await expect(item.getByTestId('c1x-err')).toHaveAttribute('data-err-mode', 'desk');
-    // Der Tastendruck-Hörer hängt erst nach dem Zeichnen (useEffect). Unter Last kam „N“ früher an und ging verloren
-    // (Wackler im Gesamtlauf 26.10.2026). Deshalb: drücken, bis das Urteil steht – ein weiteres „N“ ist danach wirkungslos (Hörer nur, solange offen).
-    await expect(async () => {
-      await page.keyboard.press('n');
-      await expect(item.getByTestId('verdict')).toBeVisible({ timeout: 1000 });
-    }).toPass({ timeout: 15_000 });
+    // Genau ein Tastendruck muss reichen (früher ging „N“ verloren, wenn die Aufgabe mitten im Tastendruck neu gezeichnet wurde).
+    await page.keyboard.press('n');
+    await expect(item.getByTestId('verdict')).toBeVisible();
     await expect(item.getByTestId('verdict-sub')).toContainText('0 von 2');
     expect(errors).toEqual([]);
   });
