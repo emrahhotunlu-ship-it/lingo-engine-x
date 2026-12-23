@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, EnglishText, ExerciseShell, Icon, lookupOpenMs, MicButton, PrimaryAction, SentenceInput, useHotkeys, useT, type MessageKey } from '../sharedUi';
 import { hasTarget } from '../prompts/common';
 import type { UseVerdict } from '../prompts/common';
 import type { UseModel, UseTarget } from '../domain/use';
 import { infinitiveTo } from '../domain/card';
+import { TONE, whyOf } from './tone';
 import type { LearnRun, LearnView, UseRow, UseState } from './learnRun';
 
 // Großpaket A S5c-3: Anwenden und eigener Satz (Bilder s2-07 … s2-12). Die Karte rechnet nichts selbst: Prüfen, Nochmal, Aufdecken,
@@ -21,14 +22,6 @@ const MIN: Record<UseModel['form'], number> = { transfer: 3, own: 1 };
 const FREE_LV = 6;
 /** Gesprochen zählt der Text, wenn mindestens dieser Anteil aus diktierten Stücken besteht, die noch im Text stehen. */
 const SPOKEN_SHARE = 0.5;
-
-const TONE: Record<UseVerdict, { text: string; line: string; dot: string; icon: 'check' | 'minus' | 'close' | 'info' }> = {
-  ok: { text: 'text-ok-text', line: 'decoration-ok', dot: 'bg-ok-soft', icon: 'check' },
-  odd: { text: 'text-near-text', line: 'decoration-near', dot: 'bg-near-soft', icon: 'minus' },
-  wrong: { text: 'text-wrong-text', line: 'decoration-wrong', dot: 'bg-wrong-soft', icon: 'close' },
-  thin: { text: 'text-muted', line: 'decoration-line-strong', dot: 'bg-surface', icon: 'info' },
-  unused: { text: 'text-muted', line: 'decoration-line-strong', dot: 'bg-surface', icon: 'info' },
-};
 
 /** Lage-Text der Karte (`null` = freier eigener Satz ab Stufe 6). */
 export function sitKey(m: UseModel): MessageKey | null {
@@ -154,6 +147,8 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
   useHotkeys({ enter: st.s === 'judged' || st.s === 'self' ? () => run.next() : undefined }, isField);
   const check = () => (later ? run.useCheck(later.text, later.spoken, measure()) : run.useCheck(text, spoken(), measure(), spokenKeys()));
   const next = () => run.next();
+  // Urteil zuerst: steht da, sobald Claude es fertig geschrieben hat; die Begründung folgt mit der ganzen Antwort.
+  const early = useSyncExternalStore(run.onLate, () => run.earlyOwn());
 
   const sk = sitKey(m);
   const words = st.s === 'judged' ? st.rows : null;
@@ -223,6 +218,8 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
   let bar: ReactNode;
   if (st.s === 'write' || st.s === 'checking') {
     const busy = st.s === 'checking';
+    // Eigener Satz (Offensive O8): abgegeben – Emrah kann weitergehen, das Ergebnis steht am Ende der Runde.
+    const sent = busy && !!st.id;
     answer = (
       <div className="flex flex-col gap-2">
         {later ? (
@@ -235,6 +232,25 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
         ) : (
           <SentenceInput mode="free" tall={!own} value={text} onChange={onType} onSubmit={check} testId="vm-use-input" placeholder={t(own ? 'vmUsePlaceholderOwn' : 'vmUsePlaceholder')} disabled={busy} />
         )}
+        {sent ? (
+          <>
+            {early ? (
+              <p className="lx-t-body m-0 flex items-center gap-3" role="status" data-testid="vm-use-early" data-v={early}>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${TONE[early].dot} ${TONE[early].text}`} aria-hidden="true">
+                  <Icon name={TONE[early].icon} size={14} />
+                </span>
+                <span>
+                  <strong lang="en">{m.targets[0]?.word}</strong> <span className={`lx-t-meta ${TONE[early].text}`}>· {t(`vmUseV_${early}` as MessageKey)}</span>
+                </span>
+              </p>
+            ) : (
+              <p className="lx-t-support m-0" role="status" data-testid="vm-use-wait">
+                {t('vmUseChecking')}
+              </p>
+            )}
+            <p className="lx-t-support m-0 text-muted">{t('axBWaitNote')}</p>
+          </>
+        ) : null}
         {st.s === 'write' && st.fail ? (
           <p className="lx-t-support text-wrong-text" role="alert" data-testid="vm-use-fail">
             {t(st.fail as MessageKey)}
@@ -243,8 +259,17 @@ function UseInner({ view, run }: { view: UseView; run: LearnRun }) {
       </div>
     );
     const ready = (later ? later.text : text).trim().length > 0;
-    bar = (
+    bar = sent ? (
+      <PrimaryAction onClick={next} iconAfter="arrowRight" testId="vm-use-next-wait">
+        {t('axBWaitNext')}
+      </PrimaryAction>
+    ) : (
       <>
+        {st.s === 'write' && st.id ? (
+          <Button variant="secondary" size="lg" className="lx-actionbar-main" onClick={next} data-testid="vm-use-next-wait">
+            {t('vmBtnNext')}
+          </Button>
+        ) : null}
         {later ? (
           <Button variant="secondary" size="lg" className="lx-actionbar-main" onClick={() => run.useDrop()} disabled={busy} data-testid="vm-use-drop">
             {t('vmUseDrop')}
@@ -334,7 +359,7 @@ function JudgedBody({ t, view, st, redo, setRedo, run }: { t: T; view: UseView; 
   const open = new Set(st.open);
   // Falsch vor fast richtig (offen), dann der Rest in Reihenfolge der Ziele.
   const rows = [...st.rows].sort((a, b) => (open.has(a.key) ? st.open.indexOf(a.key) : 99) - (open.has(b.key) ? st.open.indexOf(b.key) : 99));
-  const why = (r: UseRow) => r.why || t(r.v === 'thin' ? 'vmUseWhy_thin' : r.v === 'unused' ? 'vmUseWhy_unused' : 'vmUseWhy_ok', { w: r.head });
+  const why = (r: UseRow) => whyOf(t, r, r.head);
   const up = st.rows.filter((r) => r.fx === 'up').map((r) => r.head);
   const soon = st.rows.filter((r) => r.fx === 'soon').map((r) => r.head);
   const none = st.rows.filter((r) => r.fx === 'none').map((r) => r.head);

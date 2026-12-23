@@ -1,4 +1,6 @@
+import { defineCheck, dismissCheck, retryCheck, submitCheck, useChecks, useCheckText } from '../../ai/checks';
 import { askJson } from '../../ai/gate';
+import { readPartial } from '../../ai/partial';
 import { selectAiAvailable } from '../../ai/scope';
 import { isAiFailure } from '../../ai/types';
 import { useCapabilities } from '../../platform/capabilities';
@@ -19,5 +21,22 @@ export const vocabAi: VocabAi = {
     if (err.kind === 'cancelled') return { kind: 'cancelled', key: null };
     if (err.kind === 'unavailable' || err.kind === 'signin' || err.kind === 'refused') return { kind: 'noai', key: null };
     return { kind: 'retry', key: err.messageKey };
+  },
+  // Offensive O8: eigener Satz ohne Warten (ai/checks.ts).
+  late: {
+    define: defineCheck,
+    submit: submitCheck,
+    items: () => useChecks.getState().items,
+    partial: (id) => readPartial(useCheckText.getState()[id] ?? ''),
+    subscribe: (fn) => {
+      const a = useChecks.subscribe(fn);
+      const b = useCheckText.subscribe(fn);
+      return () => {
+        a();
+        b();
+      };
+    },
+    retry: retryCheck,
+    dismiss: dismissCheck,
   },
 };

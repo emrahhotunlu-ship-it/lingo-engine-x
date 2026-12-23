@@ -8,6 +8,7 @@ import type { VocabAi } from '../aiPort';
 import { VMOD_DAY_PATH, VMOD_USE_PATH } from '../registry';
 import { makeUseAi } from './aiCheck';
 import { deviceId } from './device';
+import { LateOwn } from './LateOwn';
 import { LearnCard } from './LearnCard';
 import { PickCard } from './PickCard';
 import { SenseCard } from './SenseCard';
@@ -108,9 +109,9 @@ export type LearnTop = (p: { onClose: () => void; progress: { n: number; total: 
  * `finishLabel` (Politur P1): Beschriftung des Hauptknopfs im Abschluss, wenn die Runde ein Schritt des Tages ist – er nennt das Ziel
  * („Weiter: Grammatik“ / „Fertig für heute“) und führt direkt dorthin; ohne Angabe „Fertig“.
  */
-export type LearnHooks = { onRoundEnd?: (r: RoundReport) => void; onFinish?: () => void; finishLabel?: string | null };
+export type LearnHooks = { onRoundEnd?: (r: RoundReport) => void; onFinish?: () => void; finishLabel?: string | null; /** Ein wahrer Satz am Rundenende (Offensive O8), kommt vom Bereich; `since` = Beginn der Runde. */ renderMoment?: (since: number) => ReactNode };
 
-export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd, onFinish, finishLabel = null }: { kind: SessionKind; paths?: string[]; ai?: VocabAi; renderTop?: LearnTop } & LearnHooks) {
+export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd, onFinish, finishLabel = null, renderMoment }: { kind: SessionKind; paths?: string[]; ai?: VocabAi; renderTop?: LearnTop } & LearnHooks) {
   const { t, lang } = useT();
   const gapInput = useHiddenInput();
   // „Noch 5“ im Abschluss startet eine neue Runde (Extra) im selben Bildschirm; ein anderer Routen-Parameter beginnt von vorn.
@@ -263,6 +264,12 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
           onNew5={() => setRound((r) => ({ ...r, kind: 'new5', n: r.n + 1 }))}
           onToday={() => (onFinish ? onFinish() : switchTab('today'))}
           finishLabel={onFinish ? finishLabel : null}
+          extra={
+            <>
+              {run ? renderMoment?.(run.startedAt) : null}
+              {ai?.late ? <LateOwn late={ai.late} seen /> : null}
+            </>
+          }
         />,
       );
     case 'card':
@@ -419,7 +426,7 @@ function Start({ s, onGo }: { s: StartInfo; onGo: () => void }) {
 /** Namen je Tag-Gruppe im Abschluss (der Rest als „+n“). */
 const SLIP_NAMES = 2;
 
-function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null }: { sum: DoneSummary; review: number; onMore: () => void; onNew5: () => void; onToday: () => void; capped: number | null; finishLabel?: string | null }) {
+function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null, extra }: { extra: ReactNode; sum: DoneSummary; review: number; onMore: () => void; onNew5: () => void; onToday: () => void; capped: number | null; finishLabel?: string | null }) {
   const { t, lang } = useT();
   useEnterGo(onToday);
   const W = '\u0000';
@@ -536,6 +543,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
           </div>
         ))}
       </dl>
+      {extra}
       {/* Politur P1: EIN Abschluss je Schritt – der Hauptknopf nennt das Ziel („Weiter: Grammatik“) und steht über die ganze Breite;
           die beiden Extras stehen ruhig darunter (vorher drei gleich große Knöpfe in einer Zeile, am Handy dreizeilig umbrochen). */}
       <div className="flex flex-col gap-3">

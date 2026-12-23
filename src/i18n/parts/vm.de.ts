@@ -317,6 +317,7 @@ export const vmDe = {
   vmUseWhy_ok: 'Passt: {w} steht hier in der gelernten Bedeutung.',
   vmUseWhy_thin: 'Zu nah am Beispiel, zu allgemein oder an der Lage vorbei. Das zählt noch nicht.',
   vmUseWhy_unused: 'Das Wort kommt im Text nicht vor.',
+  vmUseWhy_evade: 'Du hast „{at}“ geschrieben, nicht „{w}“.',
   vmUseExtra: 'Noch etwas',
   vmUseShowBetter: 'Bessere Fassung zeigen',
   vmUseFixed: 'Korrigiert',

@@ -2,11 +2,14 @@ import { addDays, dayKey, dayStartOf, daysBetween, logError, logWarn } from '../
 import { teachOf } from '../content';
 import { lexOf } from '../data/lex';
 import { vocabModuleMarkSchema } from '../data/schemas';
-import { addLater, dropLater, freezeDay, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeProbe, writeShown, writeUse, writeVlog } from '../data/store';
+import { addLater, dropLater, freezeDay, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeOwnLate, writeProbe, writeShown, writeUse, writeVlog } from '../data/store';
 import type { UseLater } from '../data/schemas';
-import { applyUse, EV_MIN_LV, sentenceWith, type UseInput, type UseResult } from '../domain/apply';
-import { openWhys, answerOfUse, type UseModel, modelOfUse } from '../domain/use';
-import { type FirstVerdict, milder } from '../prompts/common';
+import type { LateItem } from '../aiPort';
+import { type OwnLate, ownInput, type OwnMeta, ownResult, release } from './ownLate';
+import type { OwnSentenceVars } from '../prompts/ownSentence';
+import { applyLate, applyUse, EV_MIN_LV, sentenceWith, type UseInput, type UseResult } from '../domain/apply';
+import { openWhys, answerOfUse, promptTarget, type UseModel, modelOfUse } from '../domain/use';
+import { type FirstVerdict, milder, type UseVerdict } from '../prompts/common';
 import { type ExtraFix, isEvade, type WordJudgement } from '../prompts/judge';
 import type { Band } from '../domain/band';
 import { Catalog, formMs, freshOk, isNewLex, type Item } from '../domain/catalog';
@@ -112,12 +115,14 @@ export type UseRow = WordJudgement & { path: string; head: string; fx: 'up' | 's
  * Zustand der Anwenden-Karte: schreiben (mit Fehlertext nach einem fehlgeschlagenen Prüfen, Knopf „Erneut versuchen“) → Claude prüft →
  * Urteil je Wort (Erklärungen falsch vor fast richtig, höchstens zwei offen; „Nochmal selbst schreiben“ und dann erst die bessere Fassung;
  * „War das auch richtig?“ einmal) · ohne Claude: Muster und Selbstvergleich (`later` = „Später prüfen lassen“ gewählt).
+ * `id` (eigener Satz, Offensive O8): Kennung der Abgabe – damit geht „Weiter“ auch während der Prüfung und nach einem Fehler.
  */
 export type UseState =
-  | { s: 'write'; fail: string | null }
-  | { s: 'checking' }
+  | { s: 'write'; fail: string | null; id?: string }
+  | { s: 'checking'; id?: string }
   | {
       s: 'judged';
+      id?: string;
       rows: UseRow[];
       open: string[];
       extra: ExtraFix | null;
@@ -145,7 +150,16 @@ export class UseFail extends Error {
 export type UseVerdicts = { words: WordJudgement[]; extra: ExtraFix | null; fixed: string; fixedUnsure: boolean; better: string };
 export type UseQuery = { m: UseModel; text: string; spoken: boolean; first: FirstVerdict[] | null };
 /** KI-Tor für Anwenden, von außen (wortschatz.tsx): `ready` = Claude nutzbar; `check` wirft `UseFail`. */
-export type UseAi = { ready(): boolean; check(q: UseQuery, signal: AbortSignal): Promise<UseVerdicts> };
+export type UseAi = {
+  ready(): boolean;
+  check(q: UseQuery, signal: AbortSignal): Promise<UseVerdicts>;
+  /** Eigener Satz ohne Warten; fehlt = die Karte wartet wie beim Anwenden. */
+  late?: OwnLate & { vars(q: Omit<UseQuery, 'first'>): OwnSentenceVars };
+};
+/** Fehlertexte, bei denen Claude hier gar nicht geht (dann Muster und Selbstvergleich). */
+const NO_AI: ReadonlySet<string | undefined> = new Set(['aiUnavailable', 'aiSignin', 'aiRefused']);
+/** So lange nach „Prüfen“ gilt ein Tipp auf „Weiter“ als Doppeltipp (gleiche Stelle). */
+const DOUBLE_TAP_MS = 500;
 
 const isUseFail = (e: unknown): e is UseFail => e instanceof UseFail;
 
@@ -278,6 +292,8 @@ export class LearnRun {
   private n = 0;
   private tally = { fresh: new Set<string>(), review: new Set<string>(), extra: new Set<string>() };
   private started = false;
+  /** Beginn der Runde (ms). */
+  startedAt = 0;
   private kind: SessionKind = 'pflicht';
   /** Stufe je Wort beim ersten Kontakt in dieser Runde (für „Aufgestiegen“). */
   private readonly lv0 = new Map<string, number>();
@@ -309,6 +325,11 @@ export class LearnRun {
   /** Laufende Prüfung (Abbruch beim Verlassen) und Schreibzeit des Textes. */
   private useCtl: AbortController | null = null;
   private useMs = 0;
+  /** Offensive O8: abgegebene eigene Sätze dieser Runde, noch nicht gebucht. `free` = die Runde ist verlassen, gebucht wird im Hintergrund. */
+  private readonly own = new Map<string, { v: Extract<LearnView, { k: 'use' }>; m: OwnMeta; free: boolean; off: () => void }>();
+  /** Wörter mit abgegebenem Satz von heute: zählen im Zähler als erledigt und kommen in dieser Runde nicht noch einmal. */
+  private readonly ownDay = new Set<string>();
+  private ownAt = 0;
   /** Angezeigte Anwenden-Karte schon gebucht (Weiter und Verlassen zugleich). */
   private useBooked = false;
   /** Politur P2: „Kann gerade nicht hören“ getippt – bis zum Ende der Runde nur noch Textformen. */
@@ -344,7 +365,15 @@ export class LearnRun {
   progress(): { n: number; total: number } | null {
     const cat = this.cat;
     if (this.dayPlan && cat) {
-      const c = planCount(this.dayPlan.plan, (p) => cat.get(p)?.lex ?? null, this.dayPlan.d);
+      const d = this.dayPlan.d;
+      const c = planCount(
+        this.dayPlan.plan,
+        (p) => {
+          const lex = cat.get(p)?.lex ?? null;
+          return lex && this.ownDay.has(p) ? { ...lex, day: d, dayU: d } : lex;
+        },
+        d,
+      );
       if (c.total > 0) return { n: c.done + 1, total: c.total };
     }
     const w = this.run?.wordCount();
@@ -397,6 +426,7 @@ export class LearnRun {
   async start(s: LearnStart): Promise<void> {
     if (this.started) return;
     this.started = true;
+    this.startedAt = this.env.now();
     if (!this.env.idle) windowActivity();
     const gate = writeGate(s.profile, s.schema);
     if (gate !== 'ok') {
@@ -417,6 +447,11 @@ export class LearnRun {
       }
       this.run = new SessionRun(s.kind, cat, plan, nowMs, { cfg, ...(s.paths ? { paths: s.paths } : {}) });
       this.kind = s.kind;
+      // Sätze von heute, deren Prüfung noch läuft: nicht noch einmal nach demselben Wort fragen.
+      for (const p of this.env.ai?.late?.openPaths(dayKey(nowMs)) ?? []) {
+        this.ownDay.add(p);
+        this.run.block(p);
+      }
       // Zeitdeckel schon erreicht (heute vorher gelernt, z. B. auf einem anderen Gerät): gleich kürzen und abschließen.
       if (this.dayPlan && this.priorMs >= cfg.min * 60_000 && this.run.remaining() > 0) {
         await this.capNow();
@@ -962,6 +997,11 @@ export class LearnRun {
     return { s: 'judged', rows, open: [...openWhys(rows)], extra: out.extra, fixed: out.fixed, fixedUnsure: out.fixedUnsure, better: out.better, reveal: false, redo: null, recheck: 'can' };
   }
 
+  /** Zeitpunkt der Buchung: beim abgegebenen Satz der Moment der Abgabe, sonst jetzt. */
+  private stampOf(st: Extract<UseState, { s: 'judged' }>): number {
+    return (st.id && this.own.get(st.id)?.m.now) || this.env.now();
+  }
+
   /** Kann Claude gerade prüfen? (Wozu-Text der Anwenden-Karte sagt es vorher, Kap. 2 Nr. 2.) */
   canCheck(): boolean {
     return this.aiReady();
@@ -981,6 +1021,10 @@ export class LearnRun {
       this.set({ ...base, st: { s: 'self', later: false } });
       return;
     }
+    if (ai.late && v.m.form === 'own' && !v.later) {
+      this.sendOwn(ai.late, base, v.st.s === 'write' ? (v.st.id ?? null) : null, v.text);
+      return;
+    }
     this.set({ ...base, st: { s: 'checking' } });
     void this.ask(base, null).then(
       (out) => {
@@ -994,6 +1038,117 @@ export class LearnRun {
         this.set({ ...cur, st: f.kind === 'noai' ? { s: 'self', later: false } : { s: 'write', fail: f.kind === 'retry' ? (f.key ?? 'aiFailed') : null } });
       },
     );
+  }
+
+  /** Eigenen Satz abgeben (Offensive O8). `prev` = fehlgeschlagene Abgabe dieser Karte: derselbe Text → noch einmal fragen, sonst verwerfen. */
+  private sendOwn(late: NonNullable<UseAi['late']>, v: Extract<LearnView, { k: 'use' }>, prev: string | null, prevText: string): void {
+    const t = this.env.now();
+    this.ownAt = t;
+    if (prev && this.own.has(prev) && prevText === v.text) {
+      this.set({ ...v, st: { s: 'checking', id: prev } });
+      late.retry(prev);
+      return;
+    }
+    if (prev) this.closeOwn(prev, true);
+    const tg = v.m.targets[0]!;
+    const m: OwnMeta = {
+      path: tg.path,
+      word: tg.word,
+      sentence: v.text,
+      now: t,
+      lv: this.lvAt(v, tg.path),
+      ms: this.useMs,
+      spoken: v.spokenKeys ? v.spokenKeys.includes(tg.key) : v.spoken,
+      planned: v.task.planned && !v.m.evidence,
+      evidence: v.m.evidence,
+    };
+    const id = late.submit(late.vars({ m: v.m, text: v.text, spoken: v.spoken }), m);
+    this.own.set(id, { v, m, free: false, off: late.watch(id, (it) => this.onOwn(it)) });
+    this.set({ ...v, st: { s: 'checking', id } });
+  }
+
+  /** Ergebnis einer Abgabe: auf der Karte zeigen; ist Emrah schon weiter, still buchen (steht am Ende der Runde). */
+  private onOwn(it: LateItem): void {
+    const e = this.own.get(it.id);
+    if (!e) return;
+    const cur = this.view;
+    const here = cur.k === 'use' && cur.st.s === 'checking' && cur.st.id === it.id ? cur : null;
+    const out = ownResult(it);
+    if (!out) {
+      if (!here) return;
+      if (NO_AI.has(it.error)) {
+        this.closeOwn(it.id, true);
+        this.set({ ...here, st: { s: 'self', later: false } });
+      } else this.set({ ...here, st: { s: 'write', fail: it.error ?? 'aiFailed', id: it.id } });
+      return;
+    }
+    if (here) {
+      const v = { words: [{ key: here.m.targets[0]!.key, v: out.v, err: out.err, at: out.at, why: out.why }], extra: out.extra, fixed: out.fixed, fixedUnsure: !!out.fixedUnsure, better: out.better };
+      if (e.free) this.useBooked = true;
+      this.set({ ...here, st: { ...this.judged(here, v, e.m.now), id: it.id } });
+      return;
+    }
+    if (!e.free) this.bookOwn(it.id, e, out);
+  }
+
+  /** Abgabe abschließen, die auf der Karte erledigt ist: Buchung liegt bei der Runde, der Eintrag verschwindet aus der Ablage. */
+  private closeOwn(id: string, drop: boolean): void {
+    const e = this.own.get(id);
+    if (!e) return;
+    e.off();
+    this.own.delete(id);
+    release(id, true);
+    if (drop) this.env.ai?.late?.dismiss(id);
+  }
+
+  /** Nachgekommenes Urteil buchen: Bestand im Speicher sofort, geschrieben der Reihe nach; erst danach gilt die Abgabe als gebucht. */
+  private bookOwn(id: string, e: { v: Extract<LearnView, { k: 'use' }>; m: OwnMeta; off: () => void }, w: Pick<WordJudgement, 'v' | 'err' | 'at'>): void {
+    e.off();
+    this.own.delete(id);
+    const { m } = e;
+    const cat = this.cat!;
+    const cfg = this.cfg!;
+    const lex = cat.get(m.path)?.lex;
+    if (!lex) {
+      release(id, false);
+      return;
+    }
+    const u: UseInput = { ...ownInput(m, w), evDone: this.evToday.has(m.path) };
+    const r = applyLate(lex, u, planCtxOf(cat, this.med, m.path, u.t, cfg, m.planned));
+    if (r) {
+      cat.set(m.path, r.lex);
+      if (r.ev) this.evToday.add(m.path);
+      if (!this.lv0.has(m.path)) this.lv0.set(m.path, lex.lv);
+      if (r.grade === 1) this.slips.add(m.path);
+    }
+    (m.planned ? this.tally.review : this.tally.extra).add(m.path);
+    if (w.v === 'ok') this.right += 1;
+    const deps = this.env.deps;
+    this.chain = this.chain.then(async () => {
+      try {
+        await writeOwnLate(deps, m.path, answerOfUse(u, lex.k, m.ms, false), u, { cfg, cat, med: this.med, planned: m.planned });
+        release(id, true);
+      } catch (err) {
+        logError('vocab:own-late', err, m.path);
+        release(id, false);
+      }
+    });
+    if (this.view.k === 'done') this.set(this.doneView());
+  }
+
+  /** Runde verlassen: was noch geprüft wird, bucht ab jetzt der Hintergrund. */
+  private freeOwn(): void {
+    for (const [id, e] of this.own) {
+      e.free = true;
+      release(id, false);
+    }
+  }
+
+  /** Anzeige „Urteil zuerst“ (nur eigener Satz auf der Karte). */
+  onLate = (fn: () => void): (() => void) => this.env.ai?.late?.subscribe(fn) ?? (() => undefined);
+  earlyOwn(): UseVerdict | null {
+    const v = this.view;
+    return v.k === 'use' && v.st.s === 'checking' && v.st.id ? (this.env.ai?.late?.early(v.st.id, promptTarget(v.m.targets[0]!)) ?? null) : null;
   }
 
   private async ask(v: Extract<LearnView, { k: 'use' }>, first: FirstVerdict[] | null): Promise<UseVerdicts> {
@@ -1030,7 +1185,7 @@ export class LearnRun {
           const keep: WordJudgement = { key: r.key, v: r.v, err: r.err, at: r.at, why: r.why };
           return second ? milder(keep, second) : keep;
         });
-        const rows = this.rowsOf(v, words, this.env.now());
+        const rows = this.rowsOf(v, words, this.stampOf(st));
         done({ rows, open: [...openWhys(rows)], recheck: 'done' });
       },
       (f: UseFail) => done({ recheck: f.kind === 'cancelled' ? 'can' : 'failed' }),
@@ -1082,7 +1237,7 @@ export class LearnRun {
     const cfg = this.cfg!;
     const jobs: (() => Promise<unknown>)[] = [];
     if (v.st.s === 'judged') {
-      const t0 = this.env.now();
+      const t0 = this.stampOf(v.st);
       const drafts: Draft[] = [];
       for (const { path, u } of this.inputs(v, v.st.rows, t0)) {
         const lex = cat.get(path)?.lex;
@@ -1104,6 +1259,8 @@ export class LearnRun {
         });
       }
       writeDrafts(this.env.drafts, [...readDrafts(this.env.drafts), ...drafts]);
+      // Der Entwurf liegt im Browser: die Abgabe ist damit übernommen und gesehen.
+      if (v.st.id) this.closeOwn(v.st.id, true);
       if (v.later) {
         const t = v.later.t;
         jobs.push(() => dropLater(deps, t));
@@ -1138,9 +1295,15 @@ export class LearnRun {
 
   /** Weiter auf der Anwenden-Karte: buchen, zählen, nächste Karte. Ohne Prüfung (noch beim Schreiben) geht es nicht weiter. */
   private useNext(v: Extract<LearnView, { k: 'use' }>): void {
-    if (v.st.s === 'write' || v.st.s === 'checking') return;
-    this.bookUse(v);
     const now = this.env.now();
+    if (v.st.s === 'write' || v.st.s === 'checking') {
+      // Eigener Satz abgegeben: weiter, ohne zu warten (nicht beim Doppeltipp auf „Prüfen“).
+      if (!v.st.id || now - this.ownAt < DOUBLE_TAP_MS) return;
+      this.ownDay.add(v.task.path);
+    } else {
+      this.bookUse(v);
+      if (v.st.s === 'judged' && v.st.id) this.closeOwn(v.st.id, true);
+    }
     if (this.shownAt !== null) this.activeMs += this.activeSince(now, CARD_MS_MAX * 2);
     this.shownAt = now;
     if (v.later) {
@@ -1786,6 +1949,7 @@ export class LearnRun {
       if (v.st.s === 'judged' || (v.st.s === 'self' && v.st.later)) this.bookUse(v);
       else if (abort) this.useCtl?.abort();
     }
+    if (abort) this.freeOwn();
     if (this.pending) this.book(this.pending);
     this.flushHealth();
     return this.chain;

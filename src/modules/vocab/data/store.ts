@@ -11,7 +11,7 @@ import { tuple, VLOG_MAX_PARTS, VLOG_SOFT_MAX, vlogDocId, vlogKey } from '../dom
 import { VMOD_DAY_PATH, VMOD_USE_PATH } from '../registry';
 import { VLOG_INDEX_PATH } from '../domain/vlogIndex';
 import { lexWriteSchema, USE_LATER_MAX, type UseLater, useLaterSchema, vmodDayWriteSchema, vmodIxWriteSchema, vmodUseWriteSchema } from './schemas';
-import { applyUse, type UseInput, type UseResult } from '../domain/apply';
+import { applyLate, applyUse, type UseInput, type UseResult } from '../domain/apply';
 
 // Wörter-Modul V1: Schreib-Operationen, alle über den EINEN Writer (src/data/writer.ts, Kap. 3.4). Kein Löschen, kein Ersetzen eines
 // Lernstands; `vmod/day` ist ein Zwischenspeicher (REPLACEABLE). Jede Antwort: `transform` auf dem frischen Kartendokument, danach ein
@@ -190,6 +190,21 @@ export async function writeBridgeUse(deps: VocabDeps, path: string, a: Answer, u
     out = r.lex.sync >= u.t ? r : { ...r, lex: { ...r.lex, sync: u.t } };
     return out;
   });
+  return done ? out : null;
+}
+
+/**
+ * Eigener Satz mit nachgekommenem Urteil (Offensive O8, Regel `applyLate`) auf dem FRISCHEN Dokument. `null` = schon gebucht oder das Wort gibt es
+ * nicht mehr. Wirft, wenn das Ergebnis nicht gespeichert werden konnte: dann bleibt die Abgabe offen und wird beim nächsten Start nachgebucht.
+ */
+export async function writeOwnLate(deps: VocabDeps, path: string, a: Answer, u: UseInput, o: BookOpts): Promise<UseResult | null> {
+  const ctx = ctxOf(path, u.t, o);
+  let out: UseResult | null = null;
+  const done = await commit(deps, path, a, o.cat, (lex) => {
+    out = applyLate(lex, u, ctx);
+    return out;
+  });
+  if (out && !done) throw new Error('Eigener Satz nicht gespeichert');
   return done ? out : null;
 }
 

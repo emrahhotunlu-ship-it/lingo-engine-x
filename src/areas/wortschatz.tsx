@@ -19,7 +19,7 @@ import { ListenLoop } from '../features/vocab/listen/ListenLoop';
 import { TeacherFeedbackScreen } from '../features/teacher/TeacherFeedbackScreen';
 import type { ScreenProps, SheetProps } from '../app/registry';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { loadOverview, loadPlace, loadScreens, loadSwitch, loadWordPage, vocabModuleOn, type RoundReport } from '../modules/vocab/api';
+import { loadLate, loadOverview, loadPlace, loadScreens, loadSwitch, loadWordPage, vocabModuleOn, type RoundReport } from '../modules/vocab/api';
 import { useLive } from '../data/live';
 import { recordRoundEnd } from '../features/progress/persist';
 import { markExhausted } from '../features/today/store';
@@ -36,6 +36,7 @@ import { loadSnapshot } from '../data/snapshot';
 import { exportAll } from '../features/settings/exportData';
 import { vocabAi } from '../features/vocab/vocabAi';
 import { useT } from '../i18n';
+import { logWarn } from '../platform/diagnostics';
 import { useToday } from '../features/today/state';
 import { stepNextLabel } from '../ui/exercise/runCtx';
 
@@ -77,6 +78,7 @@ const WordPage = lazy(() => loadWordPage().then((m) => ({ default: m.WordPage })
 const WordSettings = lazy(() => loadOverview().then((m) => ({ default: m.WordSettings })));
 const PlaceScreen = lazy(() => loadPlace().then((m) => ({ default: m.PlaceScreen })));
 const Overview = lazy(() => loadOverview().then((m) => ({ default: m.Overview })));
+const RoundMoment = lazy(() => import('../features/progress/stand/RoundMoment').then((m) => ({ default: m.RoundMoment })));
 const VocabHome = lazy(() => import('../features/vocab/hub/VocabHome').then((m) => ({ default: m.VocabHome })));
 
 /** Reiter Wörter: bei eingeschalteter Wörter-App deren Startseite (Emrah 02.11.2026), sonst der bisherige Reiter (Rückweg). */
@@ -189,6 +191,11 @@ function VlearnPage({ route }: ScreenProps<'vlearn'>) {
         onRoundEnd={onVlearnEnd}
         onFinish={route.kind === 'pflicht' ? onVlearnFinish : undefined}
         finishLabel={finishLabel}
+        renderMoment={(since) => (
+          <Suspense fallback={null}>
+            <RoundMoment key={since} since={since} />
+          </Suspense>
+        )}
         renderTop={({ onClose, progress, ctx }) => <ExerciseTop onClose={onClose} closeTestId="vm-close" progress={progress} progressTestId="vm-progress" ctx={ctx} duty={ctx === 'duty' ? 'review' : null} area="words" />}
       />
     </Suspense>
@@ -328,5 +335,7 @@ export const wortschatz = defineArea({
     installFlushOnHide();
     installDecksWatch();
     installAutoSwitch();
+    // Eigene Sätze, deren Prüfung oder Buchung beim letzten Mal offen blieb (Offensive O8): Regel nachladen, dann läuft es weiter.
+    if (vocabAi.late?.items().some((x) => x.kind === 'own' && !x.booked)) void loadLate().then((m) => vocabAi.late && m.defineOwn(vocabAi.late), (err: unknown) => logWarn('vocab:own-late', err));
   },
 });

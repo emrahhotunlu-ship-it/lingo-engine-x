@@ -343,6 +343,11 @@ export function loadOverview() {
   return import('./ui/Overview');
 }
 
+/** Nachgekommene Ergebnisse eigener Sätze (Offensive O8), nachgeladen. */
+export function loadLate() {
+  return import('./ui/LateOwn');
+}
+
 /** Reiter Wörter im neuen Aussehen (Großpaket B3): Üben-Karte, Suche, Liste, freie Runden. Eigene Teil-Datei, erst beim Öffnen geladen. */
 export function loadHome() {
   return import('./ui/Home');

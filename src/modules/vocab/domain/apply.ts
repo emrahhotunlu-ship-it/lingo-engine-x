@@ -119,6 +119,24 @@ export function applyUse(lex0: Lex, u: UseInput, ctx: PlanCtx): UseResult {
   return { ...r, lex: out, ev };
 }
 
+/**
+ * Eigener Satz, dessen Urteil nachkommt (Offensive O8): gebucht wird mit dem Zeitpunkt der ABGABE, beliebig oft wiederholbar.
+ *  - Schon gebucht (`sync` oder „Deine Sätze“ tragen genau diesen Zeitpunkt) → `null`.
+ *  - Kam das Wort inzwischen noch einmal dran (`sync` ist neuer), gilt die neuere Antwort für den Plan; der Satz zählt nur noch als Beleg.
+ *    Ohne Satz im Speicher ließe sich eine zweite Buchung nicht erkennen, dann zählt er nicht.
+ *  - Höchstens ein eigener Satz je Wort und Lerntag zählt als Beleg.
+ */
+export function applyLate(lex: Lex, u: UseInput, ctx: PlanCtx): UseResult | null {
+  const own = lex.os ?? [];
+  if (lex.sync === u.t || own.some(([t]) => t === u.t)) return null;
+  const late = lex.sync > u.t;
+  const day = dayKey(u.t);
+  const text = u.sent?.trim().slice(0, OS_TEXT_MAX) ?? '';
+  const evDone = u.evDone === true || own.some(([t]) => dayKey(t) === day) || (late && (!text || own.some(([, x]) => x === text)));
+  const r = applyUse(lex, { ...u, evDone, evidenceOnly: u.evidenceOnly || late }, late ? { ...ctx, planned: false } : ctx);
+  return r.lex.sync >= u.t ? r : { ...r, lex: { ...r.lex, sync: u.t } };
+}
+
 // ---------- Rahmen und Lage (plan.md §7: Mail, Slack, Call, Präsentation im Wechsel, einmal pro Woche Alltag)
 
 const WORK: readonly TransferFrame[] = ['mail', 'slack', 'call', 'pitch'];

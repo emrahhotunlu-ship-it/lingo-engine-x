@@ -315,6 +315,7 @@ export const vmEn = {
   vmUseWhy_ok: 'Fits: {w} is used here in the meaning you learned.',
   vmUseWhy_thin: "Too close to the example, too vague, or off the situation, so it doesn't count yet.",
   vmUseWhy_unused: "The word isn't in your text.",
+  vmUseWhy_evade: 'You wrote “{at}”, not “{w}”.',
   vmUseExtra: 'One more thing',
   vmUseShowBetter: 'Show a better version',
   vmUseFixed: 'Corrected',
