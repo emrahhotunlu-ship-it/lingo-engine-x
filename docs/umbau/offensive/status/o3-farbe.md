@@ -29,4 +29,4 @@ Kastanie ersetzt Weinrot. Weinrot verschwand im Dunkeln auf der Tafel (Abstand 1
 
 ## Nach Emrahs Wahl
 1. Die gewählte Fassung zum Standard machen (`src/app/settings.ts`, `index.html`), die andere löschen, Auswahl „Akzentfarbe“ in den Einstellungen anpassen. `chestnut` ist noch nicht auswählbar.
-2. **CSS-Größe:** mit beiden Fassungen 406 B über der Grenze, mit nur einer rund 90 bis 110 B. Wird die gewählte in die Grundblöcke geschrieben statt daneben, fällt der Rest weg.
+2. **CSS-Größe:** mit beiden Fassungen 406 B über der Grenze, mit nur einer rund 90 bis 110 B. Wird die gewählte in die Grundblöcke geschrieben statt daneben, sollte der Rest wegfallen (noch nicht gemessen).
