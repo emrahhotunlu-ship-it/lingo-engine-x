@@ -84,7 +84,7 @@ function AssessChangeNote({ change }: { change: NonNullable<ReturnType<typeof as
 }
 
 export function ProgressScreen() {
-  const { t, num, lang } = useT();
+  const { t, num, date, lang } = useT();
   const route = useNav((s) => s.route);
   const docs = useLive((s) => s.docs);
   const status = useLive((s) => s.status);
@@ -122,6 +122,7 @@ export function ProgressScreen() {
   }, [status, sample, lang]);
 
   const assess = useMemo(() => readAssess(docs['app/assess']), [docs]);
+  const migratedAt = (docs['app/schema'] as { migratedAt?: unknown } | undefined)?.migratedAt;
   const today = useClock((s) => s.today);
   const change = useMemo(() => assessChange(assess, today), [assess, today]);
   const tabLabel = t(TABS.find((x) => x.id === tab)?.label ?? 'nbProfilSegReview');
@@ -179,6 +180,11 @@ export function ProgressScreen() {
         </Tabs>
       </motion.div>
 
+      {typeof migratedAt === 'number' && migratedAt > 0 && (
+        <motion.p variants={item} className="text-xs text-subtle">
+          {t('migratedOn', { date: date(migratedAt) })}
+        </motion.p>
+      )}
     </motion.div>
   );
 }
