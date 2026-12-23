@@ -12,7 +12,7 @@ import { lessonAnswerReply, lessonSpeakingReply, teacherFeedbackReply } from '..
 import { PROMPT_MAX_BYTES, promptBytes } from '../../src/prompts/common';
 import { LESSON_ANSWER_EXAMPLE, lessonAnswer } from '../../src/prompts/lessonAnswer';
 import { lessonSpeaking, SPEAKING_EXAMPLE, speakingSchema } from '../../src/prompts/lessonSpeaking';
-import { teacherFeedback, teacherFeedbackSchema } from '../../src/prompts/teacherFeedback';
+import { TEACHER_EXAMPLE, teacherFeedback, teacherFeedbackSchema } from '../../src/prompts/teacherFeedback';
 
 // Stunden-Runde (Offensive O5): aus Notizen oder Mitschrift werden Aufgaben; nichts Erfundenes, wiederkehrende Fehler, Fortschritt sinkt nie.
 
@@ -72,6 +72,10 @@ describe('Gegenprüfung mit dem Text', () => {
     expect(['"Personally, I\'d say..."', 'Having said that…', 'I tend to think that', 'CRM system', 'Take … for instance', 'get back to someone'].map(tidyPhrase)).toEqual(["personally, I'd say", 'having said that', 'I tend to think that', 'CRM system', 'take … for instance', 'get back to']);
     expect(wordGate({ en: 'phase out', ex: 'We will phase out the old version.' })).toBe('ok');
     expect(wordGate({ en: 'phase out', ex: 'This sentence is about something else.' })).toBe('no_example');
+    // Eingeschobene Wörter zerreißen die Wendung: beide Vorlagen verlangen deshalb eine geschlossene Wortfolge.
+    expect(wordGate({ en: 'on short notice', ex: 'Thanks for joining on such short notice.' })).toBe('no_example');
+    for (const p of [teacherFeedback.build({ uiLang: 'de', raw: 'x', today: '' }), lessonSpeaking.build({ uiLang: 'de', today: '', talk: '', own: '' })]) expect(p).toContain('one unbroken word sequence');
+    for (const w of [...(JSON.parse(TEACHER_EXAMPLE) as { words: Array<{ en: string; ex: string }> }).words, ...(JSON.parse(SPEAKING_EXAMPLE) as { words: Array<{ en: string; ex: string }> }).words]) expect(wordGate(w)).toBe('ok');
     expect(wordGate({ en: 'cheap hardware', ex: 'They bought cheap hardware last year.' })).toBe('loose');
   });
 });
@@ -132,6 +136,10 @@ describe('Mitschrift', () => {
     const ex = JSON.parse(SPEAKING_EXAMPLE) as { errors: Array<Record<string, unknown>> };
     const e = { ...ex.errors[0], quote: 'We work with this customer since three years' };
     expect(speakingSchema(v).parse({ ...ex, errors: [e, { ...e, quote: 'this customer since three years' }] }).errors).toHaveLength(1);
+    // Zwei Zitate mit derselben Stelle zählen einmal.
+    const own = 'one colleague he meant we should to do it smaller because of the budget';
+    const twice = ['one colleague he meant we should to do it smaller', 'we should to do it smaller because of the budget'].map((quote) => ({ ...e, quote }));
+    expect(speakingSchema({ uiLang: 'de', own }).parse({ ...ex, errors: twice }).errors).toHaveLength(1);
     expect(speakingSchema(v).parse({ ...ex, errors: [{ ...e, sure: false }] }).errors).toHaveLength(0);
     // Kein Lob auf eine Stelle mit Fehler.
     expect(speakingSchema(v).parse({ ...ex, errors: [e], good: [{ quote: 'We work with this customer since three years.', why: 'Schön.' }, { quote: 'nobody uses it', why: 'Schön.' }] }).good).toHaveLength(1);
@@ -256,7 +264,7 @@ describe('Prüfbefunde 23.12.2026', () => {
   it('Natürlichere Fassung wird frei umformuliert, nie als Fehler abgefragt oder gezählt', () => {
     const c = { wrong: 'It was very interesting for me.', right: 'I found it really useful.', why: '', key: 'find sth useful', style: true };
     const l = L({ corrections: [c] });
-    expect(lessonSteps(l)).toMatchObject([{ kind: 'own', id: 'c0', o: { target: 'find sth useful' } }]);
+    expect(lessonSteps(l)).toMatchObject([{ kind: 'own', id: 'c0', o: { target: 'find sth useful', model: { text: 'I found it really useful.' } } }]);
     expect(recurring(L({ id: 'tf-2', t: l.t + 1, corrections: [c] }), [l])).toEqual([]);
   });
 

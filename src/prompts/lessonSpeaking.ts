@@ -34,6 +34,12 @@ const VERSION = 1;
 export const SPEAKING_EXAMPLE =
   '{"title":"Umzug ins neue Büro","summary":"Du beschreibst Abläufe klar und bleibst beim Thema. Am meisten hakt es nach „suggest“ und „enjoy“.","errors":[{"quote":"I suggested him to wait until March","better":"I suggested that he wait until March.","why":"Nach „suggest“ kommt keine Person mit „to“, sondern „that he wait“.","key":"suggest that sb do","type":"verb_form","sure":true}],"good":[{"quote":"let me walk you through the plan","why":"So führst du Zuhörer natürlich durch einen Ablauf."}],"up":[{"quote":"I think this is too expensive for us","say":"I\'m afraid that\'s beyond what we had budgeted for.","why":"Klingt höflicher und nennt zugleich den Grund."}],"words":[{"en":"settle in","de":"sich einleben","pos":"phrasal verb","ex":"It took us a month to settle in at the new office.","exDe":"Wir haben einen Monat gebraucht, um uns im neuen Büro einzuleben.","fromLesson":false}],"own":[{"q":"What would you suggest to a colleague who has too many meetings?","de":"Antworte in ein bis zwei Sätzen mit „suggest that“.","target":"suggest that"}],"topics":["verb-patterns"]}';
 
+/** Teilen zwei Zitate vier Wörter am Stück, ist es dieselbe Stelle (sie würde doppelt geübt und doppelt gezählt). */
+const shares = (a: string, b: string): boolean => {
+  const w = b.split(' ');
+  return w.some((_, i) => i + 4 <= w.length && within(a, w.slice(i, i + 4).join(' ')));
+};
+
 const typeOf = (v: unknown): ErrorType => {
   const s = typeof v === 'string' ? v.trim().toLowerCase().replace(/[\s-]+/g, '_') : '';
   return (ERROR_TYPES as readonly string[]).includes(s) ? (s as ErrorType) : 'other';
@@ -66,7 +72,7 @@ export function speakingSchema(v: Pick<SpeakingVars, 'uiLang' | 'own'> & { talk?
         // Dieselbe Stelle einmal (auch als Teil eines längeren Zitats mit demselben Schlüssel).
         .filter((e) => {
           const k = plain(e.quote);
-          if ([...seen].some((x) => within(x, k) || within(k, x))) return false;
+          if ([...seen].some((x) => within(x, k) || within(k, x) || shares(x, k))) return false;
           seen.add(k);
           return true;
         });
@@ -111,7 +117,7 @@ export const lessonSpeaking: PromptTemplate<SpeakingVars, SpeakingOut> = {
       `- errors: real mistakes in grammar, word choice or word order, most important and most frequent first, at most ${ERRORS_MAX}. better = the same words, corrected with as few changes as possible, fully correct American English. why = one short sentence.`,
       '  key = the corrected point as a short English label in base form, always the same for the same mistake: "depend on", "since + present perfect", "information (no plural)".',
       `  type: ${ERROR_TYPES.join(' | ')}.`,
-      '  First go through every TEACHER line: whenever the tutor corrects a ME sentence or repeats it in a better form, also without saying so ("so you called them yesterday"), that ME sentence is an entry. Then check the remaining ME lines one by one, especially: present perfect with a finished time, uncountable nouns (software, training, advice), make/do, word order.',
+      '  First go through every TEACHER line: whenever the tutor corrects a ME sentence or repeats it in a better form, also without saying so ("so you called them yesterday"), that ME sentence is an entry. Then check the remaining ME lines one by one, especially: present perfect with a finished time, uncountable nouns (software, training, advice), make/do ("make a training" -> "run a training session"), word order ("they have actually" -> "they actually have").',
       '  One entry = one main point. If a long sentence has mistakes in two clauses, make two entries and quote only the clause concerned (at least 4 words, quotes must not overlap). why explains only the point named in key.',
       '  sure: false if the words could be a recognition error (a similar-sounding word that makes no sense, a missing ending) and the tutor did not correct it.',
       '  Not mistakes: normal spoken grammar, contractions, fillers, false starts, repeating a word, British forms, and a sentence the learner corrects right away.',
@@ -120,7 +126,9 @@ export const lessonSpeaking: PromptTemplate<SpeakingVars, SpeakingOut> = {
       '- words: up to 8 useful words or phrases for flashcards: taught by the tutor, or from your "say" versions. ex = a NEW correct sentence that contains the word (6-16 words, fromLesson: false), never copied from a TEACHER line. exDe = German translation of ex. de = meaning, 1-4 words. en in base form, lower case.',
       '  de must lead a German speaker to exactly this expression: natural German, not word for word, no German word that suggests a different English word.',
       '  ex must sound like something a US colleague would really say: you/we/a concrete person, never "someone" as a filler, American prepositions ("on a tight deadline"). en without a leading a/an/the unless it is fixed. German translations address business partners with "Sie".',
+      '  ex must contain the expression as one unbroken word sequence; only its first or last word may change form. Wrong: "on such short notice", "is really good at", "aren\'t used to". Right: "on short notice", "is good at", "are used to".',
       '- own: 2 short speaking or writing tasks that make the learner use the corrected points or new phrases. q = English question. de = instruction in the explanation language. target = English phrase in base form or "".',
+      '  If the tutor gives homework, the first task is that homework.',
       '  One question, one phrase: de always asks for one or two sentences and names only the phrase in target.',
       `- topics: at most 3 grammar topics behind the errors, only these ids: ${topicLines()}.`,
       '- Empty lists are fine. If something is not in the transcript, leave it out.',

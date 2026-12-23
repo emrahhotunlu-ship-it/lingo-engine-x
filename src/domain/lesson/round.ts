@@ -63,7 +63,7 @@ export function lessonSteps(l: Lesson, first: readonly number[] = []): LessonSte
   });
   // Natürlichere Fassung: frei umformulieren mit der Wendung der Lehrkraft (die Lösung wortgenau zu erraten wäre unfair).
   l.corrections.forEach((c, i) => {
-    if (c.style) out.push({ kind: 'own', id: `c${i}`, o: { q: `Say this more naturally: “${c.wrong}”`, de: '', target: c.key ?? '' } });
+    if (c.style) out.push({ kind: 'own', id: `c${i}`, o: { q: `Say this more naturally: “${c.wrong}”`, de: '', target: c.key ?? '', model: { from: c.wrong, text: c.right, why: c.why } } });
   });
   (l.own ?? []).forEach((o, i) => out.push({ kind: 'own', id: `o${i}`, o }));
   return out;

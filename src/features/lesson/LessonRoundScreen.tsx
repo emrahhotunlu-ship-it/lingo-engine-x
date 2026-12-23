@@ -139,7 +139,7 @@ function Round({ lesson }: { lesson: Lesson }) {
               onResult={(r) => {
                 book(cur, { ok: r.ok, given: r.given, right: r.right, why: r.why });
                 const fixes = sentenceFixes(r.given, r.fixed);
-                if (fixes.length) void saveRepairs(fixes.map((f) => ({ ...f, why: r.why, src: 'write' as const, ctx: lesson.title })));
+                if (fixes.length) void saveRepairs(fixes.map((f) => ({ ...f, why: fixes.length === 1 ? r.why : null, src: 'write' as const, ctx: lesson.title })));
               }}
               onNext={next}
             />

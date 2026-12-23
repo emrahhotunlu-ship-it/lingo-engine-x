@@ -6,7 +6,7 @@ import type { TeacherCorrection, TeacherItem, TeacherWord } from '../teacher/sto
 /** Lücke aus einer Übung der Lehrkraft (Satz steht so im eingefügten Text). `ai`: die Lösung stammt von Claude, nicht aus dem Text. */
 export type LessonGap = { s: string; a: string; accept: string[]; de: string; why: string; ai?: boolean; /** Auswahl der Lehrkraft zu genau dieser Lücke („effect / affect“). */ opts?: string[]; /** Vorgegebenes Wort in Klammern („She ___ (work) here“): die Form ist gesucht. */ base?: string };
 /** Eigene Antwort: Hausaufgabe, Gesprächsfrage oder Übungsidee, als EINE antippbare Schreibaufgabe. `target` = Wendung, die vorkommen soll (oder leer). */
-export type LessonOwn = { q: string; de: string; target: string };
+export type LessonOwn = { q: string; de: string; target: string; /** Fassung der Lehrkraft zu einem Satz, der natürlicher klingen soll (`from` = Ausgangssatz); steht nach dem Prüfen immer da. */ model?: { from: string; text: string; why: string } };
 
 export const ERROR_TYPES = ['tense', 'preposition', 'article', 'plural', 'word_order', 'verb_form', 'word_choice', 'other'] as const;
 export type ErrorType = (typeof ERROR_TYPES)[number];

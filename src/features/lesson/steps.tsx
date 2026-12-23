@@ -5,7 +5,7 @@ import { maskOf } from '../../domain/answer/mask';
 import type { ResultVerdict } from '../../domain/explain/types';
 import { checkGapAnswer, type GapStep } from '../../domain/lesson/round';
 import type { LessonOwn } from '../../domain/lesson/types';
-import { GAP } from '../../domain/lesson/verify';
+import { GAP, plain } from '../../domain/lesson/verify';
 import { EnglishText } from '../../engine/EnglishText';
 import { useHiddenInput } from '../../engine/HiddenInput';
 import { KineticGap } from '../../engine/KineticGap';
@@ -123,11 +123,15 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
   const ask = useAsk(lessonAnswer);
   const [text, setText] = useState('');
   const [res, setRes] = useState<{ out: LessonAnswerOut; given: string } | null>(null);
+  const [same, setSame] = useState(false);
   const busy = isBusy(ask.phase);
 
   const check = async () => {
     const given = text.trim();
     if (!given || res || busy) return;
+    const unchanged = !!o.model && plain(given) === plain(o.model.from);
+    setSame(unchanged);
+    if (unchanged) return;
     const out = await ask.run({ question: o.q, target: o.target, answer: given, uiLang: lang });
     // Claude nicht erreichbar: nie als falsch werten; „Prüfen“ fragt erneut, „Weiter ohne Prüfung“ geht immer.
     if (!out) return;
@@ -164,6 +168,7 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
             {!busy && !res && ask.error && <AiRunPanel phase="error" error={ask.error} onRetry={() => void check()} skeleton={false} />}
           </div>
         }
+        hint={!res && same ? { text: t('lsSame'), tone: 'near' } : null}
         secondary={res ? [] : [{ id: 'skip', label: t(text.trim() ? 'lsSkipUnchecked' : 'rxSkip'), onClick: onNext, testId: 'ls-own-skip' }]}
         primary={res ? { label: t('exNext'), onClick: onNext, testId: 'ls-next' } : { label: t('exCheck'), onClick: () => void check(), testId: 'ls-check', disabled: !text.trim() || busy, busy, busyLabel: t('exChecking') }}
         feedback={
@@ -173,7 +178,10 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
                 sub: out.fixedUnsure ? t('awFixUnsure') : o.target && !out.usesTarget ? t('lsNoTarget', { a: o.target }) : null,
                 comparison: out.fixed.trim() ? { given: res.given, ops: alignWords(res.given, out.fixed.trim()) } : null,
                 explanation: {
-                  lines: [{ k: 'why', text: out.why, ai: true }, ...(out.better.trim() ? [{ k: 'note' as const, text: `${t('lsC1')} “${out.better.trim()}” ${out.whyBetter}` }] : [])],
+                  lines: [
+                    { k: 'why', text: out.why, ai: true },
+                    ...(o.model ? [{ k: 'note' as const, text: `${t('lsModel')} “${o.model.text}” ${o.model.why}` }] : []),
+                    ...(out.better.trim() ? [{ k: 'note' as const, text: `${t('lsC1')} “${out.better.trim()}” ${out.whyBetter}` }] : [])],
                   examples: [],
                   mark: [],
                   ai: true,

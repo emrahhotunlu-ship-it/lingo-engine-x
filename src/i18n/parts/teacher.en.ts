@@ -48,6 +48,8 @@ export const teacherEn = {
   lsNeedsAi: 'Your own answers need Claude.',
   lsGapForm: 'Put this in the right form: {base}',
   lsFixPurposeNote: 'A typical mistake for your teacher’s note. If you correct it yourself, the right form sticks.',
+  lsModel: 'Your teacher’s version:',
+  lsSame: 'That is still the original sentence. Say it differently.',
   lsLoose: 'Looks like a random word group, so it is not selected',
   lsNoExample: 'No matching example sentence, so no card',
   lsHistory: 'Recent lessons',

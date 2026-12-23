@@ -48,6 +48,8 @@ export const teacherDe = {
   lsNeedsAi: 'Für die eigenen Antworten braucht es Claude.',
   lsGapForm: 'Setze in die richtige Form: {base}',
   lsFixPurposeNote: 'Ein typischer Fehler zur Notiz deiner Lehrkraft. Wenn du ihn selbst korrigierst, bleibt die richtige Form hängen.',
+  lsModel: 'So sagt es deine Lehrkraft:',
+  lsSame: 'Das ist noch der Ausgangssatz. Sag es anders.',
   lsLoose: 'Eher eine zufällige Wortgruppe, deshalb nicht ausgewählt',
   lsNoExample: 'Ohne passenden Beispielsatz, deshalb keine Karte',
   lsHistory: 'Letzte Stunden',
