@@ -25,7 +25,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: 'lx-btn-primary bg-accent text-accent-fg hover:brightness-110',
   secondary: 'lx-glass text-fg hover:bg-surface-strong',
-  ghost: 'text-muted hover:bg-surface hover:text-fg',
+  ghost: 'lx-btn-quiet text-muted hover:text-fg',
   quiet: 'lx-btn-quiet rounded-full border border-line bg-track text-fg hover:bg-surface-strong',
 };
 

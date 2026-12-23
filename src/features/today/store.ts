@@ -445,7 +445,7 @@ async function afterPlan(today: string, nowMs: number): Promise<void> {
   if (s.day !== today || !s.plan) return;
   setPflichtResolver(resolvePflicht);
   // Erst nach dem ersten Bild: rechnet alle Karten (rund 0,4 s auf langsamen Geräten) und hielt sonst den Start-Knopf auf (O3b).
-  if (s.status === 'ready') window.setTimeout(() => ensureHistory(today, nowMs), HISTORY_DELAY_MS);
+  if (s.status === 'ready') setTimeout(() => ensureHistory(today, nowMs), HISTORY_DELAY_MS);
   const writer = getWriter();
   if (!writer) return;
   const live = useLive.getState();

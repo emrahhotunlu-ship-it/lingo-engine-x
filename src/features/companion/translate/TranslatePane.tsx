@@ -105,7 +105,7 @@ export function TranslatePane({ focusSeq }: { focusSeq: number }) {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
       <div className="mx-auto flex w-full max-w-[48rem] flex-col gap-4 px-4 py-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
-          <div role="radiogroup" aria-label={t('tlDirLabel')} className="flex rounded-[var(--radius-control)] bg-track p-1" data-testid="tr-mode">
+          <div role="radiogroup" aria-label={t('tlDirLabel')} className="flex rounded-[var(--radius-control)] bg-surface p-1" data-testid="tr-mode">
             {DIRS.map((v) => {
               const on = s.dirOverride === v;
               return (
@@ -123,7 +123,7 @@ export function TranslatePane({ focusSeq }: { focusSeq: number }) {
               );
             })}
           </div>
-          <div role="radiogroup" aria-label={t('tlRegister')} className="flex rounded-[var(--radius-control)] bg-track p-1" data-testid="tr-register">
+          <div role="radiogroup" aria-label={t('tlRegister')} className="flex rounded-[var(--radius-control)] bg-surface p-1" data-testid="tr-register">
             {(['formal', 'neutral', 'casual'] as const).map((v) => (
               <button
                 key={v}
@@ -177,7 +177,7 @@ export function TranslatePane({ focusSeq }: { focusSeq: number }) {
                   type="button"
                   onClick={() => void runTranslate()}
                   disabled={!s.text.trim()}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-fg disabled:opacity-40"
+                  className="lx-btn-primary inline-flex min-h-11 items-center gap-2 px-5 text-sm font-semibold"
                   data-testid="tr-go"
                   data-ai=""
                 >

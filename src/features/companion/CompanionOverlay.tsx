@@ -376,7 +376,7 @@ function CompanionOverlay() {
           {minimized ? (
             <span className="min-w-0 flex-1" />
           ) : (
-            <div role="tablist" aria-label={t('cmpTabsLabel')} className="mx-auto flex flex-none rounded-[var(--radius-control)] bg-track p-1">
+            <div role="tablist" aria-label={t('cmpTabsLabel')} className="mx-auto flex flex-none rounded-[var(--radius-control)] bg-surface p-1">
               {tabs.map((x) => (
                 <button
                   key={x.id}
@@ -408,7 +408,7 @@ function CompanionOverlay() {
               </span>
             </p>
             {tab === 'chat' && ai && (
-              <div role="radiogroup" aria-label={t('cmpTierLabel')} className="flex rounded-full bg-track p-0.5 text-xs">
+              <div role="radiogroup" aria-label={t('cmpTierLabel')} className="flex rounded-full bg-surface p-0.5 text-xs">
                 {(['quick', 'default'] as const).map((v) => (
                   <button
                     key={v}

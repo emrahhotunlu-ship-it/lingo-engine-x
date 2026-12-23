@@ -214,10 +214,12 @@ function VplacePage() {
 /** Wort-Seite: „Dieses Wort üben“ startet eine Runde nur mit diesem Lexem, „Claude fragen“ öffnet den Begleiter mit der Frage. */
 /** Übersicht Wörter (Großpaket B3): eigene Seite statt unter dem Reiter; „Alle Wörter“ führt zurück zur Liste im Reiter. */
 function VstatsPage() {
+  const { t } = useT();
   const go = useNav((s) => s.go);
   return (
     <Suspense fallback={<Skeleton className="mx-auto mt-6 h-64 w-full max-w-xl" />}>
-      <div className="mx-auto w-full max-w-xl px-4 pt-2 sm:px-0">
+      <div className="mx-auto w-full max-w-xl pt-2">
+        <h1 className="lx-tabtitle mb-1">{t('vmWhStats')}</h1>
         <Overview onOpenList={() => go({ name: 'vocab' })} onPlace={() => go({ name: 'vplace' })} />
       </div>
     </Suspense>

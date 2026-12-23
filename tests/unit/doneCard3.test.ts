@@ -34,26 +34,26 @@ describe('weekText', () => {
     expect(weekText(weekGoal(week('tffffff')))).toBeNull();
   });
   it('4 von 6 Lerntagen, Woche geschafft, Woche geschafft mit 7 Tagen', () => {
-    expect(weekText(weekGoal(week('ddddtff')))).toEqual({ key: 'moWeekProgress', params: { n: 4 } });
-    expect(weekText(weekGoal(week('dddddd' + 't')))).toEqual({ key: 'moWeekReached', params: {} });
+    expect(weekText(weekGoal(week('ddddtff')))).toEqual({ key: 'moWeekProgress', params: { n: 4, goal: 6 } });
+    expect(weekText(weekGoal(week('dddddd' + 't')))).toEqual({ key: 'moWeekReached', params: { n: 6, goal: 6 } });
     expect(weekText(weekGoal(week('ddddddd')))).toEqual({ key: 'moWeekReached7', params: {} });
   });
   it('6 nicht mehr erreichbar: Zahl der Lerntage und „Montag beginnt neu“', () => {
     const w = weekText(weekGoal(week('dooodoo')));
-    expect(w).toEqual({ key: 'moWeekOver', params: { n: 2 } });
-    expect(tde(w!.key, w!.params)).toBe('Diese Woche: 2 von 6 Tagen · Montag beginnt neu');
+    expect(w).toEqual({ key: 'moWeekOver', params: { n: 2, goal: 6 } });
+    expect(tde(w!.key, w!.params)).toBe('Diese Woche: 2 von 6 Lerntagen · Montag beginnt neu');
   });
 });
 
 describe('Kartenfuß', () => {
-  it('„12 Tage in Folge · 4 von 6 Tagen diese Woche“ (Deutsch und Englisch)', () => {
+  it('„12 Tage in Folge · 4 von 6 Lerntagen diese Woche“ (Deutsch und Englisch)', () => {
     const p = footParts({ streak: 12, goal: weekGoal(week('ddddtff')) })!;
-    expect(footText(p, tde)).toBe('12 Tage in Folge · 4 von 6 Tagen diese Woche');
-    expect(footText(p, ten)).toBe('12-day streak · 4 of 6 days this week');
+    expect(footText(p, tde)).toBe('12 Tage in Folge · 4 von 6 Lerntagen diese Woche');
+    expect(footText(p, ten)).toBe('12-day streak · 4 of 6 study days this week');
   });
   it('ohne Serie nur die Woche, ohne Woche nur die Serie, ohne beides keine Zeile', () => {
-    expect(footText(footParts({ streak: 0, goal: weekGoal(week('ddtffff')) })!, tde)).toBe('2 von 6 Tagen diese Woche');
-    expect(footText(footParts({ streak: null, goal: weekGoal(week('ddtffff')) })!, tde)).toBe('2 von 6 Tagen diese Woche');
+    expect(footText(footParts({ streak: 0, goal: weekGoal(week('ddtffff')) })!, tde)).toBe('2 von 6 Lerntagen diese Woche');
+    expect(footText(footParts({ streak: null, goal: weekGoal(week('ddtffff')) })!, tde)).toBe('2 von 6 Lerntagen diese Woche');
     expect(footText(footParts({ streak: 12, goal: weekGoal(week('tffffff')) })!, tde)).toBe('12 Tage in Folge');
     expect(footParts({ streak: 0, goal: weekGoal(week('tffffff')) })).toBeNull();
   });

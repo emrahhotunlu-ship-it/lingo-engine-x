@@ -187,7 +187,7 @@ export function VocabScreen({ filter: initialFilter, q: initialQ }: { filter?: s
             {t('vcEmpty')}
           </p>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul className="lx-gruppe flex flex-col">
             {list.slice(0, limit).map((c) => (
               <li key={c.key} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 60px' }}>
                 <WordRow card={c} nowMs={now} lang={lang} selecting={selecting} selected={selected.has(c.key)} onOpen={() => (selecting ? toggle(c.key) : openSheet('word', { key: c.key }))} />
@@ -214,7 +214,7 @@ export function WordRow({ card, nowMs, lang, onOpen, selecting, selected }: { ca
   return (
     <button
       type="button"
-      className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface ${selected ? 'bg-accent-soft' : ''}`}
+      className={`flex w-full items-center justify-between gap-3 rounded-xl py-2.5 text-left transition-colors hover:bg-surface ${selected ? 'bg-accent-soft' : ''}`}
       onClick={onOpen}
       data-testid="vocab-row"
       data-word={card.id}

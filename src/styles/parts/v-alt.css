@@ -43,10 +43,6 @@ button.lx-btn-primary:hover:not(:disabled) { filter: none; background-color: var
 }
 .lx-btn.lx-glass:hover:not(:disabled) { background: var(--surface-3); }
 .lx-btn:disabled { opacity: 0.4; }
-.lx-btn-quiet {
-  border-color: transparent;
-  background: var(--surface-2);
-}
 
 /* ------------------------------------------------------------------ Segmente (style.css:310–312 `.seg2`) */
 .lx-seg[role='tablist'] {

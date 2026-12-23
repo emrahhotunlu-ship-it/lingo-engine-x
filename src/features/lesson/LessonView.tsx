@@ -144,7 +144,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
 
       {lesson.corrections.length > 0 && (
         <Disclosure label={t('stnListCorrections', { n: lesson.corrections.length })} testId="ls-open-corrections">
-          <ul className="flex flex-col gap-3 pt-2" data-testid="tf-corrections">
+          <ul className="lx-gruppe flex flex-col gap-3" style={{ paddingBlock: 12 }} data-testid="tf-corrections">
             {lesson.corrections.map((c, i) => (
               <li key={i}>
                 <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -167,7 +167,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
 
       {lesson.words.length > 0 && (
         <Disclosure label={t('stnListWords', { n: lesson.words.length })} testId="ls-open-words">
-          <ul className="flex flex-col gap-3 pt-2" data-testid="tf-words">
+          <ul className="lx-gruppe flex flex-col gap-3" style={{ paddingBlock: 12 }} data-testid="tf-words">
             {lesson.words.map((w, i) => {
               const gate = wordGate(w);
               const have = known.has(wordKey(w.en));

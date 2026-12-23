@@ -194,7 +194,7 @@ function KnowSection({ path, doc, head, partners, isChunk, ai }: { path: string;
   return (
     <>
       {partners.length > 0 && (
-        <section className="flex flex-col gap-1.5" data-testid="vw-partners">
+        <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-partners">
           <Label>{t('vmWpPartners')}</Label>
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {partners.map((p) => (
@@ -212,7 +212,7 @@ function KnowSection({ path, doc, head, partners, isChunk, ai }: { path: string;
         </section>
       )}
       {sents.length > 0 && (
-        <section className="flex flex-col gap-2" data-testid="vw-examples">
+        <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-examples">
           <Label>{t('vmWpExamples')}</Label>
           {sents.map((x) => (
             <div key={x.key} className="flex flex-col gap-1" data-testid="vw-example">
@@ -276,7 +276,7 @@ function CareSection({ path, doc, head, cols }: { path: string; doc: Doc; head: 
       {lists.map(
         ([id, label, rows]) =>
           rows.length > 0 && (
-            <section key={id} className="flex flex-col gap-1.5" data-testid={id}>
+            <section key={id} className="lx-card flex flex-col gap-2 p-4" data-testid={id}>
               <Label>{label}</Label>
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 {rows.map((r) => (
@@ -314,7 +314,7 @@ function SensesSection({ doc }: { doc: Doc }) {
     return typeof v === 'string' ? v : '';
   };
   return (
-    <section className="flex flex-col gap-1.5" data-testid="vw-senses">
+    <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-senses">
       <Label>{t('vmWpSenses')}</Label>
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {ms.map((m, n) => {
@@ -407,7 +407,7 @@ function SpeakRow({ text, testId }: { text: string; testId: string }) {
       <Button variant="quiet" icon="speaker" onClick={() => void speak(text)} data-testid={`${testId}-normal`}>
         {t('vmWpListen')}
       </Button>
-      <button type="button" className="min-h-11 rounded-full border border-line px-3 text-xs font-semibold text-muted" onClick={() => void speak(text, { rate: 0.8 })} aria-label={t('vmWpListenSlow')} data-testid={`${testId}-slow`}>
+      <button type="button" className="lx-leise" onClick={() => void speak(text, { rate: 0.8 })} aria-label={t('vmWpListenSlow')} data-testid={`${testId}-slow`}>
         0,8×
       </button>
     </div>
@@ -499,7 +499,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
   const due = (lex.b ? Math.min(lex.u.due, lex.b.due) : lex.u.due) < new Date(`${addDays(dayKey(now), 1)}T04:00:00`).getTime() && lex.intro !== null;
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-2 pb-8 sm:px-0" data-testid="vword" data-path={path}>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-4 pt-2 pb-8" data-testid="vword" data-path={path}>
       {/* Kopf: Wort mit Ton, Lautschrift · Wortart, Bedeutung groß */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center gap-2.5">
@@ -577,7 +577,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
 
       {/* Ursprungssatz */}
       {origin && (
-        <section className="flex flex-col gap-1.5" data-testid="vw-origin">
+        <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-origin">
           <Label>{found ? t('vmWpMainSentence') : srcKey && added ? t('vmWpOriginFrom', { src: t(srcKey), date: addedDate }) : t('vmWpOrigin')}</Label>
           <EnglishText as="p" className="lx-t-body m-0 text-lg" testId="vw-origin-text" text={origin} area="lookup" source={path} title={head} highlight={mark} />
           <SpeakRow text={origin} testId="vw-origin-listen" />
@@ -598,7 +598,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
       <CareSection path={path} doc={doc} head={head} cols={cols} />
 
       {/* Deine Sätze */}
-      <section className="flex flex-col gap-2" data-testid="vw-own">
+      <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-own">
         <Label>{t('vmWpOwn')}</Label>
         {(lex.os ?? []).length === 0 && <p className="lx-t-support text-muted">{t('vmWpOwnNone')}</p>}
         {(lex.os ?? []).map(([at, text, spoken]) => (
@@ -619,7 +619,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
 
       {/* Auch woanders gesehen */}
       {ext.length > 0 && (
-        <section className="flex flex-col gap-1.5" data-testid="vw-seen">
+        <section className="lx-card flex flex-col gap-2 p-4" data-testid="vw-seen">
           <Label>{t('vmWpSeen')}</Label>
           <p className="lx-t-body">
             {ext

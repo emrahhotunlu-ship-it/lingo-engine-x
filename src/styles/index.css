@@ -974,9 +974,9 @@ h3 {
   }
   .lx-chip[aria-pressed='true'],
   .lx-chip[data-on] {
-    background: var(--lx-surface-solid);
-    color: var(--lx-fg);
-    border-color: var(--lx-fg-subtle);
+    background: var(--act-soft);
+    color: var(--act-text);
+    border-color: transparent;
   }
   .lx-chip[data-used] {
     color: var(--lx-ok-text);

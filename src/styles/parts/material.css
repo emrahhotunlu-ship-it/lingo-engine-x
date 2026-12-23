@@ -7,6 +7,13 @@
   background-image: var(--act-btn-glanz);
   box-shadow: var(--voll-s);
 }
+/* Gesperrt: dieselbe Form nur als Umriss, nie als graue Fläche (Prüfen, Übersetzen, Senden). */
+html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri'], .lx-ask-send):disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg-3);
+  opacity: 1;
+}
 html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
   border-radius: 14px;
   letter-spacing: -0.005em;
@@ -24,8 +31,7 @@ html[data-theme] .lx-nav-mark,
 }
 
 /* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */
-html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, button.lx-v-chip:not([aria-pressed='true']), .lx-ask-chip),
-html[data-theme] .lx-exercise .lx-btn-quiet {
+html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, button.lx-v-chip:not([aria-pressed='true']), button.lx-chip:not([aria-pressed='true']), .lx-ask-chip, .lx-btn-quiet) {
   border-color: transparent;
   background: var(--knopf);
   box-shadow: var(--knopf-s);
@@ -44,7 +50,7 @@ html[data-theme] :is(.lx-kspeak, .lx-btn-quiet, .lx-btn.lx-glass) {
 }
 
 /* ------------------------------------------------------------------ Tafeln auf dem Glas */
-html[data-theme] :is(.lx-ax .lx-card, .lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
+html[data-theme] :is(.lx-exercise[data-kern]:not([data-kres]) .lx-card, .lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
 html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) :is(.lx-card, .lx-v-card, .lx-glass:not(.lx-btn), .lx-kh-tile) {
   background: var(--tafel);
   box-shadow: var(--tafel-s);
@@ -431,6 +437,17 @@ html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
     background: none;
     box-shadow: none;
   }
+}
+/* Wortkarte: Vorlesen als rundes Symbol neben dem Wort (die Beschriftung steht im `aria-label`), so bleibt „to put up with“ in einer Zeile. */
+html[data-theme] .lx-kwordcard .lx-kspeak {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-radius: 999px;
+}
+.lx-kwordcard .lx-kspeak > span {
+  display: none;
 }
 /* Wortkarte offen unter „Weiter“ (Handy, richtig): nur eine Linie darüber; was oben schon steht, nicht noch einmal. */
 .lx-exercise[data-kres] .lx-kbody .lx-kside[data-inline] {

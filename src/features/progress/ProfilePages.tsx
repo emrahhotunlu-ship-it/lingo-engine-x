@@ -20,7 +20,7 @@ export function ChecksPage() {
   useCompanionSee({ area: 'overview', label: t('ckTitle'), phase: 'idle' });
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-6 sm:py-10" data-testid="checks-page">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('ckTitle')}</h1>
+      <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('ckTitle')}</h1>
       <p className="text-sm text-muted">{t('nbProfilCheckLead')}</p>
       <Card className="py-0">
         <ChecksRow />
@@ -34,7 +34,7 @@ export function WeeklyPage() {
   useCompanionSee({ area: 'overview', label: t('nbProfilWeekly'), phase: 'idle' });
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-6 sm:py-10" data-testid="weekly-page">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('nbProfilWeekly')}</h1>
+      <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('nbProfilWeekly')}</h1>
       {flags.weekly3 ? <WeeklyReview3 /> : <WeeklyCard />}
     </div>
   );

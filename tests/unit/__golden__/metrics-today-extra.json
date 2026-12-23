@@ -2,7 +2,7 @@
  "seed 2026-09-14 fertig": {
   "min": null,
   "restart": null,
-  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 1 6 6 6 124 170",
+  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 7 6 6 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -28,12 +28,12 @@
   "stand": "6 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-14 fast": {
   "min": "17",
   "restart": null,
-  "n": "14. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 6 6 1 6 6 124 170",
+  "n": "14. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 6 6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 124 170",
   "s": [
    "settled= today-card shape=full rest=17",
    "hero duty=review",
@@ -48,20 +48,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=6",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "1 2",
-  "stand": "6 1 6 6 124 170",
+  "stand": "6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 124 170",
   "truth": null,
   "goal": null,
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-14 bilanz": {
   "min": null,
   "restart": null,
-  "n": "23 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 1 6 6 6 124 170",
+  "n": "23 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 7 6 6 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -87,12 +95,12 @@
   "stand": "6 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-15 fertig": {
   "min": null,
   "restart": null,
-  "n": "27 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 7 7 2 6 7 7 124 170",
+  "n": "27 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 7 7 7 7 7 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -118,12 +126,12 @@
   "stand": "7 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "7 2 6"
+  "streak": "7 7"
  },
  "seed 2026-09-15 fast": {
   "min": "17",
   "restart": null,
-  "n": "15. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 7 7 2 6 7 124 170",
+  "n": "15. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 7 7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "s": [
    "settled= today-card shape=full rest=17",
    "hero duty=review",
@@ -138,20 +146,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=7",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "1 2",
-  "stand": "7 2 6 7 124 170",
+  "stand": "7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "truth": null,
   "goal": null,
-  "streak": "7 2 6"
+  "streak": "7 7"
  },
  "seed 2026-09-15 bilanz": {
   "min": null,
   "restart": null,
-  "n": "27 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 7 7 2 6 7 7 124 170",
+  "n": "27 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 7 7 7 7 7 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -177,12 +193,12 @@
   "stand": "7 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "7 2 6"
+  "streak": "7 7"
  },
  "seed 2026-09-16 fertig": {
   "min": null,
   "restart": null,
-  "n": "14 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 8 8 3 6 6 8 124 170",
+  "n": "14 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 8 8 7 6 8 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -208,12 +224,12 @@
   "stand": "8 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "8 3 6"
+  "streak": "8 7"
  },
  "seed 2026-09-16 fast": {
   "min": "12",
   "restart": null,
-  "n": "16. 0 3 12 0 3 12 1 4 5 18 2 1 5 3 3 25 6 8 3 6 8 124 170",
+  "n": "16. 0 3 12 0 3 12 1 4 5 18 2 1 5 3 3 25 6 8 7 14. 15. 16. 17. 18. 19. 20. 7 5 8 124 170",
   "s": [
    "settled= today-card shape=full rest=12",
    "hero duty=review",
@@ -228,20 +244,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=8",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "4 5",
-  "stand": "8 3 6 8 124 170",
+  "stand": "8 7 14. 15. 16. 17. 18. 19. 20. 7 5 8 124 170",
   "truth": null,
   "goal": null,
-  "streak": "8 3 6"
+  "streak": "8 7"
  },
  "seed 2026-09-16 bilanz": {
   "min": null,
   "restart": null,
-  "n": "14 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 8 8 3 6 6 8 124 170",
+  "n": "14 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 8 8 7 6 8 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -267,12 +291,12 @@
   "stand": "8 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "8 3 6"
+  "streak": "8 7"
  },
  "seed 2026-09-17 fertig": {
   "min": null,
   "restart": null,
-  "n": "25 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 4 6 3 3 9 124 170",
+  "n": "25 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 7 3 3 9 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -298,12 +322,12 @@
   "stand": "9 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "seed 2026-09-17 fast": {
   "min": "11",
   "restart": null,
-  "n": "17. 0 3 11 0 3 11 1 7 8 18 2 1 5 3 3 25 3 9 4 6 9 124 170",
+  "n": "17. 0 3 11 0 3 11 1 7 8 18 2 1 5 3 3 25 3 9 7 14. 15. 16. 17. 18. 19. 20. 7 5 9 124 170",
   "s": [
    "settled= today-card shape=full rest=11",
    "hero duty=review",
@@ -318,20 +342,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=9",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "7 8",
-  "stand": "9 4 6 9 124 170",
+  "stand": "9 7 14. 15. 16. 17. 18. 19. 20. 7 5 9 124 170",
   "truth": null,
   "goal": null,
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "seed 2026-09-17 bilanz": {
   "min": null,
   "restart": null,
-  "n": "25 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 4 6 3 3 9 124 170",
+  "n": "25 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 7 3 3 9 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -357,12 +389,12 @@
   "stand": "9 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "seed 2026-09-18 fertig": {
   "min": null,
   "restart": null,
-  "n": "33 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 10 10 5 6 12 4 10 124 170",
+  "n": "33 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 10 10 7 12 4 10 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -388,12 +420,12 @@
   "stand": "10 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "10 5 6"
+  "streak": "10 7"
  },
  "seed 2026-09-18 fast": {
   "min": "10",
   "restart": null,
-  "n": "18. 0 3 10 0 3 10 1 16 17 18 2 1 5 3 3 25 4 10 5 6 10 124 170",
+  "n": "18. 0 3 10 0 3 10 1 16 17 18 2 1 5 3 3 25 4 10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "s": [
    "settled= today-card shape=full rest=10",
    "hero duty=review",
@@ -408,20 +440,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=10",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "16 17",
-  "stand": "10 5 6 10 124 170",
+  "stand": "10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "truth": null,
   "goal": null,
-  "streak": "10 5 6"
+  "streak": "10 7"
  },
  "seed 2026-09-18 bilanz": {
   "min": null,
   "restart": null,
-  "n": "33 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 10 10 5 6 12 4 10 124 170",
+  "n": "33 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 10 10 7 12 4 10 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -447,12 +487,12 @@
   "stand": "10 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "10 5 6"
+  "streak": "10 7"
  },
  "seed 2026-09-19 fertig": {
   "min": null,
   "restart": null,
-  "n": "33 3 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 6 6 17 11 124 170",
+  "n": "33 3 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 7 17 11 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -478,12 +518,12 @@
   "stand": "11 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-19 fast": {
   "min": "9",
   "restart": null,
-  "n": "19. 0 3 9 0 3 9 1 21 22 18 2 1 5 3 3 25 11 6 6 11 124 170",
+  "n": "19. 0 3 9 0 3 9 1 21 22 18 2 1 5 3 3 25 11 7 14. 15. 16. 17. 18. 19. 20. 7 5 11 124 170",
   "s": [
    "settled= today-card shape=sat rest=9",
    "hero duty=review",
@@ -498,20 +538,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=11",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "21 22",
-  "stand": "11 6 6 11 124 170",
+  "stand": "11 7 14. 15. 16. 17. 18. 19. 20. 7 5 11 124 170",
   "truth": null,
   "goal": null,
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-19 bilanz": {
   "min": null,
   "restart": null,
-  "n": "33 3 7 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 6 6 17 11 124 170",
+  "n": "33 3 7 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 7 17 11 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -537,7 +585,7 @@
   "stand": "11 124 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-20 fertig": {
   "min": null,
@@ -573,7 +621,7 @@
  "seed 2026-09-20 fast": {
   "min": "11",
   "restart": null,
-  "n": "20. 0 3 11 0 3 11 1 45 46 18 2 1 5 3 12 5 25 12 7 12 124 170",
+  "n": "20. 0 3 11 0 3 11 1 45 46 18 2 1 5 3 12 5 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "s": [
    "settled= today-card shape=full rest=11",
    "hero duty=review",
@@ -588,12 +636,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "45 46",
-  "stand": "12 7 12 124 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "truth": null,
   "goal": null,
   "streak": "12 7"
@@ -663,7 +719,7 @@
  "seed 2026-09-21 fast": {
   "min": "9",
   "restart": null,
-  "n": "21. 0 3 9 0 3 9 1 61 62 18 2 1 5 3 3 25 12 12 124 0",
+  "n": "21. 0 3 9 0 3 9 1 61 62 18 2 1 5 3 3 25 12 21. 22. 23. 24. 25. 26. 27. 0 5 12 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -678,12 +734,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=today",
+   "learn-day day=2026-09-22 state=ahead",
+   "learn-day day=2026-09-23 state=ahead",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "61 62",
-  "stand": "12 12 124 0",
+  "stand": "12 21. 22. 23. 24. 25. 26. 27. 0 5 12 124 0",
   "truth": null,
   "goal": null,
   "streak": "12"
@@ -753,7 +817,7 @@
  "seed 2026-09-22 fast": {
   "min": "9",
   "restart": null,
-  "n": "22. 0 3 9 0 3 9 1 72 73 18 2 1 5 3 3 25 124 0",
+  "n": "22. 0 3 9 0 3 9 1 72 73 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -768,12 +832,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=today",
+   "learn-day day=2026-09-23 state=ahead",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "72 73",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -843,7 +915,7 @@
  "seed 2026-09-23 fast": {
   "min": "9",
   "restart": null,
-  "n": "23. 0 3 9 0 3 9 1 83 84 18 2 1 5 3 3 25 124 0",
+  "n": "23. 0 3 9 0 3 9 1 83 84 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -858,12 +930,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=today",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "83 84",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -933,7 +1013,7 @@
  "seed 2026-09-24 fast": {
   "min": "9",
   "restart": null,
-  "n": "24. 0 3 9 0 3 9 1 90 91 18 2 1 5 3 3 25 124 0",
+  "n": "24. 0 3 9 0 3 9 1 90 91 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -949,12 +1029,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "90 91",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1024,7 +1112,7 @@
  "seed 2026-09-25 fast": {
   "min": "9",
   "restart": null,
-  "n": "25. 0 3 9 0 3 9 1 98 99 18 2 1 5 3 3 25 124 0",
+  "n": "25. 0 3 9 0 3 9 1 98 99 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1040,12 +1128,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=today",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "98 99",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1115,7 +1211,7 @@
  "seed 2026-09-26 fast": {
   "min": "9",
   "restart": null,
-  "n": "26. 0 3 9 0 3 9 1 100 101 18 2 1 5 3 3 25 124 0",
+  "n": "26. 0 3 9 0 3 9 1 100 101 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=sat rest=9",
    "hero duty=review",
@@ -1131,12 +1227,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=today",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "100 101",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1206,7 +1310,7 @@
  "seed 2026-09-27 fast": {
   "min": "11",
   "restart": null,
-  "n": "27. 0 3 11 0 3 11 1 103 104 18 2 1 5 3 12 5 25 124 0",
+  "n": "27. 0 3 11 0 3 11 1 103 104 18 2 1 5 3 12 5 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=11",
    "hero duty=review",
@@ -1222,12 +1326,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=free",
+   "learn-day day=2026-09-27 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "103 104",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1297,7 +1409,7 @@
  "seed 2026-09-28 fast": {
   "min": "9",
   "restart": null,
-  "n": "28. 0 3 9 0 3 9 1 104 105 18 2 1 5 3 3 124 104 25 124 0",
+  "n": "28. 0 3 9 0 3 9 1 104 105 18 2 1 5 3 3 124 104 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1314,12 +1426,20 @@
    "still-there known=104 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=today",
+   "learn-day day=2026-09-29 state=ahead",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "104 105",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1389,7 +1509,7 @@
  "seed 2026-09-29 fast": {
   "min": "9",
   "restart": null,
-  "n": "29. 0 3 9 0 3 9 1 106 107 18 2 1 5 3 3 124 103 25 124 0",
+  "n": "29. 0 3 9 0 3 9 1 106 107 18 2 1 5 3 3 124 103 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1406,12 +1526,20 @@
    "still-there known=103 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "106 107",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1481,7 +1609,7 @@
  "seed 2026-09-30 fast": {
   "min": "9",
   "restart": null,
-  "n": "30. 0 3 9 0 3 9 1 110 111 18 2 1 5 3 3 124 102 25 124 0",
+  "n": "30. 0 3 9 0 3 9 1 110 111 18 2 1 5 3 3 124 102 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1498,12 +1626,20 @@
    "still-there known=102 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=today",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "110 111",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1573,7 +1709,7 @@
  "seed 2026-10-01 fast": {
   "min": "9",
   "restart": null,
-  "n": "1. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 101 25 124 0",
+  "n": "1. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 101 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1590,12 +1726,20 @@
    "still-there known=101 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=today",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "113 114",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1665,7 +1809,7 @@
  "seed 2026-10-02 fast": {
   "min": "9",
   "restart": null,
-  "n": "2. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 100 25 124 0",
+  "n": "2. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 100 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -1682,12 +1826,20 @@
    "still-there known=100 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=today",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "113 114",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1757,7 +1909,7 @@
  "seed 2026-10-03 fast": {
   "min": "9",
   "restart": null,
-  "n": "3. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 99 25 124 0",
+  "n": "3. 0 3 9 0 3 9 1 113 114 18 2 1 5 3 3 124 99 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=sat rest=9",
    "hero duty=review",
@@ -1774,12 +1926,20 @@
    "still-there known=99 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=today",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "113 114",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1849,7 +2009,7 @@
  "seed 2026-10-04 fast": {
   "min": "11",
   "restart": null,
-  "n": "4. 0 3 11 0 3 11 1 113 114 18 2 1 5 3 12 5 124 99 25 124 0",
+  "n": "4. 0 3 11 0 3 11 1 113 114 18 2 1 5 3 12 5 124 99 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=11",
    "hero duty=review",
@@ -1866,12 +2026,20 @@
    "still-there known=99 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "113 114",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -1941,7 +2109,7 @@
  "seed 2026-10-05 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 14 120 124 98 7 124 0 25",
+  "n": "7 14 120 124 98 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -1951,12 +2119,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=today",
+   "learn-day day=2026-10-06 state=ahead",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2026,7 +2202,7 @@
  "seed 2026-10-06 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 15 121 124 97 7 124 0 25",
+  "n": "7 15 121 124 97 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2036,12 +2212,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=today",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2111,7 +2295,7 @@
  "seed 2026-10-07 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 16 121 124 97 7 124 0 25",
+  "n": "7 16 121 124 97 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2121,12 +2305,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=today",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2196,7 +2388,7 @@
  "seed 2026-10-08 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 17 122 124 96 7 124 0 25",
+  "n": "7 17 122 124 96 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2206,12 +2398,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=today",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2281,7 +2481,7 @@
  "seed 2026-10-09 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 18 122 124 95 7 124 0 25",
+  "n": "7 18 122 124 95 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2291,12 +2491,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2366,7 +2574,7 @@
  "seed 2026-10-10 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 19 122 124 95 7 124 0 25",
+  "n": "7 19 122 124 95 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2376,12 +2584,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=today",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2451,7 +2667,7 @@
  "seed 2026-10-11 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 20 123 124 94 7 124 0 25",
+  "n": "7 20 123 124 94 7 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2461,12 +2677,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=free",
+   "learn-day day=2026-10-11 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2536,7 +2760,7 @@
  "seed 2026-10-12 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 21 123 124 94 7 124 0 25",
+  "n": "7 21 123 124 94 7 12. 13. 14. 15. 16. 17. 18. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2546,12 +2770,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-12 state=today",
+   "learn-day day=2026-10-13 state=ahead",
+   "learn-day day=2026-10-14 state=ahead",
+   "learn-day day=2026-10-15 state=ahead",
+   "learn-day day=2026-10-16 state=ahead",
+   "learn-day day=2026-10-17 state=ahead",
+   "learn-day day=2026-10-18 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "12. 13. 14. 15. 16. 17. 18. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2621,7 +2853,7 @@
  "seed 2026-10-13 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 22 123 124 93 7 124 0 25",
+  "n": "7 22 123 124 93 7 12. 13. 14. 15. 16. 17. 18. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -2631,12 +2863,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-12 state=free",
+   "learn-day day=2026-10-13 state=today",
+   "learn-day day=2026-10-14 state=ahead",
+   "learn-day day=2026-10-15 state=ahead",
+   "learn-day day=2026-10-16 state=ahead",
+   "learn-day day=2026-10-17 state=ahead",
+   "learn-day day=2026-10-18 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "12. 13. 14. 15. 16. 17. 18. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -2675,7 +2915,7 @@
  "gross 2026-09-14 fertig": {
   "min": null,
   "restart": null,
-  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 1 6 299 60 6 1.240 170",
+  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 7 299 60 6 1.240 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -2701,12 +2941,12 @@
   "stand": "6 1.240 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "gross 2026-09-14 fast": {
   "min": "9",
   "restart": null,
-  "n": "14. 0 3 9 0 3 9 1 134 135 18 2 1 5 3 3 25 60 6 1 6 6 1.240 170",
+  "n": "14. 0 3 9 0 3 9 1 134 135 18 2 1 5 3 3 25 60 6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 1.240 170",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -2721,20 +2961,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=6",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "134 135",
-  "stand": "6 1 6 6 1.240 170",
+  "stand": "6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "gross 2026-09-14 bilanz": {
   "min": null,
   "restart": null,
-  "n": "23 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 1 6 299 60 6 1.240 170",
+  "n": "23 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 7 299 60 6 1.240 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -2760,12 +3008,12 @@
   "stand": "6 1.240 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "gross 2026-09-17 fertig": {
   "min": null,
   "restart": null,
-  "n": "25 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 4 6 589 30 9 1.240 170",
+  "n": "25 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 7 589 30 9 1.240 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -2791,12 +3039,12 @@
   "stand": "9 1.240 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "gross 2026-09-17 fast": {
   "min": "9",
   "restart": null,
-  "n": "17. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 30 9 4 6 9 1.240 170",
+  "n": "17. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 30 9 7 14. 15. 16. 17. 18. 19. 20. 7 5 9 1.240 170",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -2811,20 +3059,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=9",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "127 128",
-  "stand": "9 4 6 9 1.240 170",
+  "stand": "9 7 14. 15. 16. 17. 18. 19. 20. 7 5 9 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "gross 2026-09-17 bilanz": {
   "min": null,
   "restart": null,
-  "n": "25 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 4 6 589 30 9 1.240 170",
+  "n": "25 3 7 100 100 26 14. 15. 16. 17. 18. 19. 20. 9 9 7 589 30 9 1.240 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -2850,7 +3106,7 @@
   "stand": "9 1.240 170",
   "truth": "7",
   "goal": "100 100",
-  "streak": "9 4 6"
+  "streak": "9 7"
  },
  "gross 2026-09-20 fertig": {
   "min": null,
@@ -2886,7 +3142,7 @@
  "gross 2026-09-20 fast": {
   "min": "11",
   "restart": null,
-  "n": "20. 0 3 11 0 3 11 1 127 128 18 2 1 5 3 12 5 25 12 7 12 1.240 170",
+  "n": "20. 0 3 11 0 3 11 1 127 128 18 2 1 5 3 12 5 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "s": [
    "settled= today-card shape=full rest=11",
    "hero duty=review",
@@ -2901,12 +3157,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "127 128",
-  "stand": "12 7 12 1.240 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "truth": null,
   "goal": null,
   "streak": "12 7"
@@ -2976,7 +3240,7 @@
  "gross 2026-09-23 fast": {
   "min": "9",
   "restart": null,
-  "n": "23. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 1.240 0",
+  "n": "23. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -2991,12 +3255,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=today",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "127 128",
-  "stand": "1.240 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3066,7 +3338,7 @@
  "gross 2026-09-26 fast": {
   "min": "9",
   "restart": null,
-  "n": "26. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 1.240 0",
+  "n": "26. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=sat rest=9",
    "hero duty=review",
@@ -3082,12 +3354,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=today",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "127 128",
-  "stand": "1.240 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3157,7 +3437,7 @@
  "gross 2026-09-29 fast": {
   "min": "9",
   "restart": null,
-  "n": "29. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 1.240 991 25 1.240 0",
+  "n": "29. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 1.240 991 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -3174,12 +3454,20 @@
    "still-there known=991 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "127 128",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3249,7 +3537,7 @@
  "gross 2026-10-02 fast": {
   "min": "9",
   "restart": null,
-  "n": "2. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 1.240 970 25 1.240 0",
+  "n": "2. 0 3 9 0 3 9 1 127 128 18 2 1 5 3 3 1.240 970 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=9",
    "hero duty=review",
@@ -3266,12 +3554,20 @@
    "still-there known=970 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=today",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "127 128",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3341,7 +3637,7 @@
  "gross 2026-10-05 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 14 1.221 1.240 953 7 1.240 0 25",
+  "n": "7 14 1.221 1.240 953 7 5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -3351,12 +3647,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=today",
+   "learn-day day=2026-10-06 state=ahead",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "1.240 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3426,7 +3730,7 @@
  "gross 2026-10-08 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 17 1.231 1.240 938 7 1.240 0 25",
+  "n": "7 17 1.231 1.240 938 7 5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -3436,12 +3740,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=today",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "1.240 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3511,7 +3823,7 @@
  "gross 2026-10-11 fast": {
   "min": null,
   "restart": "7",
-  "n": "7 20 1.241 1.240 924 7 1.240 0 25",
+  "n": "7 20 1.241 1.240 924 7 5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.95,0,0 closed=false",
@@ -3521,12 +3833,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=free",
+   "learn-day day=2026-10-11 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "1.240 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3596,7 +3916,7 @@
  "leer 2026-09-14 fast": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -3611,12 +3931,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=today",
+   "learn-day day=2026-09-15 state=ahead",
+   "learn-day day=2026-09-16 state=ahead",
+   "learn-day day=2026-09-17 state=ahead",
+   "learn-day day=2026-09-18 state=ahead",
+   "learn-day day=2026-09-19 state=ahead",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3655,7 +3983,7 @@
  "leer 2026-09-17 fast": {
   "min": "26",
   "restart": null,
-  "n": "17. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "17. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -3670,12 +3998,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=free",
+   "learn-day day=2026-09-15 state=free",
+   "learn-day day=2026-09-16 state=free",
+   "learn-day day=2026-09-17 state=today",
+   "learn-day day=2026-09-18 state=ahead",
+   "learn-day day=2026-09-19 state=ahead",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3714,7 +4050,7 @@
  "leer 2026-09-20 fast": {
   "min": "28",
   "restart": null,
-  "n": "20. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 0 0",
+  "n": "20. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -3729,12 +4065,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=free",
+   "learn-day day=2026-09-15 state=free",
+   "learn-day day=2026-09-16 state=free",
+   "learn-day day=2026-09-17 state=free",
+   "learn-day day=2026-09-18 state=free",
+   "learn-day day=2026-09-19 state=free",
+   "learn-day day=2026-09-20 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3773,7 +4117,7 @@
  "leer 2026-09-23 fast": {
   "min": "26",
   "restart": null,
-  "n": "23. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "23. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -3788,12 +4132,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=today",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3832,7 +4184,7 @@
  "leer 2026-09-26 fast": {
   "min": "26",
   "restart": null,
-  "n": "26. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "26. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -3847,12 +4199,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=today",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3891,7 +4251,7 @@
  "leer 2026-09-29 fast": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -3906,12 +4266,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -3950,7 +4318,7 @@
  "leer 2026-10-02 fast": {
   "min": "26",
   "restart": null,
-  "n": "2. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "2. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -3965,12 +4333,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=today",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4009,7 +4385,7 @@
  "leer 2026-10-05 fast": {
   "min": "26",
   "restart": null,
-  "n": "5. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "5. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4024,12 +4400,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=today",
+   "learn-day day=2026-10-06 state=ahead",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4068,7 +4452,7 @@
  "leer 2026-10-08 fast": {
   "min": "26",
   "restart": null,
-  "n": "8. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "8. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4083,12 +4467,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=today",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4127,7 +4519,7 @@
  "leer 2026-10-11 fast": {
   "min": "28",
   "restart": null,
-  "n": "11. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 0 0",
+  "n": "11. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -4142,12 +4534,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=free",
+   "learn-day day=2026-10-11 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4155,7 +4555,7 @@
  "seed 2026-09-14 leer breit": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 2 2 1 5 3 3 25 6 6 1 6 6 124 170",
+  "n": "14. 0 3 26 0 3 26 1 18 0 2 2 1 5 3 3 25 6 6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 124 170",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4170,20 +4570,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=6",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "6 1 6 6 124 170",
+  "stand": "6 7 14. 15. 16. 17. 18. 19. 20. 7 5 6 124 170",
   "truth": null,
   "goal": null,
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-14 fertig breit": {
   "min": null,
   "restart": null,
-  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 1 6 6 6 124 170",
+  "n": "23 3 100 100 26 14. 15. 16. 17. 18. 19. 20. 6 6 7 6 6 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -4209,12 +4617,12 @@
   "stand": "6 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-19 leer breit": {
   "min": "26",
   "restart": null,
-  "n": "19. 0 3 26 0 3 26 1 18 0 22 2 1 5 3 3 25 11 6 6 11 124 170",
+  "n": "19. 0 3 26 0 3 26 1 18 0 22 2 1 5 3 3 25 11 7 14. 15. 16. 17. 18. 19. 20. 7 5 11 124 170",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -4229,20 +4637,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=11",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "11 6 6 11 124 170",
+  "stand": "11 7 14. 15. 16. 17. 18. 19. 20. 7 5 11 124 170",
   "truth": null,
   "goal": null,
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-19 fertig breit": {
   "min": null,
   "restart": null,
-  "n": "33 3 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 6 6 17 11 124 170",
+  "n": "33 3 100 100 28 14. 15. 16. 17. 18. 19. 20. 11 11 7 17 11 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -4268,12 +4684,12 @@
   "stand": "11 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-24 leer breit": {
   "min": "26",
   "restart": null,
-  "n": "24. 0 3 26 0 3 26 1 18 0 91 2 1 5 3 3 10 26 2 2 25 124 0",
+  "n": "24. 0 3 26 0 3 26 1 18 0 91 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4289,12 +4705,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4333,7 +4757,7 @@
  "seed 2026-09-29 leer breit": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 107 2 1 5 3 3 124 103 25 124 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 107 2 1 5 3 3 124 103 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4350,12 +4774,20 @@
    "still-there known=103 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4394,7 +4826,7 @@
  "seed 2026-10-04 leer breit": {
   "min": "28",
   "restart": null,
-  "n": "4. 0 3 28 0 3 28 1 18 0 114 2 1 5 3 12 5 124 99 25 124 0",
+  "n": "4. 0 3 28 0 3 28 1 18 0 114 2 1 5 3 12 5 124 99 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -4411,12 +4843,20 @@
    "still-there known=99 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4455,7 +4895,7 @@
  "seed 2026-10-09 leer breit": {
   "min": null,
   "restart": "17",
-  "n": "17 18 122 124 95 17 124 0 25",
+  "n": "17 18 122 124 95 17 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0,0,0 closed=false",
@@ -4464,12 +4904,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4508,7 +4956,7 @@
  "gross 2026-09-20 halb breit": {
   "min": "22",
   "restart": null,
-  "n": "20. 0 3 22 0 3 22 1 43 128 18 2 1 5 3 12 5 25 12 7 12 1.240 170",
+  "n": "20. 0 3 22 0 3 22 1 43 128 18 2 1 5 3 12 5 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "s": [
    "settled= today-card shape=full rest=22",
    "hero duty=review",
@@ -4523,12 +4971,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "43 128",
-  "stand": "12 7 12 1.240 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "truth": null,
   "goal": null,
   "streak": "12 7"
@@ -4536,7 +4992,7 @@
  "leer 2026-09-20 leer breit": {
   "min": "28",
   "restart": null,
-  "n": "20. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 0 0",
+  "n": "20. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -4551,12 +5007,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=free",
+   "learn-day day=2026-09-15 state=free",
+   "learn-day day=2026-09-16 state=free",
+   "learn-day day=2026-09-17 state=free",
+   "learn-day day=2026-09-18 state=free",
+   "learn-day day=2026-09-19 state=free",
+   "learn-day day=2026-09-20 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4564,7 +5028,7 @@
  "seed 2026-09-14 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 2 2 1 5 3 3 25 6 7 1 6 7 124 170",
+  "n": "14. 0 3 26 0 3 26 1 18 0 2 2 1 5 3 3 25 6 7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4579,20 +5043,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=7",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "7 1 6 7 124 170",
+  "stand": "7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "truth": null,
   "goal": null,
-  "streak": "7 1 6"
+  "streak": "7 7"
  },
  "seed 2026-09-14 halb 02:30": {
   "min": "17",
   "restart": null,
-  "n": "14. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 6 7 1 6 7 124 170",
+  "n": "14. 0 3 17 0 3 17 1 1 2 18 2 1 5 3 3 25 6 7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "s": [
    "settled= today-card shape=full rest=17",
    "hero duty=review",
@@ -4607,20 +5079,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=7",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "1 2",
-  "stand": "7 1 6 7 124 170",
+  "stand": "7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 124 170",
   "truth": null,
   "goal": null,
-  "streak": "7 1 6"
+  "streak": "7 7"
  },
  "seed 2026-09-17 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "17. 0 3 26 0 3 26 1 18 0 8 2 1 5 3 3 25 3 10 4 6 10 124 170",
+  "n": "17. 0 3 26 0 3 26 1 18 0 8 2 1 5 3 3 25 3 10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4635,20 +5115,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=10",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "10 4 6 10 124 170",
+  "stand": "10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "truth": null,
   "goal": null,
-  "streak": "10 4 6"
+  "streak": "10 7"
  },
  "seed 2026-09-17 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "17. 0 3 20 0 3 20 1 3 8 18 2 1 5 3 3 25 3 10 4 6 10 124 170",
+  "n": "17. 0 3 20 0 3 20 1 3 8 18 2 1 5 3 3 25 3 10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -4663,20 +5151,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=10",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "3 8",
-  "stand": "10 4 6 10 124 170",
+  "stand": "10 7 14. 15. 16. 17. 18. 19. 20. 7 5 10 124 170",
   "truth": null,
   "goal": null,
-  "streak": "10 4 6"
+  "streak": "10 7"
  },
  "seed 2026-09-20 leer 02:30": {
   "min": "28",
   "restart": null,
-  "n": "20. 0 3 28 0 3 28 1 18 0 46 2 1 5 3 12 5 25 12 7 12 124 170",
+  "n": "20. 0 3 28 0 3 28 1 18 0 46 2 1 5 3 12 5 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -4691,12 +5187,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "12 7 12 124 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "truth": null,
   "goal": null,
   "streak": "12 7"
@@ -4704,7 +5208,7 @@
  "seed 2026-09-20 halb 02:30": {
   "min": "22",
   "restart": null,
-  "n": "20. 0 3 22 0 3 22 1 16 46 18 2 1 5 3 12 5 25 12 7 12 124 170",
+  "n": "20. 0 3 22 0 3 22 1 16 46 18 2 1 5 3 12 5 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "s": [
    "settled= today-card shape=full rest=22",
    "hero duty=review",
@@ -4719,12 +5223,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "16 46",
-  "stand": "12 7 12 124 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 124 170",
   "truth": null,
   "goal": null,
   "streak": "12 7"
@@ -4732,7 +5244,7 @@
  "seed 2026-09-23 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "23. 0 3 26 0 3 26 1 18 0 84 2 1 5 3 3 10 26 2 2 25 124 0",
+  "n": "23. 0 3 26 0 3 26 1 18 0 84 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4747,12 +5259,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=today",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4760,7 +5280,7 @@
  "seed 2026-09-23 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "23. 0 3 20 0 3 20 1 28 84 18 2 1 5 3 3 25 124 0",
+  "n": "23. 0 3 20 0 3 20 1 28 84 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -4775,12 +5295,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=today",
+   "learn-day day=2026-09-24 state=ahead",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "28 84",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4788,7 +5316,7 @@
  "seed 2026-09-26 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "26. 0 3 26 0 3 26 1 18 0 101 2 1 5 3 3 10 26 2 2 25 124 0",
+  "n": "26. 0 3 26 0 3 26 1 18 0 101 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -4804,12 +5332,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=today",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4817,7 +5353,7 @@
  "seed 2026-09-26 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "26. 0 3 20 0 3 20 1 34 101 18 2 1 5 3 3 25 124 0",
+  "n": "26. 0 3 20 0 3 20 1 34 101 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "s": [
    "settled= today-card shape=sat rest=20",
    "hero duty=review",
@@ -4833,12 +5369,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=free",
+   "learn-day day=2026-09-25 state=free",
+   "learn-day day=2026-09-26 state=today",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "34 101",
-  "stand": "124 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4846,7 +5390,7 @@
  "seed 2026-09-29 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 107 2 1 5 3 3 124 102 25 124 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 107 2 1 5 3 3 124 102 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4863,12 +5407,20 @@
    "still-there known=102 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4876,7 +5428,7 @@
  "seed 2026-09-29 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "29. 0 3 20 0 3 20 1 36 107 18 2 1 5 3 3 124 102 25 124 0",
+  "n": "29. 0 3 20 0 3 20 1 36 107 18 2 1 5 3 3 124 102 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -4893,12 +5445,20 @@
    "still-there known=102 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "36 107",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4906,7 +5466,7 @@
  "seed 2026-10-02 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "2. 0 3 26 0 3 26 1 18 0 114 2 1 5 3 3 124 99 25 124 0",
+  "n": "2. 0 3 26 0 3 26 1 18 0 114 2 1 5 3 3 124 99 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -4923,12 +5483,20 @@
    "still-there known=99 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=today",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4936,7 +5504,7 @@
  "seed 2026-10-02 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "2. 0 3 20 0 3 20 1 38 114 18 2 1 5 3 3 124 99 25 124 0",
+  "n": "2. 0 3 20 0 3 20 1 38 114 18 2 1 5 3 3 124 99 25 28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -4953,12 +5521,20 @@
    "still-there known=99 learned=124",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=today",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "38 114",
-  "stand": "124 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4966,7 +5542,7 @@
  "seed 2026-10-05 leer 02:30": {
   "min": null,
   "restart": "17",
-  "n": "17 14 120 124 97 17 124 0 25",
+  "n": "17 14 120 124 97 17 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0,0,0 closed=false",
@@ -4975,12 +5551,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=today",
+   "learn-day day=2026-10-06 state=ahead",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -4988,7 +5572,7 @@
  "seed 2026-10-05 halb 02:30": {
   "min": null,
   "restart": "14",
-  "n": "14 14 120 124 97 14 124 0 25",
+  "n": "14 14 120 124 97 14 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.33,0,0 closed=false",
@@ -4998,12 +5582,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=today",
+   "learn-day day=2026-10-06 state=ahead",
+   "learn-day day=2026-10-07 state=ahead",
+   "learn-day day=2026-10-08 state=ahead",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5011,7 +5603,7 @@
  "seed 2026-10-08 leer 02:30": {
   "min": null,
   "restart": "17",
-  "n": "17 17 122 124 95 17 124 0 25",
+  "n": "17 17 122 124 95 17 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0,0,0 closed=false",
@@ -5020,12 +5612,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=today",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5033,7 +5633,7 @@
  "seed 2026-10-08 halb 02:30": {
   "min": null,
   "restart": "14",
-  "n": "14 17 122 124 95 14 124 0 25",
+  "n": "14 17 122 124 95 14 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.33,0,0 closed=false",
@@ -5043,12 +5643,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=today",
+   "learn-day day=2026-10-09 state=ahead",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5056,7 +5664,7 @@
  "seed 2026-10-11 leer 02:30": {
   "min": null,
   "restart": "17",
-  "n": "17 20 123 124 94 17 124 0 25",
+  "n": "17 20 123 124 94 17 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0,0,0 closed=false",
@@ -5065,12 +5673,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=free",
+   "learn-day day=2026-10-11 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5078,7 +5694,7 @@
  "seed 2026-10-11 halb 02:30": {
   "min": null,
   "restart": "14",
-  "n": "14 20 123 124 94 14 124 0 25",
+  "n": "14 20 123 124 94 14 5. 6. 7. 8. 9. 10. 11. 0 5 124 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.33,0,0 closed=false",
@@ -5088,12 +5704,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=free",
+   "learn-day day=2026-10-10 state=free",
+   "learn-day day=2026-10-11 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "124 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 124 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5101,7 +5725,7 @@
  "gross 2026-09-14 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 135 2 1 5 3 3 25 60 7 1 6 7 1.240 170",
+  "n": "14. 0 3 26 0 3 26 1 18 0 135 2 1 5 3 3 25 60 7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 1.240 170",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5116,20 +5740,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=7",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "7 1 6 7 1.240 170",
+  "stand": "7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "7 1 6"
+  "streak": "7 7"
  },
  "gross 2026-09-14 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "14. 0 3 20 0 3 20 1 45 135 18 2 1 5 3 3 25 60 7 1 6 7 1.240 170",
+  "n": "14. 0 3 20 0 3 20 1 45 135 18 2 1 5 3 3 25 60 7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 1.240 170",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -5144,20 +5776,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=7",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "45 135",
-  "stand": "7 1 6 7 1.240 170",
+  "stand": "7 7 14. 15. 16. 17. 18. 19. 20. 7 5 7 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "7 1 6"
+  "streak": "7 7"
  },
  "gross 2026-09-19 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "19. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 25 12 6 6 12 1.240 170",
+  "n": "19. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -5172,20 +5812,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "",
-  "stand": "12 6 6 12 1.240 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "12 6 6"
+  "streak": "12 7"
  },
  "gross 2026-09-19 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "19. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 25 12 6 6 12 1.240 170",
+  "n": "19. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 25 12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "s": [
    "settled= today-card shape=sat rest=20",
    "hero duty=review",
@@ -5200,20 +5848,28 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=7 goal=5",
+   "learn-day day=2026-09-14 state=learned",
+   "learn-day day=2026-09-15 state=learned",
+   "learn-day day=2026-09-16 state=learned",
+   "learn-day day=2026-09-17 state=learned",
+   "learn-day day=2026-09-18 state=learned",
+   "learn-day day=2026-09-19 state=learned",
+   "learn-day day=2026-09-20 state=learned",
    "stand-streak n=12",
    "today-stand-words fest=0",
    "stand-week min=170"
   ],
   "rev": "43 128",
-  "stand": "12 6 6 12 1.240 170",
+  "stand": "12 7 14. 15. 16. 17. 18. 19. 20. 7 5 12 1.240 170",
   "truth": null,
   "goal": null,
-  "streak": "12 6 6"
+  "streak": "12 7"
  },
  "gross 2026-09-24 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "24. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 10 26 2 2 25 1.240 0",
+  "n": "24. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5229,12 +5885,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "1.240 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5242,7 +5906,7 @@
  "gross 2026-09-24 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "24. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 25 1.240 0",
+  "n": "24. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 25 21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -5258,12 +5922,20 @@
    "comeback-band band=short",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "43 128",
-  "stand": "1.240 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5271,7 +5943,7 @@
  "gross 2026-09-29 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 1.240 984 25 1.240 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 128 2 1 5 3 3 1.240 984 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5288,12 +5960,20 @@
    "still-there known=984 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5301,7 +5981,7 @@
  "gross 2026-09-29 halb 02:30": {
   "min": "20",
   "restart": null,
-  "n": "29. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 1.240 984 25 1.240 0",
+  "n": "29. 0 3 20 0 3 20 1 43 128 18 2 1 5 3 3 1.240 984 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=20",
    "hero duty=review",
@@ -5318,12 +5998,20 @@
    "still-there known=984 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "43 128",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5331,7 +6019,7 @@
  "gross 2026-10-04 leer 02:30": {
   "min": "28",
   "restart": null,
-  "n": "4. 0 3 28 0 3 28 1 18 0 128 2 1 5 3 12 5 1.240 953 25 1.240 0",
+  "n": "4. 0 3 28 0 3 28 1 18 0 128 2 1 5 3 12 5 1.240 953 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -5348,12 +6036,20 @@
    "still-there known=953 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5361,7 +6057,7 @@
  "gross 2026-10-04 halb 02:30": {
   "min": "22",
   "restart": null,
-  "n": "4. 0 3 22 0 3 22 1 43 128 18 2 1 5 3 12 5 1.240 953 25 1.240 0",
+  "n": "4. 0 3 22 0 3 22 1 43 128 18 2 1 5 3 12 5 1.240 953 25 28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "s": [
    "settled= today-card shape=full rest=22",
    "hero duty=review",
@@ -5378,12 +6074,20 @@
    "still-there known=953 learned=1240",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "43 128",
-  "stand": "1.240 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5391,7 +6095,7 @@
  "gross 2026-10-09 leer 02:30": {
   "min": null,
   "restart": "17",
-  "n": "17 18 1.233 1.240 929 17 1.240 0 25",
+  "n": "17 18 1.233 1.240 929 17 5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0,0,0 closed=false",
@@ -5400,12 +6104,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "1.240 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5413,7 +6125,7 @@
  "gross 2026-10-09 halb 02:30": {
   "min": null,
   "restart": "14",
-  "n": "14 18 1.233 1.240 929 14 1.240 0 25",
+  "n": "14 18 1.233 1.240 929 14 5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0 25",
   "s": [
    "raised= restart-card",
    "restart-ring segments=3 filled=0 fills=0.34,0,0 closed=false",
@@ -5423,12 +6135,20 @@
    "variant=pri full= restart-start",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": null,
-  "stand": "1.240 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 1.240 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5436,7 +6156,7 @@
  "leer 2026-09-14 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5451,12 +6171,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=today",
+   "learn-day day=2026-09-15 state=ahead",
+   "learn-day day=2026-09-16 state=ahead",
+   "learn-day day=2026-09-17 state=ahead",
+   "learn-day day=2026-09-18 state=ahead",
+   "learn-day day=2026-09-19 state=ahead",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5464,7 +6192,7 @@
  "leer 2026-09-14 halb 02:30": {
   "min": "26",
   "restart": null,
-  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "14. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5479,12 +6207,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=today",
+   "learn-day day=2026-09-15 state=ahead",
+   "learn-day day=2026-09-16 state=ahead",
+   "learn-day day=2026-09-17 state=ahead",
+   "learn-day day=2026-09-18 state=ahead",
+   "learn-day day=2026-09-19 state=ahead",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5492,7 +6228,7 @@
  "leer 2026-09-19 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "19. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "19. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -5507,12 +6243,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=free",
+   "learn-day day=2026-09-15 state=free",
+   "learn-day day=2026-09-16 state=free",
+   "learn-day day=2026-09-17 state=free",
+   "learn-day day=2026-09-18 state=free",
+   "learn-day day=2026-09-19 state=today",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5520,7 +6264,7 @@
  "leer 2026-09-19 halb 02:30": {
   "min": "26",
   "restart": null,
-  "n": "19. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "19. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "s": [
    "settled= today-card shape=sat rest=26",
    "hero duty=review",
@@ -5535,12 +6279,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-14 state=free",
+   "learn-day day=2026-09-15 state=free",
+   "learn-day day=2026-09-16 state=free",
+   "learn-day day=2026-09-17 state=free",
+   "learn-day day=2026-09-18 state=free",
+   "learn-day day=2026-09-19 state=today",
+   "learn-day day=2026-09-20 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "14. 15. 16. 17. 18. 19. 20. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5548,7 +6300,7 @@
  "leer 2026-09-24 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "24. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "24. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5563,12 +6315,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5576,7 +6336,7 @@
  "leer 2026-09-24 halb 02:30": {
   "min": "26",
   "restart": null,
-  "n": "24. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "24. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5591,12 +6351,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-21 state=free",
+   "learn-day day=2026-09-22 state=free",
+   "learn-day day=2026-09-23 state=free",
+   "learn-day day=2026-09-24 state=today",
+   "learn-day day=2026-09-25 state=ahead",
+   "learn-day day=2026-09-26 state=ahead",
+   "learn-day day=2026-09-27 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "21. 22. 23. 24. 25. 26. 27. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5604,7 +6372,7 @@
  "leer 2026-09-29 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5619,12 +6387,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5632,7 +6408,7 @@
  "leer 2026-09-29 halb 02:30": {
   "min": "26",
   "restart": null,
-  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "29. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5647,12 +6423,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=today",
+   "learn-day day=2026-09-30 state=ahead",
+   "learn-day day=2026-10-01 state=ahead",
+   "learn-day day=2026-10-02 state=ahead",
+   "learn-day day=2026-10-03 state=ahead",
+   "learn-day day=2026-10-04 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5660,7 +6444,7 @@
  "leer 2026-10-04 leer 02:30": {
   "min": "28",
   "restart": null,
-  "n": "4. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 0 0",
+  "n": "4. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -5675,12 +6459,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5688,7 +6480,7 @@
  "leer 2026-10-04 halb 02:30": {
   "min": "28",
   "restart": null,
-  "n": "4. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 0 0",
+  "n": "4. 0 3 28 0 3 28 1 18 0 5 2 1 5 3 12 5 10 28 2 2 25 28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=28",
    "hero duty=review",
@@ -5703,12 +6495,20 @@
    "reason why=task.check",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-09-28 state=free",
+   "learn-day day=2026-09-29 state=free",
+   "learn-day day=2026-09-30 state=free",
+   "learn-day day=2026-10-01 state=free",
+   "learn-day day=2026-10-02 state=free",
+   "learn-day day=2026-10-03 state=free",
+   "learn-day day=2026-10-04 state=today",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "28. 29. 30. 1. 2. 3. 4. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5716,7 +6516,7 @@
  "leer 2026-10-09 leer 02:30": {
   "min": "26",
   "restart": null,
-  "n": "9. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "9. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5731,12 +6531,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5744,7 +6552,7 @@
  "leer 2026-10-09 halb 02:30": {
   "min": "26",
   "restart": null,
-  "n": "9. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 0 0",
+  "n": "9. 0 3 26 0 3 26 1 18 0 5 2 1 5 3 3 10 26 2 2 25 5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "s": [
    "settled= today-card shape=full rest=26",
    "hero duty=review",
@@ -5759,12 +6567,20 @@
    "reason why=task.apply",
    "more-rows tiles=",
    "variant=row today-stand",
+   "today-aim done=0 goal=5",
+   "learn-day day=2026-10-05 state=free",
+   "learn-day day=2026-10-06 state=free",
+   "learn-day day=2026-10-07 state=free",
+   "learn-day day=2026-10-08 state=free",
+   "learn-day day=2026-10-09 state=today",
+   "learn-day day=2026-10-10 state=ahead",
+   "learn-day day=2026-10-11 state=ahead",
    "stand-streak n=0",
    "today-stand-words fest=0",
    "stand-week min=0"
   ],
   "rev": "",
-  "stand": "0 0",
+  "stand": "5. 6. 7. 8. 9. 10. 11. 0 5 0 0",
   "truth": null,
   "goal": null,
   "streak": null
@@ -5772,7 +6588,7 @@
  "seed 2026-09-14 fertig en": {
   "min": null,
   "restart": null,
-  "n": "23 3 100 100 26 14 15 16 17 18 19 20 6 6 1 6 6 6 124 170",
+  "n": "23 3 100 100 26 14 15 16 17 18 19 20 6 6 7 6 6 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -5798,12 +6614,12 @@
   "stand": "6 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "6 1 6"
+  "streak": "6 7"
  },
  "seed 2026-09-19 fertig en": {
   "min": null,
   "restart": null,
-  "n": "33 3 100 100 28 14 15 16 17 18 19 20 11 11 6 6 17 11 124 170",
+  "n": "33 3 100 100 28 14 15 16 17 18 19 20 11 11 7 17 11 124 170",
   "s": [
    "raised= today-card done=true",
    "today-status status=allDone done=3 total=3",
@@ -5829,7 +6645,7 @@
   "stand": "11 124 170",
   "truth": null,
   "goal": "100 100",
-  "streak": "11 6 6"
+  "streak": "11 7"
  },
  "seed 2026-09-24 fertig en": {
   "min": null,

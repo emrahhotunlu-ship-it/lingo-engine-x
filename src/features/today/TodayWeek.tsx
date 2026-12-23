@@ -56,7 +56,7 @@ function useFmt(): Fmt {
 /** Ist der Tag als erledigt zu zeigen? Heute zählt nur der Pflichtstand der Tageskarte (`todayDone`), damit Häkchen, Ring und Knopf
  *  dasselbe sagen (Kap. 2 Nr. 2). Frühere Tage: Pflicht erledigt oder Lerntag des Wochenziels (O3b, sonst widersprächen sich Punkte und Zahl). Die Serie selbst rechnet weiter nach ihrer Regel (A6.13), nur die Anzeige für heute folgt der Karte. */
 function shownDone(d: WeekDay, todayDone: boolean, aim: LearnWeek | null): boolean {
-  return d.today ? todayDone : d.state === 'done' || aim?.days.some((x) => x.day === d.day && x.state === 'learned') === true;
+  return d.today ? todayDone : d.state === 'done' || (d.state !== 'future' && aim?.days.some((x) => x.day === d.day && x.state === 'learned') === true);
 }
 
 /** Zustand eines Tags als Wort (Liste rechts, Screenreader). */

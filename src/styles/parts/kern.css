@@ -258,7 +258,7 @@
     font-size: 18px;
   }
   .lx-exercise[data-kres] .lx-kbody {
-    padding: 32px 36px;
+    padding: 20px 36px 28px;
   }
   .lx-exercise[data-kres] .lx-kbody[data-side] {
     display: grid;
@@ -271,7 +271,7 @@
     padding: 0;
   }
   .lx-exercise[data-kres] .lx-kside {
-    padding: 26px 28px;
+    padding: 20px 28px;
     border-radius: 22px;
     background: var(--surface-2);
   }

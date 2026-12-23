@@ -76,7 +76,7 @@ export function LessonPage() {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-6 sm:py-10" data-testid="teacher-feedback">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('tfTitle')}</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('tfTitle')}</h1>
         {!lesson && <p className="text-sm text-muted">{t('tfIntro')}</p>}
       </header>
 

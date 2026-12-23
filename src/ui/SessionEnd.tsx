@@ -260,7 +260,8 @@ function GrowthEnd({
   const { t } = useT();
   return (
     <section
-      className="flex flex-col gap-4"
+      className="lx-glass lx-exercise flex flex-col gap-5"
+      data-kern=""
       data-testid="session-end"
       data-mode="growth"
       data-right={right}
@@ -476,7 +477,8 @@ function TilesEnd({
   const shown = (newItems ?? []).slice(0, 8);
   return (
     <section
-      className="lx-card flex flex-col gap-4 p-[1.125rem]"
+      className="lx-glass lx-exercise flex flex-col gap-5"
+      data-kern=""
       data-testid="session-end"
       data-right={right}
       data-total={total}
