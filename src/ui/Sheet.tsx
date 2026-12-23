@@ -65,7 +65,11 @@ export function Sheet({ open, onClose, title, closeLabel, children, titleLayoutI
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const t = window.setTimeout(() => panel.current?.focus(), 30);
+    // Ist schon etwas im Blatt angetippt (langsames Gerät, der Zeitgeber kommt verspätet), bleibt der Fokus dort: Sonst ging der eben getippte
+    // Text verloren, das Feld war danach leer (Befund Gesamtlauf 23.12.2026, „Branche“ im Berufsprofil).
+    const t = window.setTimeout(() => {
+      if (!panel.current?.contains(document.activeElement)) panel.current?.focus();
+    }, 30);
     return () => {
       window.clearTimeout(t);
       document.removeEventListener('keydown', onKey);

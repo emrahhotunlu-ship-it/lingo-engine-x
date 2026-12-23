@@ -20,6 +20,8 @@ async function chapterFilm(page: Page, fx: 'full' | 'off') {
   await sheet.getByTestId('film-open').click();
   const film = page.getByTestId('film');
   await expect(film).toHaveAttribute('data-phase', 'predict');
+  // Der Film gleitet in 0,26 s von rechts herein (`dz-next`, 22 px); erst danach messen – mitten im Gleiten stand er bei 360 px 2 px zu weit rechts.
+  await film.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => null))));
   return { ...booted, film };
 }
 

@@ -9,6 +9,12 @@ import { LANGS, MODES, SIZES, axeFindings, box, compare, openVorschau, shotPath,
 // „Du bist hier“ trägt in der App den Hauptknopf (Vorschau ohne), ihre Höhe wird darum nicht verglichen.
 // Dazu axe ohne Befund, keine fremde Anfrage, kein Fehler im Browser. Bilder: test-results/vorschau/<paar>/.
 
+// Aussehen vom 23.12.2026 (Emrah nahm die Richtung an, „B: Ja, mit etwas Farbe“, danach Stärke 2; docs/umbau/offensive/geschmack.md und
+// status/o3b.md): Nach der Vorschau neu entschieden sind zwei Dinge, die Werte stehen als `neu` am Messpunkt.
+// - Zeilen stehen nie lose auf dem Grund, sondern gemeinsam auf einer Tafel mit 16 px Innenrand: links 20 + 16 px, Breite 350 − 32 px.
+// - Nebenhandlungen sind überall der leise Knopf `.lx-leise` (Rundung 12 px, Gewicht 600) statt eines eigenen Stils.
+const TAFEL = { x: 36, width: 318 };
+
 type AppState = 'path' | 'chapter';
 type Pair = { name: string; vorschau: string; app: AppState; phone: boolean; checks: Check[] };
 
@@ -34,7 +40,7 @@ const LIST: Check[] = [
   { name: 'kapitelstand', vorschau: '#ch-1 .rt span', app: '[data-testid="path-chapter-sub"]', props: ['fontSize'] },
   { name: 'gesperrt', vorschau: '#ch-2 .rt b', app: '[data-testid="path-chapter"][data-kind="later"] .lx-v-row-t b', props: ['fontSize', 'fontWeight'] },
   // Höhe nicht: die Vorschau hat 41 px (2,75em), die App hält die Mindestgröße 44 px für Bedienelemente (stufe1-plan §6.6).
-  { name: 'mehr', vorschau: '#g-more', app: '[data-testid="hub-extra"]', props: ['fontSize', 'fontWeight', 'borderRadius'] },
+  { name: 'mehr', vorschau: '#g-more', app: '[data-testid="hub-extra"]', props: ['fontSize', 'fontWeight', 'borderRadius'], neu: { fontWeight: '600', borderRadius: '12px' } },
 ];
 const DETAIL: Check[] = [
   { name: 'kapitellabel', vorschau: '.springopen .lbl', app: '[data-testid="chapter-eyebrow"]', props: ['x', 'fontSize', 'fontWeight'] },
@@ -42,11 +48,15 @@ const DETAIL: Check[] = [
   { name: 'themenkarte', vorschau: '.springopen .card', app: '.lx-vg-topics', props: ['x', 'width', 'borderRadius'] },
   // Höhe nicht: sie hängt am Themennamen (die Vorschau bricht „past simple vs. present perfect“ um); die Mindesthöhe 58 px ist gleich.
   { name: 'thema', vorschau: '.springopen .st', app: '[data-testid="chapter-topic"]', props: ['x', 'width', 'fontSize'] },
-  { name: 'themenmin', vorschau: '.springopen .st:last-child', app: '[data-testid="chapter-topic"]:last-child', props: ['height'] },
+  // Gemessen an einem Thema, dessen Name in eine Zeile passt („Früher so, heute anders: used to“). Das letzte Thema heißt auf Deutsch inzwischen
+  // „Gerade so oder immer so: is being difficult“ und braucht zu Recht zwei Zeilen.
+  { name: 'themenmin', vorschau: '.springopen .st:last-child', app: '[data-testid="chapter-topic"]:nth-child(5)', props: ['height'] },
   { name: 'themenzeichen', vorschau: '.springopen .st .mk', app: '[data-testid="chapter-topic"] .lx-v-st-mk', props: ['x', 'width', 'height'] },
-  { name: 'fehlerzeile', vorschau: '#ch-errors', app: '[data-testid="chapter-errors"]', props: ['x', 'width', 'height'] },
+  { name: 'fehlerzeile', vorschau: '#ch-errors', app: '[data-testid="chapter-errors"]', props: ['x', 'width', 'height'], neu: TAFEL },
   { name: 'fehlertitel', vorschau: '#ch-errors .rt b', app: '[data-testid="chapter-errors"] .lx-v-row-t b', props: ['fontSize', 'fontWeight'] },
-  { name: 'lehrerzeile', vorschau: '#ch-teacher', app: '[data-testid="chapter-teacher"]', props: ['x', 'width', 'height'] },
+  // Höhe zweizeilig: „Korrekturen aus der Stunde einfügen“ ist in der Hinweis-Größe 15 px (Vorschau 13 px) 259 px breit, auf der Tafel bleiben 236 px.
+  // Der Text steht ganz da, nichts ist gekürzt (im Bild geprüft).
+  { name: 'lehrerzeile', vorschau: '#ch-teacher', app: '[data-testid="chapter-teacher"]', props: ['x', 'width', 'height'], neu: { ...TAFEL, height: 86 } },
 ];
 /** Laptop: Größen und Schrift (die Lage hängt an Seitenleiste und Spalte des Rahmens). */
 const DESK: Check[] = [
@@ -103,7 +113,7 @@ for (const pair of PAIRS) {
             await ap.screenshot({ path: shotPath(pair.name, size, mode, lang, 'app') });
 
             const findings: string[] = [];
-            for (const c of pair.checks) findings.push(...compare(c.name, await box(vp, c.vorschau), await box(ap, c.app), c.props));
+            for (const c of pair.checks) findings.push(...compare(c.name, { ...(await box(vp, c.vorschau)), ...c.neu }, await box(ap, c.app), c.props));
             expect(findings, `Abweichungen von der Vorschau (${pair.name}, ${size.name}, ${mode}, ${lang})`).toEqual([]);
 
             expect(await axeFindings(ap, '[data-testid="stage"]'), 'axe auf der Bühne').toEqual([]);

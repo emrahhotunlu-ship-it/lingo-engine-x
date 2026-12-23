@@ -91,10 +91,18 @@ function ChipPicker({ legend, presets, label, values, max, maxLen, onChange, tes
   );
 }
 
+/**
+ * Das Formular übernimmt den gespeicherten Stand nur einmal beim Öffnen. Deshalb erscheint es erst, wenn das Profil gelesen ist: Beim Laden
+ * geöffnet stand es sonst leer da, und „Speichern“ ersetzte die gespeicherten Angaben durch leere Felder (Befund 23.12.2026).
+ */
 export function WorkProfile() {
-  const { t } = useT();
   const db = useCapabilities((s) => s.db);
   const profile = useLive((s) => s.docs['app/profile']);
+  return db === 'ready' && profile !== undefined ? <WorkProfileForm profile={profile} /> : null;
+}
+
+function WorkProfileForm({ profile }: { profile: Readonly<Record<string, unknown>> | null }) {
+  const { t } = useT();
   const [start] = useState(() => startCtx2(profile, Date.now()));
   const [role, setRole] = useState(start.role);
   const [field, setField] = useState(start.field);
@@ -108,7 +116,6 @@ export function WorkProfile() {
   const roleId = useId();
   const fieldId = useId();
   const termsId = useId();
-  if (db !== 'ready') return null;
 
   // Der Zeitstempel zählt beim Vergleich nicht (`sameCtx2`); gesetzt wird er erst beim Speichern.
   const next = (at: number): Ctx2 => cleanCtx2({ role, field, who, sit, terms: terms.split(/[,\n]/) }, at);
