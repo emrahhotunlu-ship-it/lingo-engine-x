@@ -39,6 +39,7 @@ export const moO6En: Record<keyof typeof moO6De, string> = {
   moSListEmpty: 'Nothing here yet.',
   moSWeek: 'This week',
   moSWeekCount: '{n} of {goal} study days',
+  moSWeekMore: '{n} study days · goal {goal}',
   moSWeekReached: 'Weekly goal reached.',
   moSWeekNext: 'Every extra day counts. A new week starts on Monday.',
   moSWeekPause: 'This week is a break.',

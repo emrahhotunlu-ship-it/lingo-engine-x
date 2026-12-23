@@ -196,7 +196,7 @@ export function KernStand({ sw, variant, foot: withFoot = true }: { sw: StreakWe
   const row = aim && (
     <div className="col-span-3 flex flex-col gap-3" data-testid="today-aim" data-done={aim.done} data-goal={aim.goal}>
       <LearnDots days={aim.days} />
-      {aim.goal > 0 && <span className="lx-tnum text-center text-sm text-muted">{t('moSWeekCount', { n: aim.done, goal: aim.goal })}</span>}
+      {aim.goal > 0 && <span className="lx-tnum text-center text-sm text-muted">{t(aim.done > aim.goal ? 'moSWeekMore' : 'moSWeekCount', { n: aim.done, goal: aim.goal })}</span>}
     </div>
   );
   if (variant === 'list') {

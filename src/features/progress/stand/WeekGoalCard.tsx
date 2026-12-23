@@ -40,7 +40,7 @@ export function WeekGoalCard() {
         </h2>
         {w.goal > 0 && (
           <p className="lx-tnum m-0 text-base font-semibold" data-testid="stand-week-count">
-            {t('moSWeekCount', { n: w.done, goal: w.goal })}
+            {t(w.done > w.goal ? 'moSWeekMore' : 'moSWeekCount', { n: w.done, goal: w.goal })}
           </p>
         )}
       </div>

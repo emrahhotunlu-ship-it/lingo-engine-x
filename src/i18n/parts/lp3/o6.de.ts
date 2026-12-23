@@ -38,6 +38,7 @@ export const moO6De = {
   // Wochenziel
   moSWeek: 'Diese Woche',
   moSWeekCount: '{n} von {goal} Lerntagen',
+  moSWeekMore: '{n} Lerntage · Ziel {goal}',
   moSWeekReached: 'Wochenziel geschafft.',
   moSWeekNext: 'Jeder weitere Tag zählt. Am Montag beginnt eine neue Woche.',
   moSWeekPause: 'Diese Woche ist Pause.',

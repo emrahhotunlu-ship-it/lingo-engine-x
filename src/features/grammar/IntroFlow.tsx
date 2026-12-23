@@ -55,7 +55,12 @@ export function IntroFlow({ topic, pats, fresh, onGo, kurzMiss = false }: { topi
   }, [idx]);
   if (!tp || !cards.length) return <LegacyCard topic={topic} onGo={onGo} />;
   const card = cards[Math.min(idx, total - 1)] as Card;
-  const go = () => (last ? onGo() : setIdx((i) => i + 1));
+  const go = () => {
+    if (!last) return setIdx((i) => i + 1);
+    // O3b: die erste Frage beginnt oben, auch wenn die lange Regelkarte gescrollt war.
+    scrollCardToTop(box.current);
+    onGo();
+  };
   // O4: jede Karte erklärt ihre Fachwörter selbst (Klammer beim ersten Vorkommen).
   const ex = termExplainer(lang);
   const pick = (b: { de: string; en: string }): string => ex(lang === 'de' ? b.de : b.en);

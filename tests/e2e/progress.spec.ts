@@ -81,6 +81,8 @@ test('„Neu einschätzen" fragt ausdrücklich neu, „Denkt nach …" mit Stopp
   await expect(page.getByTestId('assess-renew')).toBeVisible({ timeout: 15_000 });
   await page.getByTestId('assess-renew').click();
   await expect(page.getByTestId('assess-phase')).toBeVisible();
+  // Erst stoppen, wenn die zweite Anfrage läuft (vorher sammelt die App noch Daten, ein Stopp dort fragt gar nicht erst).
+  await expect.poll(async () => (await calls(page, 'assess')).length).toBe(2);
   await page.getByTestId('assess-stop').click();
   await expect(page.getByTestId('assess-renew')).toBeVisible();
   await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
