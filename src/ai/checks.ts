@@ -83,6 +83,8 @@ function current(): CheckItem[] {
   if (!known || !there) return [...mine];
   const ids = new Set(there.map((x) => x.id));
   for (const x of there) if (!mine.some((m) => m.id === x.id)) started.add(x.id);
+  // Ab jetzt bekannt: wischt der andere Tab es später weg, darf dieser es nicht zurückschreiben.
+  filed = new Set([...known, ...ids]);
   return [...there, ...mine.filter((x) => !ids.has(x.id) && !known.has(x.id))];
 }
 

@@ -60,7 +60,7 @@ const unitOf = (v: unknown): Unit | null => (v === 1 || v === 2 || v === 3 || v 
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
 /** Gespeicherter Stand einer Runde (nur dieser Lerntag); Ungültiges und unbekannte Muster werden verworfen. */
-function readStored(key: string): Stored | null {
+function readStored(key: string, unit: boolean): Stored | null {
   const v = local.getJson<{ targets?: unknown; pos?: unknown; results?: unknown; step?: unknown }>(key);
   if (!v || !Array.isArray(v.targets) || !v.targets.length || typeof v.pos !== 'number' || v.pos < 0 || v.pos > v.targets.length || !Array.isArray(v.results)) return null;
   const ok = v.targets.every((x) => {
@@ -76,6 +76,8 @@ function readStored(key: string): Stored | null {
   const pos = sent === undefined ? v.pos : v.pos + 1;
   // Alles abgegeben, aber kein Ergebnis mehr da (nie geprüft und weggelegt): eine neue Runde statt einer leeren Schlussseite.
   if (pos >= v.targets.length && results.length && !results.some(hasResult)) return null;
+  // Freie Runde ganz fertig und kein spätes Ergebnis mehr ungelesen: „Frei üben“ beginnt mit neuen Sätzen statt mit der alten Schlussseite.
+  if (!unit && pos >= v.targets.length && !results.some((r) => 'id' in r && hasResult(r))) return null;
   return { targets: v.targets as Target[], pos, results, step: sent === undefined ? step : null };
 }
 
@@ -145,7 +147,7 @@ export function ApplyBridgeScreen({ route }: ScreenProps<'applyBridge'>) {
   const [n] = useState(() => (route.n === 1 ? 1 : BRIDGE_N));
   const ai = useAiAvailable();
   const saveKey = `${KEY_PREFIX}bridge:${day}:${unit ?? 'free'}:${n}`;
-  const [stored] = useState(() => readStored(saveKey));
+  const [stored] = useState(() => readStored(saveKey, !!unit));
   const load = useBridgeTargets({ day, n, free: !unit, frozen: !!stored });
   // Ziele einfrieren, sobald sie erstmals da sind (die Daten können nach dem Öffnen eintreffen).
   const [targets, setTargets] = useState<Target[] | null>(() => stored?.targets ?? null);

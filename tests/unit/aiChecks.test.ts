@@ -163,6 +163,16 @@ describe('Zwei Tabs auf demselben Gerät', () => {
     expect(items().map((i) => i.id)).toEqual(['n']);
   });
 
+  it('hier nur übernommen (Anmelden) und drüben weggewischt: kommt nicht zurück', () => {
+    mem.set(KEY, JSON.stringify([item('z', { state: 'failed' })]));
+    reloadChecksForTests();
+    other((l) => [...l, item('n', { state: 'failed' })]);
+    define();
+    other((l) => l.filter((i) => i.id !== 'n'));
+    dismissCheck('z');
+    expect(stored()).toEqual([]);
+  });
+
   it('was der andere Tab schon fertig hat, wird nicht auf „offen“ zurückgesetzt', async () => {
     mem.set(KEY, JSON.stringify([item('x')]));
     reloadChecksForTests();
