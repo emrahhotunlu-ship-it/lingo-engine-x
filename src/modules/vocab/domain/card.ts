@@ -450,6 +450,7 @@ export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach
     ...(head ? looseOf(head, gap) : {}),
     k: lex.k,
     pos,
+    ...(gap ? {} : { bare: true }),
     ...(syn.length ? { syn } : {}),
     ...(teach.uk?.length ? { uk: teach.uk } : {}),
     ...(teach.evade?.length ? { evade: teach.evade } : {}),

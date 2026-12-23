@@ -62,7 +62,7 @@ export function seedCards(): SeedCard[] {
 const SYL = ['ka', 'lo', 'mi', 'ru', 'te', 'na', 'vo', 'si', 'pe', 'du', 'ga', 'fi'];
 function docsOf(cards: readonly SeedCard[]): [string, Doc][] {
   const at = (off: number) => dayStartOf(addDays(dayKey(SIM_T0), off));
-  const tr = (t: SeedTrack): Track => ({ due: at(t.due), s: t.s, d: t.d, st: t.st as Track['st'], reps: t.reps, lapses: t.lapses, last: t.last === null ? null : SIM_T0 + t.last * D, sd: t.sd, ls: 0 });
+  const tr = (t: SeedTrack): Track => ({ due: at(t.due), s: t.s, d: t.d, st: t.st, reps: t.reps, lapses: t.lapses, last: t.last === null ? null : SIM_T0 + t.last * D, sd: t.sd, ls: 0 });
   return cards.map((c, i) => {
     const w = `${SYL[i % 12]}${SYL[Math.floor(i / 12) % 12]}${SYL[Math.floor(i / 144) % 12]}x`;
     const de = `Wortsinn${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + (Math.floor(i / 26) % 26))}`;
@@ -78,7 +78,7 @@ const MS = { intro: [22_000, 0], pick: [7_000, 2_000], know: [3_000, 0], gapOk: 
 export type SimDay = { d: number; min: number; cards: number; booked: number; right: number; fresh: number; due: number; late: number; tempo: number | null; plan: number; capped: number };
 export type SimOut = { days: SimDay[]; keep: number; known: number };
 
-export async function simulateBacklog(o: { goalMin: number; seed: number; cards: readonly SeedCard[]; days?: number; pauses?: boolean; /** Faktor der Lesezeit nach richtigen Antworten (1 = wie heute). */ readOk?: number; seedDocs?: Record<string, Doc>; skip?: (d: number) => boolean }): Promise<SimOut> {
+export async function simulateBacklog(o: { goalMin: number; seed: number; cards: readonly SeedCard[]; days?: number; pauses?: boolean; /** Faktor der Lesezeit nach richtigen Antworten (1 = wie heute). */ readOk?: number; /** Zweites Lernermodell: feste Trefferquote unabhängig vom Abstand (so sah der echte Verlauf Nov/Dez aus: rund 0,72). */ flat?: number; seedDocs?: Record<string, Doc>; skip?: (d: number) => boolean }): Promise<SimOut> {
   const rand = rng(o.seed);
   const h = createMemoryDb({ seed: { ...Object.fromEntries(docsOf(o.cards)), ...(o.seedDocs ?? {}) } });
   const read = (path: string): Promise<Doc | null> => Promise.resolve(h.dump()[path] ?? null);
@@ -159,7 +159,7 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
       const lex = lexAt.get(path);
       const meaning = asksMeaning(v.card.mode);
       const tr = meaning ? lex?.u : (lex?.b ?? lex?.u);
-      const p = v.task.step === 1 ? 0.75 : v.task.step > 1 ? 0.82 : !tr || tr.last === null || tr.s <= 0 ? 0.7 : retr(tr, now);
+      const p = v.task.step === 1 ? 0.75 : v.task.step > 1 ? 0.82 : !tr || tr.last === null || tr.s <= 0 ? 0.7 : (o.flat ?? retr(tr, now));
       const ok = rand() < p;
       const m = v.card.form === 'gap_hint' ? (ok ? MS.hintOk : MS.hintBad) : meaning ? (ok ? MS.meanOk : MS.meanBad) : v.card.mode === 'nosent' ? (ok ? MS.freeOk : MS.freeBad) : ok ? MS.gapOk : MS.gapBad;
       const t0 = now;

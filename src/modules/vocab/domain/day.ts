@@ -20,11 +20,12 @@ import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 
 export const BACKLOG_BUDGETS = 1;
 export const SPREAD_DAYS = 7;
-/** Ziel neuer Wörter je Lerntag auch bei Rückstand, soweit sie in den Anteil passen, der nicht den Wiederholungen gehört (`minNewFor`; wenn das Tempo sie erlaubt); so viele behält auch der kurze Tag beim Verkleinern (`shrinkDayPlan`). */
+/** Ziel neuer Wörter je Lerntag auch bei Rückstand, soweit sie in den Anteil passen, der nicht den Wiederholungen gehört (`minNewFor`; wenn das Tempo sie erlaubt). */
 export const MIN_NEW = 3;
-/** Bei Rückstand: Ziel für gefestigte Wörter und ab welcher Stufe es gilt (`backlogRet`). */
+/** Bei Rückstand (`safeUntil`): bis zu dieser Abrufwahrscheinlichkeit darf ein Wort ab dieser Stufe warten, höchstens so viele Tage nach der letzten Abfrage. */
 export const BACKLOG_RET = 0.85;
 export const BACKLOG_MIN_LV = 3;
+export const WAIT_MAX_DAYS = 45;
 /** Jeder so vielte Platz gehört dem am längsten wartenden Wort. */
 export const OLDEST_EVERY = 5;
 /** Politur P2 (E3): mindestens dieser Anteil der Wörter-Zeit gehört den Wiederholungen. */
@@ -69,7 +70,7 @@ export type PlanEntry = [string, TrackKey | 'n', Form];
 /** `ry` (Großpaket A S6): Ziel-Behaltensrate junger Wörter für diesen Lerntag, wenn die App nachsteuert („Junge Wörter früher“). */
 export type DayPlan = { d: string; plan: PlanEntry[]; min: number; due: number; fresh: number; ahead: number; moved: number; why: string; sp?: [string, number][]; ry?: number };
 
-/** Neuer Termin für ein Wort, das noch sicher sitzt (nur bei Rückstand): der Tag, an dem es zu kippen beginnt. */
+/** Neuer Termin für ein gefestigtes Wort, das noch sitzt (nur bei Rückstand): der Tag, an dem es zu kippen beginnt (`safeUntil`). */
 export type Move = { path: string; to: string };
 
 /** Der erste Abruf nach der Einführung gilt so viele Lerntage als „immer im Plan“ (danach ordnet ihn die Gefährdung ohnehin nach vorn). */
@@ -87,10 +88,21 @@ export function firstRecallOpen(l: Pick<Lex, 'intro' | 'day'>, day: string): boo
 type Ranked = { path: string; lex: Lex; r: number; first: boolean };
 
 /**
- * Ziel-Behaltensrate bei Rückstand: Passt nicht alles in die Zeit, darf ein gefestigtes Wort (ab Stufe `BACKLOG_MIN_LV`) bis `BACKLOG_RET` sinken,
- * bevor es Zeit bekommt; junge Wörter behalten das eingestellte Ziel. Ohne Rückstand gilt das eingestellte Ziel für alle.
+ * Bis zu welchem Lerntag darf dieses fällige Wort bei Rückstand warten? `null` = gar nicht. Fällig ist es dann nur wegen des Abstands-Deckels
+ * (cap.ts): eine Vorsicht, die bei Rückstand den länger wartenden Wörtern die Zeit wegnimmt.
+ *  - Gefestigt (ab Stufe `BACKLOG_MIN_LV`) und rechnerisch mindestens `BACKLOG_RET`: bis es darauf fällt, höchstens `WAIT_MAX_DAYS` nach der
+ *    letzten Abfrage. Im echten Verlauf (Nov/Dez 2026) war die Trefferquote dort nach 15 und mehr Tagen so gut wie nach 1–3 Tagen (je rund 74 %).
+ *  - Jung (Stufe 1–2): nie. FSRS lag dort klar zu hoch (vorhergesagt ≥ 90 %, richtig 55–70 %).
+ *  - Nie: erster Abruf nach der Einführung, zuletzt falsch (Abstand 1 Tag), offene Verwechslung.
  */
-export const backlogRet = (l: Pick<Lex, 'lv'>, ret: number): number => (l.lv >= BACKLOG_MIN_LV ? Math.min(ret, BACKLOG_RET) : ret);
+export function safeUntil(l: Lex, day: string, ret: number, r: number): string | null {
+  const tr = l.b ?? l.u;
+  if (tr.last === null || !(tr.s > 0) || l.ct || tr.sd < 2 || l.lv < BACKLOG_MIN_LV || firstRecallOpen(l, day)) return null;
+  const goal = Math.min(ret, BACKLOG_RET);
+  if (r < goal) return null;
+  const to = addDays(dayKey(tr.last), Math.min(WAIT_MAX_DAYS, safeDays(tr, goal)));
+  return to > day ? to : null;
+}
 
 /**
  * Reihenfolge der Fälligen (Offensive O1, Befund B3): erste Abrufe („gestern gelernt“) · gefährdete Wörter · was noch sicher sitzt. Unter den
@@ -98,12 +110,12 @@ export const backlogRet = (l: Pick<Lex, 'lv'>, ret: number): number => (l.lv >= 
  * `OLDEST_EVERY`. Platz gehört dem am längsten wartenden Wort, damit keins liegen bleibt. Passt alles in den Tag, ändert die
  * Reihenfolge nichts daran, was drankommt.
  */
-export function orderDue<T extends Ranked>(due: readonly T[], ret: number): T[] {
+export function orderDue<T extends Ranked>(due: readonly T[], ret: number, day: string): T[] {
   const by = (key: (x: T) => number) => (a: T, b: T) => key(a) - key(b) || a.path.localeCompare(b.path);
   const first = due.filter((x) => x.first).sort(by((x) => x.r));
   const rest = due.filter((x) => !x.first);
-  const safe = rest.filter((x) => x.r >= backlogRet(x.lex, ret)).sort(by((x) => x.r));
-  const risk = rest.filter((x) => x.r < backlogRet(x.lex, ret));
+  const safe = rest.filter((x) => safeUntil(x.lex, day, ret, x.r)).sort(by((x) => x.r));
+  const risk = rest.filter((x) => !safeUntil(x.lex, day, ret, x.r));
   const save = [...risk].sort(by((x) => (x.lex.pri === 'core' ? 0 : 1) - x.r / 2));
   const oldest = [...risk].sort(by((x) => (x.lex.b ?? x.lex.u).last ?? 0));
   const out: T[] = [];
@@ -143,7 +155,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
     if (d) due.push({ path: it.path, lex: it.lex, ...d, ms: costOf(d.form), r: danger(it.lex, nowMs), first: firstRecallOpen(it.lex, day) });
   }
   // Der erste Abruf nach dem Einführungstag zuerst (E3: „Abrufe für gestern eingeführte Wörter immer“), dann Kernwörter, dann nach Gefährdung.
-  const queue = orderDue(due, cfg.ret);
+  const queue = orderDue(due, cfg.ret, day);
 
   const quota = Math.max(0, cfg.newPerDay - introducedToday);
   const nc = byCount ? 1 : newCostMs(med);
@@ -162,7 +174,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
       taken.push(x);
       used += x.ms;
     } else {
-      const to = short ? null : safeUntil(x.lex, day, backlogRet(x.lex, cfg.ret));
+      const to = short ? null : safeUntil(x.lex, day, cfg.ret, x.r);
       if (to) moves.push({ path: x.path, to });
       else rest.push(x);
     }
@@ -225,25 +237,15 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const estMs = byCount ? [...taken, ...ahead].reduce((a, x) => a + formMs(x.form, med), 0) + fresh.length * newCostMs(med) : total;
   const minutes = Math.round((estMs / 60_000) * 10) / 10;
   const why = `${taken.length} due, most at risk first · ${fresh.length} new${ahead.length ? ` · ${ahead.length} ahead` : ''}${rest.length ? ` · ${rest.length} waiting` : ''}`;
-  // Vorschau des Rückstands für den Start-Bildschirm: so viele Wiederholungen wie heute je Lerntag, höchstens `SPREAD_DAYS` Tage weit.
+  // Vorschau des Rückstands für den Start-Bildschirm: gleich viele Wiederholungen je Lerntag wie heute, auf höchstens `SPREAD_DAYS` Tage.
   const sp: [string, number][] = [];
-  for (let i = 1, left = rest.length; left > 0 && i <= SPREAD_DAYS; i++) {
-    const n = Math.min(left, Math.max(1, taken.length));
+  const perDay = Math.max(1, taken.length, Math.ceil(rest.length / SPREAD_DAYS));
+  for (let i = 1, left = rest.length; left > 0; i++) {
+    const n = Math.min(left, perDay);
     sp.push([addDays(day, i), n]);
     left -= n;
   }
   return { plan: { d: day, plan, min: minutes, due: taken.length, fresh: fresh.length, ahead: ahead.length, moved: moves.length, why, ...(sp.length ? { sp } : {}) }, moves };
-}
-
-/**
- * Sitzt das fällige Wort noch sicher? Dann der Lerntag (nach `day`), an dem die Abrufwahrscheinlichkeit der führenden Spur auf `ret` fällt, sonst
- * `null`. Fällig ist es dann nur wegen des Abstands-Deckels (cap.ts): eine Vorsicht, die bei Rückstand den gefährdeten Wörtern Zeit wegnimmt.
- */
-export function safeUntil(l: Lex, day: string, ret: number): string | null {
-  const tr = l.b ?? l.u;
-  if (tr.last === null || !(tr.s > 0) || l.ct) return null;
-  const to = addDays(dayKey(tr.last), safeDays(tr, ret));
-  return to > day ? to : null;
 }
 
 /** Fällige Termine auf den Lerntag `to` legen (nur spätere, nie frühere). Stabilität, Stufe und Belege bleiben, wie sie sind. */
@@ -257,17 +259,19 @@ export const planAge = (p: DayPlan, nowMs: number): number => daysBetween(p.d, d
 
 /** Kurzer Tag (Emrahs Entscheidung 2A, 04.11.2026): Wörter-Minuten des verkürzten Tagesplans. */
 export const SHORT_DAY_MIN = 5;
+/** Kurzer Tag: höchstens so viele neue Wörter bleiben beim Verkleinern. */
+export const SHORT_NEW = 2;
 
 /**
  * Kurzer Tag: den eingefrorenen Plan von heute verkleinern (rein). Behalten werden die ersten fälligen Einträge (gefährdetste zuerst, wie
- * eingefroren) so weit, wie `targetMin` reicht, und höchstens `MIN_NEW` neue. Was wegfällt, bleibt fällig (es wird nichts verschoben) und
+ * eingefroren) so weit, wie `targetMin` reicht, und höchstens `SHORT_NEW` neue. Was wegfällt, bleibt fällig (es wird nichts verschoben) und
  * kommt am nächsten Lerntag mit (die gefährdetsten zuerst); nicht eingeführte neue Wörter bleiben neu. Minuten je Eintrag wie im Plan gemittelt. `null`, wenn der Plan
  * schon klein genug ist.
  */
 export function shrinkDayPlan(p: DayPlan, targetMin: number): DayPlan | null {
   if (!p.plan.length || p.min <= targetMin) return null;
   const per = p.min / p.plan.length;
-  const fresh = p.plan.filter((e) => e[1] === 'n').slice(0, MIN_NEW);
+  const fresh = p.plan.filter((e) => e[1] === 'n').slice(0, SHORT_NEW);
   const old = p.plan.filter((e) => e[1] !== 'n');
   const room = Math.max(0, targetMin - fresh.length * per);
   const keepOld = old.length ? Math.max(1, Math.min(old.length, Math.floor(room / per))) : 0;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayKey } from '../../../src/domain/date';
+import { dayKey, dayStartOf } from '../../../src/domain/date';
 import { countDocuments } from '../../../src/data/reads';
 import { EAGER_COLLECTION_NAMES, LAZY_COLLECTIONS } from '../../../src/data/paths';
 import { loadSnapshot, loadVlogBackup } from '../../../src/data/snapshot';
@@ -113,42 +113,54 @@ describe('Tagesplan zuerst, Verschiebungen gebündelt (freezeDay)', () => {
       const l = learned(T0 - 10 * D);
       return [`vocab/${pri}-${i}`, { word: `${pri}${i}`, ex: 'x', lex: { ...l, pri, u: { ...l.u, due: T0 - 3 * D }, b: { ...l.b!, due: T0 - 3 * D } } }] as const;
     });
+  // Offensive O1: verschoben werden nur noch gefestigte, sichere Wörter (hier 12), und zwar auf ihren rechnerischen Termin; `mv` bleibt.
+  const safe = () =>
+    Array.from({ length: 12 }, (_, i) => {
+      const l = learned(T0 - 20 * D);
+      const tr = { ...l.b!, s: 60, last: T0 - 7 * D, sd: 7, due: T0 - 1000 };
+      return [`vocab/safe-${i}`, { word: `safe${i}`, ex: 'x', lex: { ...l, day: null, lv: 4, u: { ...tr }, b: { ...tr } } }] as const;
+    });
+  const dues = (h: { dump: () => Record<string, unknown> }) => Object.fromEntries(Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/')).map(([p, d]) => [p, (d as { lex: Lex }).lex.b!.due]));
   const setup = () => {
-    const docs = Object.fromEntries([...mk(60, 'core'), ...mk(140, 'edge')]) as Record<string, Doc>;
+    const docs = Object.fromEntries([...mk(60, 'core'), ...mk(140, 'edge'), ...safe()]) as Record<string, Doc>;
     const h = createMemoryDb({ seed: docs });
     const items = () => Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/')).map(([path, d], order) => ({ path, lex: (d as { lex: Lex }).lex, order }));
     return { h, w: createWriter(h.db), items };
   };
 
-  it('speichert den Plan und verschiebt jedes Randwort genau einmal', async () => {
+  it('speichert den Plan und legt nur sichere Wörter auf ihren Termin; Gefährdetes bleibt fällig', async () => {
     const { h, w, items } = setup();
     const expected = buildDayPlan(new Catalog(items()), T0, DEFAULT_CFG, {});
     expect(expected.moves.length).toBeGreaterThan(6);
     const plan = await freezeDay({ writer: w, device: 'phone' }, new Catalog(items()), T0, DEFAULT_CFG, {}, null);
     expect((h.dump()[VMOD_DAY_PATH] as Doc).d).toBe(dayKey(T0));
     expect(plan.plan).toEqual(expected.plan.plan);
-    for (const m of expected.moves) expect((h.dump()[m.path] as { lex: Lex }).lex.mv).toBe(1);
+    expect(expected.moves.every((m) => m.path.includes('safe'))).toBe(true);
+    const at = dues(h);
+    for (const m of expected.moves) expect(at[m.path]).toBe(dayStartOf(m.to));
+    for (const [p, d] of Object.entries(at)) if (!p.includes('safe')) expect(d).toBe(T0 - 3 * D);
+    for (const [, d] of Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/'))) expect((d as { lex: Lex }).lex.mv).toBe(0);
   });
 
   it('zweites Gerät mit veraltetem Stand: übernimmt den gespeicherten Plan und verschiebt nichts doppelt', async () => {
     const { h, w, items } = setup();
     const staleCat = new Catalog(items());
     const first = await freezeDay({ writer: w, device: 'phone' }, new Catalog(items()), T0, DEFAULT_CFG, {}, null);
+    const after = dues(h);
     const second = await freezeDay({ writer: createWriter(h.db), device: 'lapt' }, staleCat, T0 + 60_000, DEFAULT_CFG, {}, null);
     expect((second as { plan: unknown }).plan).toEqual(first.plan);
-    const mvs = Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/')).map(([, d]) => (d as { lex: Lex }).lex.mv);
-    expect(Math.max(...mvs)).toBe(1);
+    expect(dues(h)).toEqual(after);
   });
 
   it('zwei Geräte gleichzeitig (beide sahen keinen Plan): die zweite Runde verschiebt nichts noch einmal (W2a)', async () => {
     const { h, w, items } = setup();
     const staleCat = new Catalog(items());
     await freezeDay({ writer: w, device: 'phone' }, new Catalog(items()), T0, DEFAULT_CFG, {}, null);
+    const after = dues(h);
     // Simuliert das Rennen: das zweite Gerät hat den Plan nicht gesehen (Plan-Dokument fehlt bei seinem Lesen).
     await w.set(VMOD_DAY_PATH, { v: 1, d: '2000-01-01', plan: [] });
     await freezeDay({ writer: createWriter(h.db), device: 'lapt' }, staleCat, T0 + 60_000, DEFAULT_CFG, {}, null);
-    const mvs = Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/')).map(([, d]) => (d as { lex: Lex }).lex.mv);
-    expect(Math.max(...mvs)).toBe(1);
+    expect(dues(h)).toEqual(after);
   });
 
   it('beschädigter heutiger Plan (ohne Liste) wird ersetzt statt jeden Start neu gerechnet (W2b)', async () => {

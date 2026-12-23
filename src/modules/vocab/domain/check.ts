@@ -1,4 +1,5 @@
 import type { LexKind, Outcome } from './types';
+import { numberRel, sameComparison, sameIrregularVerb } from './wordForms';
 
 // Wörter-Modul V2: Auswertung einer getippten Antwort (synthese M40 Regeln (a)–(h), M41 Auch richtig/Ausweichwort, M56 Kollokation,
 // M78 Präposition/Muster, M79 Zählbarkeit, M81 Partikel/Stellung). Fest, nicht einstellbar. Rein: Wörterbuch und Listen kommen als Daten.
@@ -40,6 +41,11 @@ export type Target = {
   toFree?: boolean;
   /** Nur ohne Satz: bei „to be + Adjektiv/Partizip“ zählt auch die Form ohne „be“ (*aware of*). */
   beFree?: boolean;
+  /**
+   * Karte ohne Satz (Offensive O1): nichts gibt Zahl, Artikel oder Zeitform vor. Eine andere Zahl oder ein anderer Artikel ist dann richtig, eine
+   * andere Zeitform nur ein Formhinweis – das Wort ist gewusst.
+   */
+  bare?: boolean;
 };
 
 export type CheckDict = {
@@ -181,6 +187,11 @@ const isConfusable = (a: string, b: string, d: CheckDict) => !!d.confusable.get(
 function hyphenChangesPos(input: string, t: Target, answer: string): boolean {
   const spaced = (s: string) => s.includes(' ');
   if (spaced(answer) === spaced(input)) return false; // nur Bindestrich ↔ zusammen: gleiche Wortart (*e-mail/email*)
+  // Nur mit Partikel am Ende ist die getrennte Schreibung ein Verb (*follow up*, *check in*, *break even*). „guard rail“ für „guardrail“ ist
+  // bloß eine Schreibvariante (Befund B7); „a heads up“ ist getrennt genauso üblich.
+  const parts = (spaced(answer) ? answer : input).split(' ');
+  const end = parts.at(-1) as string;
+  if (parts[0] === 'heads' || !(PARTICLES.has(end) || end === 'by' || end === 'even')) return false;
   const verbish = t.k === 'pv' || t.pos === 'verb';
   const nounish = t.pos === 'noun' || t.pos === 'adj';
   return spaced(answer) ? verbish || t.pos === undefined || t.pos === null : nounish || t.pos === undefined || t.pos === null;
@@ -214,6 +225,20 @@ function isInfl(inp: string, ans: string, pos: Target['pos']): boolean {
   if ((erOf(ans, inp) || erOf(inp, ans)) && (pos === 'noun' || pos === 'verb')) return false;
   if ((ingOf(ans, inp) || ingOf(inp, ans)) && pos === 'noun') return false;
   return true;
+}
+
+/**
+ * Dasselbe Wort, nur andere Zahl? (`numPl` = gesucht ist die Mehrzahl, `numSg` = die Einzahl.) Bei Wendungen nur hinter dem ersten Wort (*files a
+ * complaint* ist eine Verbform) und nicht nach „a/an“ (*a complaints* bleibt ein Grammatikfehler).
+ */
+function numNote(it: readonly string[], at: readonly string[], pos: Target['pos'], us: (s: string) => string): 'numPl' | 'numSg' | null {
+  if (it.length !== at.length) return null;
+  const i = it.findIndex((w, k) => us(w) !== us(at[k] as string));
+  if (i < 0 || it.some((w, k) => k !== i && us(w) !== us(at[k] as string))) return null;
+  if (pos !== 'noun' && (at.length === 1 || i === 0 || pos === 'verb')) return null;
+  const rel = numberRel(us(it[i] as string), us(at[i] as string));
+  if (!rel || (rel === 'sg' && i > 0 && /^an?$/.test(it[i - 1] as string))) return null;
+  return rel === 'pl' ? 'numPl' : 'numSg';
 }
 
 /** Antwort auswerten. `raw` = Eingabe, wie getippt. */
@@ -282,14 +307,21 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
 
   // (c) Beugung: gleicher Stamm, nur die Endung (bei Mehrwort genau ein Wort)
   const tok = oneTokenDiff(it, at);
-  if (tok && isInfl(tok[0], tok[1], t.pos)) return { outcome: 'infl', note: 'grammar' };
+  const flat = (s: string) => s.replace(/[\s-]+/g, '');
+  // Offensive O1: nur die Zahl weicht ab (auch zusammen mit Bindestrich/Leerzeichen, *guard rails* für *guardrail*). Ohne Satz ist beides richtig;
+  // im Satz ist das Wort gewusst („Wort richtig, hier Einzahl“): zählt wie ein Tippfehler, kein Rückfall, keine Wiederkehr in der Runde.
+  const num = numNote(it, at, t.pos, us) ?? (t.pos === 'noun' ? numNote([flat(input)], [flat(answer)], 'noun', us) : null);
+  if (num) return t.bare ? { outcome: 'ok', note: num } : { outcome: 'typo', note: num, dist: 0 };
+  // Beugung, auch unregelmäßig (*brought up*) und in britischer Schreibweise. Ohne Satz verlangt nichts eine bestimmte Form: Wort gewusst.
+  if (tok && (isInfl(us(tok[0]), us(tok[1]), t.pos) || (t.pos !== 'noun' && (sameIrregularVerb(tok[0], tok[1]) || sameComparison(tok[0], tok[1])))))
+    return t.bare ? { outcome: 'typo', note: 'form', dist: 0 } : { outcome: 'infl', note: 'grammar' };
+  if (t.bare && at.length > 1 && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'ok', note: 'article' };
   // Artikel und Pronomen sind Grammatik, kein falsches Partnerwort (*raise a question* statt *raise the question*, *set them up*).
   if (tok && DETS.has(tok[0]) && DETS.has(tok[1])) return /^an?$/.test(tok[0]) && /^an?$/.test(tok[1]) ? { outcome: 'typo', dist: 1, note: 'an' } : { outcome: 'infl', note: 'article' };
   if (tok && PRONOUNS.has(tok[0]) && PRONOUNS.has(tok[1])) return { outcome: 'infl', note: 'grammar' };
   if (at.length > 1 && it.join(' ') !== at.join(' ') && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'infl', note: 'article' };
 
   // (f) Bindestrich und Leerzeichen
-  const flat = (s: string) => s.replace(/[\s-]+/g, '');
   if (flat(input) === flat(answer)) return hyphenChangesPos(input, t, answer) ? { outcome: 'hyph', note: 'pos' } : { outcome: 'ok', note: 'hyphen' };
 
   // Kollokation: bei Mehrwort-Lösungen genau ein anderes echtes Wort, das kein Funktionswort ist (*do a decision*)
