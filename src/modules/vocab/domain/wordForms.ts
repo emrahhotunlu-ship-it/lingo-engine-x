@@ -6,46 +6,49 @@ const NOUNS: Readonly<Record<string, string>> = {
   analysis: 'analyses', basis: 'bases', crisis: 'crises', thesis: 'theses', hypothesis: 'hypotheses', emphasis: 'emphases', diagnosis: 'diagnoses',
   criterion: 'criteria', phenomenon: 'phenomena', medium: 'media', memorandum: 'memoranda', addendum: 'addenda', curriculum: 'curricula',
   appendix: 'appendices', index: 'indices', matrix: 'matrices', stimulus: 'stimuli', person: 'people', child: 'children', man: 'men', woman: 'women',
-  foot: 'feet', tooth: 'teeth', mouse: 'mice', life: 'lives', knife: 'knives', half: 'halves', shelf: 'shelves', leaf: 'leaves', loaf: 'loaves', self: 'selves',
+  axis: 'axes', synthesis: 'syntheses', synopsis: 'synopses', wife: 'wives', foot: 'feet', tooth: 'teeth', mouse: 'mice', life: 'lives', knife: 'knives', half: 'halves', shelf: 'shelves', leaf: 'leaves', loaf: 'loaves', self: 'selves',
 };
 /** Unregelmäßige Verben: Grundform, Vergangenheit, Partizip. */
 const VERBS: readonly (readonly string[])[] =
-  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written'
+  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written|show showed shown|prove proved proven|withhold withheld|withstand withstood|uphold upheld|override overrode overridden|mislead misled|misunderstand misunderstood|rebuild rebuilt|rethink rethought|overtake overtook overtaken|undercut|offset|bid|quit|broadcast'
     .split('|')
     .map((x) => x.split(' '));
-const VERB_OF = new Map<string, number>();
-VERBS.forEach((forms, i) => {
-  for (const f of forms) if (!VERB_OF.has(f)) VERB_OF.set(f, i);
-});
-
-/** Mehrzahl mit eigener Bedeutung: *customs* (Zoll) ist nicht die Mehrzahl von *custom* (Brauch). */
-const OWN_PLURAL = new Set(['customs', 'goods', 'means', 'minutes', 'premises', 'terms', 'odds', 'arms', 'glasses', 'headquarters', 'logistics', 'economics', 'politics', 'news', 'returns', 'securities', 'spirits', 'manners', 'damages', 'holdings', 'proceeds', 'savings', 'works', 'grounds', 'contents', 'utilities']);
+/** Steht die gesuchte Antwort hier, ist ihre Einzahl ein anderes Wort (*good* ist nicht die Einzahl von *goods*). Umgekehrt gilt das nicht. */
+const OWN_PLURAL = new Set(['customs', 'goods', 'means', 'minutes', 'premises', 'odds', 'arms', 'glasses', 'logistics', 'economics', 'politics', 'news', 'securities', 'spirits', 'manners', 'damages', 'proceeds', 'works', 'grounds', 'sales', 'funds']);
+export const ownPlural = (given: string, answer: string): boolean => OWN_PLURAL.has(answer) && answer === `${given}s`;
+/** Nur in der Mehrzahl üblich: die Einzahl ist eine falsche Form desselben Worts. */
+const PLURAL_ONLY = new Set(['headquarters', 'earnings']);
+export const pluralOnly = (given: string, answer: string): boolean => PLURAL_ONLY.has(answer) && answer === `${given}s`;
+/** Nicht zählbar, auch ohne Markierung an der Karte (`gr.cnt`): *evidences*, *feedbacks* bleiben ein Fehler. */
+export const UNCOUNT: ReadonlySet<string> = new Set(['evidence', 'information', 'advice', 'feedback', 'equipment', 'software', 'hardware', 'progress', 'knowledge', 'research', 'training', 'staff', 'leverage', 'expertise', 'guidance', 'traffic', 'homework', 'luggage', 'furniture', 'money']);
 
 /** Regelmäßige und unregelmäßige Mehrzahl eines Nomens. */
 export function pluralsOf(w: string): string[] {
   const irr = NOUNS[w];
   const reg = /(s|x|z|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
   const alt = /[^aeiou]o$/.test(w) ? [`${w}es`] : [];
-  return irr ? [irr, ...(w === 'index' || w === 'appendix' || w === 'memorandum' || w === 'curriculum' ? [reg] : [])] : [reg, ...alt];
+  return irr ? [irr, ...(w === 'person' || w === 'index' || w === 'appendix' || w === 'memorandum' || w === 'curriculum' ? [reg] : [])] : [reg, ...alt];
 }
 
 /** Unterscheiden sich zwei Wörter nur in der Zahl? `pl` = `b` ist die Mehrzahl von `a`, `sg` = `b` ist die Einzahl; sonst `null`. */
 export function numberRel(a: string, b: string): 'pl' | 'sg' | null {
-  if (a === b || a.length < 2 || b.length < 2 || OWN_PLURAL.has(a) || OWN_PLURAL.has(b)) return null;
+  if (a === b || a.length < 2 || b.length < 2) return null;
   if (pluralsOf(a).includes(b)) return 'pl';
   if (pluralsOf(b).includes(a)) return 'sg';
   return null;
 }
 
 /** Zwei Formen desselben unregelmäßigen Verbs (*bring/brought*)? */
-export function sameIrregularVerb(a: string, b: string): boolean {
-  const i = VERB_OF.get(a);
-  return a !== b && i !== undefined && (VERBS[i] as readonly string[]).includes(b);
+export function sameIrregularVerb(given: string, answer: string): boolean {
+  // *to found* (gründen) ist ein eigenes Verb.
+  return given !== answer && answer !== 'found' && VERBS.some((v) => v.includes(given) && v.includes(answer));
 }
 
+const COMPARE = [['good', 'better', 'best'], ['bad', 'worse', 'worst']];
 /** Steigerung mit y → i (*sturdy/sturdier*), die die Endungsregel allein nicht findet. */
 export function sameComparison(a: string, b: string): boolean {
   const up = (w: string) => [`${w.slice(0, -1)}ier`, `${w.slice(0, -1)}iest`];
+  if (a !== b && COMPARE.some((c) => c.includes(a) && c.includes(b))) return true;
   return (/[^aeiou]y$/.test(a) && up(a).includes(b)) || (/[^aeiou]y$/.test(b) && up(b).includes(a));
 }
 
@@ -64,6 +67,6 @@ export function sameNumberDe(a0: string, b0: string): boolean {
   if (a === b) return true;
   if (['e', 'en', 'n', 's', 'se', 'nen'].some((e) => a + e === b)) return true;
   if (ER.test(a) && a + 'er' === b) return true;
-  const swap: [RegExp, string][] = [[/us$/, 'en'], [/um$/, 'en'], [/a$/, 'en']];
+  const swap: [RegExp, string][] = [[/us$/, 'en'], [/um$/, 'en'], [/a$/, 'en'], [/o$/, 'en'], [/is$/, 'en']];
   return swap.some(([re, to]) => (re.test(a) && a.replace(re, to) === b) || (re.test(b) && b.replace(re, to) === a));
 }

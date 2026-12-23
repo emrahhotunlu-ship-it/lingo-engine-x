@@ -90,7 +90,7 @@ export function verdictOf(o: Outcome, note: string | undefined, grade: number | 
       return 'syn';
     case 'typo':
       // Offensive O1: richtiges Wort in anderer Form ist kein „fast richtig“ – die Überschrift sagt zuerst, dass das Wort stimmt.
-      return note === 'numPl' || note === 'numSg' || note === 'form' ? 'form' : 'almost';
+      return note === 'numPl' || note === 'numSg' || note === 'form' || note === 'afterA' ? 'form' : 'almost';
     case 'hyph':
     case 'odd':
       return 'almost';
@@ -187,10 +187,12 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       if (check.note === 'numPl') return rule('vmWhyNumPl', v);
       if (check.note === 'numSg') return rule('vmWhyNumSg', v);
       if (check.note === 'form') return rule('vmWhyForm', v);
+      if (check.note === 'afterA') return rule('vmWhyAfterA', v);
       return rule(check.note === 'an' ? 'vmWhyTypoAn' : 'vmWhyTypo', v);
     case 'spell':
       return rule('vmWhySpell', v);
     case 'infl':
+      if (check.note === 'afterA') return rule('vmWhyAfterA', v);
       return rule(check.note === 'article' ? 'vmWhyInflArticle' : 'vmWhyInfl', v);
     case 'hyph':
       return rule(pos ? 'vmWhyHyphPos' : 'vmWhyHyphNoPos', v);

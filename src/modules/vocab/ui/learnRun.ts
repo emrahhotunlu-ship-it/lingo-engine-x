@@ -18,7 +18,7 @@ import { nextDayRecall, nextTempo, type Recall, startTempo, type Tempo, type Tem
 export type { TempoInfo } from '../domain/tempo';
 import type { VlogTuple } from '../domain/vlog';
 import type { Check, CheckDict } from '../domain/check';
-import { buildDayPlan, type DayPlan, MIN_NEW, newCostMs } from '../domain/day';
+import { buildDayPlan, type DayPlan, MIN_NEW, minNewFor, newCostMs } from '../domain/day';
 import { type Reason, reasonOf } from '../domain/reason';
 import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, senseTeachOf, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce } from '../domain/planner';
@@ -1664,7 +1664,9 @@ export class LearnRun {
     const plan = this.dayPlan;
     const cat = this.cat;
     const introduced = plan.plan.filter((e) => e[1] === 'n' && cat?.get(e[0])?.lex.intro === plan.d).length;
-    this.run.holdFresh(Math.max(0, MIN_NEW - introduced));
+    // Dieselbe Untergrenze wie im Plan (bei wenig Wörter-Zeit 1–2), sonst rückte nichts nach hinten.
+    const keep = (this.cfg.cnt ?? 0) > 0 ? MIN_NEW : minNewFor(this.cfg.newPerDay, this.cfg.min * 60_000, newCostMs(this.med));
+    this.run.holdFresh(Math.max(0, keep - introduced));
   }
 
   /** Wörter-Zeit um: Plan auf das Erledigte kürzen (Heute zeigt „erledigt“), Messwerte speichern, Abschluss zeigen. */

@@ -372,8 +372,8 @@ export const MOVE_GROUP = 6;
 
 /**
  * Tagesplan einfrieren (einmal je Lerntag, Kap. 15): steht in `vmod/day` schon der heutige Plan, bleibt er. Sonst neu rechnen, ZUERST den
- * Plan speichern (der Start wartet nicht auf die Verschiebungen; ein zweites Gerät sieht sofort denselben Plan), dann den Rückstand
- * verteilen: je Lexem ein `transform` (nur `lex.u.due`/`lex.b.due`/`lex.mv`), in Gruppen zu `MOVE_GROUP`. Steht schon ein heutiger Plan eines
+ * Plan speichern (der Start wartet nicht auf die Verschiebungen; ein zweites Gerät sieht sofort denselben Plan), dann bei
+ * Rückstand die sicheren Wörter auf ihren Termin legen: je Lexem ein `transform` (nur `lex.u.due`/`lex.b.due`), in Gruppen zu `MOVE_GROUP`. Steht schon ein heutiger Plan eines
  * anderen Geräts da, gilt dieser und es wird nicht verschoben. Bricht das ab, bleiben
  * die übrigen Lexeme fällig und werden am nächsten Lerntag verteilt (nichts geht verloren).
  */
@@ -411,8 +411,7 @@ export async function freezeDay(deps: VocabDeps, cat: Catalog, nowMs: number, cf
           const lex = lexOf(cur);
           if (!lex || lex.day === day) return null;
           // Echte Idempotenz (zwei Geräte gleichzeitig): ist die Spur schon auf den Zieltag oder später gelegt, nicht noch einmal verschieben.
-          const at = dayStartOf(m.to);
-          if (Math.min(lex.u.due, lex.b?.due ?? Infinity) >= at) return null;
+          if (Math.min(lex.u.due, lex.b?.due ?? Infinity) >= dayStartOf(addDays(day, 1))) return null;
           const next = lexWriteSchema.safeParse(applyMove(lex, m, dayStartOf));
           if (!next.success) {
             logError('vocab:move', next.error, m.path);

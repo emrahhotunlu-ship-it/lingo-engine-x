@@ -118,7 +118,7 @@ describe('Tagesplan zuerst, Verschiebungen gebündelt (freezeDay)', () => {
     Array.from({ length: 12 }, (_, i) => {
       const l = learned(T0 - 20 * D);
       const tr = { ...l.b!, s: 60, last: T0 - 7 * D, sd: 7, due: T0 - 1000 };
-      return [`vocab/safe-${i}`, { word: `safe${i}`, ex: 'x', lex: { ...l, day: null, lv: 4, u: { ...tr }, b: { ...tr } } }] as const;
+      return [`vocab/safe-${i}`, { word: `safe${i}`, ex: 'x', lex: { ...l, day: null, lv: 4, ev: { ...l.ev, f: ['2026-10-01', '2026-10-10'] }, u: { ...tr }, b: { ...tr } } }] as const;
     });
   const dues = (h: { dump: () => Record<string, unknown> }) => Object.fromEntries(Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/')).map(([p, d]) => [p, (d as { lex: Lex }).lex.b!.due]));
   const setup = () => {

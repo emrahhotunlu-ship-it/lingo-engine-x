@@ -11,7 +11,7 @@ import { D, learned, T0 } from './p2World';
 // Offensive O1, Befund B7 (Emrah 23.12.2026: „Schutzmechanismen“ → „guardrails“ galt als Fehler). Tabelle typischer Fälle: was ohne Satz fair
 // als richtig gelten muss, was im Satz „Wort richtig, andere Form“ ist, und was ein Fehler bleibt.
 
-const WORDS = new Set(['guard', 'rail', 'rails', 'custom', 'customs', 'cost', 'costs', 'sturdy', 'shore', 'shores', 'expense', 'expenses', 'expensive', 'decide', 'decision', 'manager', 'manage', 'brought', 'bring', 'people', 'person', 'complaints', 'complaint', 'criteria', 'the', 'a']);
+const WORDS = new Set(['guardian', 'good', 'goods', 'guard', 'rail', 'rails', 'custom', 'customs', 'cost', 'costs', 'sturdy', 'shore', 'shores', 'expense', 'expenses', 'expensive', 'decide', 'decision', 'manager', 'manage', 'brought', 'bring', 'people', 'person', 'complaints', 'complaint', 'criteria', 'the', 'a']);
 const dict: CheckDict = { isWord: (w) => WORDS.has(w), misspell: new Map(), confusable: new Map(), toUS: (s) => s.replace(/isation/g, 'ization').replace(/ise\b/g, 'ize').replace(/colour/g, 'color') };
 const T = (answer: string, pos: Target['pos'], bare: boolean, k: LexKind = 'w'): Target => ({ answer, k, pos, ...(bare ? { bare: true } : {}) });
 
@@ -31,9 +31,15 @@ const ROWS: Row[] = [
   ['code rollback', 'code rollbacks', 'noun', 'ok:numPl', 'typo:numPl'],
   ['the guardrails', 'guardrail', 'noun', 'ok:numSg', 'typo:numSg'],
   // eigene Bedeutung in der Mehrzahl: kein Freibrief
-  ['customs', 'custom', 'noun', 'typo:form', 'infl:grammar'],
+  ['customs', 'custom', 'noun', 'ok:numSg', 'typo:numSg'],
+  ['custom', 'customs', 'noun', 'other', 'other'],
+  ['good', 'goods', 'noun', 'other', 'other'],
+  ['earning', 'earnings', 'noun', 'typo:form', 'typo:form'],
+  ['persons', 'person', 'noun', 'ok:numSg', 'typo:numSg'],
+  // nicht zählbar, auch ohne Markierung an der Karte
+  ['evidences', 'evidence', 'noun', 'plural:plural', 'plural:plural'],
   // „a“ + Mehrzahl ist ein Grammatikfehler
-  ['file a complaints', 'file a complaint', null, 'typo:form', 'infl:grammar'],
+  ['file a complaints', 'file a complaint', null, 'typo:afterA', 'infl:afterA'],
   ['file complaint', 'file a complaint', null, 'ok:article', 'infl:article'],
   // Artikel
   ['a guardrail', 'guardrail', 'noun', 'ok:article', 'ok:article'],
@@ -42,17 +48,20 @@ const ROWS: Row[] = [
   // Zeitform und Steigerung
   ['competed', 'compete', 'verb', 'typo:form', 'infl:grammar'],
   ['brought up', 'bring up', 'verb', 'typo:form', 'infl:grammar'],
+  ['lay', 'lie', 'verb', 'typo:form', 'infl:grammar'],
+  ['find', 'found', 'verb', 'wrong', 'wrong'],
+  ['better', 'good', 'adj', 'typo:form', 'infl:grammar'],
   ['sturdy', 'sturdier', 'adj', 'typo:form', 'infl:grammar'],
   // Bindestrich, US/UK
   ['e-mail', 'email', 'noun', 'ok:hyphen', 'ok:hyphen'],
   ['heads up', 'heads-up', 'noun', 'ok:hyphen', 'ok:hyphen'],
-  ['follow up', 'follow-up', 'noun', 'hyph:pos', 'hyph:pos'],
+  ['follow up', 'follow-up', 'noun', 'typo:form', 'hyph:pos'],
   ['prioritise', 'prioritize', 'verb', 'ok:uk', 'ok:uk'],
   // bleibt ein Fehler
   ['decide', 'decision', 'noun', 'pos:pos', 'pos:pos'],
   ['manager', 'manage', 'verb', 'pos:pos', 'pos:pos'],
   ['expensive', 'expense', 'noun', 'pos:pos', 'pos:pos'],
-  ['guardian', 'guardrail', 'noun', 'pos:pos', 'pos:pos'],
+  ['guardian', 'guardrail', 'noun', 'other', 'other'],
   ['zzzz', 'guardrail', 'noun', 'wrong', 'wrong'],
 ];
 
@@ -97,12 +106,12 @@ describe('Folgen: Wort gewusst heißt kein Rückfall', () => {
     expect(band.why).toMatchObject({ key: 'vmWhyNumSg' });
   });
   it('die Texte gibt es in beiden Sprachen', () => {
-    for (const k of ['vmVerdict_form', 'vmWhyNumOk', 'vmWhyNumPl', 'vmWhyNumSg', 'vmWhyForm'] as const) for (const l of ['de', 'en'] as const) expect(tr(l, k, { answer: 'x' }).length).toBeGreaterThan(5);
+    for (const k of ['vmVerdict_form', 'vmWhyNumOk', 'vmWhyNumPl', 'vmWhyNumSg', 'vmWhyForm', 'vmWhyAfterA'] as const) for (const l of ['de', 'en'] as const) expect(tr(l, k, { answer: 'x' }).length).toBeGreaterThan(5);
   });
 });
 
 describe('Bedeutung auf Deutsch: Einzahl oder Mehrzahl ist gleich gut', () => {
-  it.each([['Frist', 'Fristen'], ['Schutzmechanismus', 'Schutzmechanismen, Leitplanken'], ['Leitplanke', 'Schutzmechanismen, Leitplanken'], ['Verträge', 'Vertrag'], ['Mängel', 'Mangel'], ['Bilder', 'Bild'], ['Kriterium', 'Kriterien']])('%s für „%s“', (given, de) => {
+  it.each([['Frist', 'Fristen'], ['Schutzmechanismus', 'Schutzmechanismen, Leitplanken'], ['Leitplanke', 'Schutzmechanismen, Leitplanken'], ['Verträge', 'Vertrag'], ['Mängel', 'Mangel'], ['Bilder', 'Bild'], ['Kriterium', 'Kriterien'], ['Konten', 'Konto'], ['Risiken', 'Risiko']])('%s für „%s“', (given, de) => {
     expect(checkMeaning(given, de, true).outcome).toBe('ok');
   });
   it('andere Wörter bleiben andere Wörter', () => {

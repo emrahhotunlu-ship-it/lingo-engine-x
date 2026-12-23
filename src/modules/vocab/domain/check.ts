@@ -1,5 +1,5 @@
 import type { LexKind, Outcome } from './types';
-import { numberRel, sameComparison, sameIrregularVerb } from './wordForms';
+import { numberRel, ownPlural, pluralOnly, sameComparison, sameIrregularVerb, UNCOUNT } from './wordForms';
 
 // Wörter-Modul V2: Auswertung einer getippten Antwort (synthese M40 Regeln (a)–(h), M41 Auch richtig/Ausweichwort, M56 Kollokation,
 // M78 Präposition/Muster, M79 Zählbarkeit, M81 Partikel/Stellung). Fest, nicht einstellbar. Rein: Wörterbuch und Listen kommen als Daten.
@@ -171,9 +171,12 @@ function oneTokenDiff(a: string[], b: string[]): [string, string] | null {
   return diff;
 }
 
+/** Gleicher Anfang, aber keine Familie. */
+const NOT_FAMILY = new Set(['guardian', 'guardians', 'guardrail', 'guardrails']);
+
 /** Faustregel Wortfamilie (M40d): gemeinsamer Anfang ≥ 5, oder ≥ 4 bei kurzen Wörtern (≥ 60 % des kürzeren). *decide/decision*, *manage/manager*. */
 export function sameFamily(a: string, b: string, extra?: readonly string[]): boolean {
-  if (a === b) return false;
+  if (a === b || (NOT_FAMILY.has(a) && NOT_FAMILY.has(b))) return false;
   if (extra?.some((x) => normalize(x) === a)) return true;
   if (a.includes(' ') || b.includes(' ')) return false;
   let p = 0;
@@ -244,6 +247,7 @@ function numNote(it: readonly string[], at: readonly string[], pos: Target['pos'
 /** Antwort auswerten. `raw` = Eingabe, wie getippt. */
 export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   let answer = normalize(t.answer);
+  const uncount = !!t.uncount || (t.pos !== 'verb' && UNCOUNT.has(tokens(answer).at(-1) ?? ''));
   let input = normalize(raw);
   if (!input) return { outcome: 'dunno' };
   // Infinitiv-„to“ (und ohne Satz bei „to be + Adjektiv“ auch „be“) angleichen, bevor verglichen wird: sonst wäre *be aware of* für
@@ -270,7 +274,7 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
     if (x !== input && (x === answer || dropArticle(x, answer) === answer)) return { outcome: 'ok', note: 'gap' };
   }
   // (g) Artikel, Groß/klein, Apostrophe. Bei nicht Zählbarem bleibt „a/an“ stehen: *a feedback* ist ein Zählbarkeitsfehler (M79).
-  const noArt = t.uncount && /^an? /.test(input) ? input : dropArticle(input, answer);
+  const noArt = uncount && /^an? /.test(input) ? input : dropArticle(input, answer);
   if (noArt === answer) return { outcome: 'ok', ...(noArt !== input ? { note: 'article' } : {}) };
   input = noArt;
   // (h) britische Schreibweise ist richtig (A7)
@@ -290,7 +294,7 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   if (hit) return { outcome: 'prep', hit };
   const it = tokens(input);
   const at = tokens(answer);
-  if (t.uncount) {
+  if (uncount) {
     if (/^an? /.test(input) && it.slice(1).join(' ') === answer) return { outcome: 'plural', note: 'plural', hit: input };
     const last = at.at(-1) as string;
     const il = it.at(-1) as string;
@@ -310,8 +314,15 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   const flat = (s: string) => s.replace(/[\s-]+/g, '');
   // Offensive O1: nur die Zahl weicht ab (auch zusammen mit Bindestrich/Leerzeichen, *guard rails* für *guardrail*). Ohne Satz ist beides richtig;
   // im Satz ist das Wort gewusst („Wort richtig, hier Einzahl“): zählt wie ein Tippfehler, kein Rückfall, keine Wiederkehr in der Runde.
+  if (tok && t.pos !== 'verb' && ownPlural(tok[0], tok[1])) return { outcome: 'other' };
+  if (tok && pluralOnly(tok[0], tok[1])) return { outcome: 'typo', note: 'form', dist: 0 };
   const num = numNote(it, at, t.pos, us) ?? (t.pos === 'noun' ? numNote([flat(input)], [flat(answer)], 'noun', us) : null);
   if (num) return t.bare ? { outcome: 'ok', note: num } : { outcome: 'typo', note: num, dist: 0 };
+  // „a“ + Mehrzahl (*file a complaints*): Grammatikfehler mit eigenem Grund.
+  if (tok) {
+    const i = it.findIndex((w, k) => w !== at[k]);
+    if (i > 0 && /^an?$/.test(it[i - 1] as string) && numberRel(tok[0], tok[1]) === 'sg') return { outcome: t.bare ? 'typo' : 'infl', note: 'afterA', ...(t.bare ? { dist: 0 } : {}) };
+  }
   // Beugung, auch unregelmäßig (*brought up*) und in britischer Schreibweise. Ohne Satz verlangt nichts eine bestimmte Form: Wort gewusst.
   if (tok && (isInfl(us(tok[0]), us(tok[1]), t.pos) || (t.pos !== 'noun' && (sameIrregularVerb(tok[0], tok[1]) || sameComparison(tok[0], tok[1])))))
     return t.bare ? { outcome: 'typo', note: 'form', dist: 0 } : { outcome: 'infl', note: 'grammar' };
@@ -322,7 +333,7 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   if (at.length > 1 && it.join(' ') !== at.join(' ') && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'infl', note: 'article' };
 
   // (f) Bindestrich und Leerzeichen
-  if (flat(input) === flat(answer)) return hyphenChangesPos(input, t, answer) ? { outcome: 'hyph', note: 'pos' } : { outcome: 'ok', note: 'hyphen' };
+  if (flat(input) === flat(answer)) return hyphenChangesPos(input, t, answer) ? (t.bare ? { outcome: 'typo', note: 'form', dist: 0 } : { outcome: 'hyph', note: 'pos' }) : { outcome: 'ok', note: 'hyphen' };
 
   // Kollokation: bei Mehrwort-Lösungen genau ein anderes echtes Wort, das kein Funktionswort ist (*do a decision*)
   if (tok && at.length > 1 && !PREPOSITIONS.has(tok[0]) && !PREPOSITIONS.has(tok[1]) && d.isWord(tok[0]) && !sameFamily(tok[0], tok[1]) && !isConfusable(tok[0], tok[1], d))

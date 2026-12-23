@@ -25,7 +25,12 @@ export const MIN_NEW = 3;
 /** Bei Rückstand (`safeUntil`): bis zu dieser Abrufwahrscheinlichkeit darf ein Wort ab dieser Stufe warten, höchstens so viele Tage nach der letzten Abfrage. */
 export const BACKLOG_RET = 0.85;
 export const BACKLOG_MIN_LV = 3;
-export const WAIT_MAX_DAYS = 45;
+export const WAIT_MAX_DAYS = 30;
+/** … neue Wörter (eingeführt vor weniger als so vielen Tagen) erst nach so vielen Lerntagen mit freiem richtigem Abruf. */
+export const WAIT_MIN_AGE = 30;
+export const WAIT_MIN_EV = 2;
+/** So viele Lerntage nach einem Fehler hat das Wort Vorrang. */
+export const MISSED_DAYS = 3;
 /** Jeder so vielte Platz gehört dem am längsten wartenden Wort. */
 export const OLDEST_EVERY = 5;
 /** Politur P2 (E3): mindestens dieser Anteil der Wörter-Zeit gehört den Wiederholungen. */
@@ -71,7 +76,7 @@ export type PlanEntry = [string, TrackKey | 'n', Form];
 export type DayPlan = { d: string; plan: PlanEntry[]; min: number; due: number; fresh: number; ahead: number; moved: number; why: string; sp?: [string, number][]; ry?: number };
 
 /** Neuer Termin für ein gefestigtes Wort, das noch sitzt (nur bei Rückstand): der Tag, an dem es zu kippen beginnt (`safeUntil`). */
-export type Move = { path: string; to: string };
+export type Move = { path: string; day: string; to: string };
 
 /** Der erste Abruf nach der Einführung gilt so viele Lerntage als „immer im Plan“ (danach ordnet ihn die Gefährdung ohnehin nach vorn). */
 export const FIRST_RECALL_DAYS = 3;
@@ -85,6 +90,12 @@ export function firstRecallOpen(l: Pick<Lex, 'intro' | 'day'>, day: string): boo
   return l.intro !== null && l.intro < day && daysBetween(l.intro, day) <= FIRST_RECALL_DAYS && (l.day === null || l.day <= l.intro);
 }
 
+/** Zuletzt falsch beantwortet (Abstand 1 Tag) und höchstens `MISSED_DAYS` Lerntage her. */
+function missedLately(l: Lex, day: string): boolean {
+  const tr = l.b ?? l.u;
+  return tr.last !== null && tr.sd <= 1 && tr.reps > 1 && daysBetween(dayKey(tr.last), day) <= MISSED_DAYS;
+}
+
 type Ranked = { path: string; lex: Lex; r: number; first: boolean };
 
 /**
@@ -92,20 +103,28 @@ type Ranked = { path: string; lex: Lex; r: number; first: boolean };
  * (cap.ts): eine Vorsicht, die bei Rückstand den länger wartenden Wörtern die Zeit wegnimmt.
  *  - Gefestigt (ab Stufe `BACKLOG_MIN_LV`) und rechnerisch mindestens `BACKLOG_RET`: bis es darauf fällt, höchstens `WAIT_MAX_DAYS` nach der
  *    letzten Abfrage. Im echten Verlauf (Nov/Dez 2026) war die Trefferquote dort nach 15 und mehr Tagen so gut wie nach 1–3 Tagen (je rund 74 %).
- *  - Jung (Stufe 1–2): nie. FSRS lag dort klar zu hoch (vorhergesagt ≥ 90 %, richtig 55–70 %).
+ *  - Jung (Stufe 1–2 oder neu: `WAIT_MIN_AGE`, `WAIT_MIN_EV`): nie. FSRS lag dort klar zu hoch (vorhergesagt ≥ 90 %, richtig 55–70 %).
  *  - Nie: erster Abruf nach der Einführung, zuletzt falsch (Abstand 1 Tag), offene Verwechslung.
  */
-export function safeUntil(l: Lex, day: string, ret: number, r: number): string | null {
-  const tr = l.b ?? l.u;
-  if (tr.last === null || !(tr.s > 0) || l.ct || tr.sd < 2 || l.lv < BACKLOG_MIN_LV || firstRecallOpen(l, day)) return null;
-  const goal = Math.min(ret, BACKLOG_RET);
-  if (r < goal) return null;
-  const to = addDays(dayKey(tr.last), Math.min(WAIT_MAX_DAYS, safeDays(tr, goal)));
-  return to > day ? to : null;
+export function safeUntil(l: Lex, day: string, ret: number): string | null {
+  if (l.ct || l.lv < BACKLOG_MIN_LV) return null;
+  // Neues Wort: Stufe 3 ist schon am Einführungstag erreichbar, FSRS lag bei neuen Wörtern klar zu hoch (learning-scientist O1).
+  if (l.intro === null || (daysBetween(l.intro, day) < WAIT_MIN_AGE && l.ev.f.length < WAIT_MIN_EV)) return null;
+  const end = dayStartOf(addDays(day, 1));
+  let to: string | null = null;
+  // Jede heute fällige Spur muss für sich sicher sein (data-guard O1: ein Fehler nur beim Verstehen lässt Benutzen stark aussehen).
+  for (const tr of [l.u, l.b]) {
+    if (!tr || tr.due >= end) continue;
+    if (tr.last === null || !(tr.s > 0) || tr.sd < 2) return null;
+    const at = addDays(dayKey(tr.last), Math.min(WAIT_MAX_DAYS, safeDays(tr, Math.min(ret, BACKLOG_RET))));
+    if (at <= day) return null;
+    if (to === null || at < to) to = at;
+  }
+  return to;
 }
 
 /**
- * Reihenfolge der Fälligen (Offensive O1, Befund B3): erste Abrufe („gestern gelernt“) · gefährdete Wörter · was noch sicher sitzt. Unter den
+ * Reihenfolge der Fälligen (Offensive O1, Befund B3): erste Abrufe („gestern gelernt“) · zuletzt falsche · gefährdete Wörter · was noch sicher sitzt. Unter den
  * gefährdeten die Kernwörter, dann, was am ehesten noch zu retten ist (höchste Abrufwahrscheinlichkeit: weniger Fehler, mehr Wörter in derselben Zeit); jeder
  * `OLDEST_EVERY`. Platz gehört dem am längsten wartenden Wort, damit keins liegen bleibt. Passt alles in den Tag, ändert die
  * Reihenfolge nichts daran, was drankommt.
@@ -113,9 +132,11 @@ export function safeUntil(l: Lex, day: string, ret: number, r: number): string |
 export function orderDue<T extends Ranked>(due: readonly T[], ret: number, day: string): T[] {
   const by = (key: (x: T) => number) => (a: T, b: T) => key(a) - key(b) || a.path.localeCompare(b.path);
   const first = due.filter((x) => x.first).sort(by((x) => x.r));
-  const rest = due.filter((x) => !x.first);
-  const safe = rest.filter((x) => safeUntil(x.lex, day, ret, x.r)).sort(by((x) => x.r));
-  const risk = rest.filter((x) => !safeUntil(x.lex, day, ret, x.r));
+  // Zuletzt falsch: „kommt morgen wieder“ gilt, bevor ältere Wörter Zeit bekommen (learning-scientist O1).
+  const missed = due.filter((x) => !x.first && missedLately(x.lex, day)).sort(by((x) => x.r));
+  const rest = due.filter((x) => !x.first && !missedLately(x.lex, day));
+  const safe = rest.filter((x) => safeUntil(x.lex, day, ret)).sort(by((x) => x.r));
+  const risk = rest.filter((x) => !safeUntil(x.lex, day, ret));
   const save = [...risk].sort(by((x) => (x.lex.pri === 'core' ? 0 : 1) - x.r / 2));
   const oldest = [...risk].sort(by((x) => (x.lex.b ?? x.lex.u).last ?? 0));
   const out: T[] = [];
@@ -129,7 +150,7 @@ export function orderDue<T extends Ranked>(due: readonly T[], ret: number, day: 
     }
   };
   while (out.length < risk.length) take(out.length % OLDEST_EVERY === OLDEST_EVERY - 1 ? oldest : save);
-  return [...first, ...out, ...safe];
+  return [...first, ...missed, ...out, ...safe];
 }
 
 /** Minuten für ein neues Lexem: Einführung + Schritt A + Schritt B. */
@@ -174,8 +195,8 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
       taken.push(x);
       used += x.ms;
     } else {
-      const to = short ? null : safeUntil(x.lex, day, cfg.ret, x.r);
-      if (to) moves.push({ path: x.path, to });
+      const to = short ? null : safeUntil(x.lex, day, cfg.ret);
+      if (to) moves.push({ path: x.path, day, to });
       else rest.push(x);
     }
   }
@@ -248,10 +269,12 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   return { plan: { d: day, plan, min: minutes, due: taken.length, fresh: fresh.length, ahead: ahead.length, moved: moves.length, why, ...(sp.length ? { sp } : {}) }, moves };
 }
 
-/** Fällige Termine auf den Lerntag `to` legen (nur spätere, nie frühere). Stabilität, Stufe und Belege bleiben, wie sie sind. */
+/** Die am Lerntag `m.day` fälligen Termine auf `m.to` legen; ein späterer Termin der anderen Spur, Stabilität, Stufe und Belege bleiben. */
 export function applyMove(lex: Lex, m: Move, startOf: (day: string) => number): Lex {
   const at = startOf(m.to);
-  return { ...lex, u: { ...lex.u, due: Math.max(lex.u.due, at) }, b: lex.b ? { ...lex.b, due: Math.max(lex.b.due, at) } : null };
+  const end = startOf(addDays(m.day, 1));
+  const move = <T extends { due: number }>(tr: T): T => (tr.due < end ? { ...tr, due: at } : tr);
+  return { ...lex, u: move(lex.u), b: lex.b ? move(lex.b) : null };
 }
 
 /** Tage seit dem Plan (für den Abbau-Test). */

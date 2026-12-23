@@ -414,7 +414,7 @@ describe('Tagesplan (M12, M13, M21)', () => {
     const safe = (i: number, over: Partial<Lex>, sd = 7): Item => {
       const l = learned(T0 - 20 * D);
       const tr = { ...l.b!, s: 60, last: T0 - 7 * D, sd, due: T0 - 1000, st: 2 as const, reps: 5 };
-      return { path: `vocab/safe-${i}`, lex: { ...l, day: null, u: { ...tr }, b: { ...tr }, lv: 4, ...over }, order: 900 + i };
+      return { path: `vocab/safe-${i}`, lex: { ...l, day: null, ev: { ...l.ev, f: ['2026-10-01', '2026-10-10'] }, u: { ...tr }, b: { ...tr }, lv: 4, ...over }, order: 900 + i };
     };
     const cat = new Catalog([...mk(200, -3), safe(1, {}), safe(2, { lv: 2 }), safe(3, {}, 1), safe(4, { ct: { at: T0 - D, w: null } })]);
     const { moves } = buildDayPlan(cat, T0, DEFAULT_CFG, {});
@@ -425,6 +425,20 @@ describe('Tagesplan (M12, M13, M21)', () => {
     // Nur die Termine ändern sich; Stufe, Stabilität, Belege und `mv` bleiben.
     expect({ ...after, u: { ...after.u, due: 0 }, b: { ...after.b!, due: 0 } }).toEqual({ ...before, u: { ...before.u, due: 0 }, b: { ...before.b!, due: 0 } });
     expect(after.b!.due).toBe(dayStartOf(moves[0]!.to));
+    // data-guard O1: Verstehen gerade verfehlt (Abstand 1 Tag), Benutzen stark und noch nicht fällig → bleibt fällig.
+    const missedU = safe(5, {});
+    missedU.lex.b!.due = T0 + 3 * D;
+    missedU.lex.u.sd = 1;
+    expect(buildDayPlan(new Catalog([...mk(200, -3), missedU]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
+    // Ein späterer Termin der anderen Spur bleibt, wie er ist.
+    const later = { ...before, b: { ...before.b!, due: T0 + 3 * D } };
+    expect(applyMove(later, moves[0]!, dayStartOf).b!.due).toBe(T0 + 3 * D);
+    // learning-scientist O1: neues Wort auf Stufe 3 mit erst einem Beleg-Tag darf nicht warten.
+    expect(buildDayPlan(new Catalog([...mk(200, -3), safe(6, { ev: { f: ['2026-10-10'], o: 0, s: 0 } })]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
+    // Gestern falsch: kommt vor allen älteren Wörtern, auch vor Kernwörtern („kommt morgen wieder“).
+    const missed = safe(7, { pri: 'edge' }, 1);
+    missed.lex.b!.last = T0 - D;
+    expect(buildDayPlan(new Catalog([...mk(200, -3, 'core'), missed]), T0, DEFAULT_CFG, {}).plan.plan[0]![0]).toBe('vocab/safe-7');
     // Ohne Rückstand wird nichts verschoben.
     expect(buildDayPlan(new Catalog([safe(1, {})]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
   });
