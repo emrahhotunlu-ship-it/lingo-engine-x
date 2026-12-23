@@ -1,0 +1,164 @@
+import { create } from 'zustand';
+import { useCapabilities } from '../platform/capabilities';
+import { logError, logWarn } from '../platform/diagnostics';
+import { KEY_PREFIX, local } from '../platform/storage';
+import { askJson } from './gate';
+import { selectAiAvailable } from './scope';
+import { isAiFailure, type AiMessageKey, type PromptTemplate } from './types';
+
+// Prüfen, ohne zu warten (Offensive O2: „Satz abgeben → sofort weiterlernen“). Die Übung gibt den Text hier ab und geht weiter; das Ergebnis
+// erscheint als ruhige Karte, sobald es da ist. Anders als `useAsk` hängt eine Prüfung NICHT am Bildschirm: Wechsel und Neuladen überlebt sie.
+//
+//  defineCheck({ kind, template, done })   einmal je Art, beim Laden des Moduls
+//  submitCheck(kind, vars, meta)           im Klick; `meta` ist frei (Titel, Wort, Rückweg) und kommt mit dem Ergebnis zurück
+//  useChecks((s) => s.items)               Anzeige; `retryCheck(id)`, `dismissCheck(id)`
+//
+// Regeln:
+//  - Je Abgabe genau EIN Aufruf (Schema-Neuversuch wie überall im Tor, A6.3). Nach einem Fehler nur auf Tipp erneut (`retryCheck`).
+//  - Offenes nach einem Neuladen läuft genau einmal weiter, und erst, wenn Claude in dieser Ansicht schon geantwortet hat (kein Dialog ungefragt).
+//  - `done` bucht. Es bekommt die Kennung der Abgabe und muss damit wiederholbar sein (zweiter Tab, Absturz zwischen Buchen und Merken).
+//  - Ablage im Browser: eine Bequemlichkeit. Was zum Lernstand gehört, schreibt `done` in die Datenbank.
+
+export type CheckState = 'open' | 'done' | 'failed';
+export type CheckItem = {
+  id: string;
+  kind: string;
+  /** Zeitpunkt der Abgabe (ms). */
+  t: number;
+  state: CheckState;
+  vars: unknown;
+  meta: Readonly<Record<string, unknown>>;
+  data?: unknown;
+  /** `done` (Buchung) ist durchgelaufen. */
+  booked?: boolean;
+  error?: AiMessageKey;
+};
+
+export type CheckDef<V, O> = {
+  kind: string;
+  template: PromptTemplate<V, O>;
+  /** Buchung; wirft sie, wird sie beim nächsten Start noch einmal versucht. */
+  done?: (o: { id: string; t: number; vars: V; meta: Readonly<Record<string, unknown>>; data: O }) => void | Promise<void>;
+};
+
+const KEY = `${KEY_PREFIX}checks`;
+/** Höchstens so viele Einträge; fertige, gebuchte fallen zuerst weg, Offenes nie. */
+export const CHECKS_KEEP = 30;
+
+const defs = new Map<string, CheckDef<unknown, unknown>>();
+/** In dieser Ansicht schon gestartet (nie zweimal von selbst). */
+const started = new Set<string>();
+
+const isItem = (x: unknown): x is CheckItem => {
+  const o = x as Partial<CheckItem> | null;
+  return !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.kind === 'string' && typeof o.t === 'number' && (o.state === 'open' || o.state === 'done' || o.state === 'failed');
+};
+
+const load = (): CheckItem[] => {
+  const raw = local.getJson<unknown>(KEY);
+  return Array.isArray(raw) ? raw.filter(isItem).map((x) => ({ ...x, meta: x.meta && typeof x.meta === 'object' ? x.meta : {} })) : [];
+};
+
+export const useChecks = create<{ items: readonly CheckItem[] }>(() => ({ items: load() }));
+
+function save(items: readonly CheckItem[]): void {
+  let list = [...items];
+  while (list.length > CHECKS_KEEP) {
+    const i = list.findIndex((x) => x.state === 'done' && x.booked);
+    if (i < 0) break;
+    list = list.filter((_, k) => k !== i);
+  }
+  useChecks.setState({ items: list });
+  if (!local.set(KEY, JSON.stringify(list))) logWarn('ai:checks', new Error('Ablage nicht beschreibbar'));
+}
+
+const patch = (id: string, p: Partial<CheckItem>): void => save(useChecks.getState().items.map((x) => (x.id === id ? { ...x, ...p } : x)));
+const find = (id: string): CheckItem | undefined => useChecks.getState().items.find((x) => x.id === id);
+
+/** Art anmelden. Was von dieser Art noch offen ist, läuft danach weiter (sobald erlaubt). */
+export function defineCheck<V, O>(def: CheckDef<V, O>): void {
+  defs.set(def.kind, def as unknown as CheckDef<unknown, unknown>);
+  resumeChecks();
+}
+
+/** Text zur Prüfung abgeben; kehrt sofort zurück. Aufruf im Klick. */
+export function submitCheck(kind: string, vars: unknown, meta: Readonly<Record<string, unknown>> = {}): string {
+  const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  save([...useChecks.getState().items, { id, kind, t: Date.now(), state: 'open', vars, meta }]);
+  void run(id, false);
+  return id;
+}
+
+/** „Erneut versuchen“ (nur auf Tipp). */
+export function retryCheck(id: string): void {
+  const it = find(id);
+  if (!it || it.state !== 'failed') return;
+  save(useChecks.getState().items.map((x) => (x.id === id ? { id: x.id, kind: x.kind, t: x.t, state: 'open' as const, vars: x.vars, meta: x.meta } : x)));
+  void run(id, true);
+}
+
+/** Karte wegwischen: gelesen (oder verworfen). Eine laufende Prüfung bleibt. */
+export function dismissCheck(id: string): void {
+  const it = find(id);
+  if (!it || it.state === 'open') return;
+  save(useChecks.getState().items.filter((x) => x.id !== id));
+}
+
+async function run(id: string, refresh: boolean): Promise<void> {
+  const it = find(id);
+  const def = it && defs.get(it.kind);
+  if (!it || !def) return;
+  started.add(id);
+  try {
+    const r = await askJson({ template: def.template, vars: it.vars, signal: new AbortController().signal, refresh });
+    patch(id, { state: 'done', data: r.data });
+  } catch (err) {
+    if (!isAiFailure(err)) logError('ai:checks', err, it.kind);
+    patch(id, { state: 'failed', error: (isAiFailure(err) ? err.messageKey : null) ?? 'aiFailed' });
+    return;
+  }
+  await book(id);
+}
+
+async function book(id: string): Promise<void> {
+  const it = find(id);
+  const def = it && defs.get(it.kind);
+  if (!it || !def || it.state !== 'done' || it.booked) return;
+  try {
+    await def.done?.({ id: it.id, t: it.t, vars: it.vars, meta: it.meta, data: it.data });
+    patch(id, { booked: true });
+  } catch (err) {
+    logError('ai:checks', err, `book ${it.kind}`);
+  }
+}
+
+const allowed = (): boolean => {
+  const s = useCapabilities.getState();
+  return selectAiAvailable(s) && s.sampleConfirmed;
+};
+
+/** Offenes aus einer früheren Ansicht fortsetzen und nicht Gebuchtes nachbuchen; jede Abgabe höchstens einmal je Ansicht. */
+export function resumeChecks(): void {
+  for (const it of useChecks.getState().items) {
+    if (started.has(it.id) || !defs.has(it.kind)) continue;
+    if (it.state === 'done' && !it.booked) {
+      started.add(it.id);
+      void book(it.id);
+    } else if (it.state === 'open' && allowed()) void run(it.id, false);
+  }
+}
+
+/** Einmal beim Start (app/boot.ts): sobald Claude in dieser Ansicht geantwortet hat, läuft Offenes weiter. */
+export function installChecks(): () => void {
+  resumeChecks();
+  return useCapabilities.subscribe((s, prev) => {
+    if (s.sampleConfirmed && !prev.sampleConfirmed) resumeChecks();
+  });
+}
+
+/** Nur für Tests: wie nach einem Neuladen der Seite. */
+export function reloadChecksForTests(): void {
+  defs.clear();
+  started.clear();
+  useChecks.setState({ items: load() });
+}

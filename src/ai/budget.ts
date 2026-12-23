@@ -7,12 +7,13 @@ import { useCapabilities } from '../platform/capabilities';
 //
 // - `lx:ai-day` = `{d, bg, n: {<vorlage>: zahl}}` je Gerät in `localStorage`: nur Bequemlichkeit.
 // - Zusätzlich gilt ein Zähler im Arbeitsspeicher als Untergrenze: ist `storage` nicht schreibbar (privates Fenster), gilt das Budget je Ansicht.
-// - Höchstens 6 Hintergrundaufrufe je Tag; ein Platz davon ist für `diagnose` reserviert (die übrigen Vorlagen dürfen zusammen höchstens 5).
+// - Höchstens 8 Hintergrundaufrufe je Tag; ein Platz davon ist für `diagnose` reserviert (die übrigen Vorlagen dürfen zusammen höchstens 7).
 // - Ohne beantworteten Nutzeraufruf in dieser Ansicht (`sampleConfirmed`) wird nichts gesendet; nach `not_granted` und `rate_limited`
 //   ruhen alle Hintergrundaufrufe für den Rest der Ansicht (`backgroundPaused`).
 // Auslöser sind nur Rundenstart und Rundenende, nie Render, Timer oder Snapshot-Rückruf; das garantieren die Aufrufer.
 
-export const BG_PER_DAY = 6;
+// 8 statt 6 seit Offensive O2: zwei Vorab-Übersetzungen (`sentences-de`) je Tag nehmen den übrigen Vorlagen nichts weg.
+export const BG_PER_DAY = 8;
 /** Vorlage, für die ein Platz reserviert bleibt (Wochen-Diagnose, P49). */
 export const BG_RESERVED_ID = 'diagnose';
 const KEY = 'lx:ai-day';

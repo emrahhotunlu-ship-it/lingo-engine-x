@@ -5,7 +5,7 @@ import { App } from './app/App';
 import { initDiagnostics, logContext, logError, logWarn } from './platform/diagnostics';
 import { applyDocumentSettings, resolveTheme, useSettings } from './app/settings';
 import { startC1xPreload } from './features/c1x/ready';
-import { prefetchScreens } from './app/prefetch';
+import { afterStartButton, prefetchScreens } from './app/prefetch';
 import { loadRawTexts } from './content/store/rawText';
 import { ensureLang } from './i18n';
 
@@ -41,13 +41,11 @@ async function boot(): Promise<void> {
       <App />
     </StrictMode>,
   );
-  // Relaunch P6 (stufe1-plan §4.3 Nr. 6): Gepackte c1x-Inhalte erst NACH dem ersten Bild laden – Rahmen und Startbild warten nie darauf.
-  // Gewartet wird nur, wo Aufgaben gebaut werden (Übungen, wartender Start).
-  // In einem Hintergrund-Tab gibt es kein Bild: dann spätestens nach 1 s (einmalig, `startC1xPreload` lädt nur einmal).
-  requestAnimationFrame(() => setTimeout(startC1xPreload, 0));
-  setTimeout(startC1xPreload, 1000);
+  // Relaunch P6 (stufe1-plan §4.3 Nr. 6): Gepackte c1x-Inhalte nie vor dem ersten Bild. Offensive O2: erst, wenn der Start-Knopf steht – sie
+  // rechneten sonst genau in der Zeit, in der Heute entsteht. Öffnet jemand vorher eine Übung, startet `useScreen` das Laden selbst.
+  afterStartButton(startC1xPreload);
   // Häufige Bildschirme vorladen (Emrah 04.11.2026: lange Wartezeiten beim ersten Öffnen).
-  requestAnimationFrame(() => setTimeout(prefetchScreens, 0));
+  afterStartButton(prefetchScreens);
 }
 
 boot().catch((err: unknown) => logError('boot', err));

@@ -130,4 +130,7 @@ export function registerCompanionReplies(): void {
   registerCannedReply('companion-chat', companionChatReply);
   registerCannedReply('memory-extract', memoryExtractReply);
   registerCannedReply('translate', translateReply);
+  // Offensive O2: kurze Fassung für Karten und dieselbe Aufgabe gesammelt vorab.
+  registerCannedReply('sentence-de', () => JSON.stringify({ de: 'Das ist die Übersetzung deines Textes auf Deutsch.' }));
+  registerCannedReply('sentences-de', (input) => JSON.stringify(Object.fromEntries([...input.matchAll(/^(\d+)\. /gm)].map((m) => [m[1], `Das ist die Übersetzung von Satz ${m[1]} auf Deutsch.`]))));
 }

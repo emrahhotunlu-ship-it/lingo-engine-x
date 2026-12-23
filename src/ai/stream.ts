@@ -1,10 +1,13 @@
 import { getSample, markSampleConfirmed } from '../platform/capabilities';
 import { logError, logWarn } from '../platform/diagnostics';
+import type { SampleOptions } from '../platform/types';
+import { recordWait } from '../platform/waits';
 import type { Turn, TurnInput } from '../prompts/types';
 import { linkAbort } from './abort';
 import { cancelledFailure, failure, failureFromSample } from './errors';
 import { PROMPT_BUDGET_BYTES, SLOW_AFTER_MS } from './gate';
 import { aiQueue } from './queue';
+import { speedOf } from './speed';
 import { recordCall, throttleReason } from './status';
 import { AiFailure, type AiPhase, type AiPriority, type CacheOpt, type ModelTier, type StreamRequest, type StreamResult } from './types';
 
@@ -142,7 +145,8 @@ async function runText(req: TextRequest, scope: string, phase: (p: AiPhase) => v
     // Die Schrittliste wird kopiert (sample liest die Argumente ohnehin nur einmal).
     const input: Claude.sample.SampleInput = typeof req.input === 'string' ? req.input : req.input.map((t) => ({ role: t.role, content: t.content }));
     try {
-      const res = await sample(input, {
+      const opts: SampleOptions = {
+        ...speedOf(req.id, req.tier, req.priority ?? 'user'),
         modelTier: req.tier,
         cache: req.cache,
         signal: ctl.signal,
@@ -158,7 +162,10 @@ async function runText(req: TextRequest, scope: string, phase: (p: AiPhase) => v
             logError('ai:onText', err, scope);
           }
         },
-      });
+      };
+      const askedAt = performance.now();
+      const res = await sample(input, opts);
+      if ((req.priority ?? 'user') === 'user') recordWait(`ai:${req.id}@${req.version}`, performance.now() - askedAt);
       const tierApplied = res.modelTierApplied ?? req.tier;
       if (tierApplied !== req.tier) logWarn(scope, { code: 'tier_substituted', message: `${req.tier} → ${tierApplied}` });
       if (res.truncated) logWarn(scope, { code: 'truncated', message: 'answer hit the length limit' });

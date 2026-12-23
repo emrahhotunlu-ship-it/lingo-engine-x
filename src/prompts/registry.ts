@@ -27,6 +27,7 @@ import { lexicalUnitCheck } from './lexicalUnitCheck';
 import { wordGen } from './wordGen';
 import { companionChat } from './companionChat';
 import { translate } from './translate';
+import { sentenceDe, sentencesDe } from './sentenceDe';
 import { teacherFeedback } from './teacherFeedback';
 import type { ChatTemplate, PromptTemplate } from './types';
 import { wordLookup } from './wordLookup';
@@ -79,6 +80,9 @@ export const TEMPLATES: ReadonlyArray<PromptTemplate<never, unknown>> = [
   roleplayReport,
   // Phase 5 – Übersetzer
   translate,
+  // Offensive O2: ein deutscher Satz für Karten (kurze Fassung von translate) und dieselbe Aufgabe gesammelt vorab
+  sentenceDe,
+  sentencesDe,
   // Lehrer-Feedback (28.09.2026, ersetzt die Preply-Brücke)
   teacherFeedback,
   // Phase 6 – Urteil; seit LP3 P45 assess@4 mit „Weg zu C1“ (assess@3 bleibt als Datei, läuft bei ausgeschaltetem Schalter `way`)

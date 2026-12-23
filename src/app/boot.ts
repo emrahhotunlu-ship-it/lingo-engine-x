@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { getDb, initCapabilities, useCapabilities } from '../platform/capabilities';
 import { startDayLive, startLive, useLive } from '../data/live';
 import { ensureDay } from '../features/today/store';
+import { installChecks } from '../ai/checks';
+import { installSentencesDe, storedDeKeys } from '../ai/sentenceDeStore';
 import { initSpeech } from '../platform/speech';
 import { setSoundEnabled } from '../platform/sound';
 import { setHapticsEnabled } from '../platform/haptics';
@@ -18,7 +20,7 @@ import { applyDocumentSettings, isAccent, isLang, isThemeMode, resolveTheme, use
 import { settingsWritePending } from './actions';
 import { ensureLang, hasLang } from '../i18n/dicts';
 import { useDocTotal } from '../features/capacity/docTotal';
-import { useC1xReady } from '../features/c1x/ready';
+import { startC1xPreload, useC1xReady } from '../features/c1x/ready';
 import { loadActs } from '../features/vocab/actStore';
 
 // Start des App-Rahmens (aus App.tsx verschoben, unverändert): Fähigkeiten starten, Daten genau
@@ -43,6 +45,19 @@ export function useBoot(): void {
     loadTodayDoc(db);
     return startLive(db);
   }, [dbStatus]);
+
+  // Offensive O2 (nie auf Claude warten): Sätze der nächsten Karten vorab übersetzen, abgegebene Prüfungen über Bildschirme hinweg fertigstellen.
+  useEffect(() => {
+    const offDe = installSentencesDe(() => {
+      const c = useLive.getState().collections;
+      return storedDeKeys([...(c.vocab?.values() ?? []), ...(c.chunk?.values() ?? [])]);
+    });
+    const offChecks = installChecks();
+    return () => {
+      offDe();
+      offChecks();
+    };
+  }, []);
 
   // Tagesprotokoll log/<heute>: ein Abo je Lerntag, neu um 04:00.
   useClockTicker();
@@ -133,12 +148,17 @@ export function useScreen(): Screen {
   const rawReady = useRawReady((s) => s.ready);
   // Konnten die Inhalte nicht geladen werden: nicht ewig das Startbild, sondern „Verbindung unterbrochen“ mit Neu laden.
   const rawFailed = useRawReady((s) => s.failed);
+  // Offensive O2: Die c1x-Inhalte laden erst nach dem Start-Knopf (main.tsx); wer vorher eine Übung öffnet, stößt das Laden hier an.
+  const needC1x = !c1xReady && (overlay || kindOf(route.name) !== 'tab');
+  useEffect(() => {
+    if (needC1x) startC1xPreload();
+  }, [needC1x]);
   if (db === 'absent') return 'nodb';
   if (status === 'error' || (rawFailed && !rawReady)) return 'offline';
   // Relaunch P6 (Nr. 6): kein globales Warten mehr auf alles. „Rahmen bereit“ = Datenbank und Abos; die Reiter (Heute zuerst) erscheinen
   // ohne die gepackten c1x-Inhalte. „Bereich bereit“: Nur Übungen und Unterseiten (dort werden Aufgaben gebaut) warten auf sie.
   if (db === 'pending' || status !== 'ready' || !rawReady) return 'loading';
-  if (!c1xReady && (overlay || kindOf(route.name) !== 'tab')) return 'loading';
+  if (needC1x) return 'loading';
   const migrated = !!schema && !schemaInvalid && typeof schema.version === 'number' && schema.version >= 1;
   return migrated ? route.name : 'migration';
 }
