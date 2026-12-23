@@ -156,7 +156,7 @@
         "bad": "Know the deadline is tight, I started early.",
         "good": "Knowing the deadline is tight, I started early.",
         "cause": {
-          "de": "Kein reiner Übersetzungsfehler: Ohne -ing wirkt das Verb am Satzanfang wie ein Befehl. Das Partizip braucht die Endung.",
+          "de": "Kein reiner Übersetzungsfehler: Ohne -ing wirkt das Verb am Satzanfang wie ein Befehl. Am Anfang braucht das Verb -ing: Knowing.",
           "en": "Not a pure translation error: without -ing the verb at the start reads like a command. The participle needs the ending."
         }
       },
@@ -279,7 +279,7 @@
         "en": "same subject · what the participle refers to"
       },
       "form": {
-        "de": "Das Partizip gehört zum Subjekt, das nach dem Komma steht",
+        "de": "Der erste Teil (Having read …, Using …) gehört zu der Person oder Sache direkt nach dem Komma",
         "en": "the participle belongs to the subject that follows the comma"
       },
       "use": {

@@ -1,7 +1,7 @@
 import { alignWords } from '../answer/align';
 import { BRITISH } from '../c1x/kinds/common';
 import { wordTypo } from '../grammar/check';
-import { familyOf, patternById, patternsOf } from '../grammar/patterns';
+import { familyOf, patternById, patternsOf, techName } from '../grammar/patterns';
 import { legacyNorm } from '../grammar/key';
 import { wordCount } from '../text/textStats';
 
@@ -41,10 +41,10 @@ export function neighborsOf(topic: string, patternId: string | null): NeighborRe
   const withId = own?.contrast?.with;
   if (withId) {
     const w = patternById(withId.includes(':') ? withId : `${topic}:${withId}`);
-    if (w) add(w.id, w.name.en);
+    if (w) add(w.id, techName(w, 'en'));
   }
-  for (const t of familyOf(topic)) for (const p of patternsOf(t)?.patterns ?? []) add(p.id, p.name.en);
-  for (const p of patternsOf(topic)?.patterns ?? []) add(p.id, p.name.en);
+  for (const t of familyOf(topic)) for (const p of patternsOf(t)?.patterns ?? []) add(p.id, techName(p, 'en'));
+  for (const p of patternsOf(topic)?.patterns ?? []) add(p.id, techName(p, 'en'));
   return out;
 }
 

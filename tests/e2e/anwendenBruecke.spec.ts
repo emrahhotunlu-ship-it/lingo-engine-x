@@ -49,7 +49,9 @@ function twPlan(over: Doc = {}): Doc {
  * Wie bei Emrah: Wörter-App an; ein Wort wird gerade gelernt (Stufe 3, heute geübt), eines sitzt (Stufe 6, ein eigener Satz); ein sicheres Muster.
  * Schritt 1 und 2 sind erledigt: Schritt 3 ist der letzte, danach geht es zu Heute (Politur P1: ein offener Schritt würde direkt starten).
  */
-function emrah(profile: Doc = {}, plan: Doc = twPlan()): Record<string, Doc> {
+/** O4: „third conditional“ steht schon auf Stufe 4 (eigener Satz); die Stufen davor prüft ein eigener Test. */
+const OWN: Doc = { ap: { 'cn.third': { s: 4, k: 0, w: 0, d: '2026-09-21' } } };
+function emrah(profile: Doc = {}, plan: Doc = twPlan(), ap: Doc = OWN): Record<string, Doc> {
   const base = profileWith(TUE, plan, ['review', 'u-focus'], { vcfg: { min: 15, ret: 0.9, mod: 1 }, newPerDay: 0, ...profile });
   return {
     ...base,
@@ -59,7 +61,7 @@ function emrah(profile: Doc = {}, plan: Doc = twPlan()): Record<string, Doc> {
     'vocab/affect': { lex: lex(6, { own: 1 }) },
     'grammar/reported': { pats: { 'rs.backshift': { n: 4, c: 4, last: Date.parse('2026-09-12T10:00:00+02:00'), h: 0, r: 7, k: 3, dd: ['2026-09-10', '2026-09-12'], s: '2026-09-12', i: '2026-09-01' } } },
     // Das Muster des heutigen Grammatik-Schritts ist schon geübt (Live-Kommentar 07.12.2026: ein nie geübtes Muster kommt nicht als „heute“).
-    'grammar/conditionals': { pats: { 'cn.third': { n: 2, c: 1, last: Date.parse('2026-09-21T10:00:00+02:00'), h: 0, r: 1, k: 2, dd: ['2026-09-21'], i: '2026-09-21' } } },
+    'grammar/conditionals': { pats: { 'cn.third': { n: 2, c: 1, last: Date.parse('2026-09-21T10:00:00+02:00'), h: 0, r: 1, k: 2, dd: ['2026-09-21'], i: '2026-09-21' } }, ...ap },
   };
 }
 
@@ -96,11 +98,13 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await expect(task).toHaveAttribute('data-word', 'achieve');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
     await expect(page.getByTestId('bx-meaning')).toHaveText(/erreichen, schaffen/);
-    // F2 = A: Situation und Formel liegen hinter „Hilfe“.
-    await expect(page.getByTestId('bx-situation')).toHaveCount(0);
-    await page.getByTestId('bx-hilfe').click();
-    await expect(page.getByTestId('bx-form')).toContainText('if + Past Perfect');
+    // O4 (Emrah 23.12.2026): erst Situation und Aussage, dann das Wort, dann „So geht es“; die Formel liegt hinter „Hilfe“ und erklärt ihre Fachwörter.
     await expect(page.getByTestId('bx-situation')).toContainText('verlorenen Auftrag');
+    await expect(page.getByTestId('bx-say')).toHaveText(/^Sag, was früher anders gelaufen wäre/);
+    await expect(page.getByTestId('bx-pat')).toContainText('Zu spät: Was früher anders gelaufen wäre');
+    await expect(page.getByTestId('bx-example-en-mark')).toHaveText(['If we had flagged', 'we would have avoided']);
+    await page.getByTestId('bx-hilfe').click();
+    await expect(page.getByTestId('bx-form')).toContainText('if + Past Perfect (had done)');
     await page.getByTestId('bx-hilfe').click();
     // Polierrunde 2 Q4 (F2 = A): warum dieses Wort und Muster steht hinter „Wozu?“ (nicht mehr als zwei Zeilen über dem Feld).
     await page.getByTestId('purpose-info').click();
@@ -156,10 +160,10 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(await axe(page)).toEqual([]);
     await page.getByTestId('bx-next').click();
 
+    // Claude hat in dieser Ansicht schon geantwortet: für Satz 2 darf es eine passende Situation geben (hier: geprüfter Rahmen, beim Öffnen gewählt).
     // Satz 2: das Wort, das sitzt (Stufe 6, ein eigener Satz fehlt noch) + ein sicheres früheres Muster.
     await expect(task).toHaveAttribute('data-word', 'affect');
     await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
-    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-new-pat', 'false');
     await page.getByTestId('purpose-info').click();
     await expect(page.getByTestId('why-line')).toContainText('sitzt schon – eigener Satz 2 von 2 bis zur höchsten Stufe');
     await expect(page.getByTestId('why-line')).toContainText('sitzt schon – so bleibt es frisch');
@@ -214,7 +218,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
   });
 
   // Live-Kommentar Emrah 07.12.2026 („3. Form passiver Sinn..? ich verstehe die Aufgabenform gar nicht … ohne Hilfe“).
-  test('Muster verständlich (F2 = A): drei Zeilen und das Feld; bei neuem Muster das Beispiel offen unter dem Feld, Rest hinter „Hilfe“; „Beispiel mit meinem Wort“ zeigt einen Satz, übernimmt ihn nicht', async ({ page }) => {
+  test('Muster verständlich (O4): Situation, Aussage, Wort und Beispiel offen, Rest hinter „Hilfe“; „Beispiel mit meinem Wort“ zeigt einen Satz, übernimmt ihn nicht', async ({ page }) => {
     const { errors, external } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
@@ -222,19 +226,14 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await screen(page, 'applyBridge');
     const task = page.getByTestId('bx-task');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
-    await expect(task).toHaveAttribute('data-new-pat', 'true');
     // Satzanfang und Claude-Hilfe liegen hinter „Hilfe“.
     await expect(page.getByTestId('bx-starter')).toHaveCount(0);
     await expect(page.getByTestId('bx-help-ask')).toHaveCount(0);
     // iPhone (390 × 844, Touch): das Schreibfeld liegt im ersten Bild.
     const box = await page.getByTestId('bx-input').boundingBox();
     expect((box?.y ?? 9999) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
-    // Unter dem Musternamen in einfachem Deutsch, was es bedeutet – ungekürzt.
-    await expect(page.getByTestId('bx-pat-use')).toHaveText('Spricht über eine Vergangenheit, die sich nicht mehr ändern lässt: Was wäre passiert, wenn früher etwas anders gewesen wäre? Gut für Bedauern und Ursachenanalyse.');
-    // Beispiel trotz Satzanfang: aus dem Berufsalltag, Musterteil hervorgehoben, darunter die Übersetzung.
-    await expect(page.getByTestId('bx-example')).toContainText('So sieht das Muster aus:');
+    // Beispiel aus dem Berufsalltag, Musterform hervorgehoben (beide Teile), darunter die Übersetzung.
     await expect(page.getByTestId('bx-example-en')).toHaveText('If we had flagged the risk in March, we would have avoided the delay.');
-    // Polierrunde 2 Q2: die Musterform (beide Teile), nicht ein Signalwort.
     await expect(page.getByTestId('bx-example-en-mark')).toHaveText(['If we had flagged', 'we would have avoided']);
     await expect(page.getByTestId('bx-example-de')).toHaveText('Hätten wir das Risiko im März gemeldet, hätten wir die Verzögerung vermieden.');
     await page.getByTestId('bx-hilfe').click();
@@ -258,7 +257,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(await axe(page)).toEqual([]);
 
     // Erstes Tippen klappt den Hilfesatz ein; „Beispiel nochmal zeigen“ klappt ihn wieder auf (das Ergebnis vermerkt das als fb.h = 2).
+    // O4: solange die Bildschirmtastatur offen ist, sind Beispiel und Hilfe eingeklappt; danach stehen sie wieder da.
     await page.getByTestId('bx-input').fill('If our team');
+    await expect(page.getByTestId('bx-hilfe-area')).toHaveCount(0);
+    await expect(page.getByTestId('bx-example')).toHaveCount(0);
+    await page.getByTestId('bx-input').blur();
     await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
     await page.getByTestId('bx-help-reopen').click();
     await expect(page.getByTestId('bx-help-out')).toBeVisible();
@@ -278,12 +281,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect((await doc(page, 'grammar/conditionals')).fu).toBeUndefined();
     expect(await layoutProblems(page)).toEqual([]);
 
-    // Satz 2: sicheres Muster – das Beispiel liegt hinter „Hilfe“ (zu bei jedem neuen Satz); die Hilfe wird frisch angeboten.
+    // Satz 2: die Hilfe ist wieder zu und wird frisch angeboten.
     await page.getByTestId('bx-next').click();
     await expect(task).toHaveAttribute('data-pat', 'rs.backshift');
-    await expect(page.getByTestId('bx-example')).toHaveCount(0);
+    await expect(page.getByTestId('bx-hilfe-panel')).toHaveCount(0);
     await page.getByTestId('bx-hilfe').click();
-    await expect(page.getByTestId('bx-example')).toBeVisible();
     await expect(page.getByTestId('bx-help-out')).toHaveCount(0);
     // Hilfesatz fast abgeschrieben: zählt nicht als eigener Satz mit dem Wort (kein Beleg in der Wörter-App).
     await page.getByTestId('bx-help-ask').click();
@@ -297,6 +299,120 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(((await doc(page, 'vocab/affect')).lex as { ev: { o: number } }).ev.o).toBe(1);
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
+  });
+
+  test('O4 Stufen: neues Muster ansehen → ergänzen → „Verstehe ich nicht“ ohne Fehler; höchstens drei Karten, dann der sichere eigene Satz ohne Warten auf Claude', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: { ...emrah({ apc: { n: 4, d: '2026-09-21' } }, twPlan(), {}), 'grammar/conditionals': { pats: { 'cn.third': { n: 0, c: 0, h: 0, r: 0, k: 0, dd: [], i: '2026-09-21' } } } } } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    // Stufe 1: ansehen, in Alltagssprache; kein Fachwort ohne Erklärung.
+    await expect(page.getByTestId('bx-look')).toHaveAttribute('data-pat', 'cn.third');
+    await expect(page.getByTestId('bx-look-name')).toHaveText('Zu spät: Was früher anders gelaufen wäre');
+    await expect(page.getByTestId('bx-look-form')).toContainText('Past Perfect (had done)');
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(await axe(page)).toEqual([]);
+    await page.getByTestId('bx-look-go').click();
+    // Stufe 2: Lücke aus dem geprüften Vorrat, die Aussage steht darüber.
+    const card = page.getByTestId('bx-step');
+    await expect(card).toHaveAttribute('data-stage', '2');
+    await expect(page.getByTestId('gr-lead')).toContainText('Sag, was früher anders gelaufen wäre');
+    expect(await layoutProblems(page)).toEqual([]);
+    const before = await doc(page, 'grammar/conditionals');
+    // „Verstehe ich nicht“: Erklärung mit zwei Beispielen; danach falsch → kein Fehlersatz, Stufe leichter, Merker gesetzt.
+    await page.getByTestId('gu-open').click();
+    await expect(page.getByTestId('gu-sheet')).toHaveAttribute('data-pat', 'cn.third');
+    await expect(page.getByTestId('gu-example')).toHaveCount(2);
+    await expect(page.getByTestId('gu-note')).toContainText('nicht als Fehler');
+    expect(await axe(page)).toEqual([]);
+    await page.getByTestId('gu-back').click();
+    await page.getByTestId('dont-know').click();
+    await page.getByTestId('next').click();
+    await expect(page.getByTestId('bx-look')).toBeVisible();
+    await expect.poll(async () => ((await doc(page, 'grammar/conditionals')).nu as Doc | undefined)?.['cn.third']).toEqual({ n: 1, d: TUE });
+    await expect.poll(async () => (((await doc(page, 'grammar/conditionals')).ap as Record<string, Doc> | undefined)?.['cn.third'])?.s).toBe(1);
+    const after = await doc(page, 'grammar/conditionals');
+    expect((after.errors as unknown[] | undefined)?.length ?? 0).toBe((before.errors as unknown[] | undefined)?.length ?? 0);
+    await expect.poll(async () => (((await doc(page, `log/${TUE}`)).flags as Doc[] | undefined) ?? []).some((f) => f.r === 'unclear')).toBe(true);
+    // Zwei weitere Karten, dann reicht es für heute.
+    await page.getByTestId('bx-look-go').click();
+    for (let i = 0; i < 2; i++) {
+      await expect(card).toBeVisible();
+      const had = await page.getByTestId('gr-item').innerText();
+      await page.getByTestId('dont-know').click();
+      await page.getByTestId('next').click();
+      if (await page.getByTestId('bx-look-go').count()) await page.getByTestId('bx-look-go').click();
+      await expect.poll(async () => (await page.getByTestId('gr-item').count()) === 0 || (await page.getByTestId('gr-item').innerText()) !== had).toBe(true);
+    }
+    await expect(page.getByTestId('bx-steps-done')).toBeVisible();
+    await page.getByTestId('bx-steps-next').click();
+    // Satz 2: sicheres Muster → eigener Satz. Abgebrochener Satz: erst der Hinweis, ohne Claude.
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-pat', 'rs.backshift');
+    await page.getByTestId('bx-input').fill('The delay will affect us. We');
+    await page.getByTestId('bx-check').click();
+    await expect(page.locator('[data-slot="hint"]')).toContainText('bricht ab');
+    expect(await calls(page)).toEqual([]);
+    await page.getByTestId('bx-input').fill(S2_OK);
+    await page.getByTestId('bx-check').click();
+    // Weiter geht immer; das Ergebnis steht auf der Schlussseite und wird auch ohne Warten gebucht.
+    const wait = page.getByTestId('bx-next-wait').or(page.getByTestId('bx-next'));
+    await wait.click();
+    if (await page.getByTestId('late-results').isVisible().catch(() => false)) {
+      await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'ok');
+      await page.getByRole('button', { name: /Fertig/ }).click();
+    }
+    await screen(page, 'today');
+    await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
+    await expect.poll(async () => (((await doc(page, 'grammar/reported')).ap as Record<string, Doc> | undefined)?.['rs.backshift'])?.k).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('O4: nach dem Abgeben verlassen → nie derselbe Satz noch einmal, das Ergebnis steht am Ende', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await page.getByTestId('bx-input').fill(S1_BAD);
+    await page.getByTestId('bx-check').click();
+    await expect(page.getByTestId('bx-result')).toBeVisible();
+    await page.getByTestId('round-close').click();
+    await screen(page, 'apply');
+    await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'affect');
+    expect((await bridgeItems(page)).length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('O4 Tastatur am kleinen Handy: Feld und „Prüfen“ bleiben über der Tastatur', async ({ page }) => {
+    await page.addInitScript(() => {
+      // Bildschirmtastatur nachgestellt: sichtbarer Bereich 375 × 380 von 700, sobald ein Feld den Fokus hat.
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const typing = (): boolean => ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '');
+      Object.defineProperty(vv, 'height', { get: () => (typing() ? 380 : window.innerHeight) });
+      for (const ev of ['focusin', 'focusout']) document.addEventListener(ev, () => setTimeout(() => vv.dispatchEvent(new Event('resize')), 50));
+    });
+    await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }, twPlan(), { ap: { 'cn.third': { s: 2, k: 0, w: 0, d: '2026-09-21' } } }) } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await expect(page.getByTestId('bx-step')).toBeVisible();
+    await page.getByTestId('gap-input').first().click();
+    await page.keyboard.type('had');
+    await expect(page.getByTestId('gr-lead')).toHaveCount(0);
+    await expect(page.getByTestId('gu-open')).toHaveCount(0);
+    for (const id of ['gap', 'check'])
+      await expect
+        .poll(async () => {
+          const b = await page.getByTestId(id).first().boundingBox();
+          return !!b && b.y >= 0 && b.y + b.height <= 380;
+        }, { message: id })
+        .toBe(true);
   });
 
   test('Hilfe ohne Erlaubnis für Claude (not_granted): der Knopf verschwindet, kein Satz wird gezeigt', async ({ page }) => {
@@ -361,7 +477,7 @@ test.describe('Laptop 1440 × 900', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('Ohne Wörter-App (alter Weg) über den Start-Knopf von Heute; nach der Pflicht eine freie Zusatzrunde mit anderen Wörtern', async ({ page }) => {
-    const { errors } = await boot(page, { migrated: true, now: TUE_9, localStorage: { 'lx:input': 'keys' }, fake: { patch: { ...profileWith(TUE, twPlan(), ['u-focus']), ...reviewedLog(TUE) } } });
+    const { errors } = await boot(page, { migrated: true, now: TUE_9, localStorage: { 'lx:input': 'keys' }, fake: { patch: { ...profileWith(TUE, twPlan(), ['u-focus']), ...reviewedLog(TUE), 'grammar/conditionals': { ...OWN } } } });
     await screen(page, 'today');
     await expect(page.getByTestId('start')).toHaveAttribute('data-duty', 'ch:u-task');
     await page.getByTestId('start').click();

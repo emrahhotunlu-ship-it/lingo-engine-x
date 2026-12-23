@@ -270,13 +270,19 @@ export const learnRecorder: LearnRecorder = {
     const right = answerRight(a);
     // Großpaket G4: eigener Fehlersatz (`app/repair`) im Grammatik-Schritt – Box und Fälligkeit dort, kein Grammatik-Lernstand, kein Radar.
     if (a.task.rep) {
-      const ok = await recordRepair(a.task.rep, right, a.verdict === 'near');
+      // „Verstehe ich nicht“ und falsch (O4): zählt nicht, der Satz bleibt unverändert fällig.
+      if (a.lost) return true;
+      // Mit der ganzen Regel (Hilfe 2) oder erst im zweiten Versuch richtig: Box bleibt, morgen wieder – sonst wäre ein Fehler mit Hilfe „erledigt“.
+      const helped = right && (a.help.level >= 2 || a.firstWrong !== undefined);
+      const ok = await recordRepair(a.task.rep, right, a.verdict === 'near' || helped);
       open.counts.push({ day: a.day, kind: 'g', channel: grammarChannel(a), ok: right });
       pushEntry(grammarLogEntry(a), a.day);
       afterAnswer(!!a.left, a.left === true);
       return ok;
     }
     const ok = await saveGrammar(a);
+    // „Verstehe ich nicht“ und falsch (O4): nur der Einführungstag des Musters; kein Zähler, keine Protokollzeile, kein Fehler-Radar.
+    if (a.lost) return ok;
     open.counts.push({ day: a.day, kind: 'g', channel: grammarChannel(a), ok: right });
     pushEntry(grammarLogEntry(a), a.day);
     if (!right && !a.dontKnow) radarQueue.push(radarEvent(topicCat(a.task.topic), 'g', a.t, { q: a.task.prompt, g: a.given, a: a.task.answer }));

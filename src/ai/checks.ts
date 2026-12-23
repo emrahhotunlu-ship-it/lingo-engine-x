@@ -31,6 +31,8 @@ export type CheckItem = {
   data?: unknown;
   /** `done` (Buchung) ist durchgelaufen. */
   booked?: boolean;
+  /** Weggewischt, aber noch nicht gebucht: nicht mehr zeigen, bleibt bis zur Buchung liegen (Offensive O8, data-guard). */
+  gone?: boolean;
   error?: AiMessageKey;
 };
 
@@ -97,12 +99,20 @@ export function retryCheck(id: string): void {
   void run(id, true);
 }
 
-/** Karte wegwischen: gelesen (oder verworfen). Eine laufende Prüfung bleibt. */
+/** Karte wegwischen: gelesen (oder verworfen). Eine laufende Prüfung bleibt; ein fertiges, noch nicht gebuchtes Ergebnis bleibt unsichtbar liegen. */
 export function dismissCheck(id: string): void {
   const it = find(id);
   if (!it || it.state === 'open') return;
+  if (it.state === 'done' && !it.booked) {
+    patch(id, { gone: true });
+    return;
+  }
   save(useChecks.getState().items.filter((x) => x.id !== id));
 }
+
+/** Antworttext bis hierher je laufender Prüfung (roh; `readPartial` liest das fertige Urteil daraus). Nur Anzeige, nie gebucht, nicht gespeichert. */
+export const useCheckText = create<Readonly<Record<string, string>>>(() => ({}));
+const dropText = (id: string): void => useCheckText.setState((s) => Object.fromEntries(Object.entries(s).filter(([k]) => k !== id)), true);
 
 async function run(id: string, refresh: boolean): Promise<void> {
   const it = find(id);
@@ -110,10 +120,12 @@ async function run(id: string, refresh: boolean): Promise<void> {
   if (!it || !def) return;
   started.add(id);
   try {
-    const r = await askJson({ template: def.template, vars: it.vars, signal: new AbortController().signal, refresh });
+    const r = await askJson({ template: def.template, vars: it.vars, signal: new AbortController().signal, refresh, onPartial: (text) => useCheckText.setState({ [id]: text }) });
+    dropText(id);
     patch(id, { state: 'done', data: r.data });
   } catch (err) {
     if (!isAiFailure(err)) logError('ai:checks', err, it.kind);
+    dropText(id);
     patch(id, { state: 'failed', error: (isAiFailure(err) ? err.messageKey : null) ?? 'aiFailed' });
     return;
   }
@@ -126,8 +138,11 @@ async function book(id: string): Promise<void> {
   if (!it || !def || it.state !== 'done' || it.booked) return;
   try {
     await def.done?.({ id: it.id, t: it.t, vars: it.vars, meta: it.meta, data: it.data });
-    patch(id, { booked: true });
+    if (find(id)?.gone) save(useChecks.getState().items.filter((x) => x.id !== id));
+    else patch(id, { booked: true });
   } catch (err) {
+    // Beim nächsten Anmelden der Art noch einmal (nicht erst nach einem Neuladen).
+    started.delete(id);
     logError('ai:checks', err, `book ${it.kind}`);
   }
 }

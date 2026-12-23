@@ -1,3 +1,4 @@
+import { topicName } from '../grammar/topicUi';
 import { reportTask } from '../tutor/reportTask';
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useClock } from '../../app/clock';
@@ -11,7 +12,7 @@ import { topicById } from '../../domain/content';
 import type { ExplainDepth, ExplanationModel, ResultVerdict } from '../../domain/explain/types';
 import { topicP } from '../../domain/grammar/bkt';
 import { grammarExplanation } from '../../domain/grammar/explain';
-import { patternOf, whyFor } from '../../domain/grammar/patterns';
+import { patternOf, techName, whyFor } from '../../domain/grammar/patterns';
 import { topicState } from '../../domain/grammar/path';
 import { grammarRetryHint, type GrammarRetryHint } from '../../domain/grammar/retryHint';
 import type { InputProfile } from '../../domain/grammar/tasks';
@@ -107,6 +108,8 @@ export type C1ItemProps = {
   topicRound?: boolean;
   /** Kein automatisches Weiter nach einer richtigen Antwort (Tempo-Runde, P24). */
   noAuto?: boolean;
+  /** Aussage vom Sinn her über der Aufgabe (Offensive O4). */
+  lead?: string | null;
   /** Fokus-Thema, Stufe „Umformen“ (Politur P3): die Umformung mit Bausteinen stellen, auf jedem Gerät und bei jeder Beherrschung. */
   tiles?: boolean;
   /** Nachtrag LS3: geprüft, aber nicht bestätigt → beim Verlassen buchen (`stay`: verborgen, Aufgabe bleibt; `go`: weiterrechnen). Wie `GrammarItem`. */
@@ -136,7 +139,7 @@ export function useC1Item(props: C1ItemProps, entry: C1KindEntry, root: RefObjec
   const patEntry = patId ? patsOf(doc)[patId] : undefined;
   const learning = !!pattern && (topicRound || (patEntry?.n ?? 0) < 3);
   const tp = topicById(task.topic);
-  const topicLabel = tp ? (lang === 'en' ? (tp.name_en ?? tp.name) : tp.name) : null;
+  const topicLabel = tp ? topicName(task.topic, lang) : null;
   const state = patId && pattern ? patternState(patEntry, day) : tp ? topicState(task.topic, doc, now) : null;
   const seenBefore = useMemo(() => (Array.isArray(doc?.seen) ? (doc.seen as unknown[]).includes(c1Key(item.id)) : false), [doc, item.id]);
 
@@ -251,7 +254,7 @@ export function useC1Item(props: C1ItemProps, entry: C1KindEntry, root: RefObjec
   const fixTask = (): GrammarTask => ({ ...task, type: 'gap', answer: fixes[0] ?? '', accepted: fixes.slice(1), alt: [] });
   const fitVarsFor = (given: string) => ({
     topic: topicLabel ?? task.topic,
-    pattern: pattern ? pattern.name.en : null,
+    pattern: pattern ? techName(pattern, 'en') : null,
     rule: pattern ? pattern.form.en : null,
     accepted: fixes.slice(1, 7),
     mode: 'replace' as const,

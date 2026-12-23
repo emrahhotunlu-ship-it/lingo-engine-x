@@ -933,3 +933,8 @@ Wortlaut (gekürzt): „willst du eine extra richtig gute Politur durchführen? 
 - **23.12.2026, drei Musterrichtungen O3 abgelehnt:** „was ich gesehen hab sieht ja mal richtig billig aus?“ Ursache: Der Auftrag O3 nannte Emrahs belegten Geschmack nicht und verlangte sogar eine Richtung ohne Glas. Neu: ein Entwurf im Material seines gelobten Looks „Kontakte“ (22.12.), Regeln in `docs/umbau/offensive/geschmack.md` (Pflichtlektüre für jeden Design-Auftrag).
 - **23.12.2026, Design-Weg (Emrah):** kein kompletter Umbau, sondern die jetzige App stark polieren und das Material aus dem Designsystem des Küchen-Projekts übernehmen, **neutral statt fliederfarben**, sofern es nicht mehrere Tage dauert. Erst Heute und Wort-Karte in der echten App zeigen, dann den Rest.
 - **23.12.2026:** Die Live-App soll nur für Emrah zugänglich sein („Nein, nur für mich“); umstellen kann das nur er selbst unter „Teilen“.
+
+### 23.12.2026 – Aussehen der Offensive
+Emrah hat im Auswahlfenster zu den Bildern „Jetzt/Neu“ gewählt: „B: Ja, mit etwas Farbe“. Neutraler Look bleibt, eine zurückhaltende Farbe für Hauptknopf und Fortschritt kommt dazu; vorher zwei Vorschläge als Bild (`claude/offensive-farbe`). Der Feinschliff aller übrigen Seiten läuft parallel (`auftrag-o3b.md`).
+**Farbe (18:10 UTC):** statt Kupfer oder Kastanie „So ein Flieder aber nur schwach transparent mit farbverlauf“. Zwei Stärken folgen als Bild.
+**Farbe entschieden (18:50 UTC):** „2: Auch Knopf“ – Flieder-Verlauf im Hintergrund, an Hauptknopf und Fortschritt; Standard der App, „Graphit“ wählbar.

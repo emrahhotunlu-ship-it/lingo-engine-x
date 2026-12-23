@@ -1,3 +1,4 @@
+import { explainTerms, termExplainer } from '../../domain/grammar/terms';
 import { useClock } from '../../app/clock';
 import { useLive } from '../../data/live';
 import { errorsOf, liveErrorsOf } from '../../domain/grammar/errors';
@@ -45,6 +46,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
   void errorsOf;
 
   const card = (p: Pattern, i: number) => {
+    const ex = termExplainer(lang);
     const state = states[i] ?? 'new';
     const own = byPat(p.id);
     return (
@@ -53,7 +55,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
           <h3 className="lx-t-task">{pick(p.name)}</h3>
           <p className="flex flex-wrap items-center gap-2">
             <span className="rounded-[var(--radius-inline)] bg-hint-soft px-1.5 text-hint-text" lang="en" data-testid="pattern-formula">
-              {pick(p.form)}
+              {ex(pick(p.form))}
             </span>
             {/* Grammatik-Buch: kein Lernstand im Regelblatt, der Stand steht auf der Lektionsseite (Nachprüfung 09.11.2026). */}
             {!book && (
@@ -66,7 +68,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
         </header>
         <p className="lx-t-support" lang={lang}>
           <span className="font-semibold">{t('gxSheetUse')}: </span>
-          {pick(p.use)}
+          {ex(pick(p.use))}
         </p>
         {p.signals.length > 0 && (
           <p className="lx-t-meta text-muted" lang="en">
@@ -93,7 +95,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
           </span>
           <EnglishText as="span" className="font-semibold" text={p.trap.good} {...src} />
           <span className="text-muted" lang={lang}>
-            {pick(p.trap.cause)}
+            {ex(pick(p.trap.cause))}
           </span>
         </p>
         {p.contrast && (
@@ -103,7 +105,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
               {p.contrast.a} <span aria-hidden="true">≠</span> {p.contrast.b}
             </span>
             <span className="text-muted" lang={lang}>
-              {pick(p.contrast.diff)}
+              {ex(pick(p.contrast.diff))}
             </span>
           </p>
         )}
@@ -137,7 +139,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
       <section className="flex flex-col gap-2">
         <h3 className="lx-eyebrow">{t('gxSheetCanDo')}</h3>
         <p className="lx-t-body font-medium" lang={lang}>
-          {pick(data.canDo)}
+          {explainTerms(pick(data.canDo), lang)}
         </p>
         <p className="lx-t-meta text-muted" data-testid="pattern-safe-count">
           {t('gxSheetSafe', { n: safe, total: data.patterns.length })}
@@ -178,7 +180,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
         <section className="flex flex-col gap-2" data-testid="pattern-decide">
           <h3 className="lx-eyebrow">{t('gxSheetDecide')}</h3>
           <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 lx-t-support" lang={lang}>
-            {decide.map((d) => (
+            {decide.map(termExplainer(lang)).map((d) => (
               <li key={d}>{d}</li>
             ))}
           </ol>

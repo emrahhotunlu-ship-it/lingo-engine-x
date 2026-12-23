@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { fehlersaetzeDue, fixToday, Row, RowList, TabTitle, useAiAvailable, useClock, useInputProfile, useLive, useNav, useT, useToday, useTodayPlan, type IconName, type MessageKey } from '../sharedUi';
 import { BRIDGE_MIN, BRIDGE_STAT_MIN, bridgeMinutes, readBridgeStat } from '../shared';
 import { isShortDayOf, type WriteKind } from '../domain/count';
+import { LateResults } from './LateResults';
 import { applyStepRoute } from './route';
 
 // Seite „Anwenden“ (F3, anwenden-plan.md „Seite Anwenden“; ersetzt unter Fokus 2.0 den Praxis-Hub):
@@ -62,6 +63,8 @@ export function ApplyPage() {
   return (
     <div className="lx-ax mx-auto flex w-full max-w-[47.5rem] flex-col gap-8 px-4 py-6 sm:py-10" data-testid="apply-hub" data-v="3" data-profile={device}>
       <TabTitle title={t('axTitle')} sub={<p className="lx-ax-hint m-0 text-muted">{t('axLead')}</p>} />
+
+      <LateResults />
 
       {hasStep && (
         <RowList title={t('axToday')} testId="ax-today">

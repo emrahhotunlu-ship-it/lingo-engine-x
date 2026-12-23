@@ -373,7 +373,7 @@
     "en": "Question tag"
    },
    "form": {
-    "de": "Aussage + Hilfsverb + Pronomen, Polarität umgekehrt",
+    "de": "Aussage, dann Hilfsverb + Pronomen: Satz mit Ja → Frage mit not, Satz mit not → Frage ohne not",
     "en": "statement + auxiliary + pronoun, reversed polarity"
    },
    "use": {

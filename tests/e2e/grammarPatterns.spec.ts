@@ -6,7 +6,6 @@ import { splitWords } from '../../src/domain/answer/align';
 import { missingWords } from '../../src/domain/text/missingWords';
 import { answerGrammar, grammarKey, nextItem, shownPrompt, skipMiniLesson } from './learnHelpers';
 import { setInputProfile } from './input';
-import { patternHead } from '../../src/ui/exercise/resultPlan';
 import type { InputProfile } from '../../src/platform/input';
 
 // Lernplattform 2.0, Paket P5 (docs/umbau/lernplattform-2.md §10.4, Abnahme): Aufgaben im Gerüst mit Erklärung aus dem Muster der Aufgabe,
@@ -17,6 +16,7 @@ const json = <T>(rel: string): T => JSON.parse(readFileSync(new URL(rel, import.
 type PatFile = { patterns: Array<{ id: string; name: { de: string }; form: { de: string }; ex: Array<{ en: string }>; trap: { good: string } }> };
 const patterns = (topic: string): PatFile => json<PatFile>(`../../src/content/grammar/patterns/${topic}.json`);
 type MapFile = Record<string, { why?: { wrong: Array<{ opt?: string; de: string }> } }>;
+const PLAIN = json<{ patterns: Record<string, string[]> }>('../../src/content/grammar/plain.json');
 const MAP = json<MapFile>('../../src/content/grammar/pattern-map.json');
 
 const solve = grammarKey();
@@ -51,7 +51,8 @@ test('Pilotthemen: nach dem Prüfen steht der Name des Musters, Beispiele kommen
     const page = await fresh(browser);
     const file = patterns(topic);
     // Polierrunde 2 (ux-reviewer „Formel doppelt“): beginnt der Name mit der Formel, steht er ohne diesen Anfang da (die Formel steht daneben).
-    const names = file.patterns.map((p) => patternHead(p.name.de, p.form.de) || p.form.de);
+    // O4: angezeigt wird der Alltagsname (`plain.json`).
+    const names = file.patterns.map((p) => PLAIN.patterns[p.id]?.[0] ?? p.name.de);
     const allowed = new Set(file.patterns.flatMap((p) => [...p.ex.map((e) => e.en), p.trap.good]).map((x) => x.toLowerCase().replace(/\s+/g, ' ').trim()));
     await topicRound(page, topic, 0.5);
     for (let i = 0; i < 3; i++) {

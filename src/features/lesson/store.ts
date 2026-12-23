@@ -103,7 +103,7 @@ export function saveNotes(raw: string, o: TeacherOut, lang: string): Promise<boo
 }
 
 /** Aus einer Mitschrift: nur die Auswertung mit ihren Zitaten, nie der ganze Wortlaut (Datenschutz der Lehrkraft). */
-export function saveTalk(tr: Transcript, me: string, o: SpeakingOut, lang: string): Promise<boolean> {
+export function saveTalk(tr: Transcript, me: string, o: SpeakingOut, lang: string, max?: number): Promise<boolean> {
   const t = Date.now();
   const n = talkCount(tr, me);
   return save({
@@ -118,7 +118,7 @@ export function saveTalk(tr: Transcript, me: string, o: SpeakingOut, lang: strin
     tasks: o.own.map((x) => x.de),
     own: o.own,
     topics: o.topics,
-    talk: { own: n.own, other: n.other, types: countTypes(o.errors), ...(o.full ? { full: true } : {}), ...(talkForPrompt(tr, me).cut ? { cut: true } : {}), good: o.good, up: o.up },
+    talk: { own: n.own, other: n.other, types: countTypes(o.errors), ...(o.full ? { full: true } : {}), ...(talkForPrompt(tr, me, max).cut ? { cut: true } : {}), good: o.good, up: o.up },
   });
 }
 export { ownText };

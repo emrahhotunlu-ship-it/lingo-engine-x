@@ -8,6 +8,21 @@ import { deviceId } from './device';
 
 type Doc = Record<string, unknown>;
 
+/** Wartet, bis der ganze Bestand geladen ist (Offensive O8: beim Start fehlen Wörter noch, ohne dass es sie nicht gibt). Wirft bei Ladefehler. */
+export function liveReady(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let off: () => void = () => undefined;
+    const look = (s: string): boolean => {
+      if (s === 'ready') resolve();
+      else if (s === 'error') reject(new Error('Bestand nicht geladen'));
+      else return false;
+      off();
+      return true;
+    };
+    if (!look(useLive.getState().status)) off = useLive.subscribe((s) => void look(s.status));
+  });
+}
+
 /** Schreibweg, Gerät, Bestand (Wörter und Wendungen), Profil und das eingefrorene `vmod/day`. `null` ohne Schreibweg. */
 export async function evidenceCtx(): Promise<EvidenceCtx | null> {
   const writer = getWriter();

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { useKeepGapVisible } from '../ui/chat/keyboard';
 import { inputProfile } from '../platform/input';
 
@@ -324,6 +325,12 @@ export function HiddenInputProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Tippen ohne Fokus (Laptop): ein Buchstabe landet in der Lücke – erst nachdem alle Kürzel (T, W, 1–4, ?) ihn hätten nehmen können.
+  // Deshalb wartet er kurz in einer Warteschlange. Kommt vorher schon eine Taste direkt im Feld an (Browser ziehen Eingaben den Zeitgebern
+  // vor), wird die Schlange zuerst geleert, sonst stünden die Buchstaben vertauscht („ahicevement“ statt „achievement“).
+  const waiting = useRef<Array<() => void>>([]);
+  const flushWaiting = useCallback(() => {
+    for (const put of waiting.current.splice(0)) put();
+  }, []);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       const el = input.current;
@@ -334,7 +341,7 @@ export function HiddenInputProvider({ children }: { children: ReactNode }) {
       const key = e.key;
       // Leertaste würde sonst die Seite rollen.
       if (key === ' ') e.preventDefault();
-      window.setTimeout(() => {
+      waiting.current.push(() => {
         const cur = target.current;
         const field = input.current;
         if (e.defaultPrevented && key !== ' ') return;
@@ -346,13 +353,16 @@ export function HiddenInputProvider({ children }: { children: ReactNode }) {
         if (field.value.length - (end - start) >= (meta?.maxLength ?? cur.maxLength)) return;
         field.setRangeText(key, start, end, 'end');
         field.dispatchEvent(new Event('input', { bubbles: true }));
-      }, 0);
+      });
+      window.setTimeout(flushWaiting, 0);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [meta]);
+  }, [meta, flushWaiting]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Vor dieser Taste stehen noch Buchstaben an: sofort und samt Neu-Zeichnen einsetzen (Enter prüft dann den vollständigen Text).
+    if (waiting.current.length > 0) flushSync(flushWaiting);
     const t = target.current;
     if (!t) return;
     if (e.key === 'Enter') {

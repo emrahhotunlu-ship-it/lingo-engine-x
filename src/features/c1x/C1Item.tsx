@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { filmFor } from '../../domain/c1/anim';
 import { patternOf } from '../../domain/grammar/patterns';
 import { FilmSheet, filmEnabled } from '../c1/film/FilmLauncher';
-import { ExerciseShell } from '../../ui/exercise';
+import { GrammarShell } from '../grammar/GrammarShell';
 import { useSharedTarget } from '../../engine/shared';
 import { useT } from '../../i18n';
 import { kindEntry } from './registry';
@@ -43,7 +43,7 @@ function C1ItemBody({ entry, ...props }: C1ItemProps & { entry: C1KindEntry }) {
       data-shared={shared ? '' : undefined}
       data-review={task.errorT !== null ? '' : undefined}
     >
-      <ExerciseShell {...shellProps} />
+      <GrammarShell {...(props.lead && !shell.feedback ? { lead: props.lead } : {})} gtask={task} pattern={patternOf(task)} noHelp={props.noHelp === true || props.noAuto === true} {...shellProps} />
       {film && <FilmSheet film={film} open={filmOpen} onClose={() => setFilmOpen(false)} />}
     </div>
   );

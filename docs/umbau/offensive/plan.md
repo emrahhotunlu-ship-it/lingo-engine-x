@@ -25,6 +25,8 @@ Auftrag Emrah 23.12.2026 (sinngemäß, Wortlaut in `docs/entscheidungen.md`): al
 | **O3 Design und Bedienung** | `claude/offensive-design` | 2 (Musterseiten vorher zur Auswahl) | `src/ui`, `src/styles`, `src/features/today`, Hüllen und Raster |
 | **O4 Grammatik und Anwenden verständlich** | `claude/offensive-grammatik` | 2 | `src/modules/grammar`, `src/modules/apply`, `src/features/grammar`, `src/features/apply`, `src/content/grammar*`, `src/prompts/apply*`, `src/prompts/mistakeWhy.ts` |
 | **O6 Mein Stand und Motivation** | `claude/offensive-stand` | 2 | `src/features/progress`, `src/features/levels`, `src/prompts/assess*`, `src/prompts/weeklyReport.ts` |
+| **O8 Anschlüsse: Fertiges sichtbar machen** (`auftrag-o8.md`) | `claude/offensive-anschluss` | 3 | laut Auftrag; nicht `src/styles`, `src/features/today`, `LearnCard`, `ExerciseShell` |
+| **O3b Feinschliff: neues Aussehen auf allen Seiten** (`auftrag-o3b.md`) | `claude/offensive-feinschliff` | 3 | Oberfläche aller Seiten; Farbwerte nur `claude/offensive-farbe` |
 | **O7 Zusammenführen, Gesamtprüfung, Test-Link** | `claude/umbau-fokus` | nach jeder Welle | nur Hauptchat |
 
 Braucht ein Paket eine Änderung außerhalb seines Bereichs: nicht selbst ändern, sondern als „Wunsch an O…“ in die Statusdatei. Ausnahme: `src/i18n` (nur eigene, neue Schlüssel in der Teil-Datei des Bereichs).

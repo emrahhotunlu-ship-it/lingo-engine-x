@@ -13,6 +13,7 @@ import { applyReply } from './applyReply';
 import { applySummary } from './applySummary';
 import { applyKeypoints } from './applyKeypoints';
 import { applyBridge } from './applyBridge';
+import { applyBridgeGoal } from './applyBridgeGoal';
 import { applyBridgeHelp } from './applyBridgeHelp';
 import { grammarItems } from './grammarItems';
 import { grammarFit } from './grammarFit';
@@ -117,6 +118,8 @@ export const TEMPLATES: ReadonlyArray<PromptTemplate<never, unknown>> = [
   applyBridge,
   // Live-Kommentar 07.12.2026: „Hilfe – Beispiel mit meinem Wort“ zu den Brücken-Sätzen (ein Beispielsatz mit Wort und Muster, nur auf Antippen).
   applyBridgeHelp,
+  // Offensive O4: Situation und Aussage je Brücken-Satz (Aufgabe vom Sinn her)
+  applyBridgeGoal,
   // Lernplattform 3.0 P52: Wörter-Tutor (neue Sätze und Kontrast für schwache Wörter)
   wordCtx,
   // Tutor-Engine S4 (E6): Satzbank je Karte (Quarantäne in `domain/tutor/sentenceBank.ts`)

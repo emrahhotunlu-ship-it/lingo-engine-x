@@ -1257,3 +1257,19 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 ## 23.12.2026 – Offensive „Richtig gut“ gestartet
 - Auftrag und Befunde aus echten Daten: `docs/umbau/offensive/plan.md`. Welle 1: O1 Wörter (Tempo, Fairness), O2 Geschwindigkeit und Stimme, O5 Preply – je eigener Chat und Branch `claude/offensive-*`. Welle 2: O3 Design, O4 Grammatik/Anwenden, O6 Mein Stand und Motivation.
 - **O1, O2, O5 zusammengeführt** (`6326927f`, Grenzen `4c75b8d1`): Unit 8.235/8.235 grün, Typen und Lint grün, Größe im Budget. Voller Klicktest erst vor dem Test-Link. Design: drei Muster und ein fliederfarbener Entwurf verworfen; jetzt Politur der echten App in neutralem Material (`claude/offensive-look`, zuerst Heute und Wort-Karte). Welle 2: O4 und O6 gestartet.
+
+## 23.12.2026, 16:00 UTC – Offensive: O4 und O6 zusammengeführt
+- `claude/umbau-fokus` enthält O1, O2, O4, O5, O6. Einzeltests, Typen, Stil, Bau, Größengrenze und Plattformprüfung grün (vier Zeitüberschreitungen unter Last, einzeln grün). Größe `BridgeScreen` +1.800 B freigegeben (gemessen +1.341 B).
+- **Design** (`claude/offensive-look`): Heute und Wort-Karte fertig, Prüfer sagt „Dunkel hochwertig, Hell noch Betongrau“; Korrekturrunde läuft, danach Bilder „Jetzt/Neu“ an Emrah.
+- **Neu O8 Anschlüsse** (`auftrag-o8.md`, Branch `claude/offensive-anschluss`): eigener Satz blockiert nicht, Satz am Rundenende, Lehrer-Wörter zuerst, Schalter Claude-Stimme und Kleineres.
+- **Alte rote Tests** (`c1pack`, `phase5-a11y`, Wackler): Branch `claude/offensive-tests`.
+- **Danach:** übrige Bildschirme im neuen Aussehen inkl. Heute-Bausteine (Wochenreihe, Kurve, „Dein Satz ist geprüft“, Einstieg am Tag der Preply-Stunde), dann O7: voller Lauf, ein Test-Link.
+- **Offene Fragen an Emrah, gebündelt zum Test-Link:** Claude-Stimme am Computer; Preply-Ton als eigene Seite am Mac und „Lesson Insights“; 7 Bedeutungen korrigieren; O6 Fragen 1–4; O4 Fragen 1–2 (Situation offen; „Verstehe ich nicht“ nach falscher Antwort).
+
+## 23.12.2026, 17:55 UTC – Neues Aussehen angenommen, O8 und Fehlerkorrekturen zusammengeführt
+- Emrah zu den Bildern „Jetzt/Neu“ (Artefakt `GdwrGZtKe7vAJd4nXqe9HJ`): **„B: Ja, mit etwas Farbe“**. Zwei Farbvorschläge entstehen auf `claude/offensive-farbe`, der Feinschliff aller übrigen Seiten läuft als „O3b“ auf `claude/offensive-feinschliff` (`auftrag-o3b.md`).
+- `claude/umbau-fokus` enthält jetzt O1, O2, O4, O5, O6, O8, das neutrale Aussehen (Heute, Wort-Karte) und die Korrekturen der alten roten Tests. 8.323 Einzeltests, Typen, Stil, Bau, Größe, Plattform grün.
+- **Echter Fehler behoben:** Beim schnellen Tippen ohne Fokus im Feld konnten Buchstaben die Reihenfolge wechseln (`HiddenInput.tsx`). Rest offen: ohne Fokus gehören T und W den Tastenkürzeln; stockt das Gerät stark, kann so ein Buchstabe fehlen.
+- Die fünf nach O6 roten Klicktests sind geklärt; die Zeile „Deine Daten aus der alten App …“ ist auf Fortschritt zurück.
+- **Danach O7:** voller Lauf (wenn sonst nichts läuft), ein Test-Link mit `tts` und Laufzeit 0.2.111, Ziel 25 Minuten erst live.
+- **Neue Frage aus O8:** Schreibaufgabe mit mehreren Wörtern ebenfalls ohne Warten (Empfehlung ja, Folgepaket).

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isWrongLang } from '../domain/lang/detect';
 import { bridgeWordInText, type BridgePatVars } from './applyBridge';
 import { clip, header, langName } from './common';
+import { PLAIN_RULE } from './plainRule';
 import { clipped } from './tolerant';
 import type { PromptTemplate, UiLang } from './types';
 
@@ -34,7 +35,8 @@ export type BridgeHelpOut = {
 };
 
 const ID = 'apply-bridge-help';
-const VERSION = 1;
+// @2 (Offensive O4): Alltagssprache statt Fachwörter.
+const VERSION = 2;
 export const HELP_MIN_WORDS = 8;
 export const HELP_MAX_WORDS = 18;
 /** Etwas Luft um die genannten Grenzen, bevor die App nachfragt. */
@@ -127,6 +129,7 @@ export const applyBridgeHelp: PromptTemplate<BridgeHelpVars, BridgeHelpOut> = {
       '- Put the target word inside or right next to the pattern words whenever natural.',
       '- de: a natural German translation of the sentence; keep the participle structure if German allows it.',
       '- why: one short sentence in the explanation language that says where the pattern is in the sentence and what it does there; quote the pattern words; for participles say who does the action (e.g. the schedule was revised – it did not revise anything).',
+      PLAIN_RULE,
       `- at: the shortest exact stretch that carries the pattern (max ${AT_MAX_WORDS} words, e.g. the participle phrase before the comma), copied character by character.`,
       '- Never use the straight double quote character inside text values.',
     ].join('\n');

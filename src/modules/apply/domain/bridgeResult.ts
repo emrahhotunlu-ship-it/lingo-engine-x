@@ -1,4 +1,4 @@
-import { alignWords, bridgeNeedsFix, outId, repairNorm } from '../shared';
+import { alignWords, bridgeNeedsFix, outId, repairNorm, techName } from '../shared';
 import type { BridgeHelpVars, BridgeOut, BridgeTarget, BridgeVars, NewRepair, OutItem, PatVerdict, patternById } from '../shared';
 
 type Pattern = NonNullable<ReturnType<typeof patternById>>;
@@ -17,11 +17,11 @@ type Doc = Readonly<Record<string, unknown>>;
  * Eingaben der Claude-Aufträge `apply-bridge` und `apply-bridge-help` aus EINER Quelle (Stimmigkeit, Polierrunde 2 Punkt 7): Wort mit der gefragten
  * Bedeutung (`target.word.de`) und das Muster der Aufgabe (`target.pat` → `pattern`) – dieselben, die über dem Feld stehen.
  */
-export function bridgeAskVars(target: BridgeTarget, pattern: Pattern, sentence: string, uiLang: BridgeVars['uiLang'], ctx?: string): BridgeVars {
+export function bridgeAskVars(target: BridgeTarget, pattern: Pattern, sentence: string, uiLang: BridgeVars['uiLang'], ctx?: string, situation?: BridgeTask | null): BridgeVars {
   return {
     word: { word: target.word.word, meaning: target.word.de || 'any common meaning', kind: target.word.kind, example: target.word.example },
-    pat: { id: pattern.id, name: pattern.name.en, form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '', trap: { bad: pattern.trap.bad, good: pattern.trap.good } },
-    ...(target.frame ? { situation: target.frame.en, starter: target.frame.starter } : {}),
+    pat: { id: pattern.id, name: techName(pattern, 'en'), form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '', trap: { bad: pattern.trap.bad, good: pattern.trap.good } },
+    ...(situation ? { situation: `${situation.sit} ${situation.say}`.trim(), ...(situation.starter ? { starter: situation.starter } : {}) } : target.frame ? { situation: target.frame.en, starter: target.frame.starter } : {}),
     sentence,
     uiLang,
     ...(ctx !== undefined ? { ctx } : {}),
@@ -32,10 +32,26 @@ export function bridgeAskVars(target: BridgeTarget, pattern: Pattern, sentence: 
 export function bridgeHelpVars(target: BridgeTarget, pattern: Pattern, uiLang: BridgeHelpVars['uiLang']): BridgeHelpVars {
   return {
     word: { word: target.word.word, meaning: target.word.de, kind: target.word.kind },
-    pat: { id: pattern.id, name: pattern.name.en, form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '' },
+    pat: { id: pattern.id, name: techName(pattern, 'en'), form: pattern.form.en, use: pattern.use.en, example: pattern.ex[0]?.en ?? '' },
     ...(target.frame ? { situation: target.frame.en, starter: target.frame.starter } : {}),
     uiLang,
   };
+}
+
+/** Die gestellte Aufgabe vom Sinn her: Situation, Aussage („Sag, …“) und – nur beim geprüften Rahmen – der Satzanfang. */
+export type BridgeTask = { sit: string; say: string; starter: string | null; src: 'claude' | 'frame' };
+
+/** Aufgabe aus dem geprüften Inhalt: Situation des Rahmens (falls vorhanden) und die Aussage des Musters. */
+export const frameTask = (target: BridgeTarget, pattern: Pattern, lang: 'de' | 'en'): BridgeTask => ({ sit: target.frame ? target.frame[lang] : '', say: pattern.say?.[lang] ?? '', starter: target.frame?.starter ?? null, src: 'frame' });
+
+/** Der Satz bricht ab („Our cloud is very secure. We“): letzter Teil ohne Satzzeichen mit höchstens drei Wörtern, oder insgesamt unter vier Wörtern. */
+export function unfinished(sentence: string): boolean {
+  const s = sentence.trim();
+  const count = (x: string): number => x.split(/\s+/).filter(Boolean).length;
+  if (count(s) < 4) return true;
+  if (/[.!?…]["”’')]*$/.test(s)) return false;
+  const parts = s.split(/[.!?…]["”’')]*\s+/);
+  return parts.length > 1 && count(parts[parts.length - 1] ?? '') <= 3;
 }
 
 export type Mark = 'ok' | 'bad' | 'open';
@@ -179,3 +195,6 @@ export const helpCopied = (sentence: string, help: string | null | undefined): b
  * und ohne vorher angesehenes Beispiel mit dem eigenen Wort (Hilfe zählt wie der Satzanfang, Live-Kommentar 07.12.2026). Die Urteile bleiben gleich.
  */
 export const countsFreeUse = (o: Pick<BridgeOut, 'pat'>, opts: { starterUsed?: boolean; helped?: boolean } = {}): boolean => o.pat.v === 'ok' && !opts.starterUsed && !opts.helped;
+
+/** Anderes Wort statt des Zielworts: die Karte sagt zuerst, was dastand (Offensive O8; sonst passt die Begründung nicht zu „nicht benutzt“). */
+export const evaded = (o: BridgeOut): boolean => o.word.v === 'unused' && !!o.word.at.trim();

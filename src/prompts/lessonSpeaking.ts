@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isWrongLang } from '../domain/lang/detect';
 import { quoted, plain, within } from '../domain/lesson/verify';
-import { TALK_MAX_BYTES } from '../domain/lesson/transcript';
+import { talkMaxBytes } from '../domain/lesson/transcript';
 import { ERROR_TYPES, type ErrorType, type LessonCorrection, type LessonOwn, type LessonWord } from '../domain/lesson/types';
 import { fixedProblems, usOutput } from '../domain/text/correctness';
 import { block, clip, header, langName } from './common';
@@ -13,7 +13,7 @@ import type { PromptTemplate, UiLang } from './types';
 // wörtliches Zitat; die App prüft es gegen die Mitschrift und wirft Unbelegtes weg. Zahlen (Redeanteil, Zahl der Fehler) zählt die App selbst,
 // Claude nennt keine. Aus der Spracherkennung stammende Verhörer sind kein Fehler (`sure:false`). `complex`, nur auf Tipp, ohne Zwischenspeicher.
 
-export type SpeakingVars = { uiLang: UiLang; today: string; talk: string; own: string };
+export type SpeakingVars = { uiLang: UiLang; today: string; talk: string; own: string; /** Größte Eingabe dieser Ansicht (Bytes); fehlt = alter Vertrag. */ promptMax?: number };
 export type SpeakingOut = {
   title: string;
   summary: string;
@@ -107,7 +107,7 @@ export const lessonSpeaking: PromptTemplate<SpeakingVars, SpeakingOut> = {
       `Today: ${clip(v.today, 10)}`,
       'Transcript between <<< and >>>:',
       '<<<',
-      block(v.talk, TALK_MAX_BYTES),
+      block(v.talk, talkMaxBytes(v.promptMax ?? 0)),
       '>>>',
       'Reply with only one JSON object, no other text, exactly this shape:',
       SPEAKING_EXAMPLE,

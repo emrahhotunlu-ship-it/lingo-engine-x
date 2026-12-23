@@ -122,7 +122,7 @@ describe('Minuten (M63, B9)', () => {
   it('Gruppen: neue extra, Stufen 1–7 in drei Gruppen', () => {
     const base = emptyLex('w', 'core', T0);
     const g = groupCounts([base, { ...base, intro: '2026-10-01', lv: 2 }, { ...base, intro: '2026-10-01', lv: 4 }, { ...base, intro: '2026-10-01', lv: 7 }]);
-    expect(g).toMatchObject({ fresh: 1, recognize: 1, onway: 1, produce: 1, total: 4 });
+    expect(g).toMatchObject({ fresh: 1, learning: 1, almost: 1, safe: 1, total: 4 });
     expect(g.lv).toEqual([0, 1, 0, 1, 0, 0, 1]);
   });
 });

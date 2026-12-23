@@ -3,6 +3,7 @@ import { useAsk } from '../../ai/useAsk';
 import { useAiAvailable } from '../../ai/scope';
 import { takeTutorCall } from '../../ai/tutorBudget';
 import { useLive } from '../../data/live';
+import { techName } from '../../domain/grammar/patterns';
 import { errorsOf } from '../../domain/grammar/errors';
 import type { Pattern } from '../../domain/grammar/patternTypes';
 import { axFits, explainOps, neighborsOf, readAx, toAx, type Ax } from '../../domain/tutor/explainOps';
@@ -127,7 +128,7 @@ export function ExplainMine(props: ExplainMineProps) {
       answer: vars.answer,
       accepted: accepted && accepted.length ? accepted : [vars.answer],
       ops: explainOps(given, vars.answer),
-      pattern: pattern ? { id: pattern.id, name: pattern.name.en, form: pattern.form.en, signals: pattern.signals, trap: `${pattern.trap.bad} → ${pattern.trap.good}` } : null,
+      pattern: pattern ? { id: pattern.id, name: techName(pattern, 'en'), form: pattern.form.en, signals: pattern.signals, trap: `${pattern.trap.bad} → ${pattern.trap.good}` } : null,
       neighbors: kind === 'grammar' ? neighborsOf(vars.topic, pattern?.id ?? null) : [],
       word: kind === 'word' ? (word ?? null) : null,
       ctx: tutorCtx(profile),

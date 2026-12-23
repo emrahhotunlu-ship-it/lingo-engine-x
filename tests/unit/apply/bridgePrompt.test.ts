@@ -19,13 +19,13 @@ const vars = (sentence: string, o: Partial<BridgeVars> = {}): BridgeVars => ({
 const GOOD = 'If we had called them earlier, we would have postponed the delivery.';
 const reply = (v: BridgeVars): unknown => JSON.parse(applyBridgeReply(applyBridge.build(v)));
 
-describe('apply-bridge@3', () => {
+describe('apply-bridge@4', () => {
   it('Vorlage: Kopfzeile, Stufe, kein Zwischenspeicher, registriert; Prompt nennt Wort mit Bedeutung und Kartensatz, Muster mit Formel, Situation und Satzanfang', () => {
     const p = applyBridge.build(vars(GOOD));
-    expect(p.split('\n')[0]).toBe('[apply-bridge@3]');
+    expect(p.split('\n')[0]).toBe('[apply-bridge@4]');
     expect(applyBridge.tier).toBe('default');
     expect(applyBridge.cache).toBe(false);
-    expect(TEMPLATES.some((t) => t.id === 'apply-bridge' && t.version === 3)).toBe(true);
+    expect(TEMPLATES.some((t) => t.id === 'apply-bridge' && t.version === 4)).toBe(true);
     expect(TEMPLATES.some((t) => t.id === 'combo-check')).toBe(true);
     expect(p).toContain('Target word: w1: postpone (word; meaning: verschieben) | card example (a sentence too close to it does not count): We had to postpone the meeting.');
     expect(p).toContain('Target pattern: cn.third: third conditional · missed chance | form: if + Past Perfect, would have + participle');

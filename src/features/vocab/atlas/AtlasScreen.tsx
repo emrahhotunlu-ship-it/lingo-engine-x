@@ -35,6 +35,11 @@ const BAND: Record<PackCat, MessageKey> = {
   idiom: 'atBandIdiom',
 };
 
+const lvOf = (doc: Readonly<Record<string, unknown>>): number | null => {
+  const lv = (doc.lex as { lv?: unknown } | undefined)?.lv;
+  return typeof lv === 'number' ? lv : null;
+};
+
 export function AtlasScreen() {
   const { t, num } = useT();
   const back = useNav((s) => s.back);
@@ -68,10 +73,12 @@ export function AtlasScreen() {
   const gate = useMemo(() => atlasGate({ cards, today, nowMs: now }), [cards, today, now]);
   const profile = useLive((s) => s.docs['app/profile']);
   const sky = flags.fx.sky;
+  // Stand aus der Wörter-App (`lex.lv`): die Wörter „sicher / fast sicher / lernst du“ wie auf Fortschritt; „fast sicher“ = Stufe 4 nutzt den Ton `wobbly`.
+  const tiers = useMemo(() => cards.some((c) => lvOf(c.doc) !== null), [cards]);
   const tones = useMemo(() => {
     if (!sky) return [];
     const st = new Map<string, UnitState>();
-    for (const c of cards) if (c.kind === 'vocab') st.set(c.id, wordTier(c, now));
+    for (const c of cards) if (c.kind === 'vocab') st.set(c.id, lvOf(c.doc) === 4 ? 'wobbly' : wordTier(c, now));
     return skyTones(
       words.map(atlasId),
       (id) => vocab.has(id),
@@ -131,7 +138,7 @@ export function AtlasScreen() {
         {sky && (
           <div className="lx-atlas-sky">
             <Suspense fallback={<div className="lx-sky-skeleton" aria-hidden="true" />}>
-              <WordSky entries={words} tones={tones} veil={veil} onAdd={(e) => void add(e)} />
+              <WordSky tiers={tiers} entries={words} tones={tones} veil={veil} onAdd={(e) => void add(e)} />
             </Suspense>
           </div>
         )}

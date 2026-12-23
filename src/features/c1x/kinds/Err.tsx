@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { splitWords } from '../../../domain/answer/align';
 import { errRange } from '../../../domain/c1x/kinds/err';
 import { errChipOrder } from '../../../domain/c1x/mix';
 import type { Err } from '../../../domain/c1x/types';
+import type { C1Form } from '../../../domain/c1x/notes';
 import { ChipRow } from '../../../engine/ChipRow';
 import { TapSentence } from '../../../engine/TapSentence';
 import { WordCounter } from '../../../engine/WordCounter';
@@ -42,7 +43,7 @@ export function useErrUi(ctrl: C1Ctrl): C1Ui {
   const [fix, setFix] = useState('');
   const [chip, setChip] = useState<number | null>(null);
 
-  const form = mode === 'tap' ? 'tap' : mode === 'tapfix' ? 'tapfix' : 'typed';
+  const form: C1Form = mode === 'tap' ? 'tap' : mode === 'tapfix' ? 'tapfix' : 'typed';
   const report = (s: number | null, f: string, c: number | null): void => {
     if (s === null) {
       ctrl.setResponse(null);
@@ -68,7 +69,12 @@ export function useErrUi(ctrl: C1Ctrl): C1Ui {
     ctrl.setResponse(null);
   };
 
-  // Laptop: Taste N = „Kein Fehler“ (nicht im Eingabefeld).
+  // Laptop: Taste N = „Kein Fehler“ (nicht im Eingabefeld). Der Hörer bleibt über das Neu-Zeichnen hinweg derselbe: zeichnet ein anderer
+  // Tasten-Hörer mitten im selben Tastendruck neu, ginge „N“ bei einem neu angehängten Hörer verloren.
+  const latest = useRef({ ctrl, form });
+  useEffect(() => {
+    latest.current = { ctrl, form };
+  });
   useEffect(() => {
     if (mode !== 'desk' || ctrl.locked) return;
     const onKey = (e: KeyboardEvent): void => {
@@ -77,12 +83,12 @@ export function useErrUi(ctrl: C1Ctrl): C1Ui {
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       e.preventDefault();
-      ctrl.setResponse({ kind: 'err', tap: 'none' }, { form, tapped: 'none' });
-      ctrl.submit();
+      latest.current.ctrl.setResponse({ kind: 'err', tap: 'none' }, { form: latest.current.form, tapped: 'none' });
+      latest.current.ctrl.submit();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [mode, ctrl, form]);
+  }, [mode, ctrl.locked]);
 
   const verdict = ctrl.score?.verdict;
   // UX-Prüfung B2: die Korrektur steht im Satz („~~hear~~ → hearing“), wie bei der Lücke; das falsche Wort wird nie grün.

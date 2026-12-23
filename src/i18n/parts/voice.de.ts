@@ -5,6 +5,8 @@ export const voiceDe = {
   voicePreview: 'Probehören',
   voiceRate: 'Tempo',
   voiceAutoplay: 'Antworten im Rollenspiel vorlesen',
+  voiceClaude: 'Claude-Stimme zuerst',
+  voiceClaudeDenied: 'Im Menü der Seite ausgeschaltet.',
   voiceNone: 'Keine englische Stimme gefunden',
   voiceNeuralReady: 'Neue Stimme bereit',
   voiceNeuralCache: 'aus dem Speicher geladen in {s} s',

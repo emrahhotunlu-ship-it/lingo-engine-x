@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { exDeKey } from '../../src/domain/srs/exDeKey';
 import { retypeIfAsked } from './learnHelpers';
 import { heardLex, passPick } from './wortschatzHelpers';
 import { expect, test, type Page } from '@playwright/test';
@@ -195,6 +197,26 @@ test.describe('Handy 390', () => {
     expect(JSON.stringify(Object.entries(await dump(page)).filter(([p]) => /^vocab\//.test(p)))).toBe(before);
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
+  });
+  test('Vorab geholte Übersetzung (Offensive O8): vor dem Prüfen kein Deutsch zum Satz, danach steht sie ohne Tipp da', async ({ page }) => {
+    // Browser-Ablage aus ai/sentenceDeStore.ts mit allen Sätzen der Testdaten gefüllt.
+    const all = JSON.parse(readFileSync(new URL('../../seed/sample-data.json', import.meta.url), 'utf8')) as Record<string, { ex?: string }>;
+    const pairs = Object.entries(all).filter(([p, d]) => p.startsWith('vocab/') && d.ex).map(([, d]) => [exDeKey(d.ex!), 'Vorab übersetzt.']);
+    await page.addInitScript((v) => localStorage.setItem('lx:satz-de', v), JSON.stringify(pairs));
+    await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    await screen(page, 'vlearn');
+    await page.getByTestId('vm-know-no').click();
+    const ask = page.getByTestId('vm-check');
+    for (let i = 0; i < 16 && !(await ask.isVisible()); i++) {
+      if (!(await passPick(page))) await page.getByTestId('vm-intro-go').click();
+      await expect(ask.or(page.getByTestId('vm-intro-go')).or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first()).toBeVisible();
+    }
+    await expect(page.getByTestId('vm-sent-de')).toHaveCount(0);
+    await expect(page.getByText('Vorab übersetzt.')).toHaveCount(0);
+    await page.clock.setFixedTime(new Date(NOW + 60_000));
+    await page.getByTestId('vm-dunno').click();
+    await expect(page.getByTestId('vm-sent-de-text')).toHaveText('Vorab übersetzt.');
+    await expect(page.getByTestId('vm-sent-de-btn')).toHaveCount(0);
   });
   test('Pflicht: Start „Wörter · ca. X Min.“ → Runde → Abschluss „Wörter erledigt“ mit morgen; „Fertig“ führt zu Heute', async ({ page }) => {
     test.setTimeout(90_000);

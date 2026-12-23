@@ -94,13 +94,20 @@ describe('vocab-transfer@2', () => {
     expect(lenient(o, vars({ text })).data!.words[0]).toMatchObject({ v: 'unused', err: null, at: '', why: '' });
   });
 
-  it('Ausweichwort (*delay* für *postpone*) ist kein Fehler: „nicht benutzt“ mit Fundstelle = ausgewichen; „falsch“ dafür → Neuversuch', () => {
+  it('Ausweichwort (*delay* für *postpone*) ist kein Fehler: „nicht benutzt“ mit Fundstelle = ausgewichen; „falsch“ dafür → gleich ausgewichen', () => {
     const text = 'Hi Sarah, we need to delay the review. I will follow up on the budget, because the tight deadline worries me.';
     const ev = { words: [{ key: 'w1', v: 'unused', err: null, at: 'delay', why: 'Hier stand „delay“ statt „postpone“.' }, allOk()[1], allOk()[2]], extra: null, fixed: '' };
     expect(parse(ev, vars({ text })).data!.words[0]).toMatchObject({ v: 'unused', err: null, at: 'delay', why: 'Hier stand „delay“ statt „postpone“.' });
     const wr = { ...ev, words: [{ ...ev.words[0], v: 'wrong', err: 'word' }, allOk()[1], allOk()[2]] };
-    expect(parse(wr, vars({ text })).success).toBe(false);
-    expect(lenient(wr, vars({ text })).data!.words[0]).toMatchObject({ v: 'unused', at: '', why: '' });
+    // Offensive O8: ohne zweite Anfrage; die Begründung bleibt.
+    for (const r of [parse(wr, vars({ text })), lenient(wr, vars({ text }))]) expect(r.data!.words[0]).toMatchObject({ v: 'unused', err: null, at: 'delay', why: 'Hier stand „delay“ statt „postpone“.' });
+    // Neuversuch wie bisher: falscher Sinn ohne Zielwort, keine Fundstelle, ganzer Satzteil. Gesprochen: ohne Folgen.
+    for (const x of [{ err: 'sense' }, { at: '' }, { at: 'we need to delay the review' }]) {
+      const o = { ...wr, words: [{ ...wr.words[0], ...x }, allOk()[1], allOk()[2]] };
+      expect(parse(o, vars({ text })).success).toBe(false);
+      expect(lenient(o, vars({ text })).data!.words[0]).toMatchObject({ v: 'unused', at: '', why: '' });
+    }
+    expect(parse(wr, vars({ text, spoken: true })).data!.words[0]).toMatchObject({ v: 'unused', at: '', why: '' });
   });
 
   it('„nicht benutzt“, obwohl ein Versuch am Wort dasteht (*effect* für *affect*) → Neuversuch; im Neuversuch nie „ausgewichen“', () => {

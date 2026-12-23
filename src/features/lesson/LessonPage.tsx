@@ -1,3 +1,4 @@
+import { samplePromptMax } from '../../platform/capabilities';
 import { useEffect, useMemo, useState } from 'react';
 import { useAiAvailable } from '../../ai/scope';
 import { useAsk } from '../../ai/useAsk';
@@ -5,7 +6,7 @@ import { useNav } from '../../app/nav';
 import { useSettings } from '../../app/settings';
 import { dayKey } from '../../domain/date';
 import { openSteps } from '../../domain/lesson/round';
-import { ownText, parseTranscript, selfSpeaker, talkForPrompt } from '../../domain/lesson/transcript';
+import { ownText, parseTranscript, selfSpeaker, talkForPrompt, talkMaxBytes } from '../../domain/lesson/transcript';
 import { parseFallbackLines } from '../../domain/teacher/fallback';
 import { EnglishText } from '../../engine/EnglishText';
 import { useT } from '../../i18n';
@@ -57,9 +58,11 @@ export function LessonPage() {
     const today = dayKey(Date.now());
     let ok: boolean;
     if (tr && who) {
-      const o = await talk.run({ uiLang, today, talk: talkForPrompt(tr, who).text, own: ownText(tr, who) });
+      const promptMax = samplePromptMax();
+      const max = talkMaxBytes(promptMax);
+      const o = await talk.run({ uiLang, today, talk: talkForPrompt(tr, who, max).text, own: ownText(tr, who), promptMax });
       if (!o) return;
-      ok = await saveTalk(tr, who, o, uiLang);
+      ok = await saveTalk(tr, who, o, uiLang, max);
     } else {
       const o = await notes.run({ uiLang, raw, today });
       if (!o) return;

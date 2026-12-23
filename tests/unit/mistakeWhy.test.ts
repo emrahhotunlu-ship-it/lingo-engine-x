@@ -45,10 +45,10 @@ describe('mistakeSpot', () => {
   });
 });
 
-describe('mistake-why@2 (Lückenform)', () => {
+describe('mistake-why@3 (Lückenform)', () => {
   it('Kopfzeile und Stellen im Prompt', () => {
     const p = mistakeWhy.build(vars);
-    expect(p.startsWith('[mistake-why@2]')).toBe(true);
+    expect(p.startsWith('[mistake-why@3]')).toBe(true);
     expect(p).toContain('Wrong part (learner): will sign');
     expect(p).toContain('Correct part: signs');
     expect(p).not.toContain('Known explanation');

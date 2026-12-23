@@ -130,13 +130,14 @@ export const kwtModelWords = (item: Kwt): number => kwtWords(c1Model(item) ?? ''
 export const kwtShort = (item: Kwt): boolean => kwtModelWords(item) <= PART_B_MAX;
 
 /**
- * Eingabeform nach Gerät, Stufe und Aufgabe: Laptop tippt; Handy bis p 0,7 Bausteine; darüber Teil A Bausteine + Teil B getippt –
- * außer bei kurzen Lösungen (bis 3 Wörter): dann wird die ganze Antwort getippt (eine Lücke, ein Zähler).
+ * Eingabeform nach Gerät, Stufe und Aufgabe: Laptop tippt; Handy bis p 0,7 Bausteine; darüber wird die ganze Antwort getippt
+ * (eine Lücke, ein Zähler).
  */
-export function kwtModeFor(item: Kwt, inp: 'touch' | 'desk', p: number): KwtMode {
+export function kwtModeFor(_item: Kwt, inp: 'touch' | 'desk', p: number): KwtMode {
   if (inp === 'desk') return 'desk';
   if (p <= 0.7) return 'tiles';
-  return kwtShort(item) ? 'desk' : 'part';
+  // Offensive O4, Punkt 8: nie Tippfeld und Bausteine gleichzeitig – der gemischte Modus `part` wird nicht mehr gestellt.
+  return 'desk';
 }
 
 /** Wortbereich der Aufgabe (Aufgabenzeile und der eine Zähler). */

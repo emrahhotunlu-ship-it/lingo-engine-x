@@ -18,6 +18,13 @@ const touched = (d: Record<string, Doc>) =>
   JSON.stringify([...Object.entries(d).filter(([p]) => /^(vocab|chunk|vlog|vmod)\//.test(p)).sort(([a], [b]) => a.localeCompare(b)), d['app/schema'], d['app/profile']?.vcfg ?? null]);
 const vcfgOf = async (page: Page) => (await dump(page))['app/profile']?.vcfg as Doc | undefined;
 
+/** Seit „Mein Stand“ (O6) liegt die Übersicht der Wörter-App auf Fortschritt › Wörter eingeklappt unter „Mehr zu den Wörtern“. */
+async function openWordsOverview(page: Page): Promise<void> {
+  await page.getByTestId('tab-words').click();
+  const more = page.getByTestId('words-planning');
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+}
+
 for (const vp of [
   { name: 'Handy 390', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
   { name: 'Desktop 1440', use: { viewport: { width: 1440, height: 900 } } },
@@ -82,7 +89,7 @@ for (const vp of [
       // Wörter zeigt den neuen Start (Übersicht der Wörter-App).
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
-      await page.getByTestId('tab-words').click();
+      await openWordsOverview(page);
       await expect(page.getByTestId('vo')).toBeVisible();
 
       // Rückweg: mod 0, alte Ansicht wieder da, Umrechnung bleibt.

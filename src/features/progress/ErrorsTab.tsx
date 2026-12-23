@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useClock } from '../../app/clock';
 import { useDocWatch } from '../../data/watch';
-import { topicName } from '../../domain/progress/weekly';
+import { topicName } from '../grammar/topicUi';
 import { radarView, type RadarRow } from '../../domain/progress/radar';
 import { EnglishText } from '../../engine/EnglishText';
 import { useHiddenInput } from '../../engine/HiddenInput';

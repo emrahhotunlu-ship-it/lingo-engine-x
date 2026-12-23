@@ -22,6 +22,7 @@ import {
 import { comboContextProblem } from './comboCheck';
 import { clip, header, langName } from './common';
 import { correctionRules, withFixedGate } from './fixedGate';
+import { PLAIN_RULE, TYPO_RULE } from './plainRule';
 import { clipped } from './tolerant';
 import type { PromptTemplate, UiLang } from './types';
 
@@ -84,7 +85,8 @@ export type BridgeOut = {
 
 const ID = 'apply-bridge';
 // @3 (Polierrunde 2, learning-scientist): fehlt nur der Zusammenhang, den das Muster braucht, ist das ein Hinweis, kein Fehler – die Form zählt.
-const VERSION = 3;
+// @4 (Offensive O4): Alltagssprache statt Fachwörter; Vertipper machen Wort und Muster nie falsch.
+const VERSION = 4;
 const KEY = 'w1';
 export const BRIDGE_SENTENCE_MAX = 400;
 export const BRIDGE_BETTER_MAX_WORDS = 25;
@@ -230,7 +232,7 @@ export const applyBridge: PromptTemplate<BridgeVars, BridgeOut> = {
       '- Words taken over from the suggested sentence start do not count as using the pattern. If the pattern appears only in those words (the start holds part of the form, e.g. it ends with "has been"), judge what the learner added: "ok" only if his own words complete the pattern correctly, otherwise "avoided".',
       '- If the learner sentence begins with the suggested start, judge "pat" only on the words he added; if the pattern form lies entirely inside the suggested start (nothing of it is left for him to build), use "unsure".',
       '- at: the exact words of the learner sentence that carry the pattern or the failed attempt, copied character by character; "" for "avoided" and "unsure".',
-      '- why: one short sentence in the explanation language. ok: name the form he built and why it fits here. wrong: give the right form in "…" and the reason; name the German habit if it caused the error. avoided: say which structure he used instead and show in "…" how the target pattern would look in his sentence. unsure: say what is unclear.',
+      '- why: one short sentence in the explanation language. ok: quote the English words he built and say what they express here; do not name the tense. wrong: give the right form in "…" and the reason; name the German habit if it caused the error. avoided: say which structure he used instead and show in "…" how the target pattern would look in his sentence. unsure: say what is unclear.',
       '- Judge the pattern independently of the word: a wrong word never makes the pattern wrong, and a wrong pattern never makes the word wrong.',
       'Other rules:',
       '- extra: at most one other clear error in the sentence (neither at the target word nor in the pattern) as {"from": exact words from the sentence, "to": the correction, "why": one sentence}; null if there is none, or if the word is "odd"/"wrong", or if the pattern is "wrong".',
@@ -238,7 +240,9 @@ export const applyBridge: PromptTemplate<BridgeVars, BridgeOut> = {
       ...correctionRules(),
       '  Keep the target word if the learner used it correctly, and keep his idea. Do not rewrite the sentence in your own style and do not add new or rarer words. If the pattern needs a context, add the shortest natural clause that provides it; never return a sentence that uses the form without the context it needs.',
       `- better: the learner's own idea as a fluent American professional would say it in this situation, using the target word in the meaning given AND the target pattern (at most ${BRIDGE_BETTER_MAX_WORDS} words). Use only the learner's words, the target and very common words; never a word rarer than the target. Give it also when both verdicts are "ok".`,
-      `- keep: ONE takeaway for next time, one sentence in the explanation language with at most ${BRIDGE_KEEP_WORDS} words: the most important error if there is one (name the form, the pattern part or the partner word), otherwise the specific thing he did well and should keep doing. Never generic praise.`,
+      `- keep: ONE takeaway for next time, one sentence in the explanation language with at most ${BRIDGE_KEEP_WORDS} words: the most important error if there is one (show the right words), otherwise the specific thing he did well and should keep doing. Never generic praise.`,
+      PLAIN_RULE,
+      `${TYPO_RULE} Ignore slips in "word", "pat" and "extra"; just spell them correctly in "fixed" and "better".`,
       falseFriendRule(),
       ...sharedRules(),
     ].join('\n');

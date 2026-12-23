@@ -47,11 +47,11 @@ for (const vp of [
       await expect(page.getByTestId('vo-counts')).toBeVisible();
       const total = Number(await page.getByTestId('vo-total').getAttribute('data-n'));
       expect(total).toBeGreaterThan(0);
-      expect(Number(await page.getByTestId('vo-onway').getAttribute('data-n'))).toBeGreaterThan(0);
+      expect(Number(await page.getByTestId('vo-safe').getAttribute('data-n'))).toBeGreaterThan(0);
       // Alle Zahlen aus demselben Bild lesen: Die Wörter laden nach und nach, einzeln gelesen könnten Summe und Gesamtzahl aus zwei Ständen stammen.
       await expect.poll(() => page.evaluate(() => {
         const n = (id: string) => Number(document.querySelector(`[data-testid="${id}"]`)?.getAttribute('data-n') ?? 0);
-        return n('vo-produce') + n('vo-onway') + n('vo-recognize') + n('vo-fresh') - n('vo-total');
+        return n('vo-safe') + n('vo-almost') + n('vo-learning') + n('vo-fresh') - n('vo-total');
       })).toBe(0);
       await expect(page.getByTestId('vo-day')).toHaveCount(14);
       await expect(page.getByTestId('vo-outlook-note')).not.toBeEmpty();

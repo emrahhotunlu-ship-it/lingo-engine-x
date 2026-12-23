@@ -1,8 +1,21 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { boot, layoutProblems, openTab, screen } from './fixtures';
 import { TUE_9, TW_DUTY, profileWith, reviewedLog } from './heuteHelpers';
 import { dump } from './trainerHelpers';
+
+function patternFiles(): Array<{ topic: string; ids: string[] }> {
+  const dir = new URL('../../src/content/grammar/patterns/', import.meta.url);
+  return ['conditionals', 'reported', 'past-simple-perfect', 'past-perfect', 'pres-perf-cont', 'gerund-inf', 'passive', 'used-to', 'modals-deduction', 'mixed-cond', 'articles', 'prepositions', 'relative', 'future-forms', 'future-perf-cont', 'pres-simple-cont'].map((topic) => ({
+    topic,
+    ids: (JSON.parse(readFileSync(new URL(`${topic}.json`, dir), 'utf8')) as { patterns: Array<{ id: string }> }).patterns.map((p) => p.id),
+  }));
+}
+/** O4: jedes begonnene Muster der Testdaten steht auf Stufe 4 (eigener Satz); die Stufen davor prüft anwendenBruecke.spec.ts. */
+const OWN_STAGE: Record<string, Record<string, unknown>> = Object.fromEntries(
+  patternFiles().map((f) => [`grammar/${f.topic}`, { ap: Object.fromEntries(f.ids.map((id) => [id, { s: 4, k: 0, w: 0, d: '2026-09-21' }])) }]),
+);
 
 // F3 Anwenden (docs/umbau/fokus2/anwenden-plan.md): Seite „Anwenden“, die Schreibübungen Antworten/Schreiben/Zusammenfassen am Handy (390) und Laptop (1440),
 // seit Großpaket P, P4 (E2) frei geübt („Frei üben“); Schritt 3 sind die Brücken-Sätze (`anwendenBruecke.spec.ts`), ältere Pläne mit `u.ap` bleiben lesbar,
@@ -242,7 +255,7 @@ test.describe('Handy 390 px', () => {
       migrated: true,
       now: TUE_9,
       localStorage: { 'lx:input': 'touch' },
-      fake: { patch: { ...profileWith(TUE, twPlan('write'), ['u-focus'], { apc: { n: 2, d: '2026-09-21' }, kt: { [TUE]: 1 } }), ...reviewedLog(TUE) } },
+      fake: { patch: { ...profileWith(TUE, twPlan('write'), ['u-focus'], { apc: { n: 2, d: '2026-09-21' }, kt: { [TUE]: 1 } }), ...reviewedLog(TUE), ...OWN_STAGE } },
     });
     await screen(page, 'today');
     await openTab(page, 'apply');

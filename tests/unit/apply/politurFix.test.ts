@@ -73,7 +73,8 @@ describe('Browser-Speicher der Brücken-Sätze (Befund 10a)', () => {
     const { pruneBridgeKeys } = await import('../../../src/modules/apply/index');
     expect(pruneBridgeKeys('2026-11-13')).toBe(1);
     expect(local.keys()).toEqual(['lx:bridge:2026-11-13:3:2']);
-  });
+    // Lädt den ganzen Bereich (allein rund 3 s): unter Last reichen 5 s nicht.
+  }, 20_000);
   it('ohne Browser-Speicher (privates Fenster): kein Fehler, nichts entfernt', () => {
     vi.stubGlobal('window', { localStorage: undefined });
     expect(removeOlderDayKeys('lx:bridge:', '2026-11-13')).toBe(0);

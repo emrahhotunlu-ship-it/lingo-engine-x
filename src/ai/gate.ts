@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { getSample, markSampleConfirmed, resetSampleConsent } from '../platform/capabilities';
+import { getSample, markSampleConfirmed, resetSampleConsent, samplePromptMax } from '../platform/capabilities';
 import { logError, logWarn } from '../platform/diagnostics';
 import type { SampleOptions } from '../platform/types';
 import { recordWait } from '../platform/waits';
@@ -297,7 +297,8 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
     logError(scope, err, 'build');
     throw failure('bug', 'build');
   }
-  budget(prompt, PROMPT_BUDGET_BYTES, scope);
+  // Neuere Laufzeiten erlauben mehr (Vertrag 0.2.111: 256 KiB); der Abstand für den Neuversuch bleibt.
+  budget(prompt, PROMPT_BUDGET_BYTES + samplePromptMax() - SAMPLE_LIMIT_BYTES, scope);
   guardThrottle(scope);
   // Hintergrund (P25): nur Vorlagen mit `budget` gehen durch die Schranke – Tagesdeckel, Summe, Zustimmung (still, nie ein Dialog ungefragt).
   const bgBudget = req.priority === 'background' ? template.budget : undefined;
@@ -342,7 +343,7 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
 
     logWarn(scope, { code: 'schema', message: describeIssues(r1.error.issues) }, 'first reply');
     const prompt2 = retryPrompt(prompt, r1.error.issues, first.value);
-    budget(prompt2, SAMPLE_LIMIT_BYTES, scope);
+    budget(prompt2, samplePromptMax(), scope);
     // Der eine Neuversuch (A6.3) fragt immer frisch, damit er keine gespeicherte Antwort trifft.
     const second = await callOnce(prompt2, t, refreshCache(template.cache), signal, phase, scope, speed, req.onPartial);
     const r2 = schema.safeParse(second.value);

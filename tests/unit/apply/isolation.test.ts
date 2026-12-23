@@ -14,6 +14,8 @@ const ROOT = join(import.meta.dirname, '../../..');
 const MODULE = 'src/modules/apply';
 const SHARED = `${MODULE}/shared.ts`;
 const SHARED_UI = `${MODULE}/sharedUi.ts`;
+/** Dritte Tür (O4): nur für nachgeladene Bildschirme, nie von index.ts oder registry.ts erreichbar. */
+const SHARED_STEP = `${MODULE}/sharedStep.ts`;
 
 const ALLOWED_SHARED: RegExp[] = [
   /^src\/domain\/(random|date|text\/chunkMatch|repair\/(norm|repair)|tutor\/(edits|mail|ctx|ctx2|patList)|nbdrill\/outDoc|c1\/prod|grammar\/patterns)$/,
@@ -26,6 +28,9 @@ const ALLOWED_SHARED: RegExp[] = [
   /^src\/prompts\/applyBridge$/,
   // Live-Kommentar 07.12.2026: Hilfe „Beispiel mit meinem Wort“ (apply-bridge-help@1).
   /^src\/prompts\/applyBridgeHelp$/,
+  // Offensive O4 (23.12.2026): Stufen je Muster, Aufgabe vom Sinn her, Fachwort-Erklärer, „Verstehe ich nicht“.
+  /^src\/domain\/(apply\/ladder|grammar\/(terms|unclear)|learn\/(types|right))$/,
+  /^src\/prompts\/applyBridgeGoal$/,
 ];
 const ALLOWED_SHARED_UI: RegExp[] = [
   /^src\/app\/(registry|nav|clock|unit\/done)$/,
@@ -45,6 +50,12 @@ const ALLOWED_SHARED_UI: RegExp[] = [
   /^src\/ui\/exercise\/runCtx$/,
   /^src\/features\/apply\/(todayPattern|bridgeStore)$/,
 ];
+const ALLOWED_SHARED_STEP: RegExp[] = [
+  // Offensive O4 (23.12.2026): Grammatik-Aufgabe als Stufe 2 und 3, „Verstehe ich nicht“, Prüfen ohne Warten, Stufen-Schreibweg.
+  /^src\/features\/(grammar\/(GrammarItem|unclear|useTouchTyping|KeyboardRoom)|progress\/persist|tutor\/flagLog|apply\/bridgeStore)$/,
+  /^src\/ai\/(checks|partial)$/,
+  /^src\/platform\/capabilities$/,
+];
 const ALLOWED_PACKAGES = new Set(['zod', 'react', 'react/jsx-runtime']);
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
 
@@ -55,9 +66,9 @@ export const resolveImport = (fromRel: string, spec: string): string | null =>
 export function moduleViolation(fileRel: string, spec: string): string | null {
   const target = resolveImport(fileRel, spec);
   if (target === null) return ALLOWED_PACKAGES.has(spec) ? null : `Paket "${spec}" ist im Modul nicht erlaubt`;
-  if (fileRel === SHARED || fileRel === SHARED_UI) {
+  if (fileRel === SHARED || fileRel === SHARED_UI || fileRel === SHARED_STEP) {
     if (target.startsWith(`${MODULE}/`)) return null;
-    const list = fileRel === SHARED ? ALLOWED_SHARED : ALLOWED_SHARED_UI;
+    const list = fileRel === SHARED ? ALLOWED_SHARED : fileRel === SHARED_STEP ? ALLOWED_SHARED_STEP : ALLOWED_SHARED_UI;
     return list.some((re) => re.test(target)) ? null : `${posix.basename(fileRel)} importiert "${target}" (nicht in der Erlaubnisliste)`;
   }
   if (!target.startsWith(`${MODULE}/`)) return `"${spec}" verlässt das Modul; Fremdes nur über shared.ts bzw. sharedUi.ts`;
