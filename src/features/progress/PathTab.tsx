@@ -3,7 +3,6 @@ import { useClock } from '../../app/clock';
 import { toggleCanDo, useOptimistic } from '../../app/actions';
 import { invalidIdsOf, useLive } from '../../data/live';
 import { useDocWatch } from '../../data/watch';
-import { readAssess } from '../../domain/assessment/envelope';
 import { lastVtest } from '../../domain/assessment/sources';
 import { TOPICS } from '../../domain/content';
 import { canDoEvidence, canDoStatus, canDoSummary, CANDO_DIMS, FOCUS_CANDO_ITEMS, type CanDoEnv, type CanDoItem, type CanDoStatus } from '../../domain/progress/cando';
@@ -28,19 +27,17 @@ const obj = (v: unknown): Doc => (v && typeof v === 'object' && !Array.isArray(v
 const SHOWN = 4;
 const STATUS_ICON: Record<CanDoStatus, IconName> = { reached: 'check', self: 'flag', open: 'target', thin: 'info' };
 
-/** `goal` = Zielkarte (Wortschatzziel, Claudes Lücke), `cando` = Can-do-Liste (Messwerte dahinter). */
-export function PathTab({ part, gaps = true }: { part: 'goal' | 'cando'; /** Claudes Lücken mitzeigen (stehen mit der Wörter-App schon in „Weg zu C1“). */ gaps?: boolean }) {
+/** `goal` = Zielkarte (Wortschatzziel), `cando` = Can-do-Liste (Messwerte dahinter). */
+export function PathTab({ part }: { part: 'goal' | 'cando' }) {
   const { t, tn, lang } = useT();
   const now = useClock((s) => s.now);
   const today = useClock((s) => s.today);
   const profile = useLive((s) => s.docs['app/profile']);
-  const assessDoc = useLive((s) => s.docs['app/assess']);
   const grammar = useLive((s) => s.collections.grammar) ?? EMPTY;
   const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const invalid = useLive((s) => s.invalid);
   const optimistic = useOptimistic((s) => s.canDo);
   const radar = useDocWatch('app/radar');
-  const assess = useMemo(() => readAssess(assessDoc), [assessDoc]);
 
   const env: CanDoEnv = useMemo(() => {
     const p = obj(profile);
@@ -70,7 +67,6 @@ export function PathTab({ part, gaps = true }: { part: 'goal' | 'cando'; /** Cla
   const statusOf = (i: CanDoItem) => canDoStatus(i, env);
   const summary = canDoSummary(FOCUS_CANDO_ITEMS, statusOf);
   const goal = useMemo(() => vocabGoal({ profile, cards: buildTrainCards(vocab, now, invalidIdsOf(invalid, 'vocab')), today, nowMs: now }), [profile, vocab, now, invalid, today]);
-  const gap = gaps && assess && assess.lang === lang ? assess.data.c1gap : [];
 
   const goalText = !goal.measured || goal.now === null
     ? t('vgUnmeasured')
@@ -128,18 +124,6 @@ export function PathTab({ part, gaps = true }: { part: 'goal' | 'cando'; /** Cla
           {goal.now !== null && <p className="lx-tnum mt-1 text-xs text-muted">{t('vgMark', { mark: C1_MARK })}</p>}
           {goal.measured && !goal.reached && goal.perWeek >= 1 && <p className="lx-tnum mt-1 text-sm text-muted">{t('vgPace', { n: goal.perWeek })}</p>}
         </div>
-        {gap.length > 0 && (
-          <div className="border-t border-line pt-4">
-            <h2 id="c1gap-title" className="text-sm font-semibold">
-              {t('c1gapTitle')}
-            </h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
-              {gap.map((g, i) => (
-                <li key={i}>{g}</li>
-              ))}
-            </ul>
-          </div>
-        )}
       </Card>
       </div>
     );
