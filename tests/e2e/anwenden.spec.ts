@@ -13,7 +13,7 @@ function patternFiles(): Array<{ topic: string; ids: string[] }> {
   }));
 }
 /** O4: jedes begonnene Muster der Testdaten steht auf Stufe 4 (eigener Satz); die Stufen davor prüft anwendenBruecke.spec.ts. */
-const OWN_STAGE: Record<string, unknown> = Object.fromEntries(
+const OWN_STAGE: Record<string, Record<string, unknown>> = Object.fromEntries(
   patternFiles().map((f) => [`grammar/${f.topic}`, { ap: Object.fromEntries(f.ids.map((id) => [id, { s: 4, k: 0, w: 0, d: '2026-09-21' }])) }]),
 );
 

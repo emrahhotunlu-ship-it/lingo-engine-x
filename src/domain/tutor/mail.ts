@@ -7,7 +7,7 @@ import { MAIL_PHRASES_MAX, MAIL_PATTERNS_MAX, MAIL_SITUATION_MAX, MAIL_TEXT_MAX 
 import { weekStart, type C1Prod } from '../c1/c1doc';
 import type { ProdInput } from '../c1/prod';
 import { isoWeek } from '../date';
-import { patternById } from '../grammar/patterns';
+import { patternById, techName } from '../grammar/patterns';
 import { outId, type OutItem } from '../nbdrill/outDoc';
 import type { NewRepair } from '../repair/repair';
 import { hash32 } from '../random';
@@ -110,7 +110,7 @@ export function mailGuard(text: string): MailGuard {
 export function mailVars(i: { situation: MailSituation; text: string; ctx: string; uiLang: 'de' | 'en' }): MailVars {
   const patterns = i.situation.patterns.slice(0, MAIL_PATTERNS_MAX).flatMap((p) => {
     const pat = patternById(p.id);
-    return pat ? [{ id: pat.id, name: pat.name.en, form: pat.form.en }] : [];
+    return pat ? [{ id: pat.id, name: techName(pat, 'en'), form: pat.form.en }] : [];
   });
   return {
     situation: clip(`${i.situation.brief.en} (Reader: ${i.situation.to}.)`, MAIL_SITUATION_MAX),

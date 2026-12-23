@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getDb, loadRecentArticle, outPath, readDoc, topicById, useComboPairs, useLive, useT, useTodayPlan, type RecentArticle } from '../sharedUi';
-import { articleStock, inboxMails, logWarn, patternById, readCtx2 } from '../shared';
+import { articleStock, inboxMails, logWarn, patternById, readCtx2, techName } from '../shared';
 import type { InboxMail, MailSituation, TargetWord } from '../shared';
 import type { WriteKind } from '../domain/count';
 import { historyDays, lastShown, pickFresh } from '../domain/fresh';
@@ -137,7 +137,7 @@ export function useTargets(m: Material | null): Targets {
     let rule: Rule | null = null;
     if (m?.kind === 'write') {
       const pat = m.situation.patterns[0] ? patternById(m.situation.patterns[0].id) : null;
-      if (pat) rule = { label: pat.name[lang], text: pat.form[lang], prompt: `${pat.name.en}: ${pat.form.en}`, patId: pat.id };
+      if (pat) rule = { label: pat.name[lang], text: pat.form[lang], prompt: `${techName(pat, 'en')}: ${pat.form.en}`, patId: pat.id };
     } else {
       const topic = pairs[0] ? topicById(pairs[0].topicId) : undefined;
       if (topic?.rule) {
