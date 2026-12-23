@@ -146,6 +146,15 @@ describe('Sprechen', () => {
   });
 });
 
+it('ein Text, den die Claude-Stimme nicht annimmt, zählt nicht als Störung', async () => {
+  for (let i = 0; i < 3; i++) {
+    const p = run(['***']);
+    readings.at(-1)!.reject({ code: 'invalid_argument', message: 'x' });
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
+  }
+  expect(claudeVoiceWanted()).toBe(true);
+});
+
 describe('Der Wille des Nutzers', () => {
   it('über die Plattform angehalten: still, und das nächste automatische Vorlesen wird nicht umgeleitet', async () => {
     const p = run(['a.', 'b.']);

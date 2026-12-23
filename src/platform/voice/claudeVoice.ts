@@ -25,7 +25,8 @@ export const CLAUDE_VOICE_KEY = `${KEY_PREFIX}voice-claude`;
 export const START_MS = 3_500;
 /** Pause nach erschöpftem Kontingent bzw. nach zwei Störungen in Folge. */
 export const PAUSE_MS = 10 * 60_000;
-const STOP_MS = 400;
+/** So lange wird auf die Bestätigung des Stopps gewartet (sonst könnten bei langsamer Verbindung kurz beide Stimmen sprechen). */
+const STOP_MS = 1_500;
 /** Grenze je Aufruf laut Vertrag. */
 const MAX_LINES = 100;
 
@@ -114,6 +115,10 @@ function judge(err: unknown): 'stopped' | 'fallback' {
       return 'fallback';
     case 'unavailable':
       useClaudeVoice.setState({ status: 'off' });
+      logWarn('voice:claude', err);
+      return 'fallback';
+    case 'invalid_argument':
+      // Nur dieser Text passt nicht: keine Störung der Stimme.
       logWarn('voice:claude', err);
       return 'fallback';
     default:
