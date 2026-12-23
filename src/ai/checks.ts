@@ -17,6 +17,7 @@ import { isAiFailure, type AiMessageKey, type PromptTemplate } from './types';
 //  - Je Abgabe genau EIN Aufruf (Schema-Neuversuch wie überall im Tor, A6.3). Nach einem Fehler nur auf Tipp erneut (`retryCheck`).
 //  - Offenes nach einem Neuladen läuft genau einmal weiter, und erst, wenn Claude in dieser Ansicht schon geantwortet hat (kein Dialog ungefragt).
 //  - `done` bucht. Es bekommt die Kennung der Abgabe und muss damit wiederholbar sein (zweiter Tab, Absturz zwischen Buchen und Merken).
+//  - Zwei Tabs teilen sich die Ablage: vor jeder Änderung wird sie frisch gelesen und nach Kennung zusammengeführt (`current`).
 //  - Ablage im Browser: eine Bequemlichkeit. Was zum Lernstand gehört, schreibt `done` in die Datenbank.
 
 export type CheckState = 'open' | 'done' | 'failed';
@@ -56,25 +57,50 @@ const isItem = (x: unknown): x is CheckItem => {
   return !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.kind === 'string' && typeof o.t === 'number' && (o.state === 'open' || o.state === 'done' || o.state === 'failed');
 };
 
-const load = (): CheckItem[] => {
+/** Ablage im Browser; `null` = nichts da. */
+const read = (): CheckItem[] | null => {
   const raw = local.getJson<unknown>(KEY);
-  return Array.isArray(raw) ? raw.filter(isItem).map((x) => ({ ...x, meta: x.meta && typeof x.meta === 'object' ? x.meta : {} })) : [];
+  return Array.isArray(raw) ? raw.filter(isItem).map((x) => ({ ...x, meta: x.meta && typeof x.meta === 'object' ? x.meta : {} })) : null;
+};
+/** Kennungen, die nach dem letzten Lesen oder Schreiben in der Ablage standen; `null` = nicht beschreibbar, dann gilt nur der Stand dieser Ansicht. */
+let filed: ReadonlySet<string> | null = null;
+const load = (): CheckItem[] => {
+  const list = read() ?? [];
+  filed = new Set(list.map((x) => x.id));
+  return list;
 };
 
 export const useChecks = create<{ items: readonly CheckItem[] }>(() => ({ items: load() }));
 
-function save(items: readonly CheckItem[]): void {
-  let list = [...items];
+/**
+ * Frischer Stand über alle Tabs: die Ablage gilt (jede Änderung steht sofort dort), dazu, was nur hier steht. Fehlt dort etwas, das schon dort stand,
+ * hat ein anderer Tab es weggewischt: es kommt nicht wieder. Neues eines anderen Tabs läuft drüben, nicht noch einmal hier.
+ */
+function current(): CheckItem[] {
+  const mine = useChecks.getState().items;
+  const known = filed;
+  const there = known && read();
+  if (!known || !there) return [...mine];
+  const ids = new Set(there.map((x) => x.id));
+  for (const x of there) if (!mine.some((m) => m.id === x.id)) started.add(x.id);
+  return [...there, ...mine.filter((x) => !ids.has(x.id) && !known.has(x.id))];
+}
+
+function change(fn: (items: CheckItem[]) => CheckItem[]): void {
+  let list = fn(current());
   while (list.length > CHECKS_KEEP) {
     const i = list.findIndex((x) => x.state === 'done' && x.booked);
     if (i < 0) break;
     list = list.filter((_, k) => k !== i);
   }
   useChecks.setState({ items: list });
-  if (!local.set(KEY, JSON.stringify(list))) logWarn('ai:checks', new Error('Ablage nicht beschreibbar'));
+  const ok = local.set(KEY, JSON.stringify(list));
+  filed = ok ? new Set(list.map((x) => x.id)) : null;
+  if (!ok) logWarn('ai:checks', new Error('Ablage nicht beschreibbar'));
 }
 
-const patch = (id: string, p: Partial<CheckItem>): void => save(useChecks.getState().items.map((x) => (x.id === id ? { ...x, ...p } : x)));
+const patch = (id: string, p: Partial<CheckItem>): void => change((l) => l.map((x) => (x.id === id ? { ...x, ...p } : x)));
+const drop = (id: string): void => change((l) => l.filter((x) => x.id !== id));
 const find = (id: string): CheckItem | undefined => useChecks.getState().items.find((x) => x.id === id);
 
 /** Art anmelden. Was von dieser Art noch offen ist, läuft danach weiter (sobald erlaubt). */
@@ -86,7 +112,7 @@ export function defineCheck<V, O>(def: CheckDef<V, O>): void {
 /** Text zur Prüfung abgeben; kehrt sofort zurück. Aufruf im Klick. */
 export function submitCheck(kind: string, vars: unknown, meta: Readonly<Record<string, unknown>> = {}): string {
   const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-  save([...useChecks.getState().items, { id, kind, t: Date.now(), state: 'open', vars, meta }]);
+  change((l) => [...l, { id, kind, t: Date.now(), state: 'open', vars, meta }]);
   void run(id, false);
   return id;
 }
@@ -95,7 +121,7 @@ export function submitCheck(kind: string, vars: unknown, meta: Readonly<Record<s
 export function retryCheck(id: string): void {
   const it = find(id);
   if (!it || it.state !== 'failed') return;
-  save(useChecks.getState().items.map((x) => (x.id === id ? { id: x.id, kind: x.kind, t: x.t, state: 'open' as const, vars: x.vars, meta: x.meta } : x)));
+  change((l) => l.map((x) => (x.id === id ? { id: x.id, kind: x.kind, t: x.t, state: 'open' as const, vars: x.vars, meta: x.meta } : x)));
   void run(id, true);
 }
 
@@ -107,7 +133,7 @@ export function dismissCheck(id: string): void {
     patch(id, { gone: true });
     return;
   }
-  save(useChecks.getState().items.filter((x) => x.id !== id));
+  drop(id);
 }
 
 /** Antworttext bis hierher je laufender Prüfung (roh; `readPartial` liest das fertige Urteil daraus). Nur Anzeige, nie gebucht, nicht gespeichert. */
@@ -138,7 +164,7 @@ async function book(id: string): Promise<void> {
   if (!it || !def || it.state !== 'done' || it.booked) return;
   try {
     await def.done?.({ id: it.id, t: it.t, vars: it.vars, meta: it.meta, data: it.data });
-    if (find(id)?.gone) save(useChecks.getState().items.filter((x) => x.id !== id));
+    if (find(id)?.gone) drop(id);
     else patch(id, { booked: true });
   } catch (err) {
     // Beim nächsten Anmelden der Art noch einmal (nicht erst nach einem Neuladen).
@@ -154,7 +180,10 @@ const allowed = (): boolean => {
 
 /** Offenes aus einer früheren Ansicht fortsetzen und nicht Gebuchtes nachbuchen; jede Abgabe höchstens einmal je Ansicht. */
 export function resumeChecks(): void {
-  for (const it of useChecks.getState().items) {
+  // Erst nachsehen, was ein anderer Tab inzwischen fertig hat (sonst würde es hier noch einmal gefragt und gebucht).
+  const now = current();
+  if (JSON.stringify(now) !== JSON.stringify(useChecks.getState().items)) useChecks.setState({ items: now });
+  for (const it of now) {
     if (started.has(it.id) || !defs.has(it.kind)) continue;
     if (it.state === 'done' && !it.booked) {
       started.add(it.id);
