@@ -10,6 +10,8 @@ import { setAssessBad } from './canned/assess';
 export type FakeOptions = {
   /** Welche Fähigkeiten `use()` liefert; fehlend = verfügbar. */
   capabilities?: Partial<Record<'db' | 'sample' | 'downloads' | 'permissions' | 'comments' | 'tts', boolean>>;
+  /** `sample` gilt als schon erlaubt (`permissions.state`); Standard: noch nicht gefragt, wie beim ersten Öffnen. */
+  sampleGranted?: boolean;
   /** Anfangsbestand der Datenbank. */
   seed?: Record<string, Record<string, unknown>>;
   /** Datenbank über Neuladen hinweg in sessionStorage halten. */
@@ -143,7 +145,7 @@ export function createFakeClaude(opts: FakeOptions = {}): { claude: ClaudeHost; 
   });
 
   type PermState = Claude.permissions.PermissionState;
-  const granted: Record<string, PermState> = { db: 'granted', sample: 'granted', downloads: 'granted' };
+  const granted: Record<string, PermState> = { db: 'granted', sample: opts.sampleGranted ? 'granted' : 'prompt', downloads: 'granted' };
   const permissions: Permissions = Object.freeze({
     state: ((name?: string) => Promise.resolve(name === undefined ? granted : (granted[name] ?? 'unavailable'))) as Permissions['state'],
     request: () => Promise.resolve(granted),

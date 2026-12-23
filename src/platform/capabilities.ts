@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { logWarn } from './diagnostics';
 import { capability } from './runtime';
 import type { Db, Downloads, SampleFn } from './types';
 
@@ -46,11 +47,26 @@ export function initCapabilities(): void {
   void capability('sample').then((ns) => {
     sampleNs = ns;
     useCapabilities.setState({ sample: ns ? 'ready' : 'absent' });
+    if (ns) void confirmFromPermissions();
   });
   void capability('downloads').then((ns) => {
     downloadsNs = ns;
     useCapabilities.setState({ downloads: ns ? 'ready' : 'absent' });
   });
+}
+
+/**
+ * Offensive O2: Hat Emrah Claude für diese App schon erlaubt, sagt es die Laufzeit ohne Dialog (`permissions.state`, contract/permissions.d.ts:
+ * „Read without prompting“). Dann dürfen Hintergrund-Anfragen (Übersetzungen vorab) ab dem Start laufen statt erst nach der ersten Frage.
+ * Jede andere Antwort (`prompt`, fehlt, Fehler) ändert nichts: es gilt weiter „erst nach einem beantworteten Nutzer-Aufruf“.
+ */
+async function confirmFromPermissions(): Promise<void> {
+  try {
+    const p = await capability('permissions');
+    if ((await p?.state('sample')) === 'granted') markSampleConfirmed();
+  } catch (err) {
+    logWarn('platform:permissions', err);
+  }
 }
 
 export const getDb = (): Db | null => dbNs;
