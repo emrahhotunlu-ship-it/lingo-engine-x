@@ -73,7 +73,7 @@ test('Akzentfarbe: Standard Graphit, Kupfer wählen, nach Neuladen bleibt die Wa
   await expect(group.getByRole('radio', { name: 'Graphit' })).toHaveAttribute('aria-checked', 'true');
   await group.getByRole('radio', { name: 'Kupfer' }).click();
   await expect(html).toHaveAttribute('data-accent', 'amber');
-  expect(await tokenDelta(page, '--act', 'oklch(0.6 0.12 38)')).toBeLessThanOrEqual(1);
+  expect(await tokenDelta(page, '--act', 'oklch(0.655 0.096 43)')).toBeLessThanOrEqual(1);
   await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'amber' });
   expect(await page.evaluate(() => window.localStorage.getItem('lx:accent'))).toBe('amber');
 

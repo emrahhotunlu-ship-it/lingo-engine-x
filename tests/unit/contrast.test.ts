@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(new URL('../../src/styles/index.css', import.meta.url), 'utf8');
 
 const MODES = ['dark', 'dim', 'light'] as const;
-const ACCENTS = ['iris', 'amber', 'wine'] as const;
+const ACCENTS = ['iris', 'amber', 'chestnut'] as const;
 type Mode = (typeof MODES)[number];
 type AccentName = (typeof ACCENTS)[number];
 type Tokens = Record<string, string>;
@@ -23,7 +23,7 @@ const MODE_BLOCK: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-th
 const ACCENT_BLOCKS: Record<AccentName, { base: Tokens; modes: Record<Mode, Tokens> }> = {
   iris: { base: {}, modes: { dark: {}, dim: {}, light: {} } },
   amber: accentBlocks('amber'),
-  wine: accentBlocks('wine'),
+  chestnut: accentBlocks('chestnut'),
 };
 function accentBlocks(a: AccentName): { base: Tokens; modes: Record<Mode, Tokens> } {
   const of = (m: Mode): Tokens => block(`:root\\[data-theme='${m}'\\]\\[data-accent='${a}'\\]`);
@@ -136,7 +136,7 @@ describe.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('Modus 
     expect(near[1] <= 0.008 || btn[1] <= 0.008 || Math.min(d, 360 - d) >= 25).toBe(true);
   });
 
-  // Fehler (Rot) neben Kupfer oder Weinrot: OKLab-Abstand ≥ 0,08 zu Hauptknopf und Fortschritt.
+  // Fehler (Rot) neben Kupfer oder Kastanie: OKLab-Abstand ≥ 0,08 zu Hauptknopf und Fortschritt.
   it('Fehler sieht nicht wie die Handlungsfarbe aus', () => {
     for (const k of ['act', 'act-btn']) expect(dist(t.bad ?? '', t[k] ?? ''), `bad ↔ ${k}`).toBeGreaterThanOrEqual(0.08);
   });
@@ -187,30 +187,43 @@ describe('Grundregeln der Token-Blöcke', () => {
     expect(css).not.toMatch(/data-palette/);
   });
 
-  it('Farbfassungen setzen nur Hauptknopf und Fortschritt, dazu die beiden Urteilsfarben und einen kaum sichtbaren Grund; Schrift und Flächen bleiben neutral', () => {
-    const blocks = [ACCENT_BLOCKS.amber, ACCENT_BLOCKS.wine].flatMap((a) => [a.base, a.modes.dim, a.modes.light]);
+  it('Farbfassungen setzen nur Hauptknopf und Fortschritt, dazu die beiden Urteilsfarben; Schrift, Flächen und Grund bleiben neutral', () => {
+    const blocks = [ACCENT_BLOCKS.amber, ACCENT_BLOCKS.chestnut].flatMap((a) => [a.base, a.modes.dim, a.modes.light]);
     for (const b of blocks) {
       expect(Object.keys(b).length).toBeGreaterThan(0);
-      for (const [k, v] of Object.entries(b)) {
-        expect(k, k).toMatch(/^(act(-fg|-btn|-btn-fg|-btn-glanz)?|voll-s|near(-soft)?|bad(-soft)?|fleck-[123])$/);
-        if (k.startsWith('fleck')) expect(lch(v)[1], k).toBeLessThanOrEqual(0.004);
+      for (const k of Object.keys(b)) {
+        expect(k, k).toMatch(/^(act(-fg|-btn|-btn-fg|-btn-glanz)?|voll-s|near(-soft)?|bad(-soft)?)$/);
       }
     }
   });
 
-  // Emrahs Ausschlüsse: kein Lila, Flieder, Rosa, Blau, Petrol, Grün, Gold/Gelb. Rosa entsteht auch aus aufgehelltem Rot: helle Handlungsfarben nur bis Ton 34+.
-  it('Kupfer ist rotbraun, Weinrot ist tief; im Dunkeln nie rosa', () => {
+  // Emrahs Ausschlüsse: kein Lila, Flieder, Rosa, Blau, Petrol, Grün, Gold/Gelb. Aufgehelltes Rot wird rosa, Braun über Ton 55 wird golden.
+  it('Kupfer ist rotbraun, Kastanie braun: Farbton 38 bis 53, nie rosa, nie golden, nie knallig', () => {
     for (const mode of MODES) {
-      for (const k of ['act', 'act-btn']) {
-        const [, c, h] = lch(tokens(mode, 'amber')[k] ?? '');
-        expect(c, `Kupfer ${mode} ${k}`).toBeGreaterThan(0.09);
-        expect(h, `Kupfer ${mode} ${k}`).toBeGreaterThanOrEqual(34);
-        expect(h, `Kupfer ${mode} ${k}`).toBeLessThanOrEqual(40);
+      for (const accent of ['amber', 'chestnut'] as const) {
+        for (const k of ['act', 'act-btn']) {
+          const [, c, h] = lch(tokens(mode, accent)[k] ?? '');
+          expect(h, `${accent} ${mode} ${k}`).toBeGreaterThanOrEqual(38);
+          expect(h, `${accent} ${mode} ${k}`).toBeLessThanOrEqual(53);
+          expect(c, `${accent} ${mode} ${k}`).toBeGreaterThanOrEqual(0.05);
+          expect(c, `${accent} ${mode} ${k}`).toBeLessThanOrEqual(0.1);
+        }
       }
-      const wine = tokens(mode, 'wine');
-      expect(lch(wine['act-btn'] ?? '')[0], `Weinrot ${mode}`).toBeLessThanOrEqual(0.37);
-      const act = lch(wine.act ?? '');
-      expect(act[1] <= 0.008 || act[0] <= 0.37, `Weinrot ${mode} Fortschritt`).toBe(true);
+    }
+  });
+
+  // Der Hauptknopf muss sich von der Tafel abheben, auf der er liegt (Design-Prüfung 23.12.2026: Weinrot im Dunkeln 1,0 : 1). Mehr als rund 2,4 (dunkel)
+  // und 2,1 (gedämpft) geht mit weißer Schrift (4,5 : 1) nicht.
+  it.each([['dark', 2.2], ['dim', 2], ['light', 6]] as const)('%s: Knopf hebt sich in jeder Farbfassung von der Tafel ab (mindestens %s : 1)', (mode, min) => {
+    for (const accent of ['amber', 'chestnut'] as const) {
+      const t = tokens(mode, accent);
+      // Glas und Tafel sind Verläufe: ihr Mittel trifft die auf „Heute“ gemessene Fläche (dunkel #3d3d3f) auf eine Stufe genau.
+      const mean = (v: string): RGBA => {
+        const a = [...v.matchAll(/oklch\(1 0 0(?: \/ ([\d.]+))?\)/g)].map((m) => (m[1] === undefined ? 1 : Number(m[1])));
+        return [255, 255, 255, a.reduce((x, y) => x + y, 0) / a.length];
+      };
+      const panel = over(mean(t.tafel ?? ''), over(mean(t.glass ?? ''), parse(t['fleck-3'] ?? '')));
+      expect(ratio(parse(t['act-btn'] ?? ''), panel), accent).toBeGreaterThanOrEqual(min);
     }
   });
 
@@ -269,7 +282,7 @@ describe('Hauptknopf = Handlungsfarbe in allen Modi', () => {
     expect(t['act-btn-fg']).toBe(t['act-fg']);
   });
 
-  it.each(['amber', 'wine'] as const)('%s, hell: Knopf und Fortschritt haben denselben Ton', (accent) => {
+  it.each(['amber', 'chestnut'] as const)('%s, hell: Knopf und Fortschritt haben denselben Ton', (accent) => {
     const t = tokens('light', accent);
     expect(t['act-btn']).toBe(t.act);
   });

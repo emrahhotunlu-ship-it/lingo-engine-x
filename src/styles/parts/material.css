@@ -32,11 +32,16 @@ html[data-theme] .lx-nav-mark::before {
 }
 /* Farbfassungen (Emrah 23.12.2026 „mit etwas Farbe“): die eine Farbe steht nur am Hauptknopf (`--act-btn`), im Fortschritt und am Symbol des
    aktiven Reiters (`--act`). Schrift, Flächen und leise Knöpfe bleiben neutral. */
-html[data-accent]:not([data-accent='iris']) :is([data-testid='word-curve'], [data-testid='learn-day']:is([data-state='learned'], [data-state='today']) > span:first-child) {
+html[data-accent]:not([data-accent='iris']) :is([data-testid='word-curve'] path[stroke], [data-testid='word-curve'] svg + span, [data-testid='learn-day']:is([data-state='learned'], [data-state='today']) > span:first-child) {
   --fg: var(--act);
   --lx-fg: var(--act);
 }
-/* Auf der Übungskarte ist nur der Hauptknopf farbig: Ein kupferner oder weinroter Rahmen ums Eingabefeld sähe wie ein Fehler aus. */
+/* Die kleine Zahl am Reiter ist Auskunft, kein Alarm: neutral. */
+html[data-accent]:not([data-accent='iris']) .lx-nav-badge {
+  background: var(--marke);
+  color: var(--marke-fg);
+}
+/* Auf der Übungskarte ist nur der Hauptknopf farbig: Ein rotbrauner Rahmen ums Eingabefeld sähe wie ein Fehler aus. */
 html[data-accent]:not([data-accent='iris']) .lx-exercise {
   --act: var(--act-text);
 }
