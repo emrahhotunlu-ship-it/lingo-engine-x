@@ -28,6 +28,8 @@ import { wordGen } from './wordGen';
 import { companionChat } from './companionChat';
 import { translate } from './translate';
 import { teacherFeedback } from './teacherFeedback';
+import { lessonSpeaking } from './lessonSpeaking';
+import { lessonAnswer } from './lessonAnswer';
 import type { ChatTemplate, PromptTemplate } from './types';
 import { wordLookup } from './wordLookup';
 import { turnAnalysisV3 } from './turnAnalysisV3';
@@ -81,6 +83,9 @@ export const TEMPLATES: ReadonlyArray<PromptTemplate<never, unknown>> = [
   translate,
   // Lehrer-Feedback (28.09.2026, ersetzt die Preply-Brücke)
   teacherFeedback,
+  // Offensive O5: Mitschrift auswerten, eigene Antwort in der Stunden-Runde prüfen
+  lessonSpeaking,
+  lessonAnswer,
   // Phase 6 – Urteil; seit LP3 P45 assess@4 mit „Weg zu C1“ (assess@3 bleibt als Datei, läuft bei ausgeschaltetem Schalter `way`)
   assess4,
   weeklyReport,

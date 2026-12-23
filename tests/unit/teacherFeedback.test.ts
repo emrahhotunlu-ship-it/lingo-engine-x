@@ -11,9 +11,9 @@ import { RAW_MAX, TEACHER_EXAMPLE, teacherFeedback, teacherFeedbackSchema, type 
 
 const vars: TeacherVars = { uiLang: 'de', raw: 'Teacher: "depend of" -> depend on', today: '2026-09-28' };
 
-describe('teacher-feedback@1', () => {
+describe('teacher-feedback@2', () => {
   it('Kopfzeile, Stufe, Zwischenspeicher', () => {
-    expect(teacherFeedback.build(vars).split('\n')[0]).toBe('[teacher-feedback@1]');
+    expect(teacherFeedback.build(vars).split('\n')[0]).toBe('[teacher-feedback@2]');
     expect([teacherFeedback.tier, teacherFeedback.cache]).toEqual(['complex', false]);
   });
 
@@ -32,7 +32,7 @@ describe('teacher-feedback@1', () => {
       expect(r2.success).toBe(true);
       expect(r2.success && r2.data.corrections).toEqual([]);
       expect(r2.success && r2.data.words).toEqual([]);
-      expect(r2.success && r2.data.tasks).toEqual([]);
+      expect(r2.success && [...r2.data.gaps, ...r2.data.own, ...r2.data.topics]).toEqual([]);
     }
   });
 

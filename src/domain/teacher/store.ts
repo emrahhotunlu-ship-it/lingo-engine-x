@@ -28,7 +28,9 @@ export type TeacherItem = {
   corrections: TeacherCorrection[];
   words: TeacherWord[];
   tasks: string[];
-};
+} & Partial<Record<(typeof LESSON_FIELDS)[number], unknown>>;
+/** Zusatzfelder der Stunden-Runde (O5, `domain/lesson/types.ts`); nur geschrieben, wenn vorhanden – alte Einträge bleiben, wie sie sind. */
+const LESSON_FIELDS = ['gaps', 'own', 'topics', 'talk', 'done'] as const;
 
 const encoder = new TextEncoder();
 const bytes = (s: string) => encoder.encode(s).length;
@@ -101,7 +103,24 @@ function teacherEntry(i: TeacherItem): Doc {
     corrections: i.corrections,
     words: i.words,
     tasks: i.tasks,
+    ...Object.fromEntries(LESSON_FIELDS.flatMap((k) => (i[k] === undefined ? [] : [[k, i[k]]]))),
   };
+}
+
+/** Eine geübte Aufgabe der Stunden-Runde merken (`done[step]`): 1 bleibt 1 (Lernstand sinkt nie). `null` = nichts zu schreiben. */
+export function markTeacherDone(cur: Doc | undefined, path: string, id: string, step: string, ok: boolean): { update: Doc } | null {
+  if (!cur || !validateDoc(path, cur).ok || !Array.isArray(cur.items)) return null;
+  let changed = false;
+  const items = (cur.items as unknown[]).map((x): unknown => {
+    const e = objOf(x);
+    if (e.id !== id) return x;
+    const done = objOf(e.done);
+    const v = ok ? 1 : 0;
+    if (done[step] === 1 || done[step] === v) return x;
+    changed = true;
+    return { ...e, done: { ...done, [step]: v } };
+  });
+  return changed ? { update: { items } } : null;
 }
 
 /** Schreibvorgang für `teacher/<Monat>` aus dem frischen Stand (writer.transform). `null` = nichts schreiben. */

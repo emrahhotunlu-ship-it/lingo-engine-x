@@ -7,6 +7,7 @@ import { lernen } from './lernen';
 import { praxis } from './praxis';
 import { profil } from './profil';
 import { sprechen } from './sprechen';
+import { stunde } from './stunde';
 import { system } from './system';
 import { training } from './training';
 import { wortschatz } from './wortschatz';
@@ -21,6 +22,6 @@ import { wortschatz } from './wortschatz';
 const lesen: AreaDef = { ...readArea, screens: { ...readArea.screens, read: { ...readArea.screens.read, kind: 'page', chrome: 'shell' } } };
 
 // Anwenden (F3): das Modul src/modules/apply bringt seine Schreibübung `applyTask` mit; die Seite `apply` und Schritt 3 meldet weiter `anwenden` an.
-export const AREAS: readonly AreaDef[] = [system, heute, lernen, anwenden, applyArea, praxis, wortschatz, lesen, sprechen, profil, training];
+export const AREAS: readonly AreaDef[] = [system, heute, lernen, anwenden, applyArea, praxis, wortschatz, lesen, sprechen, profil, training, stunde];
 
 installAreas(AREAS);
