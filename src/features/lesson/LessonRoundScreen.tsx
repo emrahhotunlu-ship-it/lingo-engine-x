@@ -38,7 +38,7 @@ export function LessonRoundScreen({ id }: { id: string }) {
   if (status === 'idle' || status === 'loading') return <Skeleton className="mx-auto mt-6 h-64 w-full max-w-3xl" />;
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col items-start gap-3 py-8" data-testid="ls-missing">
-      <p className="text-muted">{t(status === 'error' ? 'lsLoadError' : 'lsMissing')}</p>
+      <p className="text-muted">{t(status === 'error' ? 'stnLoadError' : 'stnMissing')}</p>
       <Button onClick={back}>{t('close')}</Button>
     </div>
   );
@@ -86,23 +86,23 @@ function Round({ lesson }: { lesson: Lesson }) {
     void markDone(lesson, step.id, r.ok);
     if (!r.ok && step.kind !== 'own') setSteps((l) => [...l, step]);
   };
-  const badge = again ? t('lsAgain') : null;
+  const badge = again ? t('stnAgain') : null;
   const wrong = rows.filter((r) => !r.ok && r.right);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-4 sm:py-8" data-testid="lesson-round" data-state={cur ? 'open' : 'done'} data-kind={cur?.kind ?? ''}>
-      <ExerciseTop onClose={leave} closeTestId="ls-close" progress={cur ? { n: pos + 1, total: steps.length } : null} ctx="xtra" title={t('lsRoundTitle')} />
+      <ExerciseTop onClose={leave} closeTestId="ls-close" progress={cur ? { n: pos + 1, total: steps.length } : null} ctx="xtra" title={t('stnRoundTitle')} />
       {cur ? (
         <StepBoundary resetKey={`ls-${pos}`} scope="lessonRound" onSkip={next}>
           {cur.kind === 'fix' ? (
             <RepairItem
               key={pos}
               item={{ id: repairId(cur.c.wrong), wrong: cur.c.wrong, right: cur.c.right, why: cur.c.why, src: lesson.talk ? 'talk' : 'teacher' }}
-              {...(cur.c.said === false ? { purpose: t('lsFixPurposeNote') } : {})}
+              {...(cur.c.said === false ? { purpose: t('stnFixPurposeNote') } : {})}
               mode="step"
               area="teacher"
               source="teacher-feedback"
-              status={badge ?? t(cur.c.said === false ? 'lsFixNote' : 'lsFixSaid')}
+              status={badge ?? t(cur.c.said === false ? 'stnFixNote' : 'stnFixSaid')}
               onResult={({ ok, near, given }) => {
                 book(cur, { ok, given, right: cur.c.right, why: cur.c.why });
                 if (!again) bookRepair(cur.c.wrong, ok, near);
@@ -118,7 +118,7 @@ function Round({ lesson }: { lesson: Lesson }) {
               task={cur.task}
               ctx="xtra"
               day={today}
-              badge={t('lsGram')}
+              badge={t('stnGram')}
               badgeTone="hint"
               mod
               onDone={(a) => {
@@ -147,24 +147,24 @@ function Round({ lesson }: { lesson: Lesson }) {
         </StepBoundary>
       ) : !rows.length ? (
         <section className="lx-card flex flex-col items-start gap-3 p-[1.125rem]" data-testid="ls-none">
-          <p className="lx-t-support text-muted">{t('lsNone')}</p>
+          <p className="lx-t-support text-muted">{t('stnNone')}</p>
           <Button variant="primary" onClick={leave}>
-            {t('lsBack')}
+            {t('stnBack')}
           </Button>
         </section>
       ) : (
         <div data-testid="ls-end">
           <SessionEnd
             mode="growth"
-            title={t('lsEndTitle')}
+            title={t('stnEndTitle')}
             right={rows.filter((r) => r.ok).length}
             total={rows.length}
             ms={Math.max(1, endedAt - startedAt)}
             items={[]}
             mistakes={wrong.slice(0, 5).map((r) => ({ wrong: r.given || '–', right: r.right, rule: r.why, when: '' }))}
-            {...(wrong.some((r) => !r.id.startsWith('t:')) ? { mistakesNote: t('lsMistakesNote') } : {})}
-            next={{ label: t('lsBack'), run: leave, step: false }}
-            facts={left ? [t(left === 1 ? 'lsLeftOne' : 'lsLeft', { n: left })] : [t('lsAllDone')]}
+            {...(wrong.some((r) => !r.id.startsWith('t:')) ? { mistakesNote: t('stnMistakesNote') } : {})}
+            next={{ label: t('stnBack'), run: leave, step: false }}
+            facts={left ? [t(left === 1 ? 'stnLeftOne' : 'stnLeft', { n: left })] : [t('stnAllDone')]}
           />
         </div>
       )}

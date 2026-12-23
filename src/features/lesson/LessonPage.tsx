@@ -85,12 +85,12 @@ export function LessonPage() {
             <textarea className="lx-field max-h-[50vh] min-h-36" value={raw} maxLength={PASTE_MAX} placeholder={t('tfPlaceholder')} aria-label={t('tfPlaceholder')} onChange={(e) => setRaw(e.target.value)} disabled={busy} data-testid="tf-input" />
             {tr && ai && (
               <fieldset className="flex flex-col gap-2" data-testid="tf-talk">
-                <legend className="text-sm font-medium">{t('lsIsTalk')}</legend>
+                <legend className="text-sm font-medium">{t('stnIsTalk')}</legend>
                 {tr.speakers.map((s) => {
                   const line = tr.turns.filter((x) => x.who === s).sort((a, b) => b.text.length - a.text.length)[0]?.text ?? '';
                   return (
                     <button key={s} type="button" aria-pressed={who === s} onClick={() => setMe(s)} className={`flex min-h-11 flex-col items-start gap-0.5 rounded-[var(--radius-control)] border px-3 py-2 text-left text-sm ${who === s ? 'border-accent bg-surface-strong' : 'border-line'}`} data-testid="tf-speaker">
-                      <span className="font-medium">{t('lsThatsMe', { name: s })}</span>
+                      <span className="font-medium">{t('stnThatsMe', { name: s })}</span>
                       <span lang="en" className="text-muted">
                         “{line.slice(0, 90)}
                         {line.length > 90 ? ' …' : ''}”
@@ -104,7 +104,7 @@ export function LessonPage() {
               !busy && (
                 <div>
                   <Button variant="primary" icon="sparkle" disabled={!ready} onClick={() => void run()} data-testid="tf-go" data-ai="">
-                    {t(tr ? 'lsGoTalk' : 'tfProcess')}
+                    {t(tr ? 'stnGoTalk' : 'tfProcess')}
                   </Button>
                 </div>
               )
@@ -113,10 +113,10 @@ export function LessonPage() {
                 {t('tfNoAi')}
               </p>
             )}
-            {tooLong && <p className="text-sm text-muted">{t('lsTooLong')}</p>}
+            {tooLong && <p className="text-sm text-muted">{t('stnTooLong')}</p>}
             {(busy || ask.error) && (
               <div data-testid={ask.error ? 'tf-error' : undefined}>
-                <AiRunPanel phase={busy ? ask.phase : 'error'} error={ask.error} onStop={ask.stop} onRetry={() => void run()} label={t(tr ? 'lsReadingTalk' : 'lsReading')} />
+                <AiRunPanel phase={busy ? ask.phase : 'error'} error={ask.error} onStop={ask.stop} onRetry={() => void run()} label={t(tr ? 'stnReadingTalk' : 'stnReading')} />
               </div>
             )}
           </Card>
@@ -137,7 +137,7 @@ export function LessonPage() {
 
           {all.length > 0 && (
             <section className="flex flex-col gap-2" data-testid="ls-history">
-              <h2 className="font-semibold">{t('lsHistory')}</h2>
+              <h2 className="font-semibold">{t('stnHistory')}</h2>
               <ul className="flex flex-col gap-2">
                 {all.slice(0, LIST_MAX).map((l) => {
                   const n = openSteps(l).length;
@@ -148,7 +148,7 @@ export function LessonPage() {
                           <span className="font-medium">{l.title}</span>
                           <span className="text-sm text-muted">{new Date(l.t).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', { day: 'numeric', month: 'long', timeZone: 'Europe/Berlin' })}</span>
                         </span>
-                        <span className="shrink-0 text-sm text-muted">{n ? t(n === 1 ? 'lsOpenOne' : 'lsOpen', { n }) : t('lsDone')}</span>
+                        <span className="shrink-0 text-sm text-muted">{n ? t(n === 1 ? 'stnOpenOne' : 'stnOpen', { n }) : t('stnDone')}</span>
                       </button>
                     </li>
                   );
@@ -156,7 +156,7 @@ export function LessonPage() {
               </ul>
             </section>
           )}
-          {status === 'error' && <p className="text-sm text-muted">{t('lsLoadError')}</p>}
+          {status === 'error' && <p className="text-sm text-muted">{t('stnLoadError')}</p>}
         </>
       )}
 

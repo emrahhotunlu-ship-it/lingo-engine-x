@@ -3,7 +3,7 @@ import { Skeleton } from '../../ui/Skeleton';
 
 // Nach der Stunde (28.09.2026 „Lehrer-Feedback einfügen“; seit O5 die Stunden-Seite mit Runde und Auswertung). Nachgeladen, damit die
 // Einstiegsdatei klein bleibt.
-const LessonPage = lazy(() => import('../lesson/LessonPage').then((m) => ({ default: m.LessonPage })));
+const LessonPage = lazy(() => import('../lesson').then((m) => ({ default: m.LessonPage })));
 
 export function TeacherFeedbackScreen() {
   return (

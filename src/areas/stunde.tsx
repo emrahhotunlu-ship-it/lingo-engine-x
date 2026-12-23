@@ -12,7 +12,7 @@ declare module '../app/router/types' {
   }
 }
 
-const Round = lazy(() => import('../features/lesson/LessonRoundScreen').then((m) => ({ default: m.LessonRoundScreen })));
+const Round = lazy(() => import('../features/lesson').then((m) => ({ default: m.LessonRoundScreen })));
 
 function RoundPage({ route }: ScreenProps<'lessonRound'>) {
   return (
@@ -24,5 +24,5 @@ function RoundPage({ route }: ScreenProps<'lessonRound'>) {
 
 export const stunde = defineArea({
   id: 'stunde',
-  screens: { lessonRound: { kind: 'exercise', component: RoundPage, title: 'lsRoundTitle', params: z.object({ id: z.string().max(40).regex(/^tf-[a-z0-9]+$/) }) } },
+  screens: { lessonRound: { kind: 'exercise', component: RoundPage, title: 'stnRoundTitle', params: z.object({ id: z.string().max(40).regex(/^tf-[a-z0-9]+$/) }) } },
 });

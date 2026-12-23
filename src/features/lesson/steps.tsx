@@ -56,7 +56,7 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
   const secondary: ShellSecondary[] = res
     ? []
     : [
-        ...(!tip ? [{ id: 'hint' as const, label: t('lsTip'), onClick: () => setTip(true), testId: 'ls-tip' }] : []),
+        ...(!tip ? [{ id: 'hint' as const, label: t('stnTip'), onClick: () => setTip(true), testId: 'ls-tip' }] : []),
         { id: 'dontKnow', label: t('exDontKnow'), onClick: () => finish(''), testId: 'ls-dontknow' },
       ];
   const gap = (
@@ -77,30 +77,30 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
     <div data-testid="ls-gap" data-id={step.id} data-src={step.src} data-state={res ? res.v : 'open'}>
       <ExerciseShell
         meta={{ ex: 'lesson', id: step.id, kind: 'gap' }}
-        status={{ area: 'words', state: null, kindLabel: t(exercise ? 'lsKindExercise' : 'lsKindWord'), badge: status, badgeTone: 'neutral' }}
-        task={{ text: step.base ? t('lsGapForm', { base: step.base }) : t('lsGapTask', { de: step.de }), purpose: t(exercise ? 'lsGapPurposeEx' : 'lsGapPurposeWord') }}
+        status={{ area: 'words', state: null, kindLabel: t(exercise ? 'stnKindExercise' : 'stnKindWord'), badge: status, badgeTone: 'neutral' }}
+        task={{ text: step.base ? t('stnGapForm', { base: step.base }) : t('stnGapTask', { de: step.de }), purpose: t(exercise ? 'stnGapPurposeEx' : 'stnGapPurposeWord') }}
         aid={
           step.bank.length && !res ? (
             // Nur Text, keine Knopfform: getippt wird die Lösung selbst (Abruf statt Antippen).
             <p className="lx-t-support text-muted" data-testid="ls-bank">
-              {t('lsBank')} <span lang="en">{step.bank.join(' · ')}</span>
+              {t('stnBank')} <span lang="en">{step.bank.join(' · ')}</span>
             </p>
           ) : null
         }
         prompt={<EnglishText text={step.s} area="teacher" source="teacher-feedback" slot={{ start: at, end: at + GAP.length, node: gap }} testId="ls-sentence" />}
         answer={null}
-        hint={!res && tip ? { text: t('lsTipText', { start: initials(step.a) }), tone: 'hint' } : null}
+        hint={!res && tip ? { text: t('stnTipText', { start: initials(step.a) }), tone: 'hint' } : null}
         secondary={secondary}
         primary={res ? { label: t('exNext'), onClick: next, testId: 'ls-next' } : { label: t('exCheck'), onClick: check, testId: 'ls-check', disabled: !value.trim() }}
         feedback={
           res
             ? {
                 verdict: res.v,
-                sub: res.form ? t('lsForm', { a: step.a }) : null,
+                sub: res.form ? t('stnForm', { a: step.a }) : null,
                 explanation: {
                   lines: [
-                    { k: 'why', text: exercise ? step.after || t('lsMeans', { a: step.a, de: step.de }) : t('lsMeans', { a: step.lemma, de: step.de }) },
-                    ...(step.ai ? [{ k: 'note' as const, text: t('lsGapAi') }] : []),
+                    { k: 'why', text: exercise ? step.after || t('stnMeans', { a: step.a, de: step.de }) : t('stnMeans', { a: step.lemma, de: step.de }) },
+                    ...(step.ai ? [{ k: 'note' as const, text: t('stnGapAi') }] : []),
                   ],
                   examples: exercise ? [] : [{ en: full, de: lang === 'de' ? step.after || null : null }],
                   mark: [],
@@ -111,7 +111,7 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
               }
             : null
         }
-        sideNote={t('lsSideNote')}
+        sideNote={t('stnSideNote')}
         choiceCount={0}
       />
     </div>
@@ -146,14 +146,14 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
     <div data-testid="ls-own" data-state={res ? verdict : 'open'}>
       <ExerciseShell
         meta={{ ex: 'lesson', id: `own|${o.q}`, kind: 'produce' }}
-        status={{ area: 'words', state: null, kindLabel: t('lsKindOwn'), badge: status, badgeTone: 'neutral' }}
-        task={{ text: o.de || t('lsStyleTask'), purpose: t('lsOwnPurpose') }}
+        status={{ area: 'words', state: null, kindLabel: t('stnKindOwn'), badge: status, badgeTone: 'neutral' }}
+        task={{ text: o.de || t('stnStyleTask'), purpose: t('stnOwnPurpose') }}
         prompt={
           <div className="flex flex-col gap-2">
             <EnglishText text={o.q} area="teacher" source="teacher-feedback" testId="ls-question" />
             {o.target && (
               <p className="lx-t-support text-muted">
-                {t('lsUse')}{' '}
+                {t('stnUse')}{' '}
                 <span lang="en" className="font-semibold text-fg">
                   {o.target}
                 </span>
@@ -168,20 +168,20 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
             {!busy && !res && ask.error && <AiRunPanel phase="error" error={ask.error} onRetry={() => void check()} skeleton={false} />}
           </div>
         }
-        hint={!res && same ? { text: t('lsSame'), tone: 'near' } : null}
-        secondary={res ? [] : [{ id: 'skip', label: t(text.trim() ? 'lsSkipUnchecked' : 'rxSkip'), onClick: onNext, testId: 'ls-own-skip' }]}
+        hint={!res && same ? { text: t('stnSame'), tone: 'near' } : null}
+        secondary={res ? [] : [{ id: 'skip', label: t(text.trim() ? 'stnSkipUnchecked' : 'rxSkip'), onClick: onNext, testId: 'ls-own-skip' }]}
         primary={res ? { label: t('exNext'), onClick: onNext, testId: 'ls-next' } : { label: t('exCheck'), onClick: () => void check(), testId: 'ls-check', disabled: !text.trim() || busy, busy, busyLabel: t('exChecking') }}
         feedback={
           res && out
             ? {
                 verdict,
-                sub: out.fixedUnsure ? t('awFixUnsure') : o.target && !out.usesTarget ? t('lsNoTarget', { a: o.target }) : null,
+                sub: out.fixedUnsure ? t('awFixUnsure') : o.target && !out.usesTarget ? t('stnNoTarget', { a: o.target }) : null,
                 comparison: out.fixed.trim() ? { given: res.given, ops: alignWords(res.given, out.fixed.trim()) } : null,
                 explanation: {
                   lines: [
                     { k: 'why', text: out.why, ai: true },
-                    ...(o.model ? [{ k: 'note' as const, text: `${t('lsModel')} “${o.model.text}” ${o.model.why}` }] : []),
-                    ...(out.better.trim() ? [{ k: 'note' as const, text: `${t('lsC1')} “${out.better.trim()}” ${out.whyBetter}` }] : [])],
+                    ...(o.model ? [{ k: 'note' as const, text: `${t('stnModel')} “${o.model.text}” ${o.model.why}` }] : []),
+                    ...(out.better.trim() ? [{ k: 'note' as const, text: `${t('stnC1')} “${out.better.trim()}” ${out.whyBetter}` }] : [])],
                   examples: [],
                   mark: [],
                   ai: true,
@@ -191,7 +191,7 @@ export function OwnItem({ o, status, onResult, onNext }: { o: LessonOwn; status:
               }
             : null
         }
-        sideNote={t('lsSideNote')}
+        sideNote={t('stnSideNote')}
       />
     </div>
   );

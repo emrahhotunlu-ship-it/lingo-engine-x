@@ -46,7 +46,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
   const started = startedLesson(lesson);
   const topics = (lesson.topics ?? []).map(topicById).filter((x) => !!x);
 
-  const count = (kind: string, n: number): string | null => (n ? t(`lsCount_${kind}${n === 1 ? 'One' : ''}` as MessageKey, { n }) : null);
+  const count = (kind: string, n: number): string | null => (n ? t(`stnCount_${kind}${n === 1 ? 'One' : ''}` as MessageKey, { n }) : null);
   const parts = [
     count('fix', steps.filter((s) => s.kind === 'fix').length),
     count('gap', steps.filter((s) => s.kind === 'gap').length),
@@ -72,7 +72,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
   };
   const keep = async () => {
     const r = await take();
-    if (r && !r.failed && r.repairs) toast(t('lsKept'));
+    if (r && !r.failed && r.repairs) toast(t('stnKept'));
   };
 
   return (
@@ -90,35 +90,35 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary" iconAfter="arrowRight" onClick={start} data-testid="ls-start">
-                {t(started ? 'lsContinue' : 'lsStart', { min: roundMinutes(steps) })}
+                {t(started ? 'stnContinue' : 'stnStart', { min: roundMinutes(steps) })}
               </Button>
               {!saved && (lesson.words.length > 0 || lesson.corrections.length > 0) && (
                 <Button variant="ghost" onClick={() => void keep()} disabled={taking} data-testid="ls-keep">
-                  {t('lsKeepOnly')}
+                  {t('stnKeepOnly')}
                 </Button>
               )}
             </div>
             {!saved && (words.size > 0 || corr.size > 0) && (
-              <p className="text-xs text-subtle">{t('lsKeepNote', { what: [count('words', words.size), count('mist', corr.size)].filter(Boolean).join(t('lsAnd')) })}</p>
+              <p className="text-xs text-subtle">{t('stnKeepNote', { what: [count('words', words.size), count('mist', corr.size)].filter(Boolean).join(t('stnAnd')) })}</p>
             )}
           </>
         ) : (
           <p className="text-sm text-muted" data-testid={started ? 'ls-all-done' : 'tf-empty'}>
-            {t(open ? 'lsNeedsAi' : started ? 'lsAllDone' : 'tfEmpty')}
+            {t(open ? 'stnNeedsAi' : started ? 'stnAllDone' : 'tfEmpty')}
           </p>
         )}
       </Card>
 
       {again.length > 0 && (
         <Card className="flex flex-col gap-3" data-testid="ls-recurring">
-          <h3 className="font-semibold">{t('lsRecurring')}</h3>
+          <h3 className="font-semibold">{t('stnRecurring')}</h3>
           <ul className="flex flex-col gap-3">
             {again.slice(0, 4).map((r) => {
               const c = lesson.corrections[r.idx]!;
               return (
                 <li key={r.idx} className="flex flex-col gap-0.5 text-sm">
                   <p>
-                    {t('lsNth', { n: r.n })} <span lang="en" className="font-semibold">{r.label}</span>
+                    {t('stnNth', { n: r.n })} <span lang="en" className="font-semibold">{r.label}</span>
                   </p>
                   <EnglishText as="p" text={c.wrong} area="teacher" className="text-wrong-text line-through" />
                   <EnglishText as="p" text={c.right} area="teacher" source="teacher-feedback" />
@@ -133,7 +133,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
 
       {topics.length > 0 && (
         <div className="flex flex-wrap items-center gap-2" data-testid="ls-topics">
-          <span className="text-sm text-muted">{t('lsTopics')}</span>
+          <span className="text-sm text-muted">{t('stnTopics')}</span>
           {topics.map((x) => (
             <Button key={x.id} variant="quiet" iconAfter="arrowRight" onClick={() => go({ name: 'grammarSession', mode: 'topic', topic: x.id })}>
               {lang === 'en' ? (x.name_en ?? x.name) : x.name}
@@ -143,7 +143,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
       )}
 
       {lesson.corrections.length > 0 && (
-        <Disclosure label={t('lsListCorrections', { n: lesson.corrections.length })} testId="ls-open-corrections">
+        <Disclosure label={t('stnListCorrections', { n: lesson.corrections.length })} testId="ls-open-corrections">
           <ul className="flex flex-col gap-3 pt-2" data-testid="tf-corrections">
             {lesson.corrections.map((c, i) => (
               <li key={i}>
@@ -155,8 +155,8 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
                     </span>
                     <span lang="en">{c.right}</span>
                     <span className="text-xs text-muted">{c.why}</span>
-                    {c.style && <span className="text-xs text-subtle">{t('lsStyle')}</span>}
-                    {c.said === false && !c.style && <span className="text-xs text-subtle">{t('lsFixNoteLong')}</span>}
+                    {c.style && <span className="text-xs text-subtle">{t('stnStyle')}</span>}
+                    {c.said === false && !c.style && <span className="text-xs text-subtle">{t('stnFixNoteLong')}</span>}
                   </span>
                 </label>
               </li>
@@ -166,12 +166,12 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
       )}
 
       {lesson.words.length > 0 && (
-        <Disclosure label={t('lsListWords', { n: lesson.words.length })} testId="ls-open-words">
+        <Disclosure label={t('stnListWords', { n: lesson.words.length })} testId="ls-open-words">
           <ul className="flex flex-col gap-3 pt-2" data-testid="tf-words">
             {lesson.words.map((w, i) => {
               const gate = wordGate(w);
               const have = known.has(wordKey(w.en));
-              const note = have ? t('tfWordAlready') : gate === 'loose' ? t('lsLoose') : gate === 'no_example' ? t('lsNoExample') : null;
+              const note = have ? t('tfWordAlready') : gate === 'loose' ? t('stnLoose') : gate === 'no_example' ? t('stnNoExample') : null;
               return (
                 <li key={`${w.en}-${i}`} data-testid="tf-word" data-gate={gate}>
                   <div className="flex items-start gap-3 text-sm">
@@ -194,7 +194,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
 
       <div>
         <Button variant="secondary" icon="plus" onClick={onNew} data-testid="ls-new">
-          {t('lsNew')}
+          {t('stnNew')}
         </Button>
       </div>
     </>
@@ -209,30 +209,30 @@ function TalkCard({ lesson, cmp }: { lesson: Lesson; cmp: ReturnType<typeof comp
   const num = (n: number) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
   return (
     <Card className="flex flex-col gap-5" data-testid="ls-talk">
-      <h3 className="text-lg font-semibold">{t('lsTalkTitle')}</h3>
+      <h3 className="text-lg font-semibold">{t('stnTalkTitle')}</h3>
       <div className="flex flex-col gap-1.5" data-testid="ls-share">
-        <p className="text-sm">{t('lsShare', { share, own: num(talk.own) })}</p>
+        <p className="text-sm">{t('stnShare', { share, own: num(talk.own) })}</p>
         <div className="h-2 overflow-hidden rounded-full bg-track" aria-hidden="true">
           <div className="h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
         </div>
         {cmp && (
           <p className="text-sm text-muted" data-testid="ls-compare">
-            {t('lsShareBefore', { date: dateOf(cmp.t, lang), before: cmp.before })}
-            {cmp.rate && ` ${t('lsRate', { now: num(cmp.rate.now), before: num(cmp.rate.before) })}`}
+            {t('stnShareBefore', { date: dateOf(cmp.t, lang), before: cmp.before })}
+            {cmp.rate && ` ${t('stnRate', { now: num(cmp.rate.now), before: num(cmp.rate.before) })}`}
           </p>
         )}
-        {!!cmp?.gone.length && <p className="text-sm text-muted">{t('lsGone', { list: cmp.gone.join(', ') })}</p>}
+        {!!cmp?.gone.length && <p className="text-sm text-muted">{t('stnGone', { list: cmp.gone.join(', ') })}</p>}
       </div>
 
       {types.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h4 className="font-medium">{t('lsOften')}</h4>
+          <h4 className="font-medium">{t('stnOften')}</h4>
           <ul className="flex flex-col gap-3">
             {types.slice(0, 3).map(([k, n]) => {
               const c = lesson.corrections.find((x) => (x.type ?? 'other') === k);
               return (
                 <li key={k} className="flex flex-col gap-0.5 text-sm">
-                  <p className="font-medium">{t(n === 1 ? 'lsTypeOne' : 'lsTypeN', { name: t(`lsType_${k}` as MessageKey), n: n ?? 0 })}</p>
+                  <p className="font-medium">{t(n === 1 ? 'stnTypeOne' : 'stnTypeN', { name: t(`stnErr${k}` as MessageKey), n: n ?? 0 })}</p>
                   {c && (
                     <>
                       <EnglishText as="p" text={`“${c.wrong}”`} area="teacher" className="text-muted" />
@@ -249,7 +249,7 @@ function TalkCard({ lesson, cmp }: { lesson: Lesson; cmp: ReturnType<typeof comp
 
       {talk.up.length > 0 && (
         <div className="flex flex-col gap-3" data-testid="ls-up">
-          <h4 className="font-medium">{t('lsUp')}</h4>
+          <h4 className="font-medium">{t('stnUp')}</h4>
           <ul className="flex flex-col gap-3">
             {talk.up.map((u, i) => (
               <li key={i} className="flex flex-col gap-0.5 text-sm">
@@ -264,7 +264,7 @@ function TalkCard({ lesson, cmp }: { lesson: Lesson; cmp: ReturnType<typeof comp
 
       {talk.good.length > 0 && (
         <div className="flex flex-col gap-3">
-          <h4 className="font-medium">{t('lsGood')}</h4>
+          <h4 className="font-medium">{t('stnGood')}</h4>
           <ul className="flex flex-col gap-3">
             {talk.good.map((g, i) => (
               <li key={i} className="flex flex-col gap-0.5 text-sm">
@@ -276,8 +276,8 @@ function TalkCard({ lesson, cmp }: { lesson: Lesson; cmp: ReturnType<typeof comp
         </div>
       )}
       <p className="text-xs text-subtle">
-        {t('lsTalkNote')}
-        {talk.cut ? ` ${t('lsTalkCut')}` : ''}
+        {t('stnTalkNote')}
+        {talk.cut ? ` ${t('stnTalkCut')}` : ''}
       </p>
     </Card>
   );
