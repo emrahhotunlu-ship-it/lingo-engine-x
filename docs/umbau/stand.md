@@ -1273,3 +1273,10 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Die fünf nach O6 roten Klicktests sind geklärt; die Zeile „Deine Daten aus der alten App …“ ist auf Fortschritt zurück.
 - **Danach O7:** voller Lauf (wenn sonst nichts läuft), ein Test-Link mit `tts` und Laufzeit 0.2.111, Ziel 25 Minuten erst live.
 - **Neue Frage aus O8:** Schreibaufgabe mit mehreren Wörtern ebenfalls ohne Warten (Empfehlung ja, Folgepaket).
+
+## 23.12.2026, 21:15 UTC – Test-Link v126 „Offensive Richtig gut“
+- **Test-Link `AXHkh6…` v126 `1798060414-2a73`** (Commit `95d5f35c`, Rückweg v125 `1797412150-a067`), erstmals Laufzeit 0.2.111 und Fähigkeit `tts` (Claude-Stimme am Computer). Enthält O1, O2, O3/O3b, O4, O5, O6, O8.
+- **Aussehen entschieden:** leiser Flieder-Verlauf, Stärke 2 („Auch Knopf und Fortschritt“), Standard für alle; „Graphit“ wählbar.
+- **Gesamtprüfung:** voller Klicktest auf `047ea08a`: 1.086 grün, 9 rot, alle geklärt (4 veralteter Vorschau-Vergleich, 4 Testfehler, 1 echter Fehler: Einstellungen beim Laden geöffnet zeigten leere Felder). Danach zwei unabhängige Prüfungen: 1 Fehler bei der Stimme, 11 an den Nahtstellen, alle behoben und nachgeprüft. Endstand: 8.364 Einzeltests, 175 + 132 betroffene Klicktests grün. Voller Lauf auf dem Endstand läuft, er muss vor „Live“ grün sein.
+- **Beim Live-Gang:** `goalMin` 15 → 25; 7 Bedeutungen korrigieren (nach OK); `tts` und Vertrag 0.2.111 auch auf `JLL8…`; alte Teil-Dateien eine Runde behalten.
+- **Merkliste danach (Prüfer):** Grammatik „noch nicht richtig“ hat sieben Wege auf einer Karte; „Du bist hier“ nennt auf Grammatik und Kapitelseite verschiedene Themen; Einstellungen fast zehn Bildschirme lang ohne Tafeln; „Weiter“ auf Heute am Duo außen 9 px verdeckt; `unitKnown.ts` lädt den ganzen Atlas.
