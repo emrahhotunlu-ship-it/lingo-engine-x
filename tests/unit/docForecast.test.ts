@@ -17,7 +17,7 @@ describe('docRate', () => {
   it('zu wenig Daten: weniger als 5 Tagesbilder, kürzer als 14 Tage, ohne dc → keine Rate', () => {
     expect(docRate(hist(4, 1000, 3), today)).toBeNull();
     expect(docRate(hist(10, 1000, 3), today)).toBeNull();
-    expect(docRate([{ d: today, va: 5 }], today)).toBeNull();
+    expect(docRate([{ d: today, sa: 5 }], today)).toBeNull();
     expect(docRate(undefined, today)).toBeNull();
     expect(docRate('x', today)).toBeNull();
   });

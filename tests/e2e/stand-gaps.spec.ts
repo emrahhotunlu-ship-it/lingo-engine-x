@@ -178,11 +178,9 @@ test('M7: Wochenstreifen (7 Tagesringe, dieselbe Regel wie die Serie) und Niveau
   await page.getByTestId('profile-sheet').waitFor({ state: 'detached' });
   await screen(page, 'overview');
 
-  // Lernplattform 2.0 §2.7: Kopfzeile „Wörter B2+ · Grammatik B2“ mit Skala und C1-Marke je Bereich, keine Gesamtstufe.
-  await expect(page.getByTestId('stand-line')).toContainText('Wörter');
-  await expect(page.getByTestId('stand-line')).toContainText('Grammatik');
-  await expect(page.getByTestId('c1-mark')).toHaveCount(2);
-  await expect(page.getByTestId('level-scale')).toHaveCount(0);
+  // Paket O6: Niveau-Aussage mit drei Bausteinen statt Balken je Bereich.
+  await expect(page.getByTestId('stand-level')).toContainText('B2');
+  await expect(page.getByTestId('path-block')).toHaveCount(3);
   expect(await layoutProblems(page)).toEqual([]);
   expect(errors).toEqual([]);
 });

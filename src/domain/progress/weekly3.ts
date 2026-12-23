@@ -1,19 +1,17 @@
 import { effectiveChapter } from '../c1/effective';
 import { programChapters } from '../c1/chapters';
 import { chapterState } from '../c1/state';
-import { addDays, daysBetween, dayKey, isDayKey, isoWeek } from '../date';
+import { addDays, dayKey, isoWeek } from '../date';
 import { patternById } from '../grammar/patterns';
 import { patInfos } from '../grammar/slotInput';
 import { currentChapter } from '../grammar/slotPlan';
 import { isWrongLang, langScores } from '../lang/detect';
-import { FEST_RULE_FROM, ruleCut } from '../metrics/vocab';
 import { patternState, patternStateNo, patsOf } from '../metrics/pattern';
 import type { Confusion } from '../tutor/confusion';
 import { lastWeekOf, newFestWords, patternsHeldBack, patternsNewSafe } from './weekly';
 
 // Wochenrückblick 3.0 (Lernplattform 3.0 P50, Motivation §4.9 mit K-15). Rein, nichts wird gelesen oder gespeichert.
-//   - Die eine große Zahl „+31 fest“ (Wörter und Wendungen, `history[].vu`, Wochenende gegen Wochenende), die Namen der neu Festen (`ff`),
-//     die Muster, die neu Sicher wurden (`pats[*].s`).
+//   - Die Muster, die neu Sicher wurden (`pats[*].s`). Zahl und Namen neu sicherer Wörter kommen seit Paket O6 aus `stand/words.ts`.
 //   - EINE Karte „Für deinen Lehrer“: erste Zeile die Kapitel-Notiz („This month I'm working on …“), darunter der Wochentext aus einer festen Vorlage,
 //     ohne Claude, reiner Englischtext (Kopieren).
 //   - Fokus für die Woche (zwei Vorschläge, `app/profile.wf`): wirkt erst ab dem nächsten Plan (`focusFor`), nie auf den gespeicherten Plan von heute.
@@ -24,32 +22,6 @@ const obj = (v: unknown): Doc => (v && typeof v === 'object' && !Array.isArray(v
 const arr = (v: unknown): Doc[] => (Array.isArray(v) ? v.map(obj) : []);
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-
-// ------------------------------------------------------------------ große Zahl
-
-/** Wie weit der Wert vor der Woche höchstens zurückliegen darf (Tage), damit er als Vergleichswert gilt (sonst „+n“ aus ff statt eines Vergleichs über Wochen). */
-const START_MAX_AGE = 3;
-
-export type Big = { n: number; src: 'vu' | 'ff' };
-
-/**
- * „+n fest“: Fest-Zahl der Wörter und Wendungen (`history[].vu`) am letzten Tag der Woche gegen den letzten Wert vor der Woche. Negativ ist möglich
- * (nach einer Pause). Werte vor `FEST_RULE_FROM` stammen aus der alten Fest-Regel und werden nie verglichen (sonst „−9“ nur wegen der Regel). Fehlt einer der beiden Werte, gilt die Zahl der in der Woche neu Festen (`ff`), sonst `null`.
- */
-export function bigNumber(history: unknown, days: readonly string[], newFest: number, ruleFrom: string = FEST_RULE_FROM): Big | null {
-  const first = days[0];
-  const last = days[days.length - 1];
-  if (first && last) {
-    const rows = arr(history)
-      .filter((h) => isDayKey(h.d) && h.d >= ruleCut(last, ruleFrom) && typeof h.vu === 'number' && Number.isFinite(h.vu))
-      .map((h) => ({ d: str(h.d), v: num(h.vu) }))
-      .sort((a, b) => (a.d < b.d ? -1 : 1));
-    const end = [...rows].reverse().find((r) => r.d <= last && r.d >= first);
-    const start = [...rows].reverse().find((r) => r.d < first && daysBetween(r.d, first) <= START_MAX_AGE);
-    if (end && start) return { n: end.v - start.v, src: 'vu' };
-  }
-  return newFest > 0 ? { n: newFest, src: 'ff' } : null;
-}
 
 // ------------------------------------------------------------------ Text für den Lehrer
 
@@ -219,21 +191,16 @@ export type Weekly3 = {
   /** `JJJJ-Www` der letzten abgeschlossenen Woche und ihre sieben Tage. */
   w: string;
   days: string[];
-  big: Big | null;
-  /** Alle neu Festen (Namen), die ersten 12 werden gezeigt. */
+  /** Alle neu Festen (Namen). */
   fest: Array<{ id: string; label: string; unit: 'vocab' | 'chunk' }>;
   patternsSafe: string[];
   /** Themen, deren Muster diese Woche sicher wurden, aber nicht so heißen, solange das Radar in den letzten 7 Tagen Fehler dazu zeigt (Auswertung 15.10.2026). */
   radarOpen: string[];
-  /** Fehlersätze, die in der Woche erledigt wurden (Zahl). */
-  fixed: number;
   teacher: string;
   options: FocusOption[];
   use: UseOfWeek | null;
   chapter: { index: number; n: number } | null;
 };
-
-export const FEST_NAMES_MAX = 12;
 
 /** Muster, die in der Woche geübt wurden (`pats[*].last` im Wochenfenster), nach Zahl der Antworten dieser Woche nicht bekannt, deshalb: zuletzt geübt zuerst. */
 export function practicedPatterns(grammar: ReadonlyMap<string, Doc>, days: readonly string[]): string[] {
@@ -269,11 +236,12 @@ export function weekly3(i: {
   grammar: ReadonlyMap<string, Doc>;
   profile: Doc;
   confusion: Confusion | null;
-  fixed: number;
   /** Kapitel-Arbeit (K1): gewähltes Kapitel (1 bis 7), sonst die Ableitung. */
   chosen?: number | null;
   /** Themen mit Radar-Fehlern in den letzten 7 Tagen (`radarOpenTopics`). */
   radarOpen?: ReadonlySet<string>;
+  /** Neu sichere Wörter der Woche (Paket O6, aus dem Verlauf der Wörter-App) für den Text an die Lehrkraft; fehlt = Feld `ff` (alte Regel). */
+  newWords?: readonly string[];
 }): Weekly3 {
   const week = lastWeekOf(i.today);
   const fest = newFestWords({ days: week.days, vocab: i.vocab, chunk: i.chunk });
@@ -291,15 +259,13 @@ export function weekly3(i: {
   return {
     w: week.w,
     days: week.days,
-    big: bigNumber(i.profile.history, week.days, fest.length),
     fest: fest.map((f) => ({ id: f.id, label: f.word, unit: f.unit })),
     patternsSafe: patternsNewSafe(i.grammar, week.days, i.radarOpen),
     radarOpen: i.radarOpen ? patternsHeldBack(i.grammar, week.days, i.radarOpen) : [],
-    fixed: i.fixed,
     teacher: teacherText({
       note: chapter?.note ?? null,
       practiced: practiced.slice(0, 3).map(teacherName),
-      fest: fest.map((f) => f.word),
+      fest: i.newWords ?? fest.map((f) => f.word),
       tricky,
     }),
     options: focusOptions({ grammar: i.grammar, today: i.today, confusion: i.confusion, chosen: i.chosen ?? null }),

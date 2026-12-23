@@ -60,7 +60,7 @@ test.describe('Fotos P50', () => {
       const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: width < 600, timezoneId: 'Europe/Berlin', locale: 'de-DE' });
       const page = await ctx.newPage();
       await openReview(page, { theme });
-      await expect(page.getByTestId('weekly-text')).toBeVisible();
+      await expect(page.getByTestId('wk-review')).toBeVisible();
       await page.waitForTimeout(700);
       // Ganze Seite in der Höhe zeigen (Handy: lang, Laptop: zwei Spalten).
       const h = await page.getByTestId('weekly-page').evaluate((el) => el.scrollHeight + 140);

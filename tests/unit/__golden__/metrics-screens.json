@@ -81,12 +81,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 65 1 4.500 24,5 1 124 124 30 0 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 264 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 100 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 15. 0 231 0 0 4 1 3 8.000 6.415 65 1 4.500 24,5 124 124 30 0 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 264 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 100 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=0",
@@ -114,7 +123,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 65 1 4.500 24,5 1",
+   "n": "8.000 6.415 65 1 4.500 24,5",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -578,12 +587,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 75 1 4.500 21,3 1 123 124 30 0 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 261 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 99 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.415 75 1 4.500 21,3 123 124 30 0 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 261 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 99 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=0",
@@ -611,7 +629,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 75 1 4.500 21,3 1",
+   "n": "8.000 6.415 75 1 4.500 21,3",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -718,12 +736,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 84 1 4.500 19 1 120 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 255 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 96 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.415 84 1 4.500 19 120 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 255 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 96 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -751,7 +778,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 84 1 4.500 19 1",
+   "n": "8.000 6.415 84 1 4.500 19",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -857,12 +884,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 90 1 4.500 17,8 1 112 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 246 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 88 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 21. 22. 23. 24. 25. 26. 27. 10 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.415 90 1 4.500 17,8 112 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 246 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 88 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=today",
+    "learn-day day=2026-09-24 state=ahead",
+    "learn-day day=2026-09-25 state=ahead",
+    "learn-day day=2026-09-26 state=ahead",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -890,7 +926,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 90 1 4.500 17,8 1",
+   "n": "8.000 6.415 90 1 4.500 17,8",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -1352,12 +1388,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 110 1 4.500 14,5 1 106 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 230 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 82 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 21. 22. 23. 24. 25. 26. 27. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.415 110 1 4.500 14,5 106 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 230 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 82 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=free",
+    "learn-day day=2026-09-24 state=free",
+    "learn-day day=2026-09-25 state=free",
+    "learn-day day=2026-09-26 state=today",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -1385,7 +1430,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 110 1 4.500 14,5 1",
+   "n": "8.000 6.415 110 1 4.500 14,5",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -1491,12 +1536,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 145 1 4.500 11 1 103 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 212 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 78 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 28. 29. 30. 1. 2. 3. 4. 10 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.415 145 1 4.500 11 103 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 212 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 78 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=today",
+    "learn-day day=2026-09-30 state=ahead",
+    "learn-day day=2026-10-01 state=ahead",
+    "learn-day day=2026-10-02 state=ahead",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -1524,7 +1578,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 145 1 4.500 11 1",
+   "n": "8.000 6.415 145 1 4.500 11",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -1630,12 +1684,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 199 1 4.500 8 1 100 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 181 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 74 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 28. 29. 30. 1. 2. 3. 4. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.415 199 1 4.500 8 100 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 181 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 74 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=free",
+    "learn-day day=2026-09-30 state=free",
+    "learn-day day=2026-10-01 state=free",
+    "learn-day day=2026-10-02 state=today",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -1663,7 +1726,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 199 1 4.500 8 1",
+   "n": "8.000 6.415 199 1 4.500 8",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -2125,12 +2188,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 227 1 4.500 7 1 98 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 146 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 71 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 5. 6. 7. 8. 9. 10. 11. 10 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.415 227 1 4.500 7 98 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 146 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 71 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=today",
+    "learn-day day=2026-10-06 state=ahead",
+    "learn-day day=2026-10-07 state=ahead",
+    "learn-day day=2026-10-08 state=ahead",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -2158,7 +2230,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 227 1 4.500 7 1",
+   "n": "8.000 6.415 227 1 4.500 7",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -2264,12 +2336,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 353 1 4.500 4,5 1 96 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 106 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 69 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.415 353 1 4.500 4,5 96 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 106 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 69 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=today",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -2297,7 +2378,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 353 1 4.500 4,5 1",
+   "n": "8.000 6.415 353 1 4.500 4,5",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -2403,12 +2484,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 12 3 8.000 6.415 1.057 1 4.500 1,5 1 94 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 70 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 67 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.415 1.057 1 4.500 1,5 94 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 70 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 12 0 124 0 67 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=free",
+    "learn-day day=2026-10-09 state=free",
+    "learn-day day=2026-10-10 state=free",
+    "learn-day day=2026-10-11 state=today",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",
@@ -2436,7 +2526,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.415 1.057 1 4.500 1,5 1",
+   "n": "8.000 6.415 1.057 1 4.500 1,5",
    "s": [
     "vocab-goal now=6415"
    ]
@@ -2899,12 +2989,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 6 1 4.500 245 1 1.199 1.240 30 0 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.640 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 96 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 15. 0 231 0 0 4 1 3 8.000 6.550 6 1 4.500 245 1.199 1.240 30 0 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.640 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 96 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=0",
@@ -2932,7 +3031,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 6 1 4.500 245 1",
+   "n": "8.000 6.550 6 1 4.500 245",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -3397,12 +3496,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 7 1 4.500 212,5 1 1.153 1.240 30 0 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.610 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 91 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.550 7 1 4.500 212,5 1.153 1.240 30 0 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.610 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 91 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=0",
@@ -3430,7 +3538,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 7 1 4.500 212,5 1",
+   "n": "8.000 6.550 7 1 4.500 212,5",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -3537,12 +3645,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 8 1 4.500 190 1 1.099 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.550 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 86 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 7 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.550 8 1 4.500 190 1.099 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.550 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 86 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -3570,7 +3687,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 8 1 4.500 190 1",
+   "n": "8.000 6.550 8 1 4.500 190",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -3676,12 +3793,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 9 1 4.500 177,5 1 1.050 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.460 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 80 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 21. 22. 23. 24. 25. 26. 27. 10 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.550 9 1 4.500 177,5 1.050 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.460 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 80 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=today",
+    "learn-day day=2026-09-24 state=ahead",
+    "learn-day day=2026-09-25 state=ahead",
+    "learn-day day=2026-09-26 state=ahead",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -3709,7 +3835,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 9 1 4.500 177,5 1",
+   "n": "8.000 6.550 9 1 4.500 177,5",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -4171,12 +4297,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 10 1 4.500 145 1 1.017 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.300 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 76 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 21. 22. 23. 24. 25. 26. 27. 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.550 10 1 4.500 145 1.017 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.300 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 76 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=free",
+    "learn-day day=2026-09-24 state=free",
+    "learn-day day=2026-09-25 state=free",
+    "learn-day day=2026-09-26 state=today",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -4204,7 +4339,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 10 1 4.500 145 1",
+   "n": "8.000 6.550 10 1 4.500 145",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -4310,12 +4445,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 14 1 4.500 110 1 991 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.120 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 73 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 28. 29. 30. 1. 2. 3. 4. 10 3 4 5 6 7 1 2 18. 1 1. 0 231 0 0 4 1 3 8.000 6.550 14 1 4.500 110 991 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 2.120 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 73 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=today",
+    "learn-day day=2026-09-30 state=ahead",
+    "learn-day day=2026-10-01 state=ahead",
+    "learn-day day=2026-10-02 state=ahead",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -4343,7 +4487,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 14 1 4.500 110 1",
+   "n": "8.000 6.550 14 1 4.500 110",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -4449,12 +4593,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 19 1 4.500 80 1 970 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.810 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 70 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 28. 29. 30. 1. 2. 3. 4. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.550 19 1 4.500 80 970 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.810 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 70 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=free",
+    "learn-day day=2026-09-30 state=free",
+    "learn-day day=2026-10-01 state=free",
+    "learn-day day=2026-10-02 state=today",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -4482,7 +4635,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 19 1 4.500 80 1",
+   "n": "8.000 6.550 19 1 4.500 80",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -4944,12 +5097,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 21 1 4.500 70 1 953 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.460 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 68 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 5. 6. 7. 8. 9. 10. 11. 10 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.550 21 1 4.500 70 953 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.460 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 68 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=today",
+    "learn-day day=2026-10-06 state=ahead",
+    "learn-day day=2026-10-07 state=ahead",
+    "learn-day day=2026-10-08 state=ahead",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -4977,7 +5139,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 21 1 4.500 70 1",
+   "n": "8.000 6.550 21 1 4.500 70",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -5083,12 +5245,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 33 1 4.500 45 1 938 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.060 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 66 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.550 33 1 4.500 45 938 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 1.060 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 66 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=today",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -5116,7 +5287,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 33 1 4.500 45 1",
+   "n": "8.000 6.550 33 1 4.500 45",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -5222,12 +5393,21 @@
    ]
   },
   "progress": {
-   "n": "1.240 2 2 1 1 12 3 8.000 6.550 97 1 4.500 15 1 924 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 700 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 64 8 80 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "1.240 0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 2 18. 1 0 231 0 0 4 1 3 8.000 6.550 97 1 4.500 15 924 1.240 30 10 28 7 3 85 1 2 70 55 14 7 5 37 470 1.270 4 2 1 700 0 0 4, 14 60 3 2 5.900 6.900 30. 2026. 120 0 1.240 0 64 8 80 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=free",
+    "learn-day day=2026-10-09 state=free",
+    "learn-day day=2026-10-10 state=free",
+    "learn-day day=2026-10-11 state=today",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6550",
     "retention-28 n=10",
@@ -5255,7 +5435,7 @@
    ]
   },
   "pathGoal": {
-   "n": "8.000 6.550 97 1 4.500 15 1",
+   "n": "8.000 6.550 97 1 4.500 15",
    "s": [
     "vocab-goal now=6550"
    ]
@@ -5696,12 +5876,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 14. 15. 16. 17. 18. 19. 20. 10 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-14 state=today",
+    "learn-day day=2026-09-15 state=ahead",
+    "learn-day day=2026-09-16 state=ahead",
+    "learn-day day=2026-09-17 state=ahead",
+    "learn-day day=2026-09-18 state=ahead",
+    "learn-day day=2026-09-19 state=ahead",
+    "learn-day day=2026-09-20 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -6146,12 +6335,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-14 state=free",
+    "learn-day day=2026-09-15 state=free",
+    "learn-day day=2026-09-16 state=free",
+    "learn-day day=2026-09-17 state=today",
+    "learn-day day=2026-09-18 state=ahead",
+    "learn-day day=2026-09-19 state=ahead",
+    "learn-day day=2026-09-20 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -6265,12 +6463,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 14. 15. 16. 17. 18. 19. 20. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-14 state=free",
+    "learn-day day=2026-09-15 state=free",
+    "learn-day day=2026-09-16 state=free",
+    "learn-day day=2026-09-17 state=free",
+    "learn-day day=2026-09-18 state=free",
+    "learn-day day=2026-09-19 state=free",
+    "learn-day day=2026-09-20 state=today",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -6384,12 +6591,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 21. 22. 23. 24. 25. 26. 27. 10 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=today",
+    "learn-day day=2026-09-24 state=ahead",
+    "learn-day day=2026-09-25 state=ahead",
+    "learn-day day=2026-09-26 state=ahead",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -6834,12 +7050,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 21. 22. 23. 24. 25. 26. 27. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-21 state=free",
+    "learn-day day=2026-09-22 state=free",
+    "learn-day day=2026-09-23 state=free",
+    "learn-day day=2026-09-24 state=free",
+    "learn-day day=2026-09-25 state=free",
+    "learn-day day=2026-09-26 state=today",
+    "learn-day day=2026-09-27 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -6953,12 +7178,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 28. 29. 30. 1. 2. 3. 4. 10 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=today",
+    "learn-day day=2026-09-30 state=ahead",
+    "learn-day day=2026-10-01 state=ahead",
+    "learn-day day=2026-10-02 state=ahead",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -7072,12 +7306,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 28. 29. 30. 1. 2. 3. 4. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-09-28 state=free",
+    "learn-day day=2026-09-29 state=free",
+    "learn-day day=2026-09-30 state=free",
+    "learn-day day=2026-10-01 state=free",
+    "learn-day day=2026-10-02 state=today",
+    "learn-day day=2026-10-03 state=ahead",
+    "learn-day day=2026-10-04 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -7522,12 +7765,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 5. 6. 7. 8. 9. 10. 11. 10 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=today",
+    "learn-day day=2026-10-06 state=ahead",
+    "learn-day day=2026-10-07 state=ahead",
+    "learn-day day=2026-10-08 state=ahead",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -7641,12 +7893,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=today",
+    "learn-day day=2026-10-09 state=ahead",
+    "learn-day day=2026-10-10 state=ahead",
+    "learn-day day=2026-10-11 state=ahead",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -7760,12 +8021,21 @@
    ]
   },
   "progress": {
-   "n": "3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
+   "n": "0 5 5. 6. 7. 8. 9. 10. 11. 3 4 5 6 7 1 0 231 0 0 4 1 3 1 8.000 0 0 30 0 28 7 3 85 1 2 70 55 14 5 4 2 1 0 4, 14 60 3 0 0 0 0 0 0 30 1 2 2 0 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=",
-    "dim id=vocabulary level= confidence=thin",
-    "dim id=grammar level= confidence=thin",
+    "stand-week done=0 goal=5",
+    "learn-day day=2026-10-05 state=free",
+    "learn-day day=2026-10-06 state=free",
+    "learn-day day=2026-10-07 state=free",
+    "learn-day day=2026-10-08 state=free",
+    "learn-day day=2026-10-09 state=free",
+    "learn-day day=2026-10-10 state=free",
+    "learn-day day=2026-10-11 state=today",
+    "stand-path level= stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=",
     "retention-28 n=0",
@@ -8231,12 +8501,21 @@
    ]
   },
   "progress": {
-   "n": "124 2 2 1 1 3 27 8,000 6,415 84 1 4,500 19 120 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 255 0 0 4, 14 27 60 3 2 5,900 6,900 30, 2026. 12 0 124 0 96 8 8 30 1 2 2 1 4 1 1 0 6 27",
+   "n": "124 7 5 14 15 16 17 18 19 20 3 4 5 6 7 1 2 18 1 0 231 0 0 4 1 3 27 8,000 6,415 84 1 4,500 19 120 124 30 1 28 7 3 85 1 2 70 55 14 7 5 37 47 127 4 2 1 255 0 0 4, 14 27 60 3 2 5,900 6,900 30, 2026. 12 0 124 0 96 8 8 30 1 2 2 1 4 1 1 0 6 27",
    "s": [
     "stand-fest fest=0",
-    "stand-levels cefr=B2",
-    "dim id=vocabulary level=B2+ confidence=good",
-    "dim id=grammar level=B2 confidence=good",
+    "stand-week done=7 goal=5",
+    "learn-day day=2026-09-14 state=learned",
+    "learn-day day=2026-09-15 state=learned",
+    "learn-day day=2026-09-16 state=learned",
+    "learn-day day=2026-09-17 state=learned",
+    "learn-day day=2026-09-18 state=learned",
+    "learn-day day=2026-09-19 state=learned",
+    "learn-day day=2026-09-20 state=learned",
+    "stand-path level=B2 stable=0",
+    "path-block id=grammar state=few",
+    "path-block id=phrases state=few",
+    "path-block id=writing state=few",
     "fest-card delta=",
     "vocab-goal now=6415",
     "retention-28 n=1",

@@ -22,13 +22,10 @@ export const GROWTH_MIN_DAYS = 21;
 export const GROWTH_WINDOW_DAYS = 28;
 /** Orientierungsziel für die Prognose (03-lernmodell K1: 1.500 aktiv feste Einträge). */
 export const FEST_GOAL = 1500;
-/**
- * Erster Lerntag mit der strengeren Fest-Regel (Paket ST: Stufe 5, 21 Tage, im neuen Satz gekonnt). Tagesbilder (`history[].va`/`vu`) davor
- * wurden nach der alten Regel gezählt: Ein Unterschied zwischen alt und neu ist kein Rückgang. Zuwachs und Wochenzahl vergleichen deshalb nur
- * Werte ab diesem Tag (kein neues Speicherfeld nötig). Die Erklärzeile zur neuen Zählung steht `FEST_NOTE_DAYS` Tage lang.
- */
-// Wort-Lernen 2 (21.10.2026, Paket „Kern“): Fest braucht zusätzlich einen freien richtigen Abruf nach ≥ 21 Tagen Pause (`cardStatus.ts`, `longGap`).
-// Stichtag deshalb neu (vorher 2026-10-19, Paket ST): Tagesbilder davor zählten nach der vorigen Regel. Soll auf den Tag des Live-Gangs zeigen.
+// Erster Lerntag der strengeren Fest-Regel von Paket ST; die Erklärzeile dazu stand `FEST_NOTE_DAYS` Tage lang.
+// Paket O6 (23.12.2026): gezählt wird „sicher“ nach der Stufe der Wörter-App (`cardStatus.ts`, `lexTier`). Die neue Zählung steht in eigenen Feldern
+// (`history[].sa` Wörter, `su` Wörter und Wendungen). Die alten (`va`, `vu`) werden nicht mehr geschrieben und nie verglichen: So entsteht am
+// Umstellungstag kein erfundener Zuwachs, und ein Rückweg auf die alte App sieht keine fremden Werte.
 export const FEST_RULE_FROM = KERN_FROM;
 export const FEST_NOTE_DAYS = 42;
 /** Die Grenze gilt erst, wenn der Tag selbst nach ihr liegt (vor dem Stichtag gibt es noch keine Werte der neuen Regel; so bleiben Testwelten und Vorabstände unverändert). */
@@ -135,22 +132,22 @@ export type FestGrowth = {
 };
 
 /**
- * „+n in 28 Tagen“ aus den Tagesbildern (`profile.history[].va` = Fest-Zahl des Tages): der älteste Eintrag
+ * „+n in 28 Tagen“ aus den Tagesbildern (`profile.history[].sa` = Fest-Zahl des Tages): der älteste Eintrag
  * der letzten 28 Tage. `null`, solange die Datenbasis kürzer als 21 Tage ist (K1: keine Prognose aus dünnen Daten).
  */
 export function festGrowth28(festNow: number, history: unknown, today: string, ruleFrom: string = FEST_RULE_FROM): FestGrowth | null {
   const cut = ruleCut(today, ruleFrom);
   const rows = (Array.isArray(history) ? history : [])
     .filter((h): h is Doc => !!h && typeof h === 'object')
-    .filter((h) => isDayKey(h.d) && h.d >= cut && typeof h.va === 'number' && Number.isFinite(h.va))
-    .map((h) => ({ d: h.d as string, va: h.va as number }))
+    .filter((h) => isDayKey(h.d) && h.d >= cut && typeof h.sa === 'number' && Number.isFinite(h.sa))
+    .map((h) => ({ d: h.d as string, sa: h.sa as number }))
     .filter((h) => daysBetween(h.d, today) >= 0 && daysBetween(h.d, today) <= GROWTH_WINDOW_DAYS)
     .sort((a, b) => (a.d < b.d ? -1 : 1));
   const first = rows[0];
   if (!first) return null;
   const days = daysBetween(first.d, today);
   if (days < GROWTH_MIN_DAYS) return null;
-  const delta = festNow - first.va;
+  const delta = festNow - first.sa;
   return { delta, days, per28: (delta * GROWTH_WINDOW_DAYS) / days };
 }
 
@@ -171,14 +168,14 @@ export function festForecast(festNow: number, growth: FestGrowth | null, target:
 
 /**
  * Wörter UND Wendungen fest (Motivation §4.6, I7): `cards` = Vokabel- und Wendungskarten zusammen. Kopf des Fortschritts, Marken,
- * Ziel und Wochenrückblick lesen nur diese Funktion. `festNow` (nur `vocab/*`, Tagesbild `va`) bleibt unverändert.
+ * Ziel und Wochenrückblick lesen nur diese Funktion. `festNow` (nur `vocab/*`, Tagesbild `sa`) bleibt unverändert.
  */
 export function festUnits(cards: readonly FestLike[], nowMs?: number): number {
   return festCount(cards, nowMs);
 }
 
-/** Tagesbild-Feld, aus dem der Zuwachs gerechnet wird: `va` (nur Vokabeln, alt) oder `vu` (Wörter und Wendungen, neu). */
-type GrowthKey = 'va' | 'vu';
+/** Tagesbild-Feld, aus dem der Zuwachs gerechnet wird: `sa` (nur Vokabeln) oder `su` (Wörter und Wendungen). */
+type GrowthKey = 'sa' | 'su';
 
 function growthOf(key: GrowthKey, now: number, history: unknown, today: string, minDays: number, ruleFrom: string): FestGrowth | null {
   const cut = ruleCut(today, ruleFrom);
@@ -197,12 +194,12 @@ function growthOf(key: GrowthKey, now: number, history: unknown, today: string, 
 }
 
 /**
- * „+n in 28 Tagen“ für Wörter und Wendungen: wechselt erst auf `vu`, wenn 28 Tage davon vorliegen; bis dahin gilt `va` mit der
+ * „+n in 28 Tagen“ für Wörter und Wendungen: wechselt erst auf `su`, wenn 28 Tage davon vorliegen; bis dahin gilt `sa` mit der
  * Vokabel-Fest-Zahl (kein Sprung am Umstellungstag, weil beide Reihen nie vermischt werden).
  */
 export function festGrowthUnits(i: { vocabFest: number; unitsFest: number; history: unknown; today: string; ruleFrom?: string }): FestGrowth | null {
   const from = i.ruleFrom ?? FEST_RULE_FROM;
-  return growthOf('vu', i.unitsFest, i.history, i.today, GROWTH_WINDOW_DAYS, from) ?? growthOf('va', i.vocabFest, i.history, i.today, GROWTH_MIN_DAYS, from);
+  return growthOf('su', i.unitsFest, i.history, i.today, GROWTH_WINDOW_DAYS, from) ?? growthOf('sa', i.vocabFest, i.history, i.today, GROWTH_MIN_DAYS, from);
 }
 
 /**

@@ -4,8 +4,8 @@ import { bootAt, layoutProblems, type Lang, type Theme } from './fixtures';
 import { dumpDb } from './diagnoseHelpers';
 import { FLAGS, NOW, openReview, reviewPatch, type Doc } from './wochenrueckblickHelpers';
 
-// P50 (Lernplattform 3.0, Wochenrückblick 3.0, K-15): eine große Zahl, neu Feste mit Namen, neu sichere Muster, EINE Karte „Für deinen Lehrer“ (Kapitel-Notiz
-// zuerst, dann der Wochentext in reinem Englisch), Fokus für die Woche (wirkt erst ab dem nächsten Plan), Einsatz-Satz. Ohne `sample` fehlt nur Claudes Text.
+// Wochenrückblick (Paket O6, davor P50): höchstens fünf feste Sätze ohne KI, alle neu sicheren Wörter, neu sichere Muster, EINE Karte „Für deine Lehrkraft“
+// (Kapitel-Notiz zuerst, dann der Wochentext in reinem Englisch), Fokus für die Woche (wirkt erst ab dem nächsten Plan), Einsatz-Satz.
 // Stichtag: Montag 21.09.2026 10:00 (der Rückblick gilt der Woche 14.–20.09., KW 38; die Wahl zählt für KW 39).
 
 async function axe(page: Page): Promise<string[]> {
@@ -26,15 +26,19 @@ for (const [label, width, height] of [
 
     for (const theme of ['dark', 'dim', 'light'] as Theme[]) {
       for (const lang of ['de', 'en'] as Lang[]) {
-        test(`Rückblick: Zahl, Namen, Muster, Lehrer, Fokus, Einsatz · axe 0 · ${theme} · ${lang}`, async ({ page }) => {
+        test(`Rückblick: Sätze, Wörter, Muster, Lehrer, Fokus, Einsatz · axe 0 · ${theme} · ${lang}`, async ({ page }) => {
           const { errors, external } = await openReview(page, { theme, lang });
-          await expect(page.getByTestId('wk-big')).toHaveAttribute('data-n', '31');
-          await expect(page.getByTestId('wk-big')).toHaveAttribute('data-src', 'vu');
-          await expect(page.getByTestId('wk-name')).toHaveCount(4);
-          await expect(page.getByTestId('wk-name').filter({ hasText: 'on the same page' })).toHaveAttribute('data-unit', 'chunk');
+          expect(await page.getByTestId('wk-line').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(['days', 'words', 'sentence', 'tough', 'plan']);
+          await expect(page.getByTestId('wk-line').nth(2)).toContainText('we will have finished the rollout');
+          await expect(page.getByTestId('wk-line').nth(3)).toContainText('annoy');
+          // Alle vier neu sicheren Wörter stehen da, nicht nur Beispiele.
+          await expect(page.getByTestId('wk-names').getByTestId('wk-name')).toHaveCount(4);
+          await expect(page.getByTestId('wk-lost').getByTestId('wk-name')).toContainText(['overcome']);
+          await expect(page.getByTestId('wk-name').filter({ hasText: 'on the same page' })).toHaveAttribute('data-path', 'chunk/zz-page');
           await expect(page.getByTestId('wk-pattern')).toHaveCount(1);
           await expect(page.getByTestId('wk-pattern')).toHaveAttribute('data-pat', 'art.definite');
           // EINE Karte für den Lehrer, die erste Zeile ist die Kapitel-Notiz.
+          await page.getByTestId('wk-teacher-open').click();
           await expect(page.getByTestId('wk-teacher')).toHaveCount(1);
           const textarea = page.getByTestId('wk-teacher').locator('textarea');
           const value = await textarea.inputValue();
@@ -94,30 +98,18 @@ test.describe('Handy 390: Verhalten', () => {
     await expect(monday.getByTestId('wk-focus')).toContainText('Fokus für diese Woche');
   });
 
-  test('Ohne sample: alles außer Claudes Text ist da, keine KI-Anfrage', async ({ page }) => {
-    await openReview(page, { fake: { capabilities: { sample: false } } });
-    await expect(page.getByTestId('wk-big')).toBeVisible();
-    await expect(page.getByTestId('wk-teacher')).toBeVisible();
-    await expect(page.getByTestId('wk-focus')).toBeVisible();
-    await expect(page.getByTestId('wk-use')).toBeVisible();
-    await expect(page.getByTestId('wk-claude')).toHaveCount(0);
-    const calls = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: unknown[] } }).__LINGO_FAKE__.sampleCalls.length);
-    expect(calls).toBe(0);
-  });
-
-  test('Mit sample: Claudes Text einmal, in der Karte; „Für deine Lehrkraft“ bleibt eine einzige Karte', async ({ page }) => {
+  test('Rückblick fragt nie Claude, auch mit sample', async ({ page }) => {
     await openReview(page);
-    await expect(page.getByTestId('weekly-text')).toBeVisible();
-    await expect(page.getByTestId('wk-claude')).toHaveCount(1);
-    await expect(page.getByTestId('wk-teacher')).toHaveCount(1);
-    await expect(page.getByText('Für deine Lehrkraft')).toHaveCount(1);
+    await expect(page.getByTestId('wk-review')).toBeVisible();
+    await page.waitForTimeout(500);
     const n = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: Array<{ id: string | null }> } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'weekly-report').length);
-    expect(n).toBe(1);
+    expect(n).toBe(0);
   });
 
   test('Das Wort „verfehlt“ und Ausrufezeichen kommen auf der ganzen Seite nie vor (DE und EN)', async ({ page }) => {
     for (const lang of ['de', 'en'] as Lang[]) {
       await openReview(page, { lang });
+      await page.getByTestId('wk-teacher-open').click();
       const text = await page.getByTestId('weekly-page').innerText();
       const area = await page.getByTestId('wk-teacher').locator('textarea').inputValue();
       expect(`${text}\n${area}`).not.toMatch(/verfehl|!/i);
@@ -125,25 +117,14 @@ test.describe('Handy 390: Verhalten', () => {
     }
   });
 
-  test('negative Zahl nach einer Pause: „−4“ mit ruhigem Satz; ohne Verlauf die Zahl der neu Festen; ohne alles ein ruhiger Leersatz', async ({ page }) => {
-    await openReview(page, { patch: { 'app/profile': { history: [{ d: '2026-09-12', vu: 100 }, { d: '2026-09-19', vu: 96 }] } } });
-    await expect(page.getByTestId('wk-big')).toHaveAttribute('data-n', '-4');
-    await expect(page.getByTestId('wk3')).toContainText('weniger als vor einer Woche');
-    const second = await page.context().newPage();
-    await second.setViewportSize({ width: 390, height: 844 });
-    await openReview(second, { patch: { 'app/profile': { history: [] } } });
-    await expect(second.getByTestId('wk-big')).toHaveAttribute('data-src', 'ff');
-    await expect(second.getByTestId('wk-big')).toHaveAttribute('data-n', '4');
-    const third = await page.context().newPage();
-    await third.setViewportSize({ width: 390, height: 844 });
-    await openReview(third, { bare: true, fake: { seed: 'empty' } });
-    await expect(third.getByTestId('wk-big')).toHaveCount(0);
-    await expect(third.getByTestId('wk-empty')).toBeVisible();
+  test('ohne Verlauf nur, was belegt ist; ohne alles ein ruhiger Satz', async ({ page }) => {
+    await openReview(page, { bare: true, fake: { seed: 'empty' } });
+    await expect(page.getByTestId('wk-line')).toHaveCount(1);
+    await expect(page.getByTestId('wk-line')).toHaveText('Diese Woche war frei.');
   });
 
-  test('Fortschritt › Rückblick hat die Zeile „Wochenrückblick“, die die Seite öffnet; ohne Schalter bleibt der alte Bericht', async ({ page }) => {
+  test('Fortschritt › Diese Woche hat die Zeile „Wochenrückblick“, die die Seite öffnet; ohne Schalter bleibt der alte Bericht', async ({ page }) => {
     await bootAt(page, { name: 'overview' }, { now: NOW, localStorage: FLAGS, fake: { patch: reviewPatch() } });
-    await page.getByTestId('tab-review').click();
     await page.getByTestId('wk-entry').click();
     await expect(page.getByTestId('wk3')).toBeVisible();
     const off = await page.context().newPage();

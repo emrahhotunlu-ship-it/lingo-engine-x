@@ -57,7 +57,7 @@ describe('nextGoal', () => {
   it('wählt die Fest-Marke und nennt den Zeitraum nur mit Daten', () => {
     const g = nextGoal({ festUnits: 212, history: [], today });
     expect(g).toEqual({ id: 'fest250', have: 212, need: 250, weeks: null });
-    const hist = [{ d: addDays(today, -28), vu: 180 }];
+    const hist = [{ d: addDays(today, -28), su: 180 }];
     const g2 = nextGoal({ festUnits: 212, history: hist, today, ruleFrom: '' });
     expect(g2?.weeks).not.toBeNull();
   });
@@ -76,11 +76,11 @@ describe('nextGoal', () => {
 describe('festGrowthUnits', () => {
   const today = '2026-10-05';
   it('bleibt bei `va`, bis 28 Tage `vu` vorliegen, und springt dabei nicht', () => {
-    const va = [{ d: addDays(today, -28), va: 100 }];
-    const early = [...va, { d: addDays(today, -10), va: 120, vu: 160 }];
+    const sa = [{ d: addDays(today, -28), sa: 100 }];
+    const early = [...sa, { d: addDays(today, -10), sa: 120, su: 160 }];
     const a = festGrowthUnits({ vocabFest: 130, unitsFest: 175, history: early, today, ruleFrom: '' });
     expect(a?.delta).toBe(30);
-    const late = [...va, { d: addDays(today, -28), vu: 140 }];
+    const late = [...sa, { d: addDays(today, -28), su: 140 }];
     const b = festGrowthUnits({ vocabFest: 130, unitsFest: 175, history: late, today, ruleFrom: '' });
     expect(b?.delta).toBe(35);
   });

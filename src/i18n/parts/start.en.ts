@@ -12,6 +12,6 @@ export const startEn: Record<keyof typeof startDe, string> = {
   stDiagNone: '–',
   stDiagLabel: 'Start',
   stChapter: 'Grammar chapter',
-  stWords: 'Words locked in',
+  stWords: 'Words solid',
   stEnter: 'Enter starts',
 };

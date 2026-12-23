@@ -54,14 +54,14 @@ export function actionLabel(action: string, t: T, lang: Lang): string {
   return t('actPractice');
 }
 
-/** Übung starten und hinwechseln (Runde vorbereiten wie auf Heute). */
-export function startAction(action: string, api: FocusApi): boolean {
+/** Übung starten und hinwechseln (Runde vorbereiten wie auf Heute). `pat` = nur dieses eine Grammatik-Muster üben, wie in der Muster-Liste. */
+export function startAction(action: string, api: FocusApi, pat?: string): boolean {
   const route = actionRoute(action);
   if (!route) return false;
   const go = useNav.getState().go;
   unlockSpeech();
   if (route.name === 'grammarSession') {
-    const first = startGrammar({ mode: 'topic', topic: route.topic });
+    const first = startGrammar({ mode: 'topic', topic: route.topic, ...(pat ? { pat } : {}) });
     if (first === 'typed') api.focusNow();
     else api.blur();
   } else if (route.name === 'drill') {

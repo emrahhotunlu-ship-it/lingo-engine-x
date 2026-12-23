@@ -119,6 +119,10 @@ export async function maybeAutoAssess(nowMs: number): Promise<void> {
   const s = useAssessRun.getState();
   if (s.autoDay === today || isRunning(s.phase) || !aiUsable()) return;
   if (useLive.getState().status !== 'ready') return;
+  // Direkt nach dem Start zieht die Oberfläche die gespeicherte Sprache erst nach: nie in der falschen Sprache einschätzen (der Aufrufer fragt beim
+  // Sprachwechsel erneut).
+  const saved = useLive.getState().docs['app/profile']?.lang;
+  if ((saved === 'de' || saved === 'en') && saved !== useSettings.getState().lang) return;
   if (dueNow(nowMs) === 'none') return;
   await runAssess('auto', nowMs);
 }

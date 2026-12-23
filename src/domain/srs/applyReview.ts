@@ -305,7 +305,7 @@ function festPatch(cur: Doc, patch: Doc, day: string): void {
   if (festAfter(cur, patch)) patch.ff = day;
 }
 
-/** Sitzt die Karte nach dieser Antwort fest (Stand `cur` + `patch`, ohne Uhrzeit)? Dieselbe Regel wie die Anzeige (`wordFest`). */
+/** Sitzt die Karte nach dieser Antwort fest (Stand `cur` + `patch`, ohne Uhrzeit)? Die Regel der alten App, ohne `lex` (Paket O6): `ff` und der Abstands-Deckel des alten Schreibwegs ändern sich durch die neue Zählung nicht. */
 function festAfter(cur: Doc, patch: Doc): boolean {
   const f = patch.fsrs as FsrsStored | undefined;
   if (typeof patch.stage !== 'number' || !f) return false;
@@ -313,7 +313,7 @@ function festAfter(cur: Doc, patch: Doc): boolean {
   const up = (cur.src as { upgraded?: unknown } | undefined)?.upgraded;
   const hit = typeof cur.ex === 'string' && typeof cur.word === 'string' ? findContext(cur.ex, cur.word) : null;
   const context = hit ? { sentence: hit.sentence } : typeof up === 'string' && up ? { sentence: up } : null;
-  return wordFest({ isNew: false, stage: patch.stage as 0, fsrs: f, doc: { ...cur, ...patch }, context });
+  return wordFest({ isNew: false, stage: patch.stage as 0, fsrs: f, doc: { ...cur, ...patch, lex: undefined }, context });
 }
 
 /** Gespeicherter Wert von `lapses` (Feld der alten App), nur um +1 bei einem echten Rückfall erhöht; das Maximum mit `fsrs.lapses` bildet allein der Leser (`lapsesOf`). */

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { CountUp } from '../../ui/CountUp';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useClock } from '../../app/clock';
 import { useNav } from '../../app/nav';
 import { useLive } from '../../data/live';
@@ -8,8 +8,8 @@ import { assessChange } from '../../domain/assessment/change';
 import { readAssess } from '../../domain/assessment/envelope';
 import { dayKeyNoon } from '../../domain/date';
 import { FOCUS_DIMS } from '../../domain/assessment/types';
-import { buildOverview } from '../../domain/overview';
 import { useT, type MessageKey } from '../../i18n';
+import { useCapabilities } from '../../platform/capabilities';
 import { local } from '../../platform/storage';
 import { Tabs } from '../../ui/Tabs';
 import { DURATION, EASE_OUT } from '../../ui/motion';
@@ -19,11 +19,16 @@ import { maybeAutoAssess } from './assessRun';
 import { GrammarSegment } from './GrammarSegment';
 import { HistoryTab } from './HistoryTab';
 import { JudgeTab } from './JudgeTab';
-import { StandLevels } from './StandHeader';
+import { PathCard } from './stand/PathCard';
+import { useWordStand } from './stand/useWordStand';
+import { WeekGoalCard } from './stand/WeekGoalCard';
+import { WordsCard } from './stand/WordsCard';
 import { FestZero, WordsSegment, useVocabMetrics } from './WordsSegment';
+import { vocabModuleOn } from '../../modules/vocab/api';
+import { Card } from '../../ui/Card';
 import { Slot } from '../../app/slots';
 
-// „Fortschritt" (Kap. 6.13, Neubau plan.md §1.3; Fokus-Umbau 3.5: ohne Kurs, ohne „Wörter gesamt“): Kopf Fest · Niveau-Skala, darunter drei
+// „Fortschritt" (Kap. 6.13, Neubau plan.md §1.3; Paket O6 „Mein Stand“ 23.12.2026): oben Wortschatz, Woche und Weg zu C1, darunter drei
 // Segmente Wörter · Grammatik · Rückblick – kein endloses Scrollen am Handy, nichts
 // doppelt. Serie und Wochenstreifen stehen im Profil-Blatt, die Tests und der Wochenbericht dort als
 // Zeilen. Das Profil-Blatt öffnet die Seite direkt auf einem Reiter (`route.tab`); sonst gilt der
@@ -43,7 +48,6 @@ const TABS: ReadonlyArray<{ id: Segment; label: MessageKey }> = [
   { id: 'review', label: 'nbProfilSegReview' },
 ];
 const isTab = (v: unknown): v is ProgressTab => typeof v === 'string' && (v in LEGACY || TABS.some((x) => x.id === v));
-const EMPTY = new Map<string, Record<string, unknown>>();
 
 const item = {
   hidden: { opacity: 0, y: 10 },
@@ -80,15 +84,13 @@ function AssessChangeNote({ change }: { change: NonNullable<ReturnType<typeof as
 }
 
 export function ProgressScreen() {
-  const { t, num, date, lang } = useT();
+  const { t, num, lang } = useT();
   const route = useNav((s) => s.route);
-  const now = useClock((s) => s.now);
   const docs = useLive((s) => s.docs);
-  const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const status = useLive((s) => s.status);
   const { fest, onWay } = useVocabMetrics();
-  const grammar = useLive((s) => s.collections.grammar) ?? EMPTY;
-  const archive = useLive((s) => s.collections.archive) ?? EMPTY;
+  const vmod = useLive((s) => vocabModuleOn(s.docs['app/profile']));
+  const stand = useWordStand();
   const [tab, setTab] = useState<Segment>(() => {
     const fromRoute = route.name === 'overview' ? route.tab : undefined;
     if (fromRoute) return segmentOf(fromRoute);
@@ -106,16 +108,19 @@ export function ProgressScreen() {
     setSeenRouteTab(routeTab);
     if (routeTab) setTab(segmentOf(routeTab));
   }
-
-  // Auslöser der Einschätzung (Plan W1): Reiter „Dein Stand" geöffnet – höchstens einmal je Tag.
+  // Wer gezielt einen Reiter öffnet (Profil-Blatt), landet auch dort: Die Reiter liegen am Handy unter „Mein Stand“.
+  const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    void maybeAutoAssess(Date.now());
-  }, []);
+    if (routeTab && status === 'ready') tabsRef.current?.scrollIntoView({ block: 'start' });
+  }, [routeTab, status]);
 
-  const ov = useMemo(
-    () => buildOverview({ nowMs: now, profile: docs['app/profile'], course: docs['app/course'], assess: docs['app/assess'], schema: docs['app/schema'], vocab, grammar, archives: archive.values() }),
-    [now, docs, vocab, grammar, archive],
-  );
+  // Auslöser der Einschätzung (Plan W1): Reiter geöffnet, höchstens einmal je Tag und nur zum Termin (`assessDue`). Erneut geprüft, wenn Daten, KI
+  // oder Sprache erst nach dem Öffnen bereit sind (sonst blieb die Einschätzung in der alten Sprache stehen).
+  const sample = useCapabilities((s) => s.sample);
+  useEffect(() => {
+    if (status === 'ready') void maybeAutoAssess(Date.now());
+  }, [status, sample, lang]);
+
   const assess = useMemo(() => readAssess(docs['app/assess']), [docs]);
   const today = useClock((s) => s.today);
   const change = useMemo(() => assessChange(assess, today), [assess, today]);
@@ -130,18 +135,20 @@ export function ProgressScreen() {
   });
 
   return (
-    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
-      {/* plan.md §1.3: EINE Kopfkarte – Wörter · Niveau, darunter die Niveau-Skala. */}
-      <motion.section variants={item} aria-label={t('ovTitle')} aria-busy={status === 'waiting'} className="lx-glass flex flex-col gap-5 rounded-[var(--radius-card)] p-4 sm:p-6" data-testid="stand-head">
-        {/* UX-Prüfung W7: „Fest · 12 Wörter fest“ sagte „fest“ zweimal – die Einheit trägt es allein. */}
-        {fest === 0 ? <FestZero onWay={onWay} testId="stand-fest" /> : <Stat label="" value={num(fest)} unit={t(fest === 1 ? 'nbProfilFestUnit_one' : 'nbProfilFestUnit_other')} testId="stand-fest" />}
-        <div className="flex flex-col gap-3 border-t border-line pt-4">
-          {change && <AssessChangeNote change={change} />}
-          <StandLevels dims={(assess?.data.dims ?? []).filter((d) => (FOCUS_DIMS as readonly string[]).includes(d.id))} cefr={assess?.data.cefr ?? null} sameLang={!assess || assess.lang === lang} />
+    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col lg:max-w-6xl gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
+      {/* Paket O6 „Mein Stand“: Wortschatz · diese Woche · Weg zu C1. Jede Zahl steht auf der Seite einmal. */}
+      {change && <AssessChangeNote change={change} />}
+      <motion.div variants={item} className="grid items-start gap-6 md:grid-cols-2" aria-busy={status === 'waiting'} data-testid="stand-head">
+        <div className="flex min-w-0 flex-col gap-6">
+          {vmod ? (
+            <WordsCard stand={stand} />
+          ) : (
+            <Card>{fest === 0 ? <FestZero onWay={onWay} testId="stand-fest" /> : <Stat label="" value={num(fest)} unit={t(fest === 1 ? 'nbProfilFestUnit_one' : 'nbProfilFestUnit_other')} testId="stand-fest" />}</Card>
+          )}
+          <WeekGoalCard />
         </div>
-      </motion.section>
-
-      <Slot name="progress.head" />
+        <PathCard stand={stand} />
+      </motion.div>
 
       <LateRescueCard />
 
@@ -151,14 +158,10 @@ export function ProgressScreen() {
         </p>
       )}
 
-      <motion.div variants={item}>
+      <motion.div variants={item} ref={tabsRef} className="scroll-mt-24">
         <Tabs label={t('progTabs')} items={TABS.map((x) => ({ id: x.id, label: t(x.label), testId: `tab-${x.id}` }))} value={tab} onChange={choose} testId="progress-tabs">
           {tab === 'words' && (
-            <>
-              {/* Großpaket A S6: die Übersicht der Wörter-App (Slot) steht oben, der bisherige Teil darunter. */}
-              <Slot name="progress.words" />
-              <WordsSegment />
-            </>
+            <WordsSegment />
           )}
           {tab === 'grammar' && (
             <>
@@ -176,11 +179,6 @@ export function ProgressScreen() {
         </Tabs>
       </motion.div>
 
-      {ov.schema && ov.schema.migratedAt > 0 && (
-        <motion.p variants={item} className="text-xs text-subtle">
-          {t('migratedOn', { date: date(ov.schema.migratedAt) })}
-        </motion.p>
-      )}
     </motion.div>
   );
 }

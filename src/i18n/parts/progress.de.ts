@@ -86,7 +86,6 @@ export const progressDe = {
   cdStatus_self: 'Selbst markiert',
   cdStatus_open: 'Noch offen',
   cdStatus_thin: 'Zu wenig Daten',
-  c1gapTitle: 'Was laut Claude noch zu C1 fehlt',
   vgTitle: 'Wortschatzziel',
   vgLine: 'Ziel 8.000 Wörter · passiv geschätzt {now} · in rund {weeks} Wochen',
   vgLineNoPace: 'Ziel 8.000 Wörter · passiv geschätzt {now} · Tempo noch unklar',

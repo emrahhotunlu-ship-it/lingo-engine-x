@@ -82,7 +82,7 @@ export function FocusPick({ options, today, profileWf }: Props) {
           );
         })}
       </div>
-      <p className="m-0 min-h-5 text-xs text-muted" role="status" data-testid="wk-focus-status" data-state={state}>
+      <p className="m-0 text-xs text-muted empty:-mt-3" role="status" data-testid="wk-focus-status" data-state={state}>
         {state === 'saved' ? t('moWkFocusSaved') : state === 'failed' ? t('moWkFocusFail') : ''}
       </p>
     </Card>
