@@ -44,9 +44,9 @@
 /* ---------------------------------------------------------------- Tokens (Relaunch Stufe 1, P1 S1-TOK)
    Quelle: Vorschau `docs/relaunch/vorschau/src/style.css` (Plan docs/relaunch/stufe1-plan.md §6.1). Feste OKLCH-Werte je Modus und
    Akzent, keine rechnerische Ableitung (Plan P1, Hinweis H5). Dunkel ist Standard (bare :root, Entscheidung 27.10.2026).
-   Modi über [data-theme] (dark · dim · light; die Vorschau nennt Gedämpft „muted“), Handlungsfarbe über [data-accent] (iris Standard · amber).
+   Modi über [data-theme] (dark · dim · light; die Vorschau nennt Gedämpft „muted“), Handlungsfarbe über [data-accent] (iris Standard · amber Kupfer · wine Weinrot).
    Nur in diesen Blöcken stehen Farbwerte (tests/unit/noColorLiterals.test.ts). Die alten Namen --lx-* und --color-* sind Aliase in
-   src/styles/bridge.css. tests/unit/contrast.test.ts rechnet jeden Wert nach (3 Modi × 2 Akzente).
+   src/styles/bridge.css. tests/unit/contrast.test.ts rechnet jeden Wert nach (3 Modi × 3 Farbfassungen).
    Ergänzungen gegenüber der Vorschau (die App braucht sie, die Vorschau nicht): --ok-soft, --near-soft, --bad-soft, --words-soft (Füllung hinter
    Schrift), --fg-on (Schrift auf einer Zustandsfarbe) und --swatch-* (Farbpunkte der Akzent-Auswahl).
    Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler … nicht Flieder“; docs/umbau/offensive/geschmack.md): Grau und Graphit ohne
@@ -75,6 +75,9 @@
   --act-btn: oklch(0.88 0.002 270);
   --act-btn-fg: oklch(0.2 0.003 270);
   --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.5) 46%, oklch(1 0 0 / 0));
+  --marke: oklch(0.88 0.002 270);
+  --marke-fg: oklch(0.2 0.003 270);
+  --marke-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.5) 46%, oklch(1 0 0 / 0));
   --act-text: oklch(0.93 0.002 270);
   --act-soft: oklch(1 0 0 / 0.13);
   --ok: oklch(0.94 0.002 270);
@@ -90,7 +93,7 @@
   --words-soft: oklch(1 0 0 / 0.09);
   --mark: oklch(1 0 0 / 0.15);
   --swatch-iris: oklch(0.88 0.002 270);
-  --swatch-amber: oklch(0.74 0.14 42);
+  --swatch-amber: oklch(0.6 0.12 38);
   --kb: oklch(0.3 0.004 270);
   --kb-key: oklch(0.44 0.004 270);
   --kb-key-2: oklch(0.36 0.004 270);
@@ -116,6 +119,7 @@
   --feld: oklch(0 0 0 / 0.24);
   --feld-s: inset 0 1px 3px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(1 0 0 / 0.13);
   --voll-s: inset 0 1px 0 oklch(1 0 0), 0 0 0 1px oklch(0 0 0 / 0.3), 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 24px -12px oklch(0 0 0 / 0.75);
+  --marke-s: inset 0 1px 0 oklch(1 0 0), 0 0 0 1px oklch(0 0 0 / 0.3), 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 24px -12px oklch(0 0 0 / 0.75);
 }
 
 :root[data-theme='dim'] {
@@ -132,6 +136,7 @@
   --fg-3: oklch(0.8 0.005 270);
   --act: oklch(0.86 0.002 270);
   --act-btn: oklch(0.86 0.002 270);
+  --marke: oklch(0.86 0.002 270);
   --near: oklch(0.86 0.11 72);
   --near-soft: oklch(0.86 0.11 72 / 0.12);
   --bad: oklch(0.85 0.08 25);
@@ -167,6 +172,9 @@
   --act-btn: oklch(0.25 0.004 270);
   --act-btn-fg: oklch(1 0 0);
   --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.07) 46%, oklch(1 0 0 / 0));
+  --marke: oklch(0.25 0.004 270);
+  --marke-fg: oklch(1 0 0);
+  --marke-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.07) 46%, oklch(1 0 0 / 0));
   --act-text: oklch(0.27 0.005 270);
   --act-soft: oklch(0.25 0.004 270 / 0.09);
   --ok: oklch(0.28 0.004 270);
@@ -182,7 +190,7 @@
   --words-soft: oklch(0.25 0.004 270 / 0.06);
   --mark: oklch(0.25 0.004 270 / 0.12);
   --swatch-iris: oklch(0.25 0.004 270);
-  --swatch-amber: oklch(0.65 0.14 40);
+  --swatch-amber: oklch(0.42 0.104 35);
   --kb: oklch(0.86 0.003 270);
   --kb-key: oklch(1 0 0);
   --kb-key-2: oklch(0.75 0.004 270);
@@ -208,25 +216,60 @@
   --feld: oklch(1 0 0 / 0.8);
   --feld-s: inset 0 1px 2px oklch(0.2 0.005 270 / 0.12), 0 0 0 1px oklch(0.2 0.005 270 / 0.16);
   --voll-s: inset 0 1px 0 oklch(1 0 0 / 0.26), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0.2 0.005 270 / 0.6), 0 1px 2px oklch(0.2 0.005 270 / 0.3), 0 14px 22px -12px oklch(0.2 0.005 270 / 0.6);
+  --marke-s: inset 0 1px 0 oklch(1 0 0 / 0.26), inset 0 0 0 1px oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0.2 0.005 270 / 0.6), 0 1px 2px oklch(0.2 0.005 270 / 0.3), 0 14px 22px -12px oklch(0.2 0.005 270 / 0.6);
 }
 
+/* Farbfassungen (Emrah 23.12.2026 „mit etwas Farbe“; docs/umbau/offensive/status/o3-farbe.md): eine Farbe für Hauptknopf (--act-btn) und Fortschritt
+   (--act), alles andere bleibt neutral. Der Glanz ist im eigenen Ton aufgehellt, nie weiß (Weiß auf Weinrot wird rosa).
+   amber = Kupfer: „noch nicht richtig“ ist dort neutral (Zeichen und Wort), sonst stünde Orange neben Kupfer; Fehler kühler und kräftiger rot.
+   wine = Weinrot: im Dunkeln trägt nur der Knopf die Farbe – so hell, wie Linien dort sein müssen, wird Weinrot rosa oder alarmrot. */
 :root[data-accent='amber'] {
-  --act: oklch(0.74 0.14 42);
-  --act-fg: oklch(0.2 0.035 45);
-  --act-btn: oklch(0.74 0.14 42);
-  --act-btn-fg: oklch(0.2 0.035 45);
-  --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0));
-  --act-text: oklch(0.8 0.11 45);
-  --act-soft: oklch(0.74 0.14 42 / 0.18);
+  --act: oklch(0.6 0.12 38);
+  --act-fg: oklch(0.13 0.01 40);
+  --act-btn: oklch(0.43 0.104 36);
+  --act-btn-fg: oklch(1 0 0);
+  --act-btn-glanz: linear-gradient(180deg, oklch(0.78 0.08 46 / 0.38), oklch(0.78 0.08 46 / 0.12) 46%, oklch(0.78 0.08 46 / 0));
+  --voll-s: inset 0 1px 0 oklch(0.86 0.06 52 / 0.5), 0 0 0 1px oklch(0 0 0 / 0.42), 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 24px -12px oklch(0 0 0 / 0.75);
+  --near: oklch(0.88 0.004 270);
+  --near-soft: oklch(1 0 0 / 0.1);
+}
+
+:root[data-theme='dim'][data-accent='amber'] {
+  --act: oklch(0.66 0.112 39);
+  --act-btn: oklch(0.45 0.104 36);
 }
 
 :root[data-theme='light'][data-accent='amber'] {
-  --act: oklch(0.52 0.13 40);
+  --act: oklch(0.42 0.104 35);
   --act-fg: oklch(1 0 0);
-  --act-btn: oklch(0.52 0.13 40);
+  --act-btn: oklch(0.42 0.104 35);
+  --voll-s: inset 0 1px 0 oklch(0.86 0.06 52 / 0.5), 0 0 0 1px oklch(0.27 0.06 34 / 0.78), 0 1px 2px oklch(0.2 0.005 270 / 0.3), 0 14px 22px -12px oklch(0.27 0.04 36 / 0.62);
+  --near: oklch(0.34 0.005 270);
+  --near-soft: oklch(0.25 0.004 270 / 0.09);
+  --bad: oklch(0.47 0.185 20);
+  --bad-soft: oklch(0.55 0.19 20 / 0.07);
+  --fleck-1: oklch(0.966 0.002 80);
+  --fleck-2: oklch(0.916 0.003 80);
+  --fleck-3: oklch(0.862 0.003 80);
+}
+
+:root[data-accent='wine'] {
+  --act-btn: oklch(0.345 0.1 21);
   --act-btn-fg: oklch(1 0 0);
-  --act-text: oklch(0.42 0.1 40);
-  --act-soft: oklch(0.65 0.14 40 / 0.12);
+  --act-btn-glanz: linear-gradient(180deg, oklch(0.6 0.12 27 / 0.42), oklch(0.6 0.12 27 / 0.13) 46%, oklch(0.6 0.12 27 / 0));
+  --voll-s: inset 0 1px 0 oklch(0.7 0.1 32 / 0.55), 0 0 0 1px oklch(0 0 0 / 0.45), 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 24px -12px oklch(0 0 0 / 0.75);
+}
+
+:root[data-theme='dim'][data-accent='wine'] {
+  --act-btn: oklch(0.365 0.102 21);
+}
+
+:root[data-theme='light'][data-accent='wine'] {
+  --act: oklch(0.335 0.102 20);
+  --act-btn: oklch(0.335 0.102 20);
+  --voll-s: inset 0 1px 0 oklch(0.7 0.1 32 / 0.55), 0 0 0 1px oklch(0.2 0.06 20 / 0.8), 0 1px 2px oklch(0.2 0.005 270 / 0.3), 0 14px 22px -12px oklch(0.2 0.04 20 / 0.62);
+  --bad: oklch(0.49 0.18 33);
+  --bad-soft: oklch(0.55 0.19 33 / 0.07);
 }
 
 /* Form: ein Radius, 8-px-Raster, eine Schattenstufe (--shadow), Bewegungskurven der Vorschau. */

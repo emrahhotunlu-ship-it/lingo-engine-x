@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 2 Akzente, direkt aus den OKLCH-Werten in src/styles/index.css.
+// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 3 Farbfassungen, direkt aus den OKLCH-Werten in src/styles/index.css.
 // Fließtext ≥ 4,5:1, große Schrift und Bedienelemente (Knopf-Fläche, Kanalfarben, Fokus) ≥ 3:1 (WCAG 1.4.3 und 1.4.11).
 
 const css = readFileSync(new URL('../../src/styles/index.css', import.meta.url), 'utf8');
 
 const MODES = ['dark', 'dim', 'light'] as const;
-const ACCENTS = ['iris', 'amber'] as const;
+const ACCENTS = ['iris', 'amber', 'wine'] as const;
 type Mode = (typeof MODES)[number];
 type AccentName = (typeof ACCENTS)[number];
 type Tokens = Record<string, string>;
@@ -20,12 +20,19 @@ function block(selector: string): Tokens {
 
 const BASE = block(`:root,\\s*:root\\[data-theme='dark'\\]`);
 const MODE_BLOCK: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-theme='dim'\\]`), light: block(`:root\\[data-theme='light'\\]`) };
-const AMBER = block(`:root\\[data-accent='amber'\\]`);
-const LIGHT_AMBER = block(`:root\\[data-theme='light'\\]\\[data-accent='amber'\\]`);
+const ACCENT_BLOCKS: Record<AccentName, { base: Tokens; modes: Record<Mode, Tokens> }> = {
+  iris: { base: {}, modes: { dark: {}, dim: {}, light: {} } },
+  amber: accentBlocks('amber'),
+  wine: accentBlocks('wine'),
+};
+function accentBlocks(a: AccentName): { base: Tokens; modes: Record<Mode, Tokens> } {
+  const of = (m: Mode): Tokens => block(`:root\\[data-theme='${m}'\\]\\[data-accent='${a}'\\]`);
+  return { base: block(`\\n:root\\[data-accent='${a}'\\]`), modes: { dark: {}, dim: of('dim'), light: of('light') } };
+}
 
 /** Werte, wie sie im Browser auf <html data-theme=… data-accent=…> gelten (spätere, spezifischere Blöcke gewinnen). */
 function tokens(mode: Mode, accent: AccentName): Tokens {
-  return { ...BASE, ...MODE_BLOCK[mode], ...(accent === 'amber' ? AMBER : {}), ...(accent === 'amber' && mode === 'light' ? LIGHT_AMBER : {}) };
+  return { ...BASE, ...MODE_BLOCK[mode], ...ACCENT_BLOCKS[accent].base, ...ACCENT_BLOCKS[accent].modes[mode] };
 }
 
 type RGBA = [number, number, number, number];
@@ -51,6 +58,16 @@ function parse(c: string): RGBA {
   if (!m) throw new Error(`Farbe nicht lesbar (nur feste OKLCH-Werte erlaubt): ${c}`);
   return [...oklch(Number(m[1]), Number(m[2]), Number(m[3])), m[4] === undefined ? 1 : Number(m[4])];
 }
+/** Helligkeit, Buntheit, Farbton eines Token-Werts und der Abstand zweier Werte in OKLab. */
+const lch = (c: string): [number, number, number] => {
+  const m = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(c);
+  return [Number(m?.[1]), Number(m?.[2]), Number(m?.[3])];
+};
+const dist = (x: string, y: string): number => {
+  const ab = ([L, C, H]: [number, number, number]): number[] => [L, C * Math.cos((H * Math.PI) / 180), C * Math.sin((H * Math.PI) / 180)];
+  const [p, q] = [ab(lch(x)), ab(lch(y))];
+  return Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!, p[2]! - q[2]!);
+};
 const over = (top: RGBA, base: RGBA): RGBA => [0, 1, 2].map((i) => top[i]! * top[3] + base[i]! * (1 - top[3])).concat(1) as RGBA;
 const lum = ([r, g, b]: RGBA): number => {
   const ch = (v: number): number => {
@@ -111,11 +128,17 @@ describe.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('Modus 
     }
   });
 
-  // Bernstein darf nicht wie „fast richtig“ aussehen (Nora, 28.10.2026): Farbton-Abstand act ↔ near ≥ 25°.
-  it('Handlungsfarbe und „fast richtig“ liegen im Farbton ≥ 25° auseinander', () => {
-    const hue = (c: string): number => Number(/^oklch\(\s*[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(c)?.[1]);
-    const d = Math.abs(hue(t.act ?? '') - hue(t.near ?? ''));
-    expect(Math.min(d, 360 - d)).toBeGreaterThanOrEqual(25);
+  // „Noch nicht richtig“ darf nicht wie der Hauptknopf aussehen (Nora 28.10.2026, Emrah 23.12.2026): entweder ein deutlich anderer Farbton (≥ 25°)
+  // oder ganz neutral, dann tragen Zeichen und Wort die Bedeutung.
+  it('Hauptknopf und „noch nicht richtig“ sind klar verschieden', () => {
+    const [near, btn] = [lch(t.near ?? ''), lch(t['act-btn'] ?? '')];
+    const d = Math.abs(btn[2] - near[2]);
+    expect(near[1] <= 0.008 || btn[1] <= 0.008 || Math.min(d, 360 - d) >= 25).toBe(true);
+  });
+
+  // Fehler (Rot) neben Kupfer oder Weinrot: OKLab-Abstand ≥ 0,08 zu Hauptknopf und Fortschritt.
+  it('Fehler sieht nicht wie die Handlungsfarbe aus', () => {
+    for (const k of ['act', 'act-btn']) expect(dist(t.bad ?? '', t[k] ?? ''), `bad ↔ ${k}`).toBeGreaterThanOrEqual(0.08);
   });
 
   it('Schrift auf weichen Füllungen (ok · near · bad · mark · act-soft) ≥ 4,5:1', () => {
@@ -164,8 +187,31 @@ describe('Grundregeln der Token-Blöcke', () => {
     expect(css).not.toMatch(/data-palette/);
   });
 
-  it('Akzent-Blöcke setzen nur Handlungsfarben, nie Bedeutungs- oder Grundfarben', () => {
-    for (const b of [AMBER, LIGHT_AMBER]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^act(-fg|-text|-soft|-btn|-btn-fg|-btn-glanz)?$/);
+  it('Farbfassungen setzen nur Hauptknopf und Fortschritt, dazu die beiden Urteilsfarben und einen kaum sichtbaren Grund; Schrift und Flächen bleiben neutral', () => {
+    const blocks = [ACCENT_BLOCKS.amber, ACCENT_BLOCKS.wine].flatMap((a) => [a.base, a.modes.dim, a.modes.light]);
+    for (const b of blocks) {
+      expect(Object.keys(b).length).toBeGreaterThan(0);
+      for (const [k, v] of Object.entries(b)) {
+        expect(k, k).toMatch(/^(act(-fg|-btn|-btn-fg|-btn-glanz)?|voll-s|near(-soft)?|bad(-soft)?|fleck-[123])$/);
+        if (k.startsWith('fleck')) expect(lch(v)[1], k).toBeLessThanOrEqual(0.004);
+      }
+    }
+  });
+
+  // Emrahs Ausschlüsse: kein Lila, Flieder, Rosa, Blau, Petrol, Grün, Gold/Gelb. Rosa entsteht auch aus aufgehelltem Rot: helle Handlungsfarben nur bis Ton 34+.
+  it('Kupfer ist rotbraun, Weinrot ist tief; im Dunkeln nie rosa', () => {
+    for (const mode of MODES) {
+      for (const k of ['act', 'act-btn']) {
+        const [, c, h] = lch(tokens(mode, 'amber')[k] ?? '');
+        expect(c, `Kupfer ${mode} ${k}`).toBeGreaterThan(0.09);
+        expect(h, `Kupfer ${mode} ${k}`).toBeGreaterThanOrEqual(34);
+        expect(h, `Kupfer ${mode} ${k}`).toBeLessThanOrEqual(40);
+      }
+      const wine = tokens(mode, 'wine');
+      expect(lch(wine['act-btn'] ?? '')[0], `Weinrot ${mode}`).toBeLessThanOrEqual(0.37);
+      const act = lch(wine.act ?? '');
+      expect(act[1] <= 0.008 || act[0] <= 0.37, `Weinrot ${mode} Fortschritt`).toBe(true);
+    }
   });
 
   it('keine Relative-Color-Syntax (from …) in den Tokens', () => {
@@ -223,21 +269,22 @@ describe('Hauptknopf = Handlungsfarbe in allen Modi', () => {
     expect(t['act-btn-fg']).toBe(t['act-fg']);
   });
 
-  it.each(MODES)('Kupfer (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
-    const t = tokens(mode, 'amber');
+  it.each(['amber', 'wine'] as const)('%s, hell: Knopf und Fortschritt haben denselben Ton', (accent) => {
+    const t = tokens('light', accent);
     expect(t['act-btn']).toBe(t.act);
-    expect(t['act-btn-fg']).toBe(t['act-fg']);
   });
 
   it.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('%s · %s: Schrift ≥ 4,5:1 in der Mitte und unten im Glanz, ≥ 3:1 ganz oben', (mode, accent) => {
     const t = tokens(mode, accent);
     const btn = parse(t['act-btn'] ?? '');
-    const stops = [...(t['act-btn-glanz'] ?? '').matchAll(/oklch\(1 0 0 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    const layers = [...(t['act-btn-glanz'] ?? '').matchAll(/oklch\([\d.]+ [\d.]+ [\d.]+ \/ [\d.]+\)/g)].map((m) => parse(m[0]));
+    const stops = layers.map((l) => l[3]);
     expect(stops.length).toBeGreaterThanOrEqual(2);
     // Weich auslaufend: von oben nach unten nur abnehmend, unten ohne Rest (keine sichtbare Kante).
     expect([...stops].sort((a, b) => b - a)).toEqual(stops);
     expect(stops.at(-1)).toBe(0);
-    const at = (a: number): number => on(t['act-btn-fg'] ?? '', over([255, 255, 255, a], btn));
+    const [r, g, b] = layers[0] ?? [255, 255, 255];
+    const at = (a: number): number => on(t['act-btn-fg'] ?? '', over([r, g, b, a], btn));
     expect(at(stops[0]!)).toBeGreaterThanOrEqual(3);
     // Die Schrift steht in der Mitte des Knopfs: dort gilt der mittlere Halt (drei Halte) bzw. die Mitte zwischen beiden (zwei Halte).
     expect(at(stops.length > 2 ? stops[1]! : (stops[0]! + stops[1]!) / 2)).toBeGreaterThanOrEqual(4.5);
