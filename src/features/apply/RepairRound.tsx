@@ -67,7 +67,7 @@ export function RepairRoundScreen() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 py-4 sm:py-8" data-testid="repair-round" data-state={finished ? 'done' : 'open'}>
-      <ExerciseTop onClose={leave} progress={items.length && !finished ? { n: pos + 1, total: items.length } : null} ctx="xtra" />
+      <ExerciseTop onClose={leave} progress={items.length && !finished ? { n: pos + 1, total: items.length } : null} ctx="xtra" title={<><span className="lx-kbar-area">{t('apRepair')}</span><span className="lx-kbar-count">{t('trExtraBadge')}</span></>} />
       {!items.length ? (
         <p className="lx-glass rounded-[var(--radius-card)] p-5 text-sm text-muted" data-testid="repair-round-empty">
           {t('apRepairNone')}

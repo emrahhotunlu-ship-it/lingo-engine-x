@@ -236,6 +236,14 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
     flex: 1 1 auto;
     min-height: 48px;
   }
+  /* „Überspringen“ allein steht klein neben „Prüfen“, nie breiter als der Hauptknopf. */
+  html:root body .lx-actionbar-column [data-slot='secondary'] [data-secondary='skip']:only-child {
+    flex: 0 0 auto;
+  }
+  html:root body .lx-actionbar-column .lx-actionbar-inner:has([data-secondary='skip']:only-child) > .lx-actionbar-main {
+    flex: 1 1 0;
+    width: auto;
+  }
 }
 /* Wörter im Satz trennen nie am Bindestrich („trade-/off“). */
 .lx-exercise .lx-word {

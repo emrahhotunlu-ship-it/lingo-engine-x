@@ -82,7 +82,7 @@ export function ScreenHeader({
   const h1 = <h1 className="min-w-0 text-xl leading-tight font-bold tracking-[-0.02em] sm:text-2xl">{title}</h1>;
   return (
     <header className="flex flex-col gap-2">
-      <div className="flex min-h-11 items-center justify-between gap-3">
+      <div className={`flex min-h-11 items-center justify-between gap-3${back ? ' -mt-3' : ''}`}>
         <div className="flex min-w-0 items-center gap-2">{back && <BackLink onClick={back} testId="back" />}</div>
         <TitleActions>{right}</TitleActions>
       </div>

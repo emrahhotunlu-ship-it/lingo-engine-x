@@ -988,7 +988,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       barOverride={grades}
       keysHint={null}
       feedback={band ? feedbackOf(band, t, dateShort, run, needRetype ? <Retype answer={card.answer} field={retypeField} onDone={setRetyped} onEnter={next} /> : null) : null}
-      side={band && band.kind !== 'intro' ? <WordSide card={card} partners={band.band.partners} examples={run.moreExamples(card)} /> : null}
+      // Kommt das Wort heute noch einmal, stehen keine weiteren Sätze da: einer davon ist die nächste Abfrage (learning-scientist 23.12.2026).
+      side={band && band.kind !== 'intro' ? <WordSide card={card} partners={band.band.partners} examples={band.band.next.kind === 'step' || band.band.next.kind === 'relearn' ? [] : run.moreExamples(card)} /> : null}
       sideFold
     />
   );

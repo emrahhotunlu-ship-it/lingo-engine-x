@@ -675,7 +675,7 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
           checksLeft={MAX_CHECKS - run.check}
           tpl={TPL[kind]}
           greet={m.kind === 'summary' ? null : m.greet}
-          onRevise={revise}
+          onRevise={settled ? revise : noop}
           onDone={settled ? done : noop}
           held={!settled}
           headRef={resultHead}

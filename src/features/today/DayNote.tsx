@@ -23,25 +23,29 @@ type Doc = Readonly<Record<string, unknown>>;
 export type LessonHint = { kind: 'open' } | { kind: 'ask' } | null;
 
 /**
- * Stundentag: heute eingefügt und noch Aufgaben offen → `open`; sonst derselbe Wochentag wie eine Stunde der letzten 21 Tage → `ask`. Einen Stundenplan
+ * Stundentag: heute oder gestern eingefügt und noch Aufgaben offen → `open` (der Tag danach ist der beste erste Abruf); sonst derselbe Wochentag wie eine Stunde der letzten 21 Tage → `ask`. Einen Stundenplan
  * kennt die App nicht; ohne passende Stunde steht nichts da.
  */
 export function lessonHint(docs: Iterable<Doc>, today: string): LessonHint {
   const items = [...docs].flatMap((d) => (Array.isArray(d.items) ? (d.items as Lesson[]) : [])).filter((x) => !!x && typeof x.t === 'number');
-  const now = items.filter((x) => dayKey(x.t) === today);
-  if (now.length) return now.some((x) => openSteps({ ...x, corrections: x.corrections ?? [], words: x.words ?? [] }).length > 0) ? { kind: 'open' } : null;
+  const fresh = new Set([today, addDays(today, -1)]);
+  if (items.some((x) => fresh.has(dayKey(x.t)) && openSteps({ ...x, corrections: x.corrections ?? [], words: x.words ?? [] }).length > 0)) return { kind: 'open' };
+  if (items.some((x) => dayKey(x.t) === today)) return null;
   const same = new Set([7, 14, 21].map((n) => addDays(today, -n)));
   return items.some((x) => same.has(dayKey(x.t))) ? { kind: 'ask' } : null;
 }
 
+/** So lange steht ein spätes Ergebnis vorn; danach bleibt es in Wörter bzw. Anwenden und verdeckt die Stunde nicht. */
+const LATE_MS = 36 * 3_600_000;
 const LATE: Readonly<Record<string, 'vocab' | 'apply'>> = { own: 'vocab', bridge: 'apply' };
 
 export function DayNote({ weekly }: { weekly: ReactNode }) {
   const { t } = useT();
   const today = useClock((s) => s.today);
+  const since = useClock((s) => s.now) - LATE_MS;
   const live = useLive((s) => s.status === 'ready');
   const go = useNav((s) => s.go);
-  const late = useChecks((s) => s.items.find((x) => x.state === 'done' && !x.gone && x.kind in LATE));
+  const late = useChecks((s) => s.items.find((x) => x.state === 'done' && !x.gone && x.kind in LATE && x.t >= since));
   const months = useDocsOnce([...new Set([teacherPath(today), teacherPath(addDays(today, -21))])], live && !late);
   const { sentences, ready } = useOwnSentences();
   if (late) {

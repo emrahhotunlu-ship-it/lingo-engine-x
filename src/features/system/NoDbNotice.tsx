@@ -17,7 +17,7 @@ export function NoDbNotice() {
       className="mx-auto w-full max-w-xl py-10 sm:py-16"
     >
       <Card role="status" data-testid="no-db">
-        <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-surface text-cyan-text">
+        <span className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-track text-fg">
           <Icon name="database" size={22} />
         </span>
         <h1 className="mt-4 text-xl font-semibold tracking-tight">{t('noDbTitle')}</h1>
@@ -39,7 +39,7 @@ export function ConnectionLost() {
       className="mx-auto w-full max-w-xl py-10 sm:py-16"
     >
       <Card role="alert" data-testid="connection-lost">
-        <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-surface text-gold-text">
+        <span className="inline-flex size-11 items-center justify-center rounded-[var(--radius-control)] bg-track text-fg">
           <Icon name="alert" size={22} />
         </span>
         <h1 className="mt-4 text-xl font-semibold tracking-tight">{t('offlineTitle')}</h1>

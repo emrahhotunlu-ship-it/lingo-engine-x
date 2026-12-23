@@ -436,7 +436,7 @@ export function ApplyResult({ run, save, targets, pointLabels, goal, self, check
           {t('axDone')}
         </Button>
         {checksLeft > 0 && (
-          <Button variant="secondary" onClick={onRevise} data-testid="ax-revise">
+          <Button variant="secondary" onClick={onRevise} aria-disabled={held || undefined} data-testid="ax-revise">
             {t('axRevise')}
           </Button>
         )}

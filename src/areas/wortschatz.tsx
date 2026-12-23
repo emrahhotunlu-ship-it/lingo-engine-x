@@ -306,7 +306,7 @@ export const wortschatz = defineArea({
     // N35 Hörschleife (Extra-Runde): schreibt nichts, zählt nicht als Wiederholung.
     listenLoop: { kind: 'exercise', component: ListenLoop, title: 'nbWsLoopTitle' },
     // Lehrer-Feedback einfügen (28.09.2026, ersetzt die Preply-Brücke).
-    teacherFeedback: { kind: 'page', component: TeacherFeedbackScreen, title: 'tfTitle' },
+    teacherFeedback: { kind: 'page', chrome: 'shell', component: TeacherFeedbackScreen, title: 'tfTitle' },
     // Neue Wörter-App (Großpaket A, V3): Lernrunde des Moduls; Einstieg von Heute kommt mit Schritt 4.
     vlearn: { kind: 'exercise', component: VlearnPage, title: 'vmScreenTitle', params: vlearnParams },
     vword: { kind: 'page', chrome: 'shell', component: VwordPage, title: 'vmWpTitle', params: vwordParams },

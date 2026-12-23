@@ -23,4 +23,9 @@ describe('lessonHint', () => {
     expect(lessonHint([{ items: [lesson(TODAY), lesson('2026-09-15')] }], TODAY)).toEqual({ kind: 'open' });
     expect(lessonHint([{ items: [lesson(TODAY, { done: { c0: 1 } })] }], TODAY)).toBeNull();
   });
+  it('gestern eingefügt und noch offen: heute weiter anbieten, auch neben einer erledigten von heute', () => {
+    expect(lessonHint([{ items: [lesson('2026-09-21')] }], TODAY)).toEqual({ kind: 'open' });
+    expect(lessonHint([{ items: [lesson('2026-09-21'), lesson(TODAY, { done: { c0: 1 } })] }], TODAY)).toEqual({ kind: 'open' });
+    expect(lessonHint([{ items: [lesson('2026-09-21', { done: { c0: 1 } })] }], TODAY)).toBeNull();
+  });
 });
