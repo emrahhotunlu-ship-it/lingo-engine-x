@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import type { VocabLate } from '../aiPort';
 import { Button, Icon, useT, type MessageKey } from '../sharedUi';
 import { ownMeta, ownResult } from './ownLate';
@@ -8,6 +8,17 @@ export { defineOwn } from './ownLate';
 
 // Ergebnisse der eigenen Sätze, die Emrah nicht abgewartet hat (Offensive O8): am Ende der Runde und auf der Startseite Wörter, nie über einer
 // laufenden Aufgabe. Je Satz: Satz, Urteil, warum, korrigierte und natürlichere Fassung. Gebucht ist schon (ui/ownLate.ts).
+
+/** Nach einem Fehler erst auf Tipp (selbst überlegen, dann vergleichen), wie auf der Karte; sonst gleich offen. */
+function Better({ open, label, children }: { open: boolean; label: string; children: ReactNode }) {
+  if (open) return <div data-testid="vm-late-better">{children}</div>;
+  return (
+    <details data-testid="vm-late-better">
+      <summary className="lx-t-support cursor-pointer text-muted">{label}</summary>
+      {children}
+    </details>
+  );
+}
 
 /** `seen`: beim Verlassen gelten fertige als gesehen (Ende der Runde); sonst mit „Gesehen“ je Satz. */
 export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolean }) {
@@ -76,9 +87,7 @@ export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolea
                     </p>
                   ) : null}
                   {o.fixed || o.better ? (
-                    // Nach einem Fehler erst auf Tipp (selbst überlegen, dann vergleichen), wie auf der Karte.
-                    <details open={o.v === 'ok'} data-testid="vm-late-better">
-                      <summary className="lx-t-support cursor-pointer text-muted">{t('vmUseShowBetter')}</summary>
+                    <Better open={o.v === 'ok'} label={t('vmUseShowBetter')}>
                       {o.fixed ? (
                         <p className="lx-t-body m-0">
                           <span className="lx-t-meta text-muted">{t(o.fixedUnsure ? 'vmUseFixedUnsure' : 'vmUseFixed')}: </span>
@@ -91,7 +100,7 @@ export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolea
                           <span lang="en">{o.better}</span>
                         </p>
                       ) : null}
-                    </details>
+                    </Better>
                   ) : null}
                 </>
               ) : null}

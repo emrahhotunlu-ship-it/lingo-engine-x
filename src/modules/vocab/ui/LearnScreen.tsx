@@ -268,7 +268,7 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
           finishLabel={onFinish ? finishLabel : null}
           extra={
             <>
-              {run ? renderMoment?.(run.startedAt) : null}
+              {run && renderMoment ? <Settled run={run}>{renderMoment(run.startedAt)}</Settled> : null}
               {ai?.late ? <LateOwn late={ai.late} seen /> : null}
             </>
           }
@@ -286,6 +286,19 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
     case 'pick':
       return run ? frame(run.progress(), <PickCard view={view} run={run} />) : null;
   }
+}
+
+/** Erst zeigen, wenn alle Antworten gespeichert sind: der Satz liest den Verlauf und verpasste sonst die letzte Antwort. */
+function Settled({ run, children }: { run: LearnRun; children: ReactNode }) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    let on = true;
+    void run.settled().then(() => on && setOk(true));
+    return () => {
+      on = false;
+    };
+  }, [run]);
+  return ok ? children : null;
 }
 
 const noSub = () => () => undefined;

@@ -75,7 +75,7 @@ export const RULES = [
   { prefix: 'src/domain/vocab/', specs: [...TRAINER, ...VOCAB] },
   // Wörter-Modul V1/V2 (unsichtbar, hinter dem Schalter): keine eigenen Bildschirme; die Registrierung in src/data prüfen Sicherung/Diagnose/Kapazität.
   // V2 (Formen, Notentabelle, Auswertung, Lehrer-Chargen in src/modules/vocab/content/) prüft tests/unit/vocab/ über den Importgraph (vitest related).
-  { prefix: 'src/modules/vocab/', specs: ['platform.spec.ts', 'capacity.spec.ts', 'diagnose.spec.ts'] },
+  { prefix: 'src/modules/vocab/', specs: ['platform.spec.ts', 'capacity.spec.ts', 'diagnose.spec.ts', 'vlearn.spec.ts', 'vuse.spec.ts', 'vown.spec.ts', 'vstats.spec.ts', 'vword.spec.ts'] },
   { prefix: 'src/modules/apply/', specs: ['anwenden.spec.ts', 'anwendenBruecke.spec.ts'] },
   { prefix: 'src/domain/apply/', specs: ['anwenden.spec.ts', 'anwendenBruecke.spec.ts'] },
   { prefix: 'src/prompts/apply', specs: ['anwenden.spec.ts', 'anwendenBruecke.spec.ts'] },

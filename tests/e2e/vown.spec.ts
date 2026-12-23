@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { bootAt, layoutProblems, MIGRATED, SEED_EVENING, screen } from './fixtures';
+import { bootAt, layoutProblems, MIGRATED, openSettings, SEED_EVENING, screen } from './fixtures';
 import { dump } from './trainerHelpers';
 
 // Offensive O8 Punkt 1: eigener Satz in der Wörter-App, ohne auf Claude zu warten. Ein Wort auf Stufe 6, dessen Benutzen-Abruf „ohne Satz“ ansteht.
@@ -93,4 +93,48 @@ test.describe('Handy 390', () => {
     await expect.poll(() => vlogN(page), { timeout: 15_000 }).toBe(1);
     expect(await evOf(page)).toBe(1);
   });
+});
+
+test('Einstellungen › Stimme: Schalter „Claude-Stimme“ nur, wo es sie gibt; ausgeschaltet im Seitenmenü steht es dabei; Escape schließt nur das Blatt', async ({ page }) => {
+  // Fähigkeit `tts` nachbilden: jede Ausgabe lehnt die Plattform ab (im Berechtigungsmenü ausgeschaltet).
+  await page.addInitScript(() => {
+    type Host = { use(n: string): Promise<unknown> };
+    const deny = () => Promise.reject(Object.assign(new Error('not granted'), { code: 'not_granted' }));
+    const tts = new Proxy(deny, { get: (_t, k) => (k === 'soundButton' ? () => Promise.resolve(null) : k === 'then' ? undefined : k === 'stop' ? () => Promise.resolve() : deny), apply: () => deny() });
+const orig = Object.defineProperty.bind(Object);
+    Object.defineProperty = ((o: object, k: PropertyKey, d: PropertyDescriptor) => {
+      if (o !== window || k !== 'claude') return orig(o, k, d);
+      const v = d.value as Host;
+      return orig(o, k, { ...d, value: { ...v, use: (n: string) => (n === 'tts' ? Promise.resolve(tts) : v.use(n)) } });
+    }) as typeof Object.defineProperty;
+    (window as unknown as { esc: boolean[] }).esc = [];
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') (window as unknown as { esc: boolean[] }).esc.push(e.defaultPrevented);
+    });
+  });
+  await bootAt(page, { name: 'vword', path: PATH }, { migrated: false, fake: { patch: patch() } });
+  await screen(page, 'vword');
+  await openSettings(page);
+  const sw = page.getByTestId('voice-claude');
+  await sw.scrollIntoViewIfNeeded();
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await sw.click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('voice-section')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { esc: boolean[] }).esc)).toEqual([true]);
+  // Vorlesen: die Plattform lehnt ab → der Schalter ruht und sagt, warum.
+  await page.locator('[data-screen="vword"]').getByRole('button', { name: /Vorlesen|Anhören|vorlesen|anhören/ }).first().click();
+  await openSettings(page);
+  await expect(page.getByTestId('voice-claude-denied')).toBeVisible();
+  await expect(page.getByTestId('voice-claude')).toBeDisabled();
+});
+
+test('ohne Claude-Stimme kein Schalter', async ({ page }) => {
+  await bootAt(page, { name: 'overview' }, { fake: { patch: patch(), capabilities: { tts: false } } });
+  await screen(page, 'overview');
+  await openSettings(page);
+  await expect(page.getByTestId('voice-section')).toBeVisible();
+  await expect(page.getByTestId('voice-claude')).toHaveCount(0);
 });
