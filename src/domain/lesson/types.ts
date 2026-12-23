@@ -4,7 +4,7 @@ import type { TeacherCorrection, TeacherItem, TeacherWord } from '../teacher/sto
 // Alles hängt an einem Eintrag in `teacher/<Monat>`; die Zusatzfelder sind freiwillig, alte Einträge (bis v133) bleiben gültig und übbar.
 
 /** Lücke aus einer Übung der Lehrkraft (Satz steht so im eingefügten Text). `ai`: die Lösung stammt von Claude, nicht aus dem Text. */
-export type LessonGap = { s: string; a: string; accept: string[]; de: string; why: string; ai?: boolean };
+export type LessonGap = { s: string; a: string; accept: string[]; de: string; why: string; ai?: boolean; /** Auswahl der Lehrkraft zu genau dieser Lücke („effect / affect“). */ opts?: string[] };
 /** Eigene Antwort: Hausaufgabe, Gesprächsfrage oder Übungsidee, als EINE antippbare Schreibaufgabe. `target` = Wendung, die vorkommen soll (oder leer). */
 export type LessonOwn = { q: string; de: string; target: string };
 

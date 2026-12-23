@@ -44,6 +44,14 @@ describe('Gegenprüfung mit dem Text', () => {
     expect(out[0]!.s).toContain('___ a practical');
   });
 
+  it('Auswahl in Klammern bleibt als Wortkasten der einen Lücke erhalten', () => {
+    const raw = 'The new rules will come into ______ (effect / affect) in January.';
+    const out = checkGaps(raw, [gap('The new rules will come into ___ in January.', 'effect'), gap('The new rules will come into ______ (effect / affect) in January.', 'effect')]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ s: 'The new rules will come into ___ in January.', opts: ['effect', 'affect'], ai: true });
+    expect(lessonSteps(L({ gaps: out }))[0]).toMatchObject({ bank: ['effect', 'affect'] });
+  });
+
   it('der falsche Satz ist nur dann „dein Satz“, wenn er im Text steht', () => {
     const raw = 'You said: “We discuss about it.”\ndepend of → depend on';
     const out = checkCorrections(raw, [
@@ -58,7 +66,7 @@ describe('Gegenprüfung mit dem Text', () => {
   });
 
   it('Wendungen in Kartenform; Tor für Beispielsatz und feste Einheit', () => {
-    expect(['"Personally, I\'d say..."', 'Having said that…', 'I tend to think that', 'CRM system', 'Take … for instance'].map(tidyPhrase)).toEqual(["personally, I'd say", 'having said that', 'I tend to think that', 'CRM system', 'take … for instance']);
+    expect(['"Personally, I\'d say..."', 'Having said that…', 'I tend to think that', 'CRM system', 'Take … for instance', 'get back to someone'].map(tidyPhrase)).toEqual(["personally, I'd say", 'having said that', 'I tend to think that', 'CRM system', 'take … for instance', 'get back to']);
     expect(wordGate({ en: 'phase out', ex: 'We will phase out the old version.' })).toBe('ok');
     expect(wordGate({ en: 'phase out', ex: 'This sentence is about something else.' })).toBe('no_example');
     expect(wordGate({ en: 'cheap hardware', ex: 'They bought cheap hardware last year.' })).toBe('loose');
@@ -122,6 +130,8 @@ describe('Mitschrift', () => {
     const e = { ...ex.errors[0], quote: 'We work with this customer since three years' };
     expect(speakingSchema(v).parse({ ...ex, errors: [e, { ...e, quote: 'this customer since three years' }] }).errors).toHaveLength(1);
     expect(speakingSchema(v).parse({ ...ex, errors: [{ ...e, sure: false }] }).errors).toHaveLength(0);
+    // Kein Lob auf eine Stelle mit Fehler.
+    expect(speakingSchema(v).parse({ ...ex, errors: [e], good: [{ quote: 'We work with this customer since three years.', why: 'Schön.' }, { quote: 'nobody uses it', why: 'Schön.' }] }).good).toHaveLength(1);
     expect(speakingSchema(v).safeParse({ ...ex, errors: ['one two', 'three four', 'five six'].map((quote) => ({ ...e, quote })) }).success).toBe(false);
   });
 

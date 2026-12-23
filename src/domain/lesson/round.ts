@@ -44,8 +44,8 @@ export function lessonSteps(l: Lesson, first: readonly number[] = []): LessonSte
     if (c && plain(c.wrong) !== plain(c.right)) out.push({ kind: 'fix', id: `c${i}`, c });
   }
   const gaps = l.gaps ?? [];
-  const bank = shuffle([...new Set(gaps.map((g) => g.a))], mulberry32(hash32(l.id)));
-  gaps.forEach((g, i) => out.push({ kind: 'gap', id: `g${i}`, src: 'exercise', s: g.s, a: g.a, accept: g.accept, de: g.de, after: g.why, lemma: g.a, bank: bank.length > 2 ? bank : [], ai: !!g.ai }));
+  const bank = shuffle([...new Set(gaps.filter((g) => !g.opts).map((g) => g.a))], mulberry32(hash32(l.id)));
+  gaps.forEach((g, i) => out.push({ kind: 'gap', id: `g${i}`, src: 'exercise', s: g.s, a: g.a, accept: g.accept, de: g.de, after: g.why, lemma: g.a, bank: g.opts ?? (bank.length > 2 ? bank : []), ai: !!g.ai }));
   const covered = gaps.map((g) => g.s.replace(GAP, g.a));
   l.words.forEach((w, i) => {
     // Schon in einer Übung der Lehrkraft geübt: nicht doppelt.

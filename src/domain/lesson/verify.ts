@@ -21,21 +21,29 @@ export const within = (text: string, part: string): boolean => !!part && ` ${tex
 export const GAP = '___';
 const BLANK = /_{2,}|\.{4,}|…{2,}/g;
 
+/** Auswahl in Klammern („come into ___ (effect / affect) in January“) gehört nicht zum Satz. */
+const PAREN = /\([^()\n]{1,80}\)/g;
+
 /** Lücken der Lehrkraft: genau eine Lücke, der Satz steht im Text, die Lösung passt. Ungültige fallen weg. */
 export function checkGaps(raw: string, gaps: readonly LessonGap[]): LessonGap[] {
-  const text = plain(raw);
+  const text = plain(raw.replace(PAREN, ' '));
+  const all = plain(raw);
+  const lines = raw.split('\n').filter((l) => /\([^()]*\/[^()]*\)/.test(l));
   const out: LessonGap[] = [];
   const seen = new Set<string>();
   for (const g of gaps) {
-    const s = g.s.replace(BLANK, GAP).trim();
+    const s = g.s.replace(PAREN, ' ').replace(BLANK, GAP).replace(/\s{2,}/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
     if (s.split(GAP).length !== 2) continue;
     const key = plain(s);
     const a = g.a.trim();
     if (!a || key.split(' ').length < 3 || !within(text, key) || seen.has(key)) continue;
     seen.add(key);
-    const { ai: _old, ...rest } = g;
-    void _old;
-    out.push({ ...rest, s, a, ...(within(text, plain(a)) ? {} : { ai: true }) });
+    const opts = lines.filter((l) => within(plain(l.replace(PAREN, ' ')), key)).flatMap((l) => (/\(([^()]*\/[^()]*)\)/.exec(l)?.[1] ?? '').split('/')).map((o) => o.trim()).filter(Boolean);
+    const { ai: _ai, opts: _opts, ...rest } = g;
+    void _ai;
+    void _opts;
+    // Steht die Lösung nirgends im Text oder ist sie nur eine von mehreren zur Wahl, hat Claude sie bestimmt.
+    out.push({ ...rest, s, a, ...(within(all, plain(a)) && !opts.length ? {} : { ai: true }), ...(opts.some((o) => plain(o) === plain(a)) ? { opts } : {}) });
   }
   return out;
 }
@@ -57,7 +65,7 @@ export type WordGate = 'ok' | 'loose' | 'no_example';
 /** Tor vor der Karte: Beispielsatz mit dem Wort (Kap. 15) und feste Einheit statt zufälliger Wortgruppe (docs/umbau/card-quality.md). */
 export function wordGate(w: Pick<LessonWord, 'en' | 'ex'>): WordGate {
   const hit = w.ex.trim() ? locate(w.ex, w.en) : null;
-  if (!hit || plain(w.ex).split(' ').length < 4 || w.ex.includes(GAP)) return 'no_example';
+  if (!hit || plain(w.ex).split(' ').length < 3 || w.ex.includes(GAP)) return 'no_example';
   if (!/\s/.test(w.en.trim())) return 'ok';
   return cardUnitVerdict(w.en).verdict === 'check' ? 'loose' : 'ok';
 }
@@ -68,6 +76,8 @@ export function tidyPhrase(en: string): string {
     .replace(/[“”"„]/g, '')
     .replace(/^\s*(?:…|\.{2,})\s*|\s*(?:…|\.{2,})\s*$/g, '')
     .replace(/[\s,;:.]+$/, '')
+    // Platzhalter am Ende: „get back to someone“ → „get back to“ (sonst entsteht ein hölzerner Satz mit „someone“).
+    .replace(/(\s\S+)\s+(?:someone|somebody|something|sb\.?|sth\.?)$/i, '$1')
     .trim();
   // Klein nur, wenn der Rest klein ist und kein „I“ am Anfang steht: „CRM system“ und „I'd say“ bleiben.
   return /^(?!I\b)[A-Z][a-z]/.test(s) && /\s/.test(s) && !/\s[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;

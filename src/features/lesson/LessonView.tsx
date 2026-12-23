@@ -98,7 +98,9 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
                 </Button>
               )}
             </div>
-            {!saved && (words.size > 0 || corr.size > 0) && <p className="text-xs text-subtle">{t('lsKeepNote', { w: words.size, c: corr.size })}</p>}
+            {!saved && (words.size > 0 || corr.size > 0) && (
+              <p className="text-xs text-subtle">{t('lsKeepNote', { what: [count('words', words.size), count('mist', corr.size)].filter(Boolean).join(t('lsAnd')) })}</p>
+            )}
           </>
         ) : (
           <p className="text-sm text-muted" data-testid={started ? 'ls-all-done' : 'tf-empty'}>

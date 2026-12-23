@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAsk } from '../../ai/useAsk';
 import { alignWords } from '../../domain/answer/align';
 import { checkTyped } from '../../domain/answer/check';
@@ -35,6 +35,11 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
   const full = step.s.replace(GAP, step.a);
   const exercise = step.src === 'exercise';
 
+  // Am Laptop sofort tippbereit (die Lücke hat ihren Platz schon angemeldet); am Handy geht die Tastatur nur auf Tipp auf (Großpaket T).
+  useEffect(() => {
+    if (inputProfile() === 'keys') api.focusNow();
+  }, [api]);
+
   const finish = (given: string) => {
     const r = given ? checkTyped(given, [step.a, ...step.accept], { lemma: step.lemma }) : null;
     const v: ResultVerdict = !r ? 'dontKnow' : r.verdict === 'correct' ? 'ok' : r.verdict === 'near' ? 'near' : 'wrong';
@@ -46,8 +51,8 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
     if (!res && value.trim()) finish(value.trim());
   };
   const next = () => {
+    api.blur();
     onNext();
-    if (inputProfile() === 'keys') api.focusNow();
   };
   const secondary: ShellSecondary[] = res
     ? []
@@ -77,16 +82,10 @@ export function GapItem({ step, status, onResult, onNext }: { step: GapStep; sta
         task={{ text: t('lsGapTask', { de: step.de }), purpose: t(exercise ? 'lsGapPurposeEx' : 'lsGapPurposeWord') }}
         aid={
           step.bank.length && !res ? (
-            <div className="flex flex-col gap-1.5" data-testid="ls-bank">
-              <p className="lx-t-support text-muted">{t('lsBank')}</p>
-              <p className="flex flex-wrap gap-1.5" lang="en">
-                {step.bank.map((b) => (
-                  <span key={b} className="lx-chip">
-                    {b}
-                  </span>
-                ))}
-              </p>
-            </div>
+            // Nur Text, keine Knopfform: getippt wird die Lösung selbst (Abruf statt Antippen).
+            <p className="lx-t-support text-muted" data-testid="ls-bank">
+              {t('lsBank')} <span lang="en">{step.bank.join(' · ')}</span>
+            </p>
           ) : null
         }
         prompt={<EnglishText text={step.s} area="teacher" source="teacher-feedback" slot={{ start: at, end: at + GAP.length, node: gap }} testId="ls-sentence" />}

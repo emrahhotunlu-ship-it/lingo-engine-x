@@ -68,13 +68,15 @@ export function speakingSchema(v: Pick<SpeakingVars, 'uiLang' | 'own'>): z.ZodTy
           seen.add(k);
           return true;
         });
+      // Lob und C1-Fassung nie zu einer Stelle, die oben als Fehler steht (sonst widersprechen sich die Aussagen).
+      const clash = (q: string): boolean => [...seen].some((x) => within(x, plain(q)) || within(plain(q), x));
       return {
         title: o.title,
         summary: o.summary,
         errors: errors.slice(0, ERRORS_MAX).map((e) => ({ wrong: e.quote, right: e.better, why: e.why, key: e.key, type: e.type, said: true })),
         full: errors.length >= ERRORS_MAX,
-        good: quoted(v.own, o.good),
-        up: quoted(v.own, o.up).filter((x) => !fixedProblems(x.say).length),
+        good: quoted(v.own, o.good).filter((x) => !clash(x.quote)),
+        up: quoted(v.own, o.up).filter((x) => !clash(x.quote) && !fixedProblems(x.say).length),
         words: o.words,
         own: o.own,
         topics: o.topics,
@@ -109,7 +111,7 @@ export const lessonSpeaking: PromptTemplate<SpeakingVars, SpeakingOut> = {
       `  type: ${ERROR_TYPES.join(' | ')}.`,
       '  sure: false if the words could be a recognition error (a similar-sounding word that makes no sense, a missing ending) and the tutor did not correct it.',
       '  Not mistakes: normal spoken grammar, contractions, fillers, false starts, repeating a word, British forms, and a sentence the learner corrects right away.',
-      '- good: up to 4 phrases the learner used well, with the reason. Only real strengths, no polite praise. [] if none.',
+      '- good: up to 4 phrases the learner used well, with the reason. The quote itself must be free of mistakes. Only real strengths, no polite praise. [] if none.',
       '- up: up to 5 correct but simple ME sentences that a C1 speaker would say differently in business. say = the C1 version, one sentence, same meaning. why = what is better about it. Do not repeat sentences from errors.',
       '- words: up to 8 useful words or phrases for flashcards: taught by the tutor, or from your "say" versions. ex = a full correct sentence that contains the word (6-16 words, fromLesson: true if it is in the transcript). exDe = German translation of ex. de = meaning, 1-4 words. en in base form, lower case.',
       '- own: 2 short speaking or writing tasks that make the learner use the corrected points or new phrases. q = English question. de = instruction in the explanation language. target = English phrase in base form or "".',
