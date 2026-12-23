@@ -1,0 +1,13 @@
+# O1 Wörter: Tempo und Fairness
+
+**Ziel:** In derselben Zeit deutlich mehr lernen; der Rückstand schmilzt sichtbar; keine unfaire Bewertung.
+**Befunde:** B1–B7 in `plan.md`. Einstiege: `domain/pace.ts`, `domain/day.ts` (`buildDayPlan`, `reviewCapMs`, `freshFor`, Verteilen `SPREAD_DAYS`/`MOVE_MAX`), `domain/tempo.ts`, `domain/check.ts`, `domain/grade.ts`, `ui/learnRun.ts` (`paceFactor`, Zeitdeckel um Zeile 1628–1690).
+
+## Aufgaben
+1. **Zeitmodell ehrlich machen.** Leerlauf (App im Hintergrund, lange nichts getippt) zählt weder für `vmod/pace` noch für den Zeitdeckel. Schätzung aus einem rollenden Fenster vieler Karten statt aus 2–6 Werten einer Runde; ein Ausreißer darf den Plan nicht kippen. Vorhandene, überhöhte Werte heilen von selbst.
+2. **Rückstand abbauen statt verschieben.** Tägliches Weiterschieben beenden. Ein Aufholplan, der die eingestellte Zeit wirklich füllt, das Wichtigste zuerst nimmt und jeden Tag mehrere neue Wörter erlaubt. Einmal vergessene, sehr leichte Karten dürfen schneller geprüft werden (z. B. kurze Verstehen-Karte), wenn der learning-scientist zustimmt. Mit dem vorhandenen Simulator und einer anonymisierten Verteilung (Stufen, Stabilitäten, Fälligkeiten, keine Wörter) für Tagesziele 15, 25 und 35 min über 28 Tage vergleichen: Karten je Tag, neue je Tag, Rückstand, Behaltensrate.
+3. **Einzahl/Mehrzahl und Formen fair.** Tippt Emrah „guardrails“ für „Schutzmechanismen“, ist das richtig, wenn die Aufgabe die Zahl nicht vorgibt (Karte ohne Satz, deutsche Bedeutung im Plural). Gibt der Satz die Form vor, ist das Wort gewusst: „Wort richtig, hier Einzahl“, kein Rückfall der Lernstufe. Systematisch für alle Formen prüfen (Zahl, Zeitform, Artikel, Bindestrich/Getrenntschreibung, US/UK), nicht nur dieses Wort. Vorher eine Liste typischer fairer/unfairer Fälle als Tabellentest anlegen.
+4. **Deutsche Bedeutungen passend zur Zahl des Stichworts.** Alle Karten finden, deren deutsche Bedeutung im Plural steht, während das Stichwort Singular ist (und umgekehrt). Korrekturen vom `english-teacher` gegenlesen lassen, als Pflege-Auftragsdatei nach `docs/umbau/vokabeln/pflege.md` im Scratchpad ablegen (nicht schreiben).
+5. **Leerlauf in der Runde verkürzen.** Nach richtigen Antworten liegen im Median 9–12 s bis zur nächsten Karte. Vorschlag erarbeiten, wie eine sicher richtige Antwort schneller weitergeht (vorhandenes `autoNext` prüfen), ohne die Erklärung wegzunehmen. Bildschirm-Änderungen als Wunsch an O3.
+
+**Fertig, wenn:** Simulation und Tests die Abnahmewerte aus `plan.md` zeigen, learning-scientist und data-guard ohne Blocker sind und `verify:fast` grün ist.

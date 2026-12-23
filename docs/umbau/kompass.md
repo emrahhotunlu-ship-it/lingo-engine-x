@@ -20,7 +20,10 @@ Emrahs persönliche Business-Englisch-App (B2 → C1), live als Claude-Artefakt 
 
 - **Schnell-Modus (Emrah 02.11.2026):** beim Bauen nur schnelle Prüfungen; voller Klicktest/`verify` genau einmal am Ende vor dem Test-Link; Prüfer einmal je Großpaket (siehe `entscheidungen.md`).
 
-## ▶ Aktuell (13.11.2026): Großpaket P „Politur“
+## ▶ Aktuell (23.12.2026): Offensive „Richtig gut“
+Emrahs Auftrag vom 23.12.: alles verbessern, **über mehrere Chats, Hauptchat = Orchestrator**, Fragen als Pop-up. Plan, Befunde, Pakete O1–O7 und Regeln: `docs/umbau/offensive/plan.md`; Stand je Paket: `docs/umbau/offensive/status/`. Live ist v133 `1797422369-de4d`. Die Regel „Keine Unterchats mehr“ (§2) gilt für diese Offensive nicht.
+
+## Vorher (13.11.2026): Großpaket P „Politur“
 Pause vom 09.11. ist aufgehoben (Emrah baut seit 10.11. wieder: WT, 70/20/10, Fixes; live v118). Jetzt: Großpaket P nach Plan `docs/umbau/politur/plan.md` (Prüfberichte `politur/audits.md`, Entscheidungen 4× „A“ vom 13.11.): P1 Design/Bedienung, P2 Wörter (Wiederholungen zuerst, Tempo nach Behalten, Hören), P3 Grammatik (ein Thema über mehrere Tage in Stufen), P4 Anwenden (2 Brücken-Sätze täglich, Rückfluss). Vier Bau-Helfer parallel auf `claude/umbau-politur-p1…p4`, Hauptchat führt in `claude/umbau-fokus` zusammen, prüft (ux-reviewer, learning-scientist, english-teacher, data-guard, platform-guard), ein Test-Link am Ende.
 - **Rückmeldungen (Stift):** `pen/<id>` im Live-Link zu Beginn jeder Sitzung lesen (ArtifactData `list` Sammlung `pen`), in `kommentare-sammlung.md` übernehmen.
 - **Tägliche Atlas-Wörter:** Routine `trig_01Dm3geze3VmgT6GkP7YxWMg` schreibt 04:47 nach `wtq/m-<Monat>` in `JLL8…` und spiegelt in den Test-Link (Emrahs OK 10.11.).

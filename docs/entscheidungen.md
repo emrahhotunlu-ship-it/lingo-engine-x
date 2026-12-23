@@ -923,3 +923,9 @@ Anlass: Live-Kommentar 10.12.2026 – „stroke ist als Wort neu heute. Ich hab 
 - F2 „Eigener Satz“: **A** – drei Zeilen (Wort, Muster, einfache Erklärung) + Schreibfeld direkt darunter, Rest hinter „Hilfe“; bei neuem Muster ist das Beispiel offen.
 - F3 Alte Fehlersätze: **A** – Lehrer prüft alle einmal, nur echte Fehler bleiben, der Rest ruht (nichts gelöscht); kurze Liste an Emrah zum Abnicken.
 - F4 Wochenlauf: **A** – Lehrer prüft sonntags neue Karten und Meldungen und spielt Verbesserungen selbst ein, Notiz „Diese Woche verbessert: …“ im Reiter Wörter; vorher Probe gegen die Test-App.
+
+## 23.12.2026 – Offensive „Richtig gut“: alles verbessern, über mehrere Chats (Emrah)
+Wortlaut (gekürzt): „willst du eine extra richtig gute Politur durchführen? für alles? also UI UX Design Usability iPhone Duo Anpassung 40 Zoll Anpassung, Intelligenz … vor allem Tempo … Übersetzungen oder Claude Satzüberprüfungen [dauern] relativ lange … Stimme … noch robuster und noch schneller … Schutzmechanismen, ich schreib dann guardrails rein und es wird als Fehler gewertet … Feedback vom Lehrer auf Preply … Audiofile … Level … Progress … Passiv Partizip … keine Ahnung was das ist … bitte über verschiedene Chats alles verbessern … mir in diesem Chat, was als Orchestrator dient, Fragen als Pop-up … die Pace, wie schnell ich Wörter lerne, ist nicht so gut … ich verliere langsam die Motivation … Es muss extrem motivierend sein. Brauchst jetzt nicht komplett gamifizieren … leg einmal komplett los.“
+- **Mehrere Chats, dieser Chat ist Orchestrator** (ersetzt „Keine Unterchats mehr“ vom 01.11.2026 für diese Offensive). Fragen weiter nur als Pop-up im Hauptchat.
+- Live geht weiter nur nach ausdrücklichem „Live“.
+- Plan, Pakete, Regeln: `docs/umbau/offensive/plan.md`.
