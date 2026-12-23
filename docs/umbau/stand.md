@@ -1282,3 +1282,9 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Merkliste danach (Prüfer):** Grammatik „noch nicht richtig“ hat sieben Wege auf einer Karte; „Du bist hier“ nennt auf Grammatik und Kapitelseite verschiedene Themen; Einstellungen fast zehn Bildschirme lang ohne Tafeln; „Weiter“ auf Heute am Duo außen 9 px verdeckt; `unitKnown.ts` lädt den ganzen Atlas.
 - **Voller Lauf auf v126 (21:45 UTC):** 1.101 Klicktests, 16 Tempo-Tests, 8.364 Einzeltests grün; ein Rot (`wordSky`: Zeichenzeit rundete auf 0,0 ms) war ein Testfehler und ist berichtigt. Damit ist v126 bereit für „Live“, sobald Emrah es sagt.
 - **Offen an Emrah nach dem Testen:** Preply-Ton (eigene Mac-Seite / erst Lesson Insights ansehen / nur Text), 7 Bedeutungen berichtigen ja/nein.
+
+## 23.12.2026, 23:46 UTC – LIVE v134 „Offensive Richtig gut“
+- Emrah: „ok … bitte live nehmen“. **Live `JLL8…` v134 `1798069578-ebd2`** (Commit `cf6c5e41`, inhaltlich gleich Test-Link v126). **Rückweg:** v133 `1797422369-de4d` mit Vertrag 0.2.49 und ohne `tts`; 85 alte Teil-Dateien bleiben eine Runde stehen.
+- Live-Daten: nur `app/profile.goalMin` 15 → 25 (Emrahs Wahl vom 23.12.; vorher Version 3700). Sonst nichts geschrieben.
+- **Nicht gemacht, weil noch nicht gefragt:** 7 Bedeutungen berichtigen. **Offen:** Preply-Ton (A Mac-Seite, B Lesson Insights, C nur Text).
+- Die Live-App ist laut Verwaltung weiter für jeden mit dem Link lesbar; Emrah wollte sie nur für sich (Menü „Teilen“).
