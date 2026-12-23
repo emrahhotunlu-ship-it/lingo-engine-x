@@ -39,10 +39,10 @@ Die Vorgabe der Prüfung für Mitte und unten (0,015 / 0,005) ergab bis 97 % auf
 - Deckende Flächen (`--surface`, `-2`, `-3`) haben in Dunkel und Gedämpft für beide Akzente einen kaum messbaren Hauch (Chroma 0,007 statt 0,003): Ihr reines Grau wirkte neben Flieder grünlich (Einstufung, Wortschatztest, Bausteine, Zeichenplatten).
 - CSS-Größe auf diesem Zweig: 43.800 von 43.800 B.
 
-## Zusammenführen mit `claude/offensive-feinschliff` (Probe am 23.12.2026 mit Stand `8484f004`)
+## Zusammenführen mit `claude/offensive-feinschliff` (Probe am 23.12.2026 mit Stand `8484f004`, wiederholt mit `77fbcd03`)
 - **Einziger Konflikt: `src/features/progress/stand/WordCurve.tsx`.** Auflösung: die Datei von **diesem** Zweig ganz nehmen (`git checkout --ours` bzw. `--theirs`, je nachdem, wohin zusammengeführt wird). Sie enthält schon beide Änderungen: Fläche unter der Kurve in `--act` (vom Feinschliff), Linie mit dem Verlauf `url(#…l)` von `--act` nach `--flieder` und Endpunkt in `var(--flieder, var(--act))` (von hier). Bei „Graphit“ fällt beides auf `--act` zurück, genau wie im Feinschliff.
-- **CSS-Größe der Zusammenführung: 43.683 von 43.800 B.** Es ist keine Freigabe nötig, 117 B bleiben frei.
-- Kontrast-, Farb- und Größentests sind in der Probe grün, `screens.spec.ts` 111/111.
+- **CSS-Größe der Zusammenführung: 43.719 von 43.800 B** (mit `77fbcd03`; mit `8484f004` waren es 43.683). Es ist keine Freigabe nötig, 81 B bleiben frei.
+- Kontrast-, Farb- und Größentests sind in beiden Proben grün. Mit `8484f004` zusätzlich: alle 8.341 Einzeltests, `screens.spec.ts` 111/111 und der Rundgang unten.
 
 ## Rundgang in der Zusammenführung (hell und dunkel; iPhone und Laptop je 24 Ansichten, dazu die Wort-Karte; Duo innen und 40 Zoll je 8)
 Der Flieder kommt überall an: Hintergrund, Hauptknöpfe, Balken, Lerntage, aktiver Reiter. Nichts wirkt rosa, nichts ist doppelt. Feste Farbwerte stehen nur in `WordSky.tsx` (Ersatzwerte der Leinwand, greifen nicht). Auf diesem Zweig behoben: grünliche Flächen und der Ring „Fertig für heute“, der grau geblieben war.
