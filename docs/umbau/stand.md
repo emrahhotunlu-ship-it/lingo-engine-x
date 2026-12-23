@@ -1288,3 +1288,8 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Live-Daten: nur `app/profile.goalMin` 15 → 25 (Emrahs Wahl vom 23.12.; vorher Version 3700). Sonst nichts geschrieben.
 - **Nicht gemacht, weil noch nicht gefragt:** 7 Bedeutungen berichtigen. **Offen:** Preply-Ton (A Mac-Seite, B Lesson Insights, C nur Text).
 - Die Live-App ist laut Verwaltung weiter für jeden mit dem Link lesbar; Emrah wollte sie nur für sich (Menü „Teilen“).
+
+## 24.12.2026, 00:55 UTC – Einzahl/Mehrzahl der Bedeutungen berichtigt (Emrah: „7 Wörter berichtigen“)
+- Die Liste aus O1 kam nie im Hauptchat an. Nach derselben Regel neu gesucht (`english-teacher`, 204 Karten): 5 Fälle, davon 3 eindeutige geändert (`guardrail`, `expense`, `evidence`), 2 unveränderte Grenzfälle (`overrun`, `earnings`) plus `upfront-cost`, `concern` ohne natürliche Einzahl.
+- Live: neues Teil-Dokument `vmod/care-zahl` (3 `fix`-Aufträge), `vmod/care.parts` ergänzt (vorher Version 24). Die App wendet sie beim nächsten Start an, alter Wert steht in `care` an der Karte.
+- **Merken:** Text in Klammern zählt beim Abfragen nicht als Antwort (`meaningVariants`). Bedeutungen, die gelten sollen, nie in Klammern setzen.
