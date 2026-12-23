@@ -16,6 +16,8 @@ import { Button } from '../../../ui/Button';
 // der Himmel in 600 ms von innen nach außen (nur Stufe Voll/Ruhig), danach läuft keine Schleife mehr. Antippen: Raster-Suche in 16-px-Zellen.
 
 export type WordSkyProps = {
+  /** Stand aus der Wörter-App: „sicher / fast sicher / lernst du“ statt der alten fünf Zustände. */
+  tiers?: boolean;
   entries: readonly AtlasEntry[];
   /** Ton je Eintrag (gleiche Reihenfolge wie `entries`). */
   tones: readonly SkyTone[];
@@ -24,6 +26,7 @@ export type WordSkyProps = {
 };
 
 const STATE_KEY: Record<UnitState, MessageKey> = { new: 'exStateNew', learning: 'exStateLearning', wobbly: 'exStateWobbly', safe: 'exStateSafe', firm: 'exStateFirm' };
+const TIER_KEY: Record<UnitState, MessageKey> = { new: 'exStateNew', learning: 'moSTierLearning', wobbly: 'moSTierAlmost', safe: 'moSTierSafe', firm: 'moSTierSafe' };
 const INTRO_MS = 600;
 const ZOOM = 3;
 const DOUBLE_MS = 320;
@@ -61,8 +64,9 @@ function withAlpha(color: string, a: number): string {
 
 type View = { z: number; fx: number; fy: number };
 
-export function WordSky({ entries, tones, veil, onAdd }: WordSkyProps) {
+export function WordSky({ tiers = false, entries, tones, veil, onAdd }: WordSkyProps) {
   const { t, lang, num } = useT();
+  const label = tiers ? TIER_KEY : STATE_KEY;
   const level = useFxLevel();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -271,7 +275,7 @@ export function WordSky({ entries, tones, veil, onAdd }: WordSkyProps) {
   const e = sel !== null ? entries[sel] : undefined;
   const tone = sel !== null ? (tones[sel] ?? 'none') : 'none';
   const pct = counts.words ? Math.round((counts.inRing / counts.words) * 100) : 0;
-  const aria = t('eeSkyAria', { words: num(counts.words), stars: num(counts.stars), firm: num(counts.firm), ring: num(counts.inRing) });
+  const aria = t('eeSkyAria', { words: num(counts.words), stars: num(counts.stars), firm: num(tiers ? counts.firm + counts.safe : counts.firm), ring: num(counts.inRing) });
 
   return (
     <section className="lx-sky flex flex-col gap-3" aria-labelledby="ee-sky-title" data-testid="word-sky" data-stars={counts.stars} data-words={counts.words} data-firm={counts.firm} data-veil={veil ? 'true' : 'false'} data-zoom={view.z}>
@@ -309,7 +313,7 @@ export function WordSky({ entries, tones, veil, onAdd }: WordSkyProps) {
             </span>
             <span className="text-sm text-muted">{e.d}</span>
             <span className="text-xs font-semibold" data-tone={tone}>
-              {tone === 'none' ? t('eeSkyNoCard') : t(STATE_KEY[tone])}
+              {tone === 'none' ? t('eeSkyNoCard') : t(label[tone])}
             </span>
           </div>
           {tone === 'none' && (
@@ -326,21 +330,23 @@ export function WordSky({ entries, tones, veil, onAdd }: WordSkyProps) {
         {t('eeSkyCards', { n: num(counts.stars) })}
       </p>
       <ul className="lx-sky-legend" aria-label={t('eeSkyLegendAria')} data-testid="word-sky-legend">
-        <li data-tone="firm">
-          <i aria-hidden="true" />
-          {t('exStateFirm')} <b className="lx-tnum">{num(counts.firm)}</b>
-        </li>
+        {!tiers && (
+          <li data-tone="firm">
+            <i aria-hidden="true" />
+            {t('exStateFirm')} <b className="lx-tnum">{num(counts.firm)}</b>
+          </li>
+        )}
         <li data-tone="safe">
           <i aria-hidden="true" />
-          {t('exStateSafe')} <b className="lx-tnum">{num(counts.safe)}</b>
+          {t(label.safe)} <b className="lx-tnum">{num(tiers ? counts.firm + counts.safe : counts.safe)}</b>
         </li>
         <li data-tone="wobbly">
           <i aria-hidden="true" />
-          {t('exStateWobbly')} <b className="lx-tnum">{num(counts.wobbly)}</b>
+          {t(label.wobbly)} <b className="lx-tnum">{num(counts.wobbly)}</b>
         </li>
         <li data-tone="learning">
           <i aria-hidden="true" />
-          {t('exStateLearning')} <b className="lx-tnum">{num(counts.learning)}</b>
+          {t(label.learning)} <b className="lx-tnum">{num(counts.learning)}</b>
         </li>
         <li data-tone="new">
           <i aria-hidden="true" />

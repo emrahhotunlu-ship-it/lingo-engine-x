@@ -11,6 +11,7 @@ import { toast } from '../../ui/Toast';
 import { AUTOPLAY_KEY, autoplayOn, SPEAK_NEW_KEY, speakNewOn } from '../../app/voice/autoplay';
 import { resolveVoice } from '../../domain/progress/settings';
 import { isNeuralVoice, NEURAL_VOICES, useNeuralVoice } from '../../platform/voice/neural';
+import { claudeVoiceOffered, setClaudeVoice, useClaudeVoice } from '../../platform/voice/claudeVoice';
 import { useClipStore } from '../../platform/voice/clipStore';
 
 // Einstellungen „Stimme“ (Plan §5.6): englische Stimmen (en-US zuerst) mit Probehören, Tempo
@@ -51,6 +52,8 @@ export function VoiceSection() {
   const neuralWorker = useNeuralVoice((s) => s.worker);
   // Worauf gerechnet wird (Safari am Mac 04.12.2026: Grafikchip verloren → Prozessor); ruhig, zur Einordnung von Wartezeiten.
   const neuralDevice = useNeuralVoice((s) => s.device);
+  // Offensive O8: Claude-Stimme, nur wo es sie gibt (platform/voice/claudeVoice.ts).
+  const claudeVoice = useClaudeVoice((s) => s.status);
   // Stimme 2.0: Tonvorrat (Sätze, Größe) und wie oft heute sofort aus Gedächtnis/Vorrat gespielt wurde.
   const clips = useClipStore();
   const neuralOn = neural === 'ready' || neural === 'loading';
@@ -194,6 +197,16 @@ export function VoiceSection() {
             })}
           </div>
           {rateField}
+        </>
+      )}
+      {claudeVoiceOffered() && (
+        <>
+          <Switch checked={claudeVoice === 'on' || claudeVoice === 'denied'} disabled={claudeVoice === 'denied'} label={t('voiceClaude')} testId="voice-claude" onChange={setClaudeVoice} />
+          {claudeVoice === 'denied' && (
+            <p className="text-sm text-muted" data-testid="voice-claude-denied">
+              {t('voiceClaudeDenied')}
+            </p>
+          )}
         </>
       )}
       <Switch

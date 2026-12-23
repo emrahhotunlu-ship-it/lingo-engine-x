@@ -8,7 +8,7 @@ import { patternById } from '../../domain/grammar/patterns';
 import { reviewLines, toughest, type ReviewLine } from '../../domain/progress/stand/review';
 import { learnWeek, reviewDay } from '../../domain/progress/stand/learnWeek';
 import { safeDelta, type WordUnit } from '../../domain/progress/stand/words';
-import { topicName } from '../../domain/progress/weekly';
+import { topicName } from '../grammar/topicUi';
 import { weekly3 } from '../../domain/progress/weekly3';
 import { radarOpenTopics, weekEndMs } from '../../domain/radar/open';
 import { useT } from '../../i18n';

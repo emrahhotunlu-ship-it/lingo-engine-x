@@ -1,3 +1,5 @@
+import { countTiers } from '../../../domain/progress/stand/words';
+import { useWordUnits } from '../../progress/stand/useWordStand';
 import { useMemo } from 'react';
 import { useClock } from '../../../app/clock';
 import { prefsOp, type ReviewModePref } from '../../../domain/srs/decks';
@@ -74,6 +76,8 @@ export function VocabStatsSection() {
   const now = useClock((s) => s.now);
   const cards = useVocabCards();
   const s = useMemo(() => vocabStatistics(cards, now), [cards, now]);
+  const units = useWordUnits();
+  const tiers = countTiers(units);
   const num = (n: number) => n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US');
   // Nur, was „Wie gut sitzt es?“ darüber nicht schon sagt: Stabilität und die Verteilung je Zustand (EINE Darstellung).
   // „Erwartet gekonnt“, Behalten nach Pause und die Erkennungsquote stehen dort, aus derselben Quelle.
@@ -85,14 +89,21 @@ export function VocabStatsSection() {
         <span className="lx-tnum text-lg font-semibold">{s.medianStability === null ? '–' : t('nbWsDaysN', { n: s.medianStability })}</span>
       </div>
       <dl className="lx-tnum flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted" data-testid="ws-stat-states">
-        {(
-          [
-            ['exStateNew', s.byState.new],
-            ['exStateLearning', s.byState.learning],
-            ['exStateWobbly', s.byState.wobbly],
-            ['exStateSafe', s.byState.safe],
-            ['exStateFirm', s.byState.firm],
-          ] as const
+        {(units.length
+          ? ([
+              // Offensive O8: dieselbe Regel und dieselben Wörter wie „Mein Stand“.
+              ['exStateNew', tiers.new],
+              ['moSTierLearning', tiers.learning],
+              ['moSTierAlmost', tiers.almost],
+              ['moSTierSafe', tiers.safe],
+            ] as const)
+          : ([
+              ['exStateNew', s.byState.new],
+              ['exStateLearning', s.byState.learning],
+              ['exStateWobbly', s.byState.wobbly],
+              ['exStateSafe', s.byState.safe],
+              ['exStateFirm', s.byState.firm],
+            ] as const)
         ).map(([k, n]) => (
           <div key={k} className="flex gap-1">
             <dt>{t(k)}</dt>

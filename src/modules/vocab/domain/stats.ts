@@ -1,3 +1,4 @@
+import { tierOf } from './ladder';
 import { addDays, dayKey, daysBetween } from '../shared';
 import { FLAG, YOUNG_MAX_LV } from './planner';
 import { ivlFactor } from './tracks';
@@ -101,11 +102,11 @@ export function safetyMinutes(reviewMinPerDay: number, newMinPerDay: number, cur
 
 // ---------- Gruppen (B1)
 
-export type Groups = { fresh: number; lv: number[]; recognize: number; onway: number; produce: number; total: number };
+export type Groups = { fresh: number; lv: number[]; learning: number; almost: number; safe: number; total: number };
 
 /** Zahl je Stufe 1–7 (Index 0 = Stufe 1), neue (noch nicht eingeführte) Wörter extra. */
 export function groupCounts(lexes: Iterable<Lex>): Groups {
-  const g: Groups = { fresh: 0, lv: [0, 0, 0, 0, 0, 0, 0], recognize: 0, onway: 0, produce: 0, total: 0 };
+  const g: Groups = { fresh: 0, lv: [0, 0, 0, 0, 0, 0, 0], learning: 0, almost: 0, safe: 0, total: 0 };
   for (const l of lexes) {
     g.total++;
     if (l.intro === null) {
@@ -114,9 +115,7 @@ export function groupCounts(lexes: Iterable<Lex>): Groups {
     }
     const lv = Math.max(1, Math.min(7, l.lv));
     g.lv[lv - 1]!++;
-    if (lv <= 2) g.recognize++;
-    else if (lv <= 5) g.onway++;
-    else g.produce++;
+    g[tierOf(lv)]++;
   }
   return g;
 }

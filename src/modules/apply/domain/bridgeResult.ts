@@ -195,3 +195,6 @@ export const helpCopied = (sentence: string, help: string | null | undefined): b
  * und ohne vorher angesehenes Beispiel mit dem eigenen Wort (Hilfe zählt wie der Satzanfang, Live-Kommentar 07.12.2026). Die Urteile bleiben gleich.
  */
 export const countsFreeUse = (o: Pick<BridgeOut, 'pat'>, opts: { starterUsed?: boolean; helped?: boolean } = {}): boolean => o.pat.v === 'ok' && !opts.starterUsed && !opts.helped;
+
+/** Anderes Wort statt des Zielworts: die Karte sagt zuerst, was dastand (Offensive O8; sonst passt die Begründung nicht zu „nicht benutzt“). */
+export const evaded = (o: BridgeOut): boolean => o.word.v === 'unused' && !!o.word.at.trim();

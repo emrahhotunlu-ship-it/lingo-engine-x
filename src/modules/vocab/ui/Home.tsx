@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getWriter, Icon, toast, useClock, useLive, useT, VButton, VChip, VRow, type MessageKey } from '../sharedUi';
 import { logError } from '../shared';
 import { lexOf } from '../data/lex';
-import { groupOf } from '../domain/ladder';
+import { tierOf } from '../domain/ladder';
 import type { SessionKind } from '../domain/session';
 import { FREE_KINDS } from '../domain/types';
 import { groupCounts } from '../domain/stats';
@@ -18,8 +18,8 @@ import { usePlaceSub } from './Overview';
 // Zahlen auf Chips und Zeilen kommen aus DERSELBEN Liste, die darunter steht (Kap. 2 Nr. 2: Zähler und Inhalt sagen dasselbe).
 
 type Doc = Record<string, unknown>;
-type Group = 'all' | 'produce' | 'onway' | 'recognize' | 'fresh' | 'paused';
-const GROUP_LABEL = { produce: 'vmOvProduce', onway: 'vmOvOnway', recognize: 'vmOvRecognize' } as const satisfies Record<ReturnType<typeof groupOf>, MessageKey>;
+type Group = 'all' | 'safe' | 'almost' | 'learning' | 'fresh' | 'paused';
+const GROUP_LABEL = { safe: 'moSTierSafe', almost: 'moSTierAlmost', learning: 'moSTierLearning' } as const satisfies Record<ReturnType<typeof tierOf>, MessageKey>;
 type Sort = 'stage' | 'az';
 type Word = { path: string; head: string; de: string; lex: Lex; paused: boolean; order: number; fresh: string[] };
 const EMPTY = new Map<string, Doc>();
@@ -71,7 +71,7 @@ const inGroup = (w: Word, g: Group): boolean => {
   if (w.paused) return false;
   if (g === 'all') return true;
   if (g === 'fresh') return w.lex.intro === null;
-  return w.lex.intro !== null && groupOf(w.lex.lv) === g;
+  return w.lex.intro !== null && tierOf(w.lex.lv) === g;
 };
 
 /** Suchtext ohne Groß/klein und Akzente (Treffer im englischen Kopf oder in der Bedeutung). */
@@ -128,9 +128,9 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
 
   const chips: { id: Group; label: MessageKey; n: number }[] = [
     { id: 'all', label: 'vmWhAll', n: g.total },
-    { id: 'produce', label: 'vmOvProduce', n: g.produce },
-    { id: 'onway', label: 'vmOvOnway', n: g.onway },
-    { id: 'recognize', label: 'vmOvRecognize', n: g.recognize },
+    { id: 'safe', label: 'moSTierSafe', n: g.safe },
+    { id: 'almost', label: 'moSTierAlmost', n: g.almost },
+    { id: 'learning', label: 'moSTierLearning', n: g.learning },
     ...(g.fresh > 0 ? [{ id: 'fresh' as const, label: 'vmWhFresh' as const, n: g.fresh }] : []),
     ...(paused > 0 ? [{ id: 'paused' as const, label: 'vmWhPaused' as const, n: paused }] : []),
   ];
@@ -308,7 +308,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
                   ) : (
                     // ux-reviewer 05.11.2026 Nr. 9: kein „S6“ ohne Erklärung – die Pille nennt die Gruppe in denselben Worten wie die Filter.
                     <span className="lx-vw-pill" data-lv={w.lex.intro === null ? undefined : w.lex.lv}>
-                      {w.lex.intro === null ? t('vmWhFresh') : t(GROUP_LABEL[groupOf(w.lex.lv)])}
+                      {w.lex.intro === null ? t('vmWhFresh') : t(GROUP_LABEL[tierOf(w.lex.lv)])}
                     </span>
                   )}
                 </button>
@@ -343,7 +343,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
 
       <h2 className="lx-vg-lbl lx-vw-sec">{t('vmWhToolsHead')}</h2>
       <div className="lx-vg-rows" data-testid="vw-links">
-        <VRow icon="chart" title={t('vmWhStats')} sub={t('vmWhStatsSub', { produce: g.produce, total: g.total })} onClick={onStats} data-testid="vo-open" />
+        <VRow icon="chart" title={t('vmWhStats')} sub={t('vmWhStatsSub', { safe: g.safe, total: g.total })} onClick={onStats} data-testid="vo-open" />
         <VRow icon="plus" title={t('nbWsHAddLabel')} sub={t('vmWhAddSub')} onClick={onAdd} data-testid="vocab-add" />
         <VRow icon="target" title={t('vmPlEntry')} sub={place.sub} onClick={onPlace} data-testid="vo-place" />
         <VRow icon="map" title={t('atTitle')} sub={t('atSub')} onClick={onAtlas} data-testid="vw-atlas" />

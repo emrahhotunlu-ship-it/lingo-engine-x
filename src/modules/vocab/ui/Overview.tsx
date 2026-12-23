@@ -157,16 +157,13 @@ export function Overview({ onOpenList, onPlace }: OverviewProps) {
     <div className="mb-4 flex flex-col gap-4" data-testid="vo">
       <p className="lx-t-support m-0 text-muted">{t('vmOvSub')}</p>
       <section className="lx-card flex flex-col gap-3 p-4 sm:p-5" data-testid="vo-counts" aria-labelledby="vo-counts-title">
-        <h3 id="vo-counts-title" className="m-0 flex items-baseline gap-3">
-          <span className="lx-tnum text-5xl font-semibold tracking-tight" data-testid="vo-produce-big">
-            {g.produce}
-          </span>
-          <span className="text-lg text-muted">{t('vmOvProduceBig')}</span>
+        <h3 id="vo-counts-title" className="lx-eyebrow m-0">
+          {t('moSListTitle')}
         </h3>
         <ul className="m-0 flex list-none flex-col p-0 [&>li+li]:border-t [&>li+li]:border-line">
-          <CountRow mark="bg-fg" label={t('vmOvProduce')} range="S6–S7" n={g.produce} testId="vo-produce" />
-          <CountRow mark="bg-subtle" label={t('vmOvOnway')} range="S3–S5" n={g.onway} testId="vo-onway" />
-          <CountRow mark="border border-subtle" label={t('vmOvRecognize')} range="S1–S2" n={g.recognize} testId="vo-recognize" />
+          <CountRow mark="bg-fg" label={t('moSTierSafe')} range="S5–S7" n={g.safe} testId="vo-safe" />
+          <CountRow mark="bg-subtle" label={t('moSTierAlmost')} range="S4" n={g.almost} testId="vo-almost" />
+          <CountRow mark="border border-subtle" label={t('moSTierLearning')} range="S1–S3" n={g.learning} testId="vo-learning" />
           {g.fresh > 0 && <CountRow mark="" label={t('vmOvFresh')} n={g.fresh} testId="vo-fresh" />}
           <CountRow mark="" label={t('vmOvAll')} n={g.total} testId="vo-total" strong />
         </ul>

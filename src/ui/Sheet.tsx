@@ -40,6 +40,8 @@ export function Sheet({ open, onClose, title, closeLabel, children, titleLayoutI
       const top = dialogs[dialogs.length - 1];
       if (top && panel.current && top !== panel.current) return;
       if (e.key === 'Escape') {
+        // Sonst beendet dieselbe Taste zugleich das Vorlesen der Claude-Stimme (contract/0.2.111/tts.d.ts).
+        e.preventDefault();
         onClose();
         return;
       }

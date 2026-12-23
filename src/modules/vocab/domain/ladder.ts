@@ -9,6 +9,11 @@ export function groupOf(lv: number): 'recognize' | 'onway' | 'produce' {
   return lv <= 2 ? 'recognize' : lv <= 5 ? 'onway' : 'produce';
 }
 
+/** Das eine Wort für den Stand (Offensive O6/O8): lernst du (1–3) · fast sicher (4) · sicher (5–7). Gleich `tierOfLv` in domain/progress/stand (Test). */
+export function tierOf(lv: number): 'learning' | 'almost' | 'safe' {
+  return lv >= 5 ? 'safe' : lv === 4 ? 'almost' : 'learning';
+}
+
 /** Ist die Schwelle für den Aufstieg von `lex.lv` auf `lex.lv + 1` erreicht (Spur-Stand NACH der Buchung)? Am Einführungstag regeln die Lernschritte 1→2→3; danach führt jeder freie richtige Abruf an einem Aufstiegs-Tag von 1/2 auf die nächste Stufe. */
 export function canAscend(lex: Lex): boolean {
   const bs = lex.b?.s ?? 0;

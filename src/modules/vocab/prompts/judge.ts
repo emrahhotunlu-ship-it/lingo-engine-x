@@ -26,8 +26,8 @@ import { isWrongLang, type UiLang } from '../shared';
 //    reicht ein Versuch am Wort (`attempted`: *hold a presentation* für *give a presentation*). Sonst Schemaverletzung (der eine Neuversuch),
 //    im Neuversuch → `unused` (keine Note).
 //  - `wrong` gilt nur, wenn die Fundstelle ein Versuch am Zielwort ist; ein richtiges Ausweichwort (*delay* für *postpone*) ist `unused` mit
-//    Fundstelle (= ausgewichen, english-teacher Befund 3, learning-scientist Befund 2): nie eine Strafnote ohne Versuch. `wrong` ohne Versuch →
-//    Schemaverletzung; im Neuversuch `unused` ohne Folgen.
+//    Fundstelle (= ausgewichen, english-teacher Befund 3, learning-scientist Befund 2): nie eine Strafnote ohne Versuch. `wrong` ohne Versuch: mit `err`
+//    `word` und kurzer Fundstelle gleich `unused` mit Fundstelle (Offensive O8), sonst Schemaverletzung; im Neuversuch `unused` ohne Folgen.
 //  - `unused`, obwohl das Wort oder ein Versuch daran im Text steht → Schemaverletzung; im Neuversuch `unused` ohne Folgen (nie „ausgewichen“).
 //  - Urteil und Fehlerklasse müssen zusammenpassen (odd + sense/word → wrong, wrong + form/prep/colloc/register → odd); im Neuversuch angeglichen.
 //  - `ok`, aber fast der Beispielsatz der Karte (zusammenhängend bis auf 20 % bzw. 2 Wörter) → `thin` (abgeschrieben zählt nicht, Synthese §2.5).
@@ -49,6 +49,8 @@ export type WordJudgement = {
 export type ExtraFix = { from: string; to: string; why: string };
 
 export const AT_MAX = 80;
+/** Ein Ausweichwort ist kurz; eine längere Fundstelle ist eher ein ganzer Satzteil (dann Neuversuch). */
+const EVADE_WORDS = 4;
 
 const verdictEnum = z.enum(USE_VERDICTS as unknown as [UseVerdict, ...UseVerdict[]]);
 const errEnum = z.enum(USE_ERRS as unknown as [UseErr, ...UseErr[]]);
@@ -84,8 +86,8 @@ function pairFix(v: UseVerdict, err: UseErr | null): UseVerdict | null {
 /** Ausgewichen: nicht benutzt, aber ein Ersatzwort im Text (`at`). Die App zählt es als `evade` (domain/apply.ts). */
 export const isEvade = (w: Pick<WordJudgement, 'v' | 'at'>): boolean => w.v === 'unused' && !!w.at;
 
-/** Urteil über ein Zielwort mit lokaler Gegenprüfung (siehe Kopf). */
-export function judgeOne(t: VocabTarget, r: RawJudgement, ctx: Ctx, o: Opts): WordJudgement {
+/** Urteil über ein Zielwort mit lokaler Gegenprüfung (siehe Kopf). `early` = die Begründung fehlt noch (`earlyVerdict`). */
+export function judgeOne(t: VocabTarget, r: RawJudgement, ctx: Ctx, o: Opts, early = false): WordJudgement {
   const at = r.at && inText(o.text, r.at) ? r.at : '';
   const found = hasTarget(o.text, t);
   const tried = !!at && attempted(at, t.word);
@@ -113,7 +115,12 @@ export function judgeOne(t: VocabTarget, r: RawJudgement, ctx: Ctx, o: Opts): Wo
   } else if (v === 'wrong') {
     // Falsch nur mit Versuch am Wort; ein richtiges Ausweichwort ist kein Fehler (ausgewichen, keine Strafnote ohne Beleg).
     // Strikt: Neuversuch mit klarer Anweisung (sonst stünde die Begründung eines „falsch“ unter „ausgewichen“, Kap. 2 Nr. 2); sonst sicher ohne Folgen.
-    if (!found && !tried) {
+    if (!found && !tried && err === 'word' && at && !o.spoken && at.split(/\s+/).length <= EVADE_WORDS) {
+      // Offensive O8 (learning-scientist 23.12.2026): ein anderes Wort steht wörtlich da → gleich „ausgewichen“ statt zweiter Anfrage (2–3 s). Milder
+      // als „falsch“; die Begründung bleibt, die Oberfläche stellt „Du hast … geschrieben, nicht …“ davor.
+      v = 'unused';
+      err = null;
+    } else if (!found && !tried) {
       if (!soft) issue('v', `the learner did not attempt "${t.word}" (${t.key}): use "unused" and put the replacement in "at"`);
       v = 'unused';
       err = null;
@@ -128,13 +135,27 @@ export function judgeOne(t: VocabTarget, r: RawJudgement, ctx: Ctx, o: Opts): Wo
   const evade = v === 'unused' && !!at && !coerced;
   let whyText = v === 'unused' && !evade ? '' : r.why;
   if (coerced) whyText = '';
-  if (v !== 'unused' && !whyText && !o.lenient) issue('why', 'give one short reason');
+  if (v !== 'unused' && !whyText && !o.lenient && !early) issue('why', 'give one short reason');
   if (whyText && isWrongLang(whyText, o.lang)) {
     // Sprachtreue (Kap. 10): im Neuversuch lieber keine Erklärung als eine in falscher Sprache (die Oberfläche zeigt dann einen festen Text).
     if (!o.lenient) checkLang(whyText, o.lang, [...o.path, 'why'], ctx);
     else whyText = '';
   }
   return { key: t.key, v, err: errFor(v, err), at: v === 'unused' && !evade ? '' : at, why: whyText };
+}
+
+/**
+ * Urteil zuerst (Offensive O8): Urteil aus der noch laufenden Antwort, sobald `v`, `err` und `at` fertig sind – mit derselben Gegenprüfung wie die
+ * ganze Antwort. `null`, solange etwas fehlt oder die Antwort einen Neuversuch auslösen würde: dann stünde erst das eine und danach das andere da.
+ */
+export function earlyVerdict(t: VocabTarget, part: Readonly<Record<string, unknown>>, o: { text: string; spoken: boolean }): UseVerdict | null {
+  if (!('v' in part) || !('err' in part) || !('at' in part)) return null;
+  const raw = z.object({ v: rawJudgement.v, err: rawJudgement.err, at: rawJudgement.at }).safeParse(part);
+  if (!raw.success) return null;
+  let clean = true;
+  const ctx = { value: null, issues: [], addIssue: () => void (clean = false) } as unknown as Ctx;
+  const w = judgeOne(t, { ...raw.data, why: '' }, ctx, { text: o.text, lang: 'de', lenient: false, spoken: o.spoken, path: [] }, true);
+  return clean ? w.v : null;
 }
 
 /** Fehler an den Zielwörtern (zählen als Korrektur). */

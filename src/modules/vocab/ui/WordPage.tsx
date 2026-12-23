@@ -12,7 +12,7 @@ import { exDeKey as exDeKeyOf } from '../domain/card';
 import { needsKnow, reportPatch } from '../domain/know';
 import type { VocabAi } from '../aiPort';
 import { fillKnowOne } from './know';
-import { groupOf } from '../domain/ladder';
+import { groupOf, tierOf } from '../domain/ladder';
 import { againTomorrow, restartLex } from '../domain/manage';
 import { attemptsOf, daysUntil, HISTORY_DAYS, timeline, timelineStart, type Attempt, type Cell } from '../domain/stats';
 import type { Lex } from '../domain/types';
@@ -117,9 +117,10 @@ export function nextStepText(lex: Lex, t: T): string {
 
 /** Zustand der Spur „Verstehen“ bzw. „Selbst schreiben“. */
 export function trackStatus(lex: Lex, track: 'u' | 'b'): MessageKey {
-  if (track === 'u') return lex.intro === null ? 'vmWpStNew' : lex.lv >= 3 ? 'vmWpStSure' : 'vmWpStLearning';
+  if (track === 'u') return lex.intro === null ? 'vmWpStNew' : lex.lv >= 3 ? 'vmWpGrpRecognize' : 'vmWpStLearning';
   if (!lex.b) return 'vmWpStNotYet';
-  return lex.lv >= 6 ? 'vmWpStProduce' : 'vmWpStOnway';
+  // „sicher“ heißt überall dasselbe (Stufe 5–7, Offensive O8), auch auf Fortschritt.
+  return ({ safe: 'vmWpStSure', almost: 'vmWpStAlmost', learning: 'vmWpStLearning' } as const)[tierOf(lex.lv)];
 }
 
 /** Ergebnis eines Versuchs in Worten (frei richtig · mit Hilfe · fast richtig · falsch · nicht gewusst · nur Übung). */
@@ -535,9 +536,9 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
         <Label>{lex.intro === null ? t('vmWpStageNew') : t('vmWpStage', { lv: lex.lv })}</Label>
         <StageBar lv={lex.intro === null ? 0 : lex.lv} />
         <div className="lx-t-meta text-subtle flex justify-between" aria-hidden="true">
-          <span>{t('vmWpGrpRecognize')}</span>
-          <span>{t('vmWpGrpOnway')}</span>
-          <span>{t('vmWpGrpProduce')}</span>
+          <span>{t('vmWpStLearning')}</span>
+          <span>{t('vmWpStAlmost')}</span>
+          <span>{t('vmWpStSure')}</span>
         </div>
         <div className="border-line flex flex-col gap-1.5 border-t pt-2">
           <TrackRow name={t('vmWpTrackU')} st={t(trackStatus(lex, 'u'))} due={lex.intro === null ? null : lex.u.due} testId="vw-track-u" />

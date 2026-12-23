@@ -44,6 +44,21 @@ export function looksClose(a: PickCand, b: PickCand): boolean {
 }
 
 /**
+ * Reihenfolge der Lehrer-Wörter (Offensive O8): älteste Stunde zuerst; ähnlich aussehende oder ähnlich bedeutende möglichst nicht am selben Tag
+ * (`gap` andere dazwischen; `start` = heute schon eingeführte, stehen vorn). Bleibt kein anderes, kommt es trotzdem.
+ */
+export function teacherOrder(cands: readonly (PickCand & { at: string })[], gap: number, start: readonly PickCand[] = []): string[] {
+  const left = [...cands].sort((a, b) => a.at.localeCompare(b.at) || a.path.localeCompare(b.path));
+  const out: PickCand[] = [...start];
+  while (left.length) {
+    const near = out.slice(-gap);
+    const i = left.findIndex((c) => !near.some((x) => looksClose(c, x)));
+    out.push(left.splice(Math.max(0, i), 1)[0]!);
+  }
+  return out.map((c) => c.path);
+}
+
+/**
  * Rang eines Ablenkers (Politur P2): Verwechslungspartner vor gleicher Wortart vor schon eingeführt vor ähnlich. Ein Ablenker aus Wörtern,
  * die Emrah kennt und die ähnlich aussehen oder Ähnliches bedeuten, zwingt zum echten Wiedererkennen; ein beliebiges fremdes Wort nicht.
  */
