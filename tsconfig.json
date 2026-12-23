@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "contract", "tests", "scripts", "*.config.ts", "eslint.config.js"]
+  "include": ["src", "contract/*.d.ts", "tests", "scripts", "*.config.ts", "eslint.config.js"]
 }

@@ -5,6 +5,31 @@ import { logWarn } from '../platform/diagnostics';
 // Wort-Seite, Übersicht) wurden erst beim ersten Öffnen über das Netz geholt – am Handy jedes Mal Sekunden. Jetzt lädt die App sie einmal im
 // Leerlauf nach dem Start vor; beim Öffnen sind sie schon da. Nur Laden (keine Ausführung von Bildschirm-Code, keine Schreibvorgänge).
 
+/** Spätestens dann läuft `afterStartButton` (Hintergrund-Tab, kein Heute-Bildschirm, alte Browser). */
+export const AFTER_BUTTON_MAX_MS = 3_000;
+
+/** Ruft `fn` einmal, sobald der Start-Knopf auf Heute steht (Messmarke `lx:button`, features/today/startPerf.ts), spätestens nach 3 s. */
+export function afterStartButton(fn: () => void): void {
+  let ran = false;
+  let obs: PerformanceObserver | null = null;
+  const run = (): void => {
+    if (ran) return;
+    ran = true;
+    clearTimeout(timer);
+    obs?.disconnect();
+    fn();
+  };
+  const timer = setTimeout(run, AFTER_BUTTON_MAX_MS);
+  try {
+    obs = new PerformanceObserver((list) => {
+      if (list.getEntriesByName('lx:button').length) setTimeout(run, 0);
+    });
+    obs.observe({ type: 'mark', buffered: true });
+  } catch (err) {
+    logWarn('prefetch:observer', err);
+  }
+}
+
 let done = false;
 
 export function prefetchScreens(): void {

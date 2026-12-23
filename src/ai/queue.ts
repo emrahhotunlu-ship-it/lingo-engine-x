@@ -30,6 +30,11 @@ export class AiQueue {
     return this.waiting.length;
   }
 
+  /** Nutzer-Anfragen, die laufen oder warten (Hintergrund-Anfragen starten dann nicht). */
+  get userBusy(): number {
+    return this.active - this.activeBg + this.waiting.filter((w) => !w.bg).length;
+  }
+
   /**
    * Wartet auf einen Platz und liefert die Freigabe-Funktion (mehrfacher Aufruf schadet nicht).
    * `onQueued` wird nur gerufen, wenn wirklich gewartet werden muss.

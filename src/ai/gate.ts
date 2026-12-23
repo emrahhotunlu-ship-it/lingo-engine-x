@@ -1,11 +1,14 @@
 import type { z } from 'zod';
 import { getSample, markSampleConfirmed, resetSampleConsent } from '../platform/capabilities';
 import { logError, logWarn } from '../platform/diagnostics';
+import type { SampleOptions } from '../platform/types';
 import { recordWait } from '../platform/waits';
 import { linkAbort } from './abort';
 import { bgTake, bgVerdict, resetAiBudget } from './budget';
 import { cancelledFailure, failure, failureFromSample } from './errors';
+import { untilCalm } from './quiet';
 import { aiQueue } from './queue';
+import { speedOf, type SpeedOptions } from './speed';
 import { recordCall, resetAiStatus, throttleReason } from './status';
 import { AiFailure, type AiPhase, type AiRequest, type AiResult, type CacheOpt, type ModelTier, type PromptTemplate } from './types';
 
@@ -227,6 +230,7 @@ async function callOnce(
   signal: AbortSignal,
   phase: Phase,
   scope: string,
+  speed: SpeedOptions,
   onPartial?: (text: string) => void,
 ): Promise<CallOut> {
   if (signal.aborted) throw cancelledFailure();
@@ -260,7 +264,8 @@ async function callOnce(
     // Alle Vorlagen über den Text-Weg mit eigenem, reparierendem Lesen (Befund 27.09.: `sample.json`
     // verwarf Antworten mit deutschen Anführungszeichen „…" – der Nutzer sah nur „unvollständig“).
     {
-      const res = await sample(prompt, { modelTier: template.tier, cache, signal: ctl.signal, onText });
+      const opts: SampleOptions = { modelTier: template.tier, cache, signal: ctl.signal, onText, ...speed };
+      const res = await sample(prompt, opts);
       const tier = res.modelTierApplied ?? template.tier;
       if (tier !== template.tier) logWarn(scope, { code: 'tier_substituted', message: `${template.tier} → ${tier}` });
       const value = res.truncated ? undefined : parseJsonText(res.text);
@@ -299,6 +304,8 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
   if (bgBudget) {
     const verdict = bgVerdict(template.id, bgBudget.bgPerDay);
     if (verdict) throw failure('busy', verdict);
+    // Vor dem Anstellen: solange Emrah tippt oder selbst auf Claude wartet, ruht der Hintergrund (O2).
+    await untilCalm(signal);
   }
 
   const release = await aiQueue.acquire(signal, req.priority ?? 'user', () => phase('queued'));
@@ -314,8 +321,9 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
     const cache = cacheFor(template.cache, req.refresh === true || staleKeys.has(key));
     let first: CallOut;
     const askedAt = performance.now();
+    const speed = speedOf(template.id, template.tier, req.priority ?? 'user');
     try {
-      first = await callOnce(prompt, t, cache, signal, phase, scope, req.onPartial);
+      first = await callOnce(prompt, t, cache, signal, phase, scope, speed, req.onPartial);
       // Messpunkt (Polierrunde 2 Q4 Punkt 2): Antwortzeit je Vorlage, nur Nutzer-Aufrufe (Hintergrund wartet niemand ab).
       if ((req.priority ?? 'user') === 'user') recordWait(`ai:${template.id}@${template.version}`, performance.now() - askedAt);
     } catch (err) {
@@ -336,7 +344,7 @@ async function run<V, O>(req: AiRequest<V, O>, scope: string, phase: Phase): Pro
     const prompt2 = retryPrompt(prompt, r1.error.issues, first.value);
     budget(prompt2, SAMPLE_LIMIT_BYTES, scope);
     // Der eine Neuversuch (A6.3) fragt immer frisch, damit er keine gespeicherte Antwort trifft.
-    const second = await callOnce(prompt2, t, refreshCache(template.cache), signal, phase, scope, req.onPartial);
+    const second = await callOnce(prompt2, t, refreshCache(template.cache), signal, phase, scope, speed, req.onPartial);
     const r2 = schema.safeParse(second.value);
     if (r2.success) return { data: r2.data, tierApplied: second.tier, retried: true };
 

@@ -180,15 +180,16 @@ test.describe('Handy 390', () => {
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     const before = JSON.stringify(Object.entries(await dump(page)).filter(([p]) => /^vocab\//.test(p)));
     const asked = (): Promise<Array<{ tier: string; input: string }>> =>
-      page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: Array<{ id: string | null; tier: string; input: string }> } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'translate'));
+      page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: Array<{ id: string | null; tier: string; input: string }> } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'sentence-de' || c.id === 'translate'));
     expect(await asked()).toEqual([]);
     await btn.click();
     await expect(page.getByTestId('vm-sent-de-text')).toHaveText('Das ist die Übersetzung deines Textes auf Deutsch.');
     await expect(page.getByTestId('vm-sent-de-btn')).toHaveCount(0);
-    // Genau ein Aufruf, quick, mit dem ganzen gezeigten Satz (ohne Lücke).
+    // Genau ein Aufruf, quick, mit dem ganzen gezeigten Satz (ohne Lücke) – seit Offensive O2 die kurze Vorlage `sentence-de`, nie die lange.
     const calls = await asked();
     expect(calls.map((c) => c.tier)).toEqual(['quick']);
-    expect(calls[0]!.input).toMatch(/<<<\n[A-Z][^\n_]+[.!?]\n>>>/);
+    expect(calls[0]!.input).toContain('[sentence-de@');
+    expect(calls[0]!.input).toMatch(/\nSentence: [A-Z][^\n_]+[.!?]\n/);
     expect(await layoutProblems(page)).toEqual([]);
     // Nur angezeigt, nicht am Wort gespeichert.
     expect(JSON.stringify(Object.entries(await dump(page)).filter(([p]) => /^vocab\//.test(p)))).toBe(before);

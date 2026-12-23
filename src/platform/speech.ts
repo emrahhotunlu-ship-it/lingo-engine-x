@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { logWarn } from './diagnostics';
 import { isAppleTouch } from './inputCore';
+import { claudeVoiceActive, claudeVoiceWanted, initClaudeVoice, speakClaude, stopClaudeVoice } from './voice/claudeVoice';
 import { isNeuralVoice, neuralWanted, planAccepts, planNeural, prefetchNeural, scheduleNeuralVoice, speakNeural, stopNeural, unlockNeural } from './voice/neural';
 
 // Sprachausgabe (A7.4, Kap. 15 „Sprachausgabe am Handy abgehackt", Architektur-Entwurf §10.3).
@@ -326,6 +327,8 @@ export function initSpeech(p?: SpeechPrefs): void {
   initialized = true;
   // Neue Stimme (Emrah 09.11.2026): im Hintergrund laden; bis dahin und als Notlösung bleibt die Gerätestimme.
   scheduleNeuralVoice();
+  // Claude-Stimme (Offensive O2): wo es sie gibt, spricht sie zuerst.
+  void initClaudeVoice().catch((err: unknown) => logWarn('voice:claude', err));
   const e = env();
   if (!e) {
     useSpeech.setState({ status: 'unsupported', voiceName: null });
@@ -380,6 +383,7 @@ function finishCurrent(outcome: SpeakOutcome): void {
   startTimer = null;
   stopWake();
   stopNeural();
+  stopClaudeVoice();
   if (c) {
     useSpeech.setState({ speaking: false, waiting: null });
     c.finish(outcome);
@@ -476,6 +480,10 @@ const wantsNeural = (opts: SpeakOptions): boolean => neuralWanted() && (!opts.vo
 /** Sprecher der neuen Stimme: die gespeicherte Wahl, wenn sie einer ist, sonst „Heart“. */
 const neuralVoice = (opts: SpeakOptions): string => (isNeuralVoice(opts.voice) ? (opts.voice as string) : isNeuralVoice(prefs.voice) ? (prefs.voice as string) : 'af_heart');
 
+/** Claude-Stimme zuerst? Nicht beim Probehören einer bestimmten Stimme. */
+const wantsClaude = (opts: SpeakOptions): boolean => !opts.voice && claudeVoiceWanted();
+
+/** Gute Stimme: Claude-Stimme (wo verfügbar), sonst bzw. ab der Störung die eigene (Kokoro), zuletzt die Gerätestimme. */
 function speakWithNeural(text: string, opts: SpeakOptions): Promise<SpeakOutcome> {
   const chunks = chunkText(text);
   if (chunks.length === 0) return Promise.resolve('done');
@@ -511,39 +519,42 @@ function speakWithNeural(text: string, opts: SpeakOptions): Promise<SpeakOutcome
     // Zuletzt angesagtes Stück der neuen Stimme: fällt sie aus, spricht die Gerätestimme ab dem nächsten weiter.
     let said = from - 1;
     const shown = text.trim();
-    void speakNeural({
-      chunks,
-      from,
-      rate,
-      voice: neuralVoice(opts),
-      alive,
-      // Stimme 2.0: Satz wird erst gerechnet → der Knopf zeigt „lädt“ (statt sofort die Gerätestimme).
-      onWait: (on) => {
-        if (alive()) useSpeech.setState({ waiting: on ? shown : null });
-      },
-      onChunk: (i) => {
-        said = i;
-        const listener = current?.onChunk;
-        if (!listener || !alive()) return;
-        try {
-          listener(i, chunks.length, chunks[i] as string);
-        } catch (err) {
-          logWarn('speech:onChunk', err);
-        }
-      },
-    }).then((o) => {
-      if (!alive()) return;
-      const dev = env();
-      const st = useSpeech.getState().status;
-      if ((o === 'unavailable' || o === 'error') && dev && st !== 'unsupported' && st !== 'novoice' && said + 1 < chunks.length) {
-        // Neue Stimme läuft (gerade) nicht: dieselbe Ausgabe mit der Gerätestimme weiter – nie Stille.
-        voiceOverride = opts.voice && !isNeuralVoice(opts.voice) ? opts.voice : null;
-        speakChunk(dev, chunks, Math.max(from, said + 1), id, rate);
-        return;
+    const onWait = (on: boolean): void => {
+      // Stimme 2.0: Satz wird erst geholt bzw. gerechnet → der Knopf zeigt „lädt“ (statt sofort die Gerätestimme).
+      if (alive()) useSpeech.setState({ waiting: on ? shown : null });
+    };
+    const onChunk = (i: number): void => {
+      said = i;
+      const listener = current?.onChunk;
+      if (!listener || !alive()) return;
+      try {
+        listener(i, chunks.length, chunks[i] as string);
+      } catch (err) {
+        logWarn('speech:onChunk', err);
       }
-      // `slow`: die gute Stimme war diesmal nicht rechtzeitig fertig – still bleiben statt Gerätestimme (Emrah 26.11.2026); der Satz rechnet
-      // weiter in den Tonvorrat und spielt beim nächsten Tipp sofort.
-      finishCurrent(o === 'slow' ? 'error' : o);
+    };
+    const viaNeural = (start: number): void => {
+      if (start >= chunks.length) return finishCurrent('done');
+      void speakNeural({ chunks, from: start, rate, voice: neuralVoice(opts), alive, onWait, onChunk }).then((o) => {
+        if (!alive()) return;
+        const dev = env();
+        const st = useSpeech.getState().status;
+        if ((o === 'unavailable' || o === 'error') && dev && st !== 'unsupported' && st !== 'novoice' && said + 1 < chunks.length) {
+          // Neue Stimme läuft (gerade) nicht: dieselbe Ausgabe mit der Gerätestimme weiter – nie Stille.
+          voiceOverride = opts.voice && !isNeuralVoice(opts.voice) ? opts.voice : null;
+          speakChunk(dev, chunks, Math.max(from, said + 1), id, rate);
+          return;
+        }
+        // `slow`: die gute Stimme war diesmal nicht rechtzeitig fertig – still bleiben statt Gerätestimme (Emrah 26.11.2026); der Satz rechnet
+        // weiter in den Tonvorrat und spielt beim nächsten Tipp sofort.
+        finishCurrent(o === 'slow' ? 'error' : o);
+      });
+    };
+    if (!wantsClaude(opts)) return viaNeural(from);
+    void speakClaude({ chunks, from, rate, alive, onWait, onChunk }).then((r) => {
+      if (!alive()) return;
+      if (r.end === 'fallback') viaNeural(r.next);
+      else finishCurrent(r.end);
     });
   });
 }
@@ -558,20 +569,39 @@ export function prefetchSpeech(text: string, opts: Pick<SpeakOptions, 'rate'> = 
 }
 
 /** Lohnt es, Texte für `planSpeech` zusammenzustellen? (nein ohne neue Stimme oder wenn diese Maschine so weit nicht vorab rechnet) */
-export const planSpeechWanted = (prio: 'next' | 'later'): boolean => neuralWanted() && planAccepts(prio);
+export const planSpeechWanted = (prio: 'next' | 'later'): boolean => planListeners.size > 0 || neuralPlans(prio);
+
+/** Rechnet die eigene Stimme so weit voraus? Nicht, solange die Claude-Stimme spricht (dann bleibt nur die sichtbare Karte als Reserve). */
+const neuralPlans = (prio: 'next' | 'later'): boolean => neuralWanted() && !claudeVoiceActive() && planAccepts(prio);
+
+type PlanListener = (texts: readonly string[], prio: 'next' | 'later') => void;
+const planListeners = new Set<PlanListener>();
+/** Die Texte der nächsten Karten mitlesen (z. B. um ihre Übersetzung vorab zu holen, src/ai/sentenceDeStore.ts). */
+export function onSpeechPlan(fn: PlanListener): () => void {
+  planListeners.add(fn);
+  return () => planListeners.delete(fn);
+}
 
 /**
  * Stimme 2.0: Texte, die heute sicher vorgelesen werden (nächste Karten, Rest der Runde), im Leerlauf vorab rechnen lassen (Tonvorrat).
  * `prio`: `next` = gleich dran (nach dem Sichtbaren), `later` = Rest der Runde. Ohne neue Stimme passiert nichts.
  */
 export function planSpeech(texts: readonly string[], opts: { prio?: 'next' | 'later'; rate?: number } = {}): void {
-  if (!planSpeechWanted(opts.prio ?? 'later')) return;
+  const prio = opts.prio ?? 'later';
+  for (const fn of planListeners) {
+    try {
+      fn(texts, prio);
+    } catch (err) {
+      logWarn('speech:plan', err);
+    }
+  }
+  if (!neuralPlans(prio)) return;
   const chunks = texts.flatMap((t) => (t.trim() ? chunkText(t) : []));
-  if (chunks.length) planNeural(chunks, neuralVoice({}), clampRate(opts.rate ?? prefs.rate), opts.prio ?? 'later');
+  if (chunks.length) planNeural(chunks, neuralVoice({}), clampRate(opts.rate ?? prefs.rate), prio);
 }
 
 export function speak(text: string, opts: SpeakOptions = {}): Promise<SpeakOutcome> {
-  if (wantsNeural(opts)) return speakWithNeural(text, opts);
+  if (wantsNeural(opts) || wantsClaude(opts)) return speakWithNeural(text, opts);
   const e = env();
   const status = useSpeech.getState().status;
   if (!e || status === 'unsupported' || status === 'novoice') return Promise.resolve('unavailable');
@@ -631,6 +661,7 @@ export function stopSpeech(): void {
   const hadWork = current !== null;
   finishCurrent('stopped');
   stopNeural();
+  stopClaudeVoice();
   const e = env();
   if (!e) return;
   if (hadWork || e.synth.speaking || e.synth.pending) {

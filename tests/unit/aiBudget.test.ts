@@ -64,21 +64,21 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('Tagesbudget', () => {
-  it('der 7. Hintergrundaufruf am Tag wird nicht gesendet; die Summe ist 6', async () => {
+  it('der 9. Hintergrundaufruf am Tag wird nicht gesendet; die Summe ist 8', async () => {
     const t = (id: string) => tpl(id, 5);
-    // 5 Aufrufe für Vorlagen ohne die reservierte, danach ist Schluss für sie, `diagnose` darf noch (reservierter Platz).
-    for (let i = 0; i < 5; i++) await ask(t(`gen-${i % 3}`), 'background').catch(() => undefined);
-    expect(sent).toBe(5);
+    // 7 Aufrufe für Vorlagen ohne die reservierte, danach ist Schluss für sie, `diagnose` darf noch (reservierter Platz).
+    for (let i = 0; i < 7; i++) await ask(t(`gen-${i % 3}`), 'background').catch(() => undefined);
+    expect(sent).toBe(7);
     const blocked = await ask(t('word-ctx'), 'background').catch((e: unknown) => e);
     expect(blocked).toBeInstanceOf(AiFailure);
     expect(blocked).toMatchObject({ kind: 'busy', code: 'budget' });
-    expect(sent).toBe(5);
+    expect(sent).toBe(7);
     await ask(tpl('diagnose', 1), 'background');
-    expect(sent).toBe(6);
+    expect(sent).toBe(8);
     expect(bgUsedToday()).toBe(BG_PER_DAY);
-    const seventh = await ask(tpl('diagnose', 1), 'background').catch((e: unknown) => e);
-    expect(seventh).toMatchObject({ code: 'budget' });
-    expect(sent).toBe(6);
+    const ninth = await ask(tpl('diagnose', 1), 'background').catch((e: unknown) => e);
+    expect(ninth).toMatchObject({ code: 'budget' });
+    expect(sent).toBe(8);
   });
 
   it('Deckel je Vorlage', async () => {

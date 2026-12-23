@@ -1,0 +1,187 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { claudeVoiceActive, claudeVoiceWanted, initClaudeVoice, resetClaudeVoice, setClaudeVoice, speakClaude, START_MS, useClaudeVoice } from '../../src/platform/voice/claudeVoice';
+import { resetCapabilityCache } from '../../src/platform/runtime';
+
+// Claude-Stimme (Offensive O2, contract/tts.d.ts): erster Weg, wo es sie gibt; jeder Fehler führt sauber zur eigenen Stimme – nie zwei
+// Stimmen zugleich, nie Stille, und ein bewusstes Anhalten des Nutzers wird nie überstimmt.
+
+type Line = { text: string; id?: string };
+type Reading = { lines: Line[]; opts: { rate?: number; language?: string }; resolve: () => void; reject: (e: object) => void };
+let readings: Reading[] = [];
+let stops = 0;
+let onLine: ((e: { line: number; id?: string }) => void) | null = null;
+let platformButton: boolean | undefined;
+
+const tts = {
+  speak: (lines: Line[], opts: Reading['opts']) => new Promise((resolve, reject) => readings.push({ lines, opts, resolve: () => resolve({ playedMs: 1 }), reject })),
+  stop: () => {
+    stops += 1;
+    readings.at(-1)?.reject({ code: 'stopped', message: 'stop', reason: 'stopped' });
+    return Promise.resolve();
+  },
+  active: () => true,
+  onLine: (fn: typeof onLine) => {
+    onLine = fn;
+    return () => {
+      onLine = null;
+    };
+  },
+  soundButton: () => Promise.resolve(platformButton ?? false),
+};
+const start = (i: number) => onLine?.({ line: i, id: readings.at(-1)!.lines[i]!.id! });
+
+function stub(offered = true, nav: object = { userAgent: 'Chrome', maxTouchPoints: 0, platform: 'MacIntel' }): void {
+  const m = new Map<string, string>();
+  vi.stubGlobal('navigator', nav);
+  vi.stubGlobal('window', {
+    claude: { use: (n: string) => Promise.resolve(offered && n === 'tts' ? tts : null) },
+    localStorage: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), key: () => null, length: 0 },
+  });
+}
+
+let said: number[] = [];
+let waits: boolean[] = [];
+const run = (chunks: string[], from = 0, alive = () => true) => speakClaude({ chunks, from, rate: 0.9, alive, onWait: (w) => waits.push(w), onChunk: (i) => said.push(i) });
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  readings = [];
+  stops = 0;
+  onLine = null;
+  platformButton = false;
+  said = [];
+  waits = [];
+  resetCapabilityCache();
+  resetClaudeVoice();
+  stub();
+  await initClaudeVoice();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('Verfügbarkeit', () => {
+  it('angeboten → erster Weg; nicht angeboten (Safari, Handy-App, alte Laufzeit) → eigene Stimme', async () => {
+    expect(useClaudeVoice.getState().status).toBe('on');
+    expect(claudeVoiceWanted()).toBe(true);
+    resetClaudeVoice();
+    resetCapabilityCache();
+    stub(false);
+    await initClaudeVoice();
+    expect(useClaudeVoice.getState().status).toBe('off');
+    expect(claudeVoiceWanted()).toBe(false);
+  });
+
+  it('gehört der Ton-Schalter der Plattform, bleibt es bei der eigenen Stimme', async () => {
+    resetClaudeVoice();
+    platformButton = true;
+    await initClaudeVoice();
+    expect(claudeVoiceWanted()).toBe(false);
+  });
+
+  it('Schalter aus und wieder an', () => {
+    setClaudeVoice(false);
+    expect(claudeVoiceWanted()).toBe(false);
+    setClaudeVoice(true);
+    expect(claudeVoiceWanted()).toBe(true);
+  });
+});
+
+describe('Sprechen', () => {
+  it('eine Ausgabe aus allen Stücken ab `from`, Tempo und Sprache; Rückruf je Stück mit dem Stück-Index', async () => {
+    const p = run(['a.', 'b.', 'c.'], 1);
+    expect(readings[0]!.lines.map((l) => l.text)).toEqual(['b.', 'c.']);
+    expect(readings[0]!.opts).toMatchObject({ rate: 0.9, language: 'en-US' });
+    expect(waits).toEqual([true]);
+    start(0);
+    expect(waits).toEqual([true, false]);
+    start(1);
+    readings[0]!.resolve();
+    await expect(p).resolves.toEqual({ end: 'done' });
+    expect(said).toEqual([1, 2]);
+  });
+
+  it('kein Ton nach START_MS: erst anhalten, dann eigene Stimme ab demselben Stück', async () => {
+    const p = run(['a.', 'b.']);
+    await vi.advanceTimersByTimeAsync(START_MS + 10);
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
+    expect(stops).toBe(1);
+  });
+
+  it('langes Lesen nach dem ersten Ton ist kein Hänger', async () => {
+    const p = run(['a.', 'b.']);
+    start(0);
+    await vi.advanceTimersByTimeAsync(START_MS * 4);
+    expect(stops).toBe(0);
+    readings[0]!.resolve();
+    await expect(p).resolves.toEqual({ end: 'done' });
+  });
+
+  it('Störung mitten im Text: die eigene Stimme macht beim nächsten Stück weiter (nichts doppelt)', async () => {
+    const p = run(['a.', 'b.', 'c.']);
+    start(0);
+    readings[0]!.reject({ code: 'upstream_error', message: 'x' });
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 1 });
+    expect(claudeVoiceWanted()).toBe(true);
+  });
+
+  it('zwei Störungen in Folge oder Kontingent erschöpft: eine Weile gleich die eigene Stimme, danach wieder Claude', async () => {
+    for (let i = 0; i < 2; i++) {
+      const p = run(['a.']);
+      readings.at(-1)!.reject({ code: 'upstream_error', message: 'x' });
+      await p;
+    }
+    expect(claudeVoiceWanted()).toBe(false);
+    expect(claudeVoiceActive()).toBe(false);
+    await vi.advanceTimersByTimeAsync(11 * 60_000);
+    expect(claudeVoiceWanted()).toBe(true);
+    const p = run(['a.']);
+    readings.at(-1)!.reject({ code: 'rate_limited', message: 'x', retryAfterMs: 30 * 60_000 });
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
+    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    expect(claudeVoiceWanted()).toBe(false);
+  });
+});
+
+it('ein Text, den die Claude-Stimme nicht annimmt, zählt nicht als Störung', async () => {
+  for (let i = 0; i < 3; i++) {
+    const p = run(['***']);
+    readings.at(-1)!.reject({ code: 'invalid_argument', message: 'x' });
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
+  }
+  expect(claudeVoiceWanted()).toBe(true);
+});
+
+describe('Der Wille des Nutzers', () => {
+  it('über die Plattform angehalten: still, und das nächste automatische Vorlesen wird nicht umgeleitet', async () => {
+    const p = run(['a.', 'b.']);
+    start(0);
+    readings[0]!.reject({ code: 'stopped', message: 'x', reason: 'viewer_stopped' });
+    await expect(p).resolves.toEqual({ end: 'stopped' });
+    const q = run(['c.']);
+    readings.at(-1)!.reject({ code: 'no_gesture', message: 'x' });
+    await expect(q).resolves.toEqual({ end: 'stopped' });
+  });
+
+  it('Vorlesen im Berechtigungsmenü ausgeschaltet: keine andere Stimme springt ein', async () => {
+    const p = run(['a.']);
+    readings[0]!.reject({ code: 'not_granted', message: 'x' });
+    await expect(p).resolves.toEqual({ end: 'stopped' });
+    expect(useClaudeVoice.getState().status).toBe('denied');
+    await expect(run(['b.'])).resolves.toEqual({ end: 'stopped' });
+    expect(readings).toHaveLength(1);
+  });
+
+  it('inzwischen ersetzte Ausgabe meldet nichts mehr und fällt nicht zurück', async () => {
+    let on = true;
+    const p = run(['a.'], 0, () => on);
+    on = false;
+    start(0);
+    readings[0]!.reject({ code: 'upstream_error', message: 'x' });
+    await expect(p).resolves.toEqual({ end: 'stopped' });
+    expect(said).toEqual([]);
+  });
+});
