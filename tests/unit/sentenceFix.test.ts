@@ -73,7 +73,7 @@ describe('sentenceFix: Zielfehler und Abweichung woanders', () => {
   });
 });
 
-describe('mistake-why@2 Satzform (Urteil ok + Erklärung genau zur Abweichung)', () => {
+describe('mistake-why@3 Satzform (Urteil ok + Erklärung genau zur Abweichung)', () => {
   const given = 'Having signed the contract, the client received the login credentials.';
   const v: MistakeWhyVars = {
     task: PROMPT,
@@ -89,7 +89,7 @@ describe('mistake-why@2 Satzform (Urteil ok + Erklärung genau zur Abweichung)',
   };
   it('Prompt nennt Zielfehler (verbessert) und Abweichung, keine Lücken-Regeln', () => {
     const p = mistakeWhy.build(v);
-    expect(p.startsWith('[mistake-why@2]')).toBe(true);
+    expect(p.startsWith('[mistake-why@3]')).toBe(true);
     expect(p).toContain('Target mistake of the task: "sign" → "signed" (the learner fixed it correctly)');
     expect(p).toContain('Differences from the model answer: "client" instead of "customer"');
     expect(p).toContain('"ok"');

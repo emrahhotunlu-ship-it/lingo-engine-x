@@ -1366,12 +1366,14 @@
    "accepted": [
     "'d led",
     "had ever led",
-    "'d ever led"
+    "'d ever led",
+    "led",
+    "ever led"
    ],
    "why": {
     "ok": {
-     "de": "„That was the first time“ blickt aus der Vergangenheit zurück: was → had, also had led.",
-     "en": "“That was the first time” looks back from the past: was → had, so had led."
+     "de": "„That was the first time“ blickt aus der Vergangenheit zurück. Die sichere Wahl ist had led; im amerikanischen Alltag hört man auch led.",
+     "en": "\"That was the first time\" looks back from a point in the past. The safe choice is had led; in everyday American English you also hear led."
     },
     "wrong": [
      {
@@ -1381,20 +1383,6 @@
       ],
       "de": "„have led“ passt zu „It is the first time“. Bei „was“ steht had: had led.",
       "en": "“Have led” goes with “It is the first time”. With “was” use had: had led."
-     },
-     {
-      "if": [
-       "led"
-      ],
-      "de": "„led“ allein reicht nicht. Nach „That was the first time“ steht had + Partizip.",
-      "en": "“Led” alone is not enough. After “That was the first time” use had + participle.",
-      "not": [
-       "had",
-       "'d",
-       "have",
-       "has",
-       "'ve"
-      ]
      }
     ]
    }
@@ -6221,7 +6209,10 @@
    "answer": "could move",
    "accepted": [
     "might move",
-    "would be able to move"
+    "would be able to move",
+    "would mind moving",
+    "would move",
+    "'d be able to move"
    ],
    "why": {
     "ok": {
@@ -7927,7 +7918,9 @@
    "prompt": "The new client insisted ___ every contract in person at our office.",
    "hint": "(sign)",
    "answer": "on signing",
-   "accepted": [],
+   "accepted": [
+    "upon signing"
+   ],
    "why": {
     "ok": {
      "de": "„insisted“ braucht on + -ing: insisted on signing. Das „darauf“ im Deutschen ist hier das on.",
@@ -15173,7 +15166,7 @@
    "part": "A",
    "type": "gap",
    "prompt": "___ the train to work every day, I answer most of my emails on the way.",
-   "hint": "(take)",
+   "hint": "(take, -ing)",
    "answer": "Taking",
    "accepted": [],
    "why": {
@@ -15250,7 +15243,7 @@
    ],
    "why": {
     "ok": {
-     "de": "Das Partizip gehört zum Subjekt nach dem Komma: „the annual report“. Der Bericht wurde geprüft: Checked.",
+     "de": "Der erste Teil gehört zu dem, was nach dem Komma steht: „the annual report“. Der Bericht wurde geprüft: Checked.",
      "en": "The participle belongs to the subject after the comma: “the annual report”. The report was checked: Checked."
     },
     "wrong": [
@@ -17196,7 +17189,11 @@
    "prompt": "These laptops are too slow, so we're ordering faster ___ next week.",
    "answer": "ones",
    "accepted": [
-    "models"
+    "models",
+    "laptops",
+    "computers",
+    "machines",
+    "devices"
    ],
    "why": {
     "ok": {

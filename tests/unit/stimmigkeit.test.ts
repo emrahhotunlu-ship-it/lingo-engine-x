@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { grammarExplanation, filledSentence } from '../../src/domain/grammar/explain';
-import { exampleSpans, markParts, patternOf, patternsOf, promptPattern, topicsWithPatterns } from '../../src/domain/grammar/patterns';
+import { exampleSpans, markParts, patternOf, patternsOf, promptPattern, topicsWithPatterns, techName } from '../../src/domain/grammar/patterns';
 import { mistakeWhy } from '../../src/prompts/mistakeWhy';
 import { allSeedTasks } from '../../src/domain/grammar/tasks';
 
@@ -87,7 +87,7 @@ describe('Grammatik: Muster der Aufgabe = Muster der Erklärung, der Beispiele u
       const p = patternOf(task)!;
       const base = { task: task.prompt, given: 'zzz', answer: task.answer, accepted: task.accepted, du: 'zzz', richtig: task.answer, known: null, pattern: promptPattern(task), uiLang: 'de' as const };
       for (const built of [mistakeWhy.build(base), mistakeWhy.build({ ...base, sentence: { target: null, devs: [] } })]) {
-        expect(ws(built), `${task.key}: Name`).toContain(ws(p.name.en).slice(0, 60));
+        expect(ws(built), `${task.key}: Name`).toContain(ws(techName(p, 'en')).slice(0, 60));
         expect(ws(built), `${task.key}: Formel`).toContain(ws(p.form.en).slice(0, 60));
       }
     }

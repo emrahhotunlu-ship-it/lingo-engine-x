@@ -1,6 +1,7 @@
 import { getWriter } from '../../data';
 import { validateDoc } from '../../data/validate';
 import { bridgeStatPatch } from '../../domain/apply/bridgeTime';
+import { ladderPatch, type LadderEvent } from '../../domain/apply/ladder';
 import { freeUsePatch } from '../../domain/grammar/freeUse';
 import { logError } from '../../platform/diagnostics';
 
@@ -25,6 +26,27 @@ export async function saveFreeUse(topic: string, pat: string, day: string): Prom
     });
   } catch (err) {
     logError('apply:freeUse', err, path);
+    return false;
+  }
+  return done;
+}
+
+/** Stufe eines Musters in Anwenden fortschreiben (`grammar/<thema>.ap[muster]`, O4); `true` = geschrieben. Legt kein Dokument an, nie BKT. */
+export async function saveLadder(topic: string, pat: string, ev: LadderEvent, day: string): Promise<boolean> {
+  const writer = getWriter();
+  if (!writer) return false;
+  const path = `grammar/${topic}`;
+  let done = false;
+  try {
+    await writer.transform(path, (cur) => {
+      if (!cur || !validateDoc(path, cur).ok) return null;
+      const patch = ladderPatch(cur, pat, ev, day);
+      if (!patch) return null;
+      done = true;
+      return { update: patch };
+    });
+  } catch (err) {
+    logError('apply:ladder', err, path);
     return false;
   }
   return done;

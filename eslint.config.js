@@ -312,7 +312,7 @@ export default defineConfig(
     // Modul Anwenden (F3, docs/umbau/fokus2/anwenden-plan.md), Tür nach innen: nur `shared.ts` (Logik) und `sharedUi.ts` (Oberfläche) importieren aus dem Rest
     // der App; Modulebene ohne `../`, Unterordner höchstens einen Schritt hoch. Die Erlaubnislisten und die Türen nach außen prüft tests/unit/apply/isolation.test.ts.
     files: ['src/modules/apply/*.ts'],
-    ignores: ['src/modules/apply/shared.ts', 'src/modules/apply/sharedUi.ts'],
+    ignores: ['src/modules/apply/shared.ts', 'src/modules/apply/sharedUi.ts', 'src/modules/apply/sharedStep.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -330,7 +330,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/modules/apply/shared.ts', 'src/modules/apply/sharedUi.ts'],
+    files: ['src/modules/apply/shared.ts', 'src/modules/apply/sharedUi.ts', 'src/modules/apply/sharedStep.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [GONE_PATTERN, DEV_PATTERN, SCREEN_NUMBER_PATTERN, READ_DOOR_PATTERN, VOCAB_DOOR_PATTERN] }] },
   },
   {

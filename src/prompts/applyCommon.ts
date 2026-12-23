@@ -1,3 +1,4 @@
+import { PLAIN_RULE } from './plainRule';
 import { z } from 'zod';
 import { clip } from './common';
 import { isWrongLang } from '../domain/lang/detect';
@@ -219,7 +220,7 @@ export const targetWordsLine = (words: readonly (string | TargetWord)[]): string
 };
 
 /** Kurzurteil (@3): steht als „Kurz gesagt“ ganz oben in der Rückmeldung. */
-export const GIST_RULE = '- summary: the gist in ONE short sentence in the explanation language (shown first): what works and the one thing to work on next.';
+export const GIST_RULE = '- summary: the gist in ONE short sentence in the explanation language (shown first): what works and the one thing to work on next.\n' + PLAIN_RULE;
 
 /** Regel für `used` (@3): Kennung, Urteil in der gelernten Bedeutung, wörtliches Zitat und ein Satz Grund. @4 (Befund english-teacher, 13.11.2026):
  * ok false nur bei klarem Fehler; natürlich, aber seltener = ok true mit der üblicheren Wahl im Grund; im Zweifel ok true; Regel: Form UND nötiger Zusammenhang. */

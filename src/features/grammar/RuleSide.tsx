@@ -1,3 +1,4 @@
+import { termExplainer } from '../../domain/grammar/terms';
 import type { ReactNode } from 'react';
 import type { ExplainExample } from '../../domain/explain/types';
 import type { Pattern } from '../../domain/grammar/patternTypes';
@@ -23,7 +24,9 @@ export function RuleSide({ topic, pattern = null, onWhole }: { topic: string; pa
   if (!pattern && (!rule || (!rule.core && !rule.traps.length))) return null;
   // Emrah 08.11.2026 („Passt die Erläuterung zu dieser Übung“): bei „said … will → would“ stand die erste Falle des ganzen Themas
   // (*the film had already started*). Hat die Aufgabe ein Muster, zeigt die Karte dessen Regel, Falle und Signalwörter.
-  const core = pattern ? pattern.use[lang] : (rule?.core ?? '');
+  const ex = termExplainer(lang);
+  const formText = pattern ? ex(pattern.form[lang]) : '';
+  const core = ex(pattern ? pattern.use[lang] : (rule?.core ?? ''));
   const trap = pattern ? pattern.trap : (rule?.traps[0] ?? null);
   const signals = (pattern ? pattern.signals : (rule?.signals ?? []).map((s) => s.signal)).slice(0, 5);
   return (
@@ -33,7 +36,7 @@ export function RuleSide({ topic, pattern = null, onWhole }: { topic: string; pa
           {patternHead(pattern.name[lang], pattern.form[lang])}
           <span className="font-normal text-muted">
             {patternHead(pattern.name[lang], pattern.form[lang]) ? ' · ' : ''}
-            {pattern.form[lang]}
+            {formText}
           </span>
         </p>
       )}
@@ -95,7 +98,9 @@ export type RuleStepsProps = {
 export function RuleSteps({ topic, start, pattern, why, mistake, example, signals: own = null, onWhole }: RuleStepsProps) {
   const { t, lang } = useT();
   const rule = ruleOf(topic, lang);
-  const ruleText = (why ?? '').trim() || rule?.core || '';
+  const gl = termExplainer(lang);
+  const formula = pattern?.formula ? gl(pattern.formula) : null;
+  const ruleText = gl((why ?? '').trim() || rule?.core || '');
   // Höchstens vier Signalwörter; die Themenliste nur, wenn das Muster keine eigenen hat (Einträge können „a, b, c“ bündeln).
   const signals = [
     ...new Set(
@@ -122,7 +127,7 @@ export function RuleSteps({ topic, start, pattern, why, mistake, example, signal
               {pattern.formula ? (
                 <span className="font-normal text-muted">
                   {patternHead(pattern.name, pattern.formula) ? ' · ' : ''}
-                  {pattern.formula}
+                  {formula}
                 </span>
               ) : null}
             </p>
@@ -152,7 +157,7 @@ export function RuleSteps({ topic, start, pattern, why, mistake, example, signal
         <>
           {trap.cause && (
             <p className="lx-t-support m-0" lang={lang}>
-              {trap.cause}
+              {gl(trap.cause)}
             </p>
           )}
           <div className="lx-vu-contrast" lang="en">

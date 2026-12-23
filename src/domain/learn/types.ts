@@ -55,6 +55,8 @@ export type GrammarTask = {
   fo?: 1 | 2 | 3 | 4;
   /** Fokus-Runde: Aufwärm-Aufgabe vorn (fällige Wiederholung eines früheren Themas oder eigener Fehlersatz). Nur in der Runde. */
   warm?: true;
+  /** Leichtere Aufgabe direkt nach „Verstehe ich nicht“: richtig zählt nur mit Hilfe. Nur in der Runde. */
+  soft?: true;
   /** Fokus-Runde, Stufe „Umformen“: die erste Umformung mit Bausteinen statt getippt (auf jedem Gerät). Nur in der Runde. */
   ease?: 'tiles';
 };
@@ -115,6 +117,10 @@ export type GrammarAnswer = {
    * aber ohne BKT-Schritt, ohne Musterbeleg (`pats`, `recent`) und ohne Fehlersatz zum Zielfehler – die Abweichung wird nur angezeigt.
    */
   aside?: true;
+  /** „Verstehe ich nicht“ vor der Antwort und falsch: nicht gewertet (kein Fehler, keine Ergebniszeile). Nur im Speicher. */
+  lost?: true;
+  /** Lücke mit Stütze (Platzhalter oder Anfangsbuchstabe sichtbar): zählt beim Muster nie als „ohne Hilfe“ (Offensive O4 Punkt 8). Nur im Speicher. */
+  sup?: true;
   /** Erster, falscher Versuch vor dem Hinweis (Selbstkorrektur): zählt für Beherrschung und Fehler als falsch. */
   firstWrong?: string;
   /** Eingabeprofil der Runde: Touch oder Tastatur (Lernplattform 2.0 §3.1). */

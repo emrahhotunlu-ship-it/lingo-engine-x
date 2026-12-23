@@ -83,4 +83,19 @@ export const gmDe = {
   gfEndMix: 'Mischen geschafft. Noch ein paar richtige Antworten, dann sitzt {topic}.',
   gfEndSits: '{topic} sitzt. Morgen beginnt das nächste Thema; dieses kommt im Aufwärmen wieder.',
   gfTodayLine: '{topic} · Stufe {n} von 4 ({name})',
+
+  // Offensive O4: „Verstehe ich nicht“ an jeder Aufgabe.
+  guLink: 'Verstehe ich nicht',
+  guWhy: 'Das hast du neulich nicht verstanden. Deshalb kommt es jetzt öfter und leichter.',
+  guTitle: 'Einfach erklärt',
+  guTech: 'Fachname: {name}',
+  guExamples: 'Zum Beispiel',
+  guBuild: 'So baust du es',
+  guTrap: 'Aufpassen',
+  guSentence: 'Dieser Satz auf Deutsch',
+  guEasier: 'Leichtere Aufgabe dazu',
+  guEasierNext: 'Danach eine leichtere Aufgabe',
+  guBack: 'Zurück zur Aufgabe',
+  guNoteAfter: 'Die App übt das hier ab jetzt öfter und leichter mit dir.',
+  guNote: 'Diese Aufgabe zählt jetzt nicht als Fehler. Die App übt das hier öfter und leichter mit dir.',
 } as const;

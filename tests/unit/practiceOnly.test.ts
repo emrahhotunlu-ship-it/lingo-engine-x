@@ -17,7 +17,7 @@ const B1_EXTRA = ['wo-pt-k1', 'wo-pt-k2', 'wo-pt-f3', 'wo-pt-m1'];
 describe('practiceOnly (nur Übung)', () => {
   it('jede Umformung mit weniger als 3 Wörtern in der Lösung trägt practiceOnly', () => {
     const short = v2.filter((t) => t.type === 'kwt' && words(t.answer) < 3);
-    expect(short.length).toBe(181);
+    expect(short.length).toBe(183);
     for (const t of short) expect(t.practiceOnly, t.id).toBe(true);
   });
 
@@ -31,7 +31,7 @@ describe('practiceOnly (nur Übung)', () => {
   it('sonst trägt keine Aufgabe die Markierung', () => {
     const expected = new Set([...v2.filter((t) => t.type === 'kwt' && words(t.answer) < 3).map((t) => t.id), ...B1_EXTRA]);
     expect(new Set(v2.filter((t) => t.practiceOnly).map((t) => t.id))).toEqual(expected);
-    expect(expected.size).toBe(185);
+    expect(expected.size).toBe(187);
   });
 
   it('das Schema behält das Feld bei kwt, find und meaning und lässt nur true zu', () => {
@@ -48,8 +48,8 @@ describe('practiceOnly (nur Übung)', () => {
     const items = legacyV2Items();
     const flagged = items.filter((i) => i.practiceOnly);
     // kwt und find: alle markierten v2-Aufgaben außer der einen `meaning`-Aufgabe (wird nicht nach c1x übernommen)
-    expect(flagged.length).toBe(185 - 1);
-    expect(flagged.filter((i) => i.kind === 'kwt').length).toBe(183);
+    expect(flagged.length).toBe(187 - 1);
+    expect(flagged.filter((i) => i.kind === 'kwt').length).toBe(185);
     expect(flagged.filter((i) => i.kind === 'err').length).toBe(1);
     for (const i of flagged) expect(c1Item.safeParse(i).success, i.id).toBe(true);
     // Beim Üben bleibt alles wie vorher: jede nicht markierte Aufgabe hat das Feld gar nicht.

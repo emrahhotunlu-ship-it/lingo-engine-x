@@ -1,5 +1,5 @@
 import { addDays, dayKey } from '../date';
-import { patternById } from '../grammar/patterns';
+import { patternById, techName } from '../grammar/patterns';
 import { isHeldError } from '../grammar/held';
 
 // Belege für „Häufigste Verwechslungen · 28 Tage“ und die Wochen-Diagnose (Lernplattform 3.0 P49, KI-Tutor T5). Rein und ohne Claude:
@@ -206,7 +206,10 @@ export function pairsOf(src: ConfusionSources, today: string): Pair[] {
   return out.sort((x, y) => y.n - x.n || Number(y.confirmed) - Number(x.confirmed) || `${x.a}|${x.b}`.localeCompare(`${y.a}|${y.b}`)).slice(0, PAIRS_MAX);
 }
 
-const nameEn = (id: string): string => patternById(id)?.name.en ?? id;
+const nameEn = (id: string): string => {
+  const p = patternById(id);
+  return p ? techName(p, 'en') : id;
+};
 
 /** Alles, was Karte und Diagnose brauchen. */
 export function confusionOf(src: ConfusionSources, today: string): Confusion {

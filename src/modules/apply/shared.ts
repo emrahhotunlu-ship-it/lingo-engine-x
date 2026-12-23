@@ -29,7 +29,7 @@ export type { MailSituation } from '../../domain/tutor/mail';
 export { tutorCtx } from '../../domain/tutor/ctx';
 export { readCtx2 } from '../../domain/tutor/ctx2';
 export { patListText } from '../../domain/tutor/patList';
-export { exampleSpans, patternById } from '../../domain/grammar/patterns';
+export { clearExamples, exampleSpans, patternById, techName } from '../../domain/grammar/patterns';
 export type { Span } from '../../domain/grammar/patterns';
 
 // Vorlagen
@@ -53,6 +53,13 @@ export { alignWords } from '../../domain/answer/align';
 export { applyBridge, bridgeNeedsFix, bridgeWordInText } from '../../prompts/applyBridge';
 export type { BridgeOut, BridgeVars, PatVerdict } from '../../prompts/applyBridge';
 // Live-Kommentar 07.12.2026: Hilfe „Beispiel mit meinem Wort“ (apply-bridge-help@1) und die Prüfung, ob ein Muster schon geübt ist.
+// Offensive O4 (23.12.2026): Stufen je Muster, Aufgabe vom Sinn her, Fachwort-Erklärer
+export { LADDER_CARDS, ladderOf, ladderStep, ladderTask } from '../../domain/apply/ladder';
+export type { LadderEvent, LadderState } from '../../domain/apply/ladder';
+export { termExplainer } from '../../domain/grammar/terms';
+export type { GrammarAnswer } from '../../domain/learn/types';
+export { answerRight, helpedAnswer } from '../../domain/learn/right';
+export { applyBridgeGoal } from '../../prompts/applyBridgeGoal';
 export { applyBridgeHelp, spanOf } from '../../prompts/applyBridgeHelp';
 export type { BridgeHelpVars } from '../../prompts/applyBridgeHelp';
 export type { BridgeHelpOut } from '../../prompts/applyBridgeHelp';

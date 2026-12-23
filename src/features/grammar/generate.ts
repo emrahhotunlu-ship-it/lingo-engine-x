@@ -9,7 +9,7 @@ import { topicById } from '../../domain/content';
 import { topicP } from '../../domain/grammar/bkt';
 import { liveErrorsOf } from '../../domain/grammar/errors';
 import { poolIntake, type PoolIntake } from '../../domain/grammar/pool';
-import { patternsOf } from '../../domain/grammar/patterns';
+import { patternsOf, techName } from '../../domain/grammar/patterns';
 import { patsOf } from '../../domain/metrics/pattern';
 import { ruleExamples, ruleOf } from '../../domain/grammar/rules';
 import { wantTypes } from '../../domain/grammar/tasks';
@@ -71,7 +71,7 @@ function introducedPatterns(topic: string, doc: Readonly<Record<string, unknown>
   if (!tp) return [];
   const pats = patsOf(doc);
   const started = Object.keys(pats).length > 0;
-  return tp.patterns.filter((p) => (started ? pats[p.id]?.i !== undefined : typeof doc?.n === 'number' && doc.n > 0)).map((p) => ({ id: p.id, name: p.name.en, form: p.form.en, signals: [...p.signals] }));
+  return tp.patterns.filter((p) => (started ? pats[p.id]?.i !== undefined : typeof doc?.n === 'number' && doc.n > 0)).map((p) => ({ id: p.id, name: techName(p, 'en'), form: p.form.en, signals: [...p.signals] }));
 }
 
 export async function generateTopicTasks(topic: string, signal: AbortSignal): Promise<GrammarTask[]> {

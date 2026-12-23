@@ -1,7 +1,7 @@
 {
  "note": "E1a: Altlasten je Prüfung (tests/unit/qualityContent.test.ts). Nur streichen, nie ergänzen. Neue Befunde werden im Inhalt behoben.",
  "counts": {
-  "absolute": 495,
+  "absolute": 493,
   "c1x-err:multi_error": 1,
   "grammar:err:multi_error": 8,
   "grammar:gap:gap_no_hint": 3,
@@ -258,7 +258,6 @@
    "mixed-cond|ifonlywedidnotwaitsolongbeforecontactingtheclientlastweek",
    "mixed-cond|ifonlyweitbeforethemigration",
    "mixed-cond|ifonlywethesecuritywarningearlier",
-   "mixed-cond|ifwethediscountlastquarterwewouldnotbestrugglingwithmarginsnow",
    "mixed-cond|ifwewouldhavetestedthepatchearlierwewouldhavefeweroutagesnow",
    "mixed-cond|itshightimeweanewcrmsystem",
    "mixed-cond|itshightimewewillswitchtoabetterticketingtool",
@@ -391,7 +390,6 @@
    "pres-perf-cont|heisoutofbreathbecausehethestairs",
    "pres-perf-cont|howlongdoyouworkinthisindustry",
    "pres-perf-cont|howlongourcfo",
-   "pres-perf-cont|i",
    "pres-perf-cont|iamtiredbecauseiallafternoon",
    "pres-perf-cont|ihavebeenstudiedallafternoon",
    "pres-perf-cont|itoreachheralldaybutherphoneisoff",

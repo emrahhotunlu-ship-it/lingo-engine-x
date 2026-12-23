@@ -150,7 +150,12 @@
     "'s constantly",
     "is continually",
     "'s continually",
-    "keeps"
+    "keeps",
+    "never stops",
+    "won't stop",
+    "can't stop",
+    "is forever",
+    "'s forever"
    ],
    "expl": "„always“ mit Present Continuous drückt Ärger über eine ständige Wiederholung aus (He's always interrupting …). „He keeps interrupting“ sagt dasselbe.",
    "expl_en": "\"always\" with the Present Continuous expresses annoyance at constant repetition (He's always interrupting …). “He keeps interrupting” says the same.",
@@ -167,7 +172,8 @@
     "'s staying"
    ],
    "expl": "Vorübergehende Situation („just for this summer“) → Present Continuous (is living; auch möglich: is staying).",
-   "expl_en": "A temporary situation (\"just for this summer\") → Present Continuous (is living; is staying also works)."
+   "expl_en": "A temporary situation (\"just for this summer\") → Present Continuous (is living; is staying also works).",
+   "hint": "(live)"
   },
   {
    "topic": "pres-simple-cont",
@@ -941,7 +947,11 @@
     "will visit",
     "'ll visit",
     "am planning on visiting",
-    "'m planning on visiting"
+    "'m planning on visiting",
+    "will be visiting",
+    "'ll be visiting",
+    "intend to visit",
+    "plan on visiting"
    ],
    "expl": "Ein Plan oder eine Absicht → going to (Present Continuous ist bei fester Verabredung auch möglich).",
    "expl_en": "A plan or intention → going to (the Present Continuous is also possible for a fixed arrangement)."
@@ -958,7 +968,14 @@
     "intended to",
     "planned to",
     "meant to",
-    "had meant to"
+    "had meant to",
+    "wanted to",
+    "had wanted to",
+    "was intending to",
+    "was supposed to",
+    "was hoping to",
+    "had been planning to",
+    "had been going to"
    ],
    "expl": "Ein Plan in der Vergangenheit, der nicht ausgeführt wurde → was going to.",
    "expl_en": "A plan in the past that did not happen → was going to."
@@ -1140,7 +1157,11 @@
    "accepted": [
     "'ll have finished",
     "will have completed",
-    "'ll have completed"
+    "'ll have completed",
+    "will be done with",
+    "'ll be done with",
+    "will be finished with",
+    "'ll be finished with"
    ],
    "expl": "„By 4 o'clock“ = bis dahin abgeschlossen → will have + Partizip.",
    "expl_en": "\"By 4 o'clock\" = completed by then → will have + past participle."
@@ -1159,7 +1180,15 @@
     "will be going",
     "'ll be going",
     "will be on my way",
-    "'ll be on my way"
+    "'ll be on my way",
+    "will be on the plane",
+    "'ll be on the plane",
+    "will be on a plane",
+    "'ll be on a plane",
+    "will be on the flight",
+    "'ll be on the flight",
+    "will be on a flight",
+    "'ll be on a flight"
    ],
    "expl": "Um 3 Uhr bin ich gerade unterwegs → Future Continuous (will be + -ing).",
    "expl_en": "At 3 p.m. I'll be in the middle of the trip → Future Continuous (will be + -ing)."
@@ -1348,7 +1377,9 @@
    "accepted": [
     "accustomed to working",
     "used to doing",
-    "accustomed to doing"
+    "accustomed to doing",
+    "used to",
+    "accustomed to"
    ],
    "expl": "„be used to“ heißt „an etwas gewöhnt sein“. Danach folgt ein Wort auf -ing, weil „to“ hier eine Präposition ist: I’m used to driving on the left.",
    "expl_en": "“Be used to” means “to be familiar with something”. An -ing word follows, because “to” is a preposition here: I’m used to driving on the left."
@@ -1621,8 +1652,9 @@
     "wouldn't have offered"
    ],
    "answer": "hadn't offered",
-   "expl": "Mixed Conditional: If + Past Perfect (Bedingung in der Vergangenheit), would + Infinitiv (Folge jetzt). „didn't offer“ ist nur Past Simple und passt nicht zu „last quarter“.",
-   "expl_en": "Mixed conditional: if + Past Perfect (condition in the past), would + infinitive (result now). “didn't offer” is only the simple past and does not fit “last quarter”."
+   "expl": "Wir haben den Rabatt letztes Quartal gegeben und stellen uns vor, es wäre anders gewesen. Dafür steht nach if: had + 3. Form (hadn't offered). Die Folge gilt jetzt („now“): wouldn't be. „didn't offer“ nach if würde sich hier auf jetzt oder allgemein beziehen, nicht auf das letzte Quartal.",
+   "expl_en": "We did offer the discount last quarter and imagine it had been different. After if, that takes had + past participle (hadn't offered). The result is now (\"now\"): wouldn't be. After if, \"didn't offer\" would refer to now or to things in general here, not to last quarter.",
+   "accepted": []
   },
   {
    "topic": "mixed-cond",
@@ -1955,7 +1987,10 @@
    "prompt": "The report is writing by our analyst right now.",
    "answer": "The report is being written by our analyst right now.",
    "expl": "Present Continuous Passiv: is being + Partizip (written), nicht „is writing“.",
-   "expl_en": "Present Continuous passive: is being + past participle (written), not \"is writing\"."
+   "expl_en": "Present Continuous passive: is being + past participle (written), not \"is writing\".",
+   "accepted": [
+    "Our analyst is writing the report right now."
+   ]
   },
   {
    "topic": "passive",
@@ -2123,7 +2158,10 @@
    "answer": "would send",
    "accepted": [
     "'d send",
-    "was going to send"
+    "was going to send",
+    "would be sending",
+    "'d be sending",
+    "was sending"
    ],
    "expl": "In der indirekten Rede wird aus „will“ ein „would“, weil die Zeit eine Stufe zurückgeht: „I will call you“ wird zu „He said he would call me.“",
    "expl_en": "In reported speech “will” becomes “would”, because the tense moves one step back: “I will call you” becomes “He said he would call me.”"
@@ -2150,7 +2188,9 @@
    "answer": "He told me that the deadline had been moved.",
    "accepted": [
     "He said that the deadline had been moved.",
-    "He told me the deadline had been moved."
+    "He told me the deadline had been moved.",
+    "He said to me that the deadline had been moved.",
+    "He said the deadline had been moved."
    ],
    "expl": "„say“ steht ohne Person, „tell“ mit Person: He said that … / He told me that …",
    "expl_en": "\"say\" has no person after it, \"tell\" does: He said that … / He told me that …"
@@ -2461,7 +2501,9 @@
    "answer": "might have sent",
    "accepted": [
     "may have sent",
-    "could have sent"
+    "could have sent",
+    "might've sent",
+    "could've sent"
    ],
    "hint": "(possible: send)",
    "expl": "Nur eine Möglichkeit in der Vergangenheit → might have + Partizip.",
@@ -2520,7 +2562,7 @@
    ],
    "expl": "Unmöglich in der Vergangenheit → can't have + Partizip (write – wrote – written).",
    "expl_en": "Impossible in the past → can't have + past participle (write – wrote – written).",
-   "hint": "(modal verb)"
+   "hint": "(write)"
   },
   {
    "topic": "modals-deduction",
@@ -2528,7 +2570,10 @@
    "prompt": "He must left early – his desk is empty.",
    "answer": "He must have left early – his desk is empty.",
    "expl": "Vermutung über die Vergangenheit → must have + Partizip. „have“ darf nicht fehlen.",
-   "expl_en": "Deduction about the past → must have + past participle. \"have\" can't be left out."
+   "expl_en": "Deduction about the past → must have + past participle. \"have\" can't be left out.",
+   "accepted": [
+    "He must've left early – his desk is empty."
+   ]
   },
   {
    "topic": "modals-deduction",
@@ -2699,7 +2744,11 @@
    "prompt": "We look forward to hear from you soon.",
    "answer": "We look forward to hearing from you soon.",
    "expl": "In „look forward to“ ist „to“ eine Präposition – danach steht die -ing-Form.",
-   "expl_en": "In \"look forward to\", \"to\" is a preposition – so it is followed by the -ing form."
+   "expl_en": "In \"look forward to\", \"to\" is a preposition – so it is followed by the -ing form.",
+   "accepted": [
+    "We're looking forward to hearing from you soon.",
+    "We are looking forward to hearing from you soon."
+   ]
   },
   {
    "topic": "gerund-inf",
@@ -2709,7 +2758,9 @@
    "accepted": [
     "He suggested that we postpone the meeting.",
     "He suggested we postpone the meeting.",
-    "He suggested that the meeting be postponed."
+    "He suggested that the meeting be postponed.",
+    "He suggested that we should postpone the meeting.",
+    "He suggested we should postpone the meeting."
    ],
    "expl": "suggest + -ing (oder suggest that + Subjekt). „suggest to + Infinitiv“ gibt es nicht.",
    "expl_en": "suggest + -ing (or suggest that + subject). \"suggest to + infinitive\" does not exist."
@@ -2823,7 +2874,11 @@
    "prompt": "We congratulated her ___ winning the biggest account of the year.",
    "answer": "on",
    "expl": "congratulate someone on something.",
-   "expl_en": "congratulate someone on something."
+   "expl_en": "congratulate someone on something.",
+   "accepted": [
+    "for",
+    "upon"
+   ]
   },
   {
    "topic": "prepositions",
@@ -3038,7 +3093,10 @@
    "answer": "She gave me advice about how to negotiate.",
    "accepted": [
     "She gave me some advice about how to negotiate.",
-    "She gave me a piece of advice about how to negotiate."
+    "She gave me a piece of advice about how to negotiate.",
+    "She gave me advice on how to negotiate.",
+    "She gave me some advice on how to negotiate.",
+    "She gave me a piece of advice on how to negotiate."
    ],
    "expl": "„advice“ ist nicht zählbar → kein a/an. Man sagt „some advice“ oder „a piece of advice“.",
    "expl_en": "\"advice\" is uncountable → no a/an. You say \"some advice\" or \"a piece of advice\"."
@@ -3049,7 +3107,11 @@
    "prompt": "He is working as engineer at Siemens.",
    "answer": "He is working as an engineer at Siemens.",
    "expl": "Bei Berufen steht der Artikel: as an engineer (nach „as“ in der Bedeutung „in der Rolle von“).",
-   "expl_en": "With jobs we use an article: as an engineer (after \"as\" meaning \"in the role of\")."
+   "expl_en": "With jobs we use an article: as an engineer (after \"as\" meaning \"in the role of\").",
+   "accepted": [
+    "He works as an engineer at Siemens.",
+    "He's working as an engineer at Siemens."
+   ]
   }
  ]
 }

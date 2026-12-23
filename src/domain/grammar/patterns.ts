@@ -1,5 +1,6 @@
 import patternMapRaw from '../../content/grammar/pattern-map.json?raw';
 import pathRaw from '../../content/grammar/path.json?raw';
+import plainRaw from '../../content/grammar/plain.json?raw';
 import retiredRaw from '../../content/grammar/retired.json?raw';
 import tasksV2Raw from '../../content/grammar/tasks-v2.json?raw';
 import { logError } from '../../platform/diagnostics';
@@ -34,6 +35,26 @@ function parseJson(raw: string, name: string): unknown {
   }
 }
 
+/** Alltagssprache je Muster (`plain.json`, Offensive O4): [Name de, Name en, Aussage de, Aussage en]. */
+type Plain = readonly [nameDe: string, nameEn: string, sayDe: string, sayEn: string];
+let plainCache: ReadonlyMap<string, Plain> | null = null;
+function plainMap(): ReadonlyMap<string, Plain> {
+  if (plainCache) return plainCache;
+  const raw = parseJson(plainRaw, 'plain.json') as { patterns?: Record<string, unknown> } | null;
+  const out = new Map<string, Plain>();
+  for (const [id, v] of Object.entries(raw?.patterns ?? {})) if (Array.isArray(v) && v.length === 4 && v.every((x) => typeof x === 'string' && x)) out.set(id, v as unknown as Plain);
+  plainCache = out;
+  return out;
+}
+/**
+ * Offensive O4 (Emrah 23.12.2026: „Passiv Partizip … keine Ahnung was das ist“): überall steht der Alltagsname des Musters; der Fachname bleibt in
+ * `tech` (höchstens klein dahinter), `say` ist die Aussage der Aufgabe vom Sinn her („Sag, …“).
+ */
+const withPlain = (p: Pattern): Pattern => {
+  const x = plainMap().get(p.id);
+  return x ? { ...p, tech: p.name, name: { de: x[0], en: x[1] }, say: { de: x[2], en: x[3] } } : p;
+};
+
 let topicCache: Map<string, TopicPatterns> | null = null;
 function topicMap(): Map<string, TopicPatterns> {
   if (topicCache) return topicCache;
@@ -41,7 +62,7 @@ function topicMap(): Map<string, TopicPatterns> {
   for (const [path, raw] of Object.entries(patternFiles)) {
     const name = path.replace(/^.*\//, '');
     const r = TopicPatternsSchema.safeParse(parseJson(raw, name));
-    if (r.success) out.set(r.data.topic, r.data);
+    if (r.success) out.set(r.data.topic, { ...r.data, patterns: r.data.patterns.map(withPlain) });
     else logError('grammar:patterns', r.error, name);
   }
   topicCache = out;
@@ -64,6 +85,16 @@ function idMap(): Map<string, Pattern & { topic: string }> {
   idCache = out;
   return out;
 }
+
+const FIXED_PARTICIPLE = /^(based on|given|according to|considering)\b/i;
+/** Beispiele, die das Muster deutlich zeigen, zuerst: feste Wendungen (Based on …, Given …) und Sätze ohne Übersetzung stehen hinten. */
+export const clearExamples = (p: Pick<Pattern, 'ex'>): Pattern['ex'] => {
+  const score = (e: Pattern['ex'][number]): number => (FIXED_PARTICIPLE.test(e.en) ? 2 : 0) + (e.de ? 0 : 1);
+  return [...p.ex].sort((a, b) => score(a) - score(b));
+};
+
+/** Fachname eines Musters (für Claude-Aufträge und die kleine Zeile dahinter); ohne eigenen Alltagsnamen der Name selbst. */
+export const techName = (p: Pick<Pattern, 'name' | 'tech'>, lang: 'de' | 'en'): string => (p.tech ?? p.name)[lang];
 
 /** Muster nach Kennung. `topic:id` und die bloße `id` sind beide erlaubt. */
 export function patternById(id: string): (Pattern & { topic: string }) | null {
@@ -208,7 +239,7 @@ function guardAiPattern(p: Pattern & { topic: string }, task: TaskRef): Pattern 
  */
 export function promptPattern(task: TaskRef): { name: string; form: string } | null {
   const p = patternOf(task);
-  return p ? { name: p.name.en, form: p.form.en } : null;
+  return p ? { name: techName(p, 'en'), form: p.form.en } : null;
 }
 
 export function patternOf(task: TaskRef): Pattern | null {

@@ -1,3 +1,4 @@
+import { explainTerms, termExplainer } from '../../domain/grammar/terms';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useAiAvailable } from '../../ai/scope';
 import { useAsk } from '../../ai/useAsk';
@@ -80,17 +81,19 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
       : t('dxFallback', { du: spot.du, richtig });
   const waiting = check ? check.waiting : asked && !data && (own.phase === 'queued' || own.phase === 'thinking' || own.phase === 'streaming' || own.phase === 'slow');
   const failed = check ? check.failed : asked && !data && !waiting;
+  // O4: kein Fachwort ohne Erklärung, auch nicht in Claudes Satz; jede Klammer einmal je Karte.
+  const ex = termExplainer(lang);
   const askLink = check ? check.onAsk : asked ? null : askNow;
 
   return (
     <div className="flex flex-col gap-2" data-testid="mistake-card">
       {lead && (
         <p className="lx-t-body m-0" lang={lang} data-testid="mistake-target">
-          {lead}
+          {ex(lead)}
         </p>
       )}
       <p className="lx-t-body m-0" lang={lang} data-testid="mistake-why" data-src={why ? why.src : 'fallback'}>
-        {why ? why.text : fallback}
+        {ex(why ? why.text : fallback)}
       </p>
       {waiting && (
         <p className="lx-t-support m-0 text-muted" role="status" data-testid="mistake-thinking">
@@ -100,7 +103,7 @@ export function MistakeCard({ taskKey, why, spot, vars, form, rule, again = null
       {data && (
         <p className="lx-t-support m-0" lang={lang} data-testid="mistake-ai" data-also={data.ok ? '1' : undefined}>
           {data.ok && <span className="font-semibold">{t('dxAlsoOk')} </span>}
-          {data.warum[lang]} <span className="text-muted">· {t('exAiNote')}</span>
+          {ex(data.warum[lang])} <span className="text-muted">· {t('exAiNote')}</span>
         </p>
       )}
       {failed && (
@@ -216,7 +219,7 @@ function AgainGap({ en, answer, accepted, hint, expl }: MistakeAgain) {
           </p>
           {why && (
             <p className="lx-t-support m-0" lang={lang} data-testid="mistake-again-why">
-              {why}
+              {explainTerms(why, lang)}
             </p>
           )}
         </>

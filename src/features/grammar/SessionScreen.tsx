@@ -28,6 +28,7 @@ import { programChapters } from '../../domain/c1/chapters';
 import { chapterRunOn } from '../../app/flags';
 import { useClock } from '../../app/clock';
 import { useLive } from '../../data/live';
+import { isUnclear } from '../../domain/grammar/unclear';
 import { grammarModuleOn } from '../../modules/grammar/api';
 import { useWhyReason, useWinOn } from '../tutor/WhyLine';
 import { proofText, sureNote } from '../tutor/whyText';
@@ -101,7 +102,10 @@ export function GrammarSessionScreen() {
     useBand.setState({ noAi: blind });
     return () => useBand.setState({ noAi: false });
   }, [blind]);
-  const reason = useWhyReason(task ?? null, tutorOn && s.status === 'running');
+  const why = useWhyReason(task ?? null, tutorOn && s.status === 'running');
+  // O4: hat Emrah das hier neulich nicht verstanden, ist genau das der Grund (steht im ⓘ „Warum diese Aufgabe?“).
+  const unclear = useLive((x) => !!task?.pat && isUnclear(x.collections.grammar?.get(task.topic), task.pat, s.day));
+  const reason = why && unclear ? () => ({ text: t('guWhy'), code: 'unclear' }) : why;
   const win = useWinOn(task ?? null, tutorOn);
   // Buch-Seite: nach den Seiten-Aufgaben angehängte Fehlersätze bzw. Wiederholung sichtbar zählen (Nachprüfung 09.11.2026 N1).
   const bookExtra = !!s.book?.n && s.status === 'running' && s.pos >= s.book.n ? { n: s.pos - s.book.n + 1, total: s.tasks.length - s.book.n } : null;
@@ -142,7 +146,7 @@ export function GrammarSessionScreen() {
         ) : s.status === 'running' && task ? (
           <StepBoundary resetKey={`g-${s.step}`} scope="grammarSession" onSkip={skipGrammar}>
             {/* Tutor-Engine v3 (S2/S3): nach dem Tausch „Kurz etwas Bekanntes“ als Plakette in der Statuszeile (U3: kein reservierter Platz); „Warum diese Aufgabe?“ steht im ⓘ – nicht im Vortest, im Test und in der Wiederholung. */}
-            <GrammarItem task={task} ctx={s.ctx} day={s.day} onDone={commitGrammar} onLeave={leaveBook} profile={s.profile} noHelp={vortest || inTest || bookTest} blind={blind} testVoid={inTest && testVoidOpen(s)} badgeTone={win || inTest || bookTest || bookExtra || focusBadge ? 'hint' : undefined} topicRound={task.fo === 1 || (!s.focus && (s.mode === 'topic' || (!!s.intro && s.intro.topic === task.topic && !!task.pat && s.intro.pats.includes(task.pat))))} support={task.fo === 1} roundKeys={roundKeys} badge={badge} {...(win ? { badgeTestId: 'tutor-win' } : {})} tutor={tutorOn && !s.fixed} reason={reason} mod={gmod} />
+            <GrammarItem lead={leadOf(task, lang)} task={task} ctx={s.ctx} day={s.day} onDone={commitGrammar} onLeave={leaveBook} profile={s.profile} noHelp={vortest || inTest || bookTest} blind={blind} testVoid={inTest && testVoidOpen(s)} badgeTone={win || inTest || bookTest || bookExtra || focusBadge ? 'hint' : undefined} topicRound={task.fo === 1 || (!s.focus && (s.mode === 'topic' || (!!s.intro && s.intro.topic === task.topic && !!task.pat && s.intro.pats.includes(task.pat))))} support={task.fo === 1} roundKeys={roundKeys} badge={badge} {...(win ? { badgeTestId: 'tutor-win' } : {})} tutor={tutorOn && !s.fixed} reason={reason} mod={gmod} />
           </StepBoundary>
         ) : (
           <div data-testid="summary">
@@ -164,6 +168,10 @@ function leaveBook(a: GrammarAnswer, mode: 'stay' | 'go'): void {
   if (mode === 'stay') bookGrammarLeft(a);
   else commitGrammar(a);
 }
+
+type Task = Parameters<typeof GrammarItem>[0]['task'];
+/** Stufe „Verstehen“ (O4: erst die Aussage, dann der Satz): was man mit dem Muster sagt. Nur bei Lücken; eine Auswahl fragt gerade nach dem Unterschied. */
+const leadOf = (task: Task, lang: 'de' | 'en'): string | null => (task.fo === 1 && task.type === 'gap' && task.pat ? (patternById(task.pat)?.say?.[lang] ?? null) : null);
 
 const dots = (st: PatternState): number => STATE_DOTS[st];
 const EMPTY_DOCS = new Map<string, Record<string, unknown>>();

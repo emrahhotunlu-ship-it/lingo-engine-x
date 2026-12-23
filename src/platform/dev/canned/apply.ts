@@ -4,7 +4,7 @@
 import { registerCannedReply } from '../fakeSample';
 import { mailTextOf, targetWords } from './lp3/p47';
 import { CLINIC_RULES } from './lp3/p46';
-import { applyBridgeHelpReply, applyBridgeReply } from './applyBridge';
+import { applyBridgeGoalReply, applyBridgeHelpReply, applyBridgeReply } from './applyBridge';
 
 const NOT_JSON = 'Here is my check, but sadly not in the requested format.';
 
@@ -139,4 +139,5 @@ export function registerApplyReplies(): void {
   registerCannedReply('apply-bridge', applyBridgeReply);
   // Live-Kommentar 07.12.2026: „Hilfe – Beispiel mit meinem Wort“ (apply-bridge-help@1)
   registerCannedReply('apply-bridge-help', applyBridgeHelpReply);
+  registerCannedReply('apply-bridge-goal', applyBridgeGoalReply);
 }

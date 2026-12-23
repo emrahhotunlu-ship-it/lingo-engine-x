@@ -13,7 +13,7 @@ import { asAlsoRight, checkFind, checkGrammar, checkMeaning, fixSpan } from '../
 import { shortWhy } from '../../domain/grammar/alsoRight';
 import { caseFix, isVariant } from '../../domain/grammar/learnerView';
 import { grammarExplanation } from '../../domain/grammar/explain';
-import { patternOf, promptPattern } from '../../domain/grammar/patterns';
+import { patternOf, promptPattern, techName } from '../../domain/grammar/patterns';
 import { mistakeSpot } from '../../domain/grammar/mistakeSpot';
 import { againFromPool } from '../../domain/grammar/again';
 import { MistakeCard, type MistakeCheckView } from './MistakeCard';
@@ -23,6 +23,9 @@ import { MISTAKE_WHY_PV, type MistakeWhyOut, type MistakeWhyVars } from '../../p
 import { topicState } from '../../domain/grammar/path';
 import { formHint } from '../../domain/grammar/rules';
 import { RuleSide, RuleSteps, hasRule } from './RuleSide';
+import { GrammarShell, LeadLine } from './GrammarShell';
+import { topicName } from './topicUi';
+import { rateUnclear } from './unclear';
 import { grammarRetryHint, type GrammarRetryHint } from '../../domain/grammar/retryHint';
 import { scaffolded, splitTransform, wholeSentence, type InputProfile } from '../../domain/grammar/tasks';
 import { learnGrade } from '../../domain/learn/grade';
@@ -43,7 +46,7 @@ import { useT, type MessageKey } from '../../i18n';
 import { inputProfile, useSplitLayout } from '../../platform/input';
 import { TutorButton } from '../../ui/exercise/TutorButton';
 import { registerLeaveBook } from '../../ui/exercise/leaveBook';
-import { ExerciseShell, SentenceInput, explainDepth, findHead, markSpans, type ShellFeedback, type ShellMenuId, type ShellSecondary } from '../../ui/exercise';
+import { SentenceInput, explainDepth, findHead, markSpans, type ShellFeedback, type ShellMenuId, type ShellSecondary } from '../../ui/exercise';
 import { useCompanionSee } from '../companion/seeing';
 import { nextT } from '../progress/persist';
 import { abandonFit, fitAiState, runFit, useFitJudge, type FitResult } from './fit';
@@ -106,6 +109,10 @@ export type GrammarItemProps = {
   topicRound?: boolean;
   /** Fokus-Thema, Stufe „Verstehen“ (Politur P3): die Lücke zeigt von Anfang an ihre Platzhalter (Stütze), unabhängig von der Beherrschung. */
   support?: boolean;
+  /** Anwenden ab der zweiten Karte (O4): Lücke ohne Platzhalter, sonst zählte dort nie eine Antwort als „ohne Hilfe“. */
+  noMask?: boolean;
+  /** Aussage vom Sinn her über der Aufgabe (Offensive O4: Stufen in Anwenden, Stufe „Verstehen“ der Fokus-Runde). */
+  lead?: string | null;
   /** Schlüssel der Aufgaben dieser Runde: „Gleich nochmal“ nimmt keinen Satz, der in der Runde noch kommt. */
   roundKeys?: ReadonlySet<string>;
   /** Grammatikrunde mit Tutor-Engine (S3): nach 2 Fehlern gleicher Ursache kommt statt der Rückmeldung die Mini-Lektion. */
@@ -218,8 +225,10 @@ export function wholeSentences(text: string): string {
   return at > 0 ? t.slice(0, at) : text;
 }
 
-export function GrammarItem(props: GrammarItemProps) {
-  const { task } = props;
+export function GrammarItem(given: GrammarItemProps) {
+  const { task, onDone, onLeave } = given;
+  // „Verstehe ich nicht“ (O4): die Wertung gilt überall gleich, wo eine Grammatik-Aufgabe steht (Runde, Lektion, Fehlersätze, Anwenden).
+  const props: GrammarItemProps = { ...given, onDone: (a) => onDone(rateUnclear(a)), ...(onLeave ? { onLeave: (a: GrammarAnswer, mode: 'stay' | 'go') => onLeave(rateUnclear(a), mode) } : {}) };
   // Fokus-Thema, Stufe „Umformen“: die erste Umformung kommt mit Bausteinen (`ease`), auf jedem Gerät.
   return isC1Task(task) ? <C1Item {...props} task={task} tiles={task.ease === 'tiles'} /> : <LegacyGrammarItem {...props} />;
 }
@@ -239,11 +248,13 @@ function LegacyGrammarItem({
   profile: profileProp,
   topicRound = false,
   support = false,
+  noMask = false,
   roundKeys,
   tutor: tutorOn = false,
   reason = null,
   onLeave = null,
   mod = false,
+  lead = null,
 }: GrammarItemProps) {
   // Kern (learning-scientist 03.11.2026): „1 · Was war falsch“ kommt von Claude (`ExplainMine`); ohne KI beginnt die Erklärung bei 1.
   const aiOn = useAiAvailable();
@@ -266,7 +277,7 @@ function LegacyGrammarItem({
   // Ein wiederkehrender eigener Fehlersatz ist nie „Neu“ (UX-Prüfung 19.10.2026): er trägt das Wiederholungs-Abzeichen („dein Fehler“).
   const state = task.errorT !== null && state0 === 'new' ? 'learning' : state0;
   const tp = topicById(task.topic);
-  const topicLabel = task.rep && !tp ? t('gmRepTopic') : tp ? (lang === 'en' ? (tp.name_en ?? tp.name) : tp.name) : task.topic;
+  const topicLabel = task.rep && !tp ? t('gmRepTopic') : topicName(task.topic, lang);
 
   const type = task.type;
   const choiceType = type === 'mc' || type === 'meaning';
@@ -370,7 +381,7 @@ function LegacyGrammarItem({
   const fixedCase = fb && kwtKey && !fb.dontKnow && fb.verdict === 'correct' ? caseFix(fb.given, kwtKey, solution) : null;
   const typedKind = !choiceType && !findTask;
   const gapKind = typedKind && !whole && (type === 'gap' || type === 'transform' || type === 'kwt');
-  const scaff = type === 'gap' && (support || scaffolded(pStart)) && !noHelp;
+  const scaff = type === 'gap' && (support || scaffolded(pStart)) && !noHelp && !noMask;
   const maskShown = gapKind && type !== 'kwt' && (scaff || tip >= 3);
   const mask = maskShown ? maskOf(solution, { firstLetter: tip >= 3 }) : null;
   // Jede Stufe der Tipp-Leiter zählt als Hilfe: H1 (Leitfrage) bis „Gut“, H2 (Formel) und H3 (erster Buchstabe) bis „Schwer“; der Zweitversuch wie H2/H3.
@@ -554,7 +565,7 @@ function LegacyGrammarItem({
   const fitVars = (given: string): GrammarFitVars => {
     const common = {
       topic: topicLabel,
-      pattern: pattern ? pattern.name.en : null,
+      pattern: pattern ? techName(pattern, 'en') : null,
       rule: pattern ? pattern.form.en : null,
       goal: task.goal ? task.goal.en : null,
       accepted: [...task.accepted, ...(task.alt ?? [])].slice(0, 6),
@@ -878,6 +889,7 @@ function LegacyGrammarItem({
           ...(fb.aside && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow ? { aside: true as const } : {}),
           ...(retry && firstWrong.current !== null && !(alt && sameAsFirst) ? { firstWrong: firstWrong.current } : {}),
           tj,
+          ...(maskShown ? { sup: true as const } : {}),
           ...(fb.fit ? { fit: fb.fit } : {}),
           ...pickAttempt(fb),
         };
@@ -1717,7 +1729,10 @@ function LegacyGrammarItem({
       data-review={task.errorT !== null ? '' : undefined}
       data-lesson={lesson ? '' : undefined}
     >
-      <ExerciseShell
+      <GrammarShell
+        gtask={task}
+        pattern={pattern}
+        noHelp={noHelp || blind}
         meta={{ ex: `gr_${type}`, id: `${task.topic}|${task.key}`, kind: type }}
         // Klausur: Enter geht nur weiter, es wird nicht geprüft (Nachprüfung 09.11.2026 N2).
         {...(blind ? { keysHint: t('exKeysHintNext') } : {})}
@@ -1734,7 +1749,7 @@ function LegacyGrammarItem({
         }}
         task={{ text: taskText, purpose: t(purposeKey), reason: reason ? () => reason(!!fb) : null }}
         // UX-Prüfung W1/W4: keine Regelkarte vor dem Prüfen (verrät die Lösung) – weder am Handy noch rechts am Laptop; die Regel gibt es als Tipp.
-        aid={null}
+        aid={lead && !fb ? <LeadLine text={lead} /> : null}
         prompt={prompt}
         answer={answer}
         hint={hint}

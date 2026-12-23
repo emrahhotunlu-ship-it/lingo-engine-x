@@ -83,4 +83,18 @@ export const gmEn = {
   gfEndMix: 'Mixing done. A few more right answers and {topic} is solid.',
   gfEndSits: '{topic} is solid. The next topic starts tomorrow; this one returns in the warm-up.',
   gfTodayLine: '{topic} · stage {n} of 4 ({name})',
+
+  guLink: 'I don’t get this',
+  guWhy: 'You did not understand this recently. That is why it comes up more often now, in easier steps.',
+  guTitle: 'Explained simply',
+  guTech: 'Technical name: {name}',
+  guExamples: 'For example',
+  guBuild: 'How to build it',
+  guTrap: 'Watch out',
+  guSentence: 'This sentence in German',
+  guEasier: 'An easier task on this',
+  guEasierNext: 'An easier task after this one',
+  guBack: 'Back to the task',
+  guNoteAfter: 'From now on the app will practice this with you more often and more gently.',
+  guNote: 'This task no longer counts as a mistake. The app will practice this with you more often and more gently.',
 } as const;

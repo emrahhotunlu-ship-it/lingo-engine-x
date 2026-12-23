@@ -22,9 +22,10 @@ import type { C1Ctrl, C1Ui } from '../types';
 export type KwtMode = 'desk' | 'tiles' | 'part';
 export const PART_B_MAX = 3;
 
-/** Eingabeform nach Gerät und Stufe: Handy bis p 0,7 Bausteine, darüber Teil A Bausteine + Teil B getippt. */
+/** Eingabeform nach Gerät und Stufe: Handy bis p 0,7 Bausteine, darüber tippen. */
 export function kwtMode(inp: 'touch' | 'desk', p: number): KwtMode {
-  return inp === 'desk' ? 'desk' : p > 0.7 ? 'part' : 'tiles';
+  // Offensive O4, Punkt 8: nie Tippfeld und Bausteine gleichzeitig – der gemischte Modus `part` wird nicht mehr gestellt.
+  return inp === 'desk' || p > 0.7 ? 'desk' : 'tiles';
 }
 
 /** Die Bausteine einer Aufgabe in stabiler, gemischter Reihenfolge (Lösung, Ablenker, Schlüsselwort); `only` begrenzt auf Teil A. */
