@@ -21,7 +21,7 @@ import { writeBridgeUse } from './store';
 //     - „falsch“ und „fast richtig“ stehen im Verlauf;
 //     - Planwirkung (Note, Termin) nur, wenn das Wort NICHT im heute eingefrorenen Pflichtplan steht und `mayPlan` es erlaubt (heute fällig oder
 //       Abrufwahrscheinlichkeit < 0,95, heute noch nicht gebucht) – ein freiwilliger Beleg zählt nie zur Pflicht (Kap. 15);
-//     - idempotent über die Zeit der Prüfung (`sync ≥ t` → nichts), gerechnet auf dem FRISCHEN Dokument, nie in ein ungültiges geschrieben.
+//     - idempotent über die Zeit der Prüfung (`applyLate`: `sync` oder „Deine Sätze“ tragen sie schon → nichts), gerechnet auf dem FRISCHEN Dokument, nie in ein ungültiges geschrieben.
 
 type Doc = Record<string, unknown>;
 

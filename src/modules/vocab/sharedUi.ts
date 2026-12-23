@@ -13,7 +13,7 @@ export { useT } from '../../i18n';
 export type { MessageKey } from '../../i18n';
 
 // Bausteine der Übungsseite
-export { ExerciseShell, SentenceInput } from '../../ui/exercise';
+export { ExerciseShell, SentenceInput, useSettled } from '../../ui/exercise';
 export { TutorButton } from '../../ui/exercise/TutorButton';
 // Live-Kommentar 24.11.2026: Satz auf Deutsch in der Rückmeldung (gespeichert sofort, sonst „Auf Deutsch“ auf Tipp über das KI-Tor).
 export { SentenceDe } from '../../ui/exercise/SentenceDe';
@@ -59,7 +59,7 @@ export { playGapTone, primeGapTone } from '../../platform/sound';
 export { useClock } from '../../app/clock';
 
 // Daten: Live-Ansicht, der eine Schreibpfad, Einzel-Lesen, Browser-Speicher (nur Entwurf und Gerätekennung)
-export { useLive } from '../../data/live';
+export { liveReady, useLive } from '../../data/live';
 export { getWriter } from '../../data';
 export { readDoc } from '../../data/reads';
 export { getDb } from '../../platform/capabilities';

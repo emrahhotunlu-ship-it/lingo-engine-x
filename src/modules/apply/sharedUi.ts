@@ -33,7 +33,7 @@ export { takeTutorCall } from '../../ai/tutorBudget';
 export { getDb } from '../../platform/capabilities';
 
 // Daten: Live-Stand, träges Lesen, der eine Schreibpfad und die vorhandenen Schreiber
-export { useLive } from '../../data/live';
+export { liveReady, useLive } from '../../data/live';
 export { getWriter } from '../../data';
 export { readDoc } from '../../data/reads';
 export { outPath, upsertOut } from '../../domain/nbdrill/outDoc';

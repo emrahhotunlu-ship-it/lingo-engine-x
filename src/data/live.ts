@@ -42,6 +42,21 @@ type LiveState = {
 const initial = (): LiveState => ({ status: 'waiting', docs: {}, collections: {}, invalid: {}, day: null });
 export const useLive = create<LiveState>(initial);
 
+/** Wartet, bis der ganze Bestand geladen ist (Offensive O8: beim Start fehlen Wörter noch, ohne dass es sie nicht gibt). Wirft bei Ladefehler. */
+export function liveReady(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let off: () => void = () => undefined;
+    const look = (s: LiveState['status']): boolean => {
+      if (s === 'ready') resolve();
+      else if (s === 'error') reject(new Error('Bestand nicht geladen'));
+      else return false;
+      off();
+      return true;
+    };
+    if (!look(useLive.getState().status)) off = useLive.subscribe((s) => void look(s.status));
+  });
+}
+
 const RESUBSCRIBE_CODES = new Set(['unavailable']);
 const KNOWN_TERMINAL = new Set(['invalid_argument', 'resource_exhausted', 'quota_exceeded', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error']);
 

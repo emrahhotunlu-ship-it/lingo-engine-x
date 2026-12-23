@@ -324,12 +324,12 @@ export function handleUnitDone(block: UnitBlockNo, result?: UnitTaskResult, opts
   }
   const run = useUnitRun.getState();
   const late = run.block !== null && run.block > block;
-  if (!late && startNextStep(block)) return;
+  if (!late && !opts?.stay && startNextStep(block)) return;
   const run2 = useUnitRun.getState();
   const apDone = opts?.apDone === true || (run2.apDone && run2.block === block);
   if (apDone) setRun({ apDone: false });
   if (target.duty !== 'review') markBlockDone(target.day, target.duty, apDone);
-  if (late) return;
+  if (late || opts?.stay) return;
   // Politur P1 (13.11.2026): EIN Abschluss je Schritt. Der Abschluss der Übung war schon die Zusammenfassung, sein Hauptknopf nennt das
   // Ziel („Weiter: Grammatik“) – deshalb startet hier direkt der nächste offene Schritt; die Zwischenkarte (`unitCard`) entfällt. Nach dem
   // letzten Schritt geht es zu Heute (dort steht der Tag als erledigt), nicht mehr über ein zweites Rundenende.

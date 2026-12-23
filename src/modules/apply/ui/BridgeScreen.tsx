@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, FootRow, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useSettled, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
 import { dismissCheck, KeyboardRoom, readPartial, recordFlag, retryCheck, submitCheck, useCapabilities, useChecks, useTouchTyping } from '../sharedStep';
-import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, LADDER_CARDS, ladderOf, ladderStep, ladderTask, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
+import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, ladderNext, ladderOf, ladderStep, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, LadderEvent, LadderState, PatVerdict, PatWhy, WordWhy } from '../shared';
 import { bridgeExample } from '../domain/bridgeExample';
 import { bridgeAskVars, bridgeHelpVars, bridgeVerdict, evaded, frameTask, hasFix, patMark, starterUsed, unfinished, wordMark, type BridgeTask, type Mark } from '../domain/bridgeResult';
@@ -36,7 +36,7 @@ type Done = { ok: boolean } | { id: string };
 type Goal = { sit: string; say: string };
 type Target = BridgeTarget & { goal?: Goal };
 /** `steps` = Karten zum laufenden Muster (Stufen 1 bis 3), `lad` = seine Stufe, `used` = schon gestellte Aufgaben. `pos` = Zahl der Sätze: Schlussseite. */
-type Step = { lad: LadderState; steps: number; used: string[]; /** Abgegebener eigener Satz (`ai/checks.ts`), bevor „Weiter“ kam. */ sent?: string };
+type Step = { lad: LadderState; steps: number; used: string[]; /** Abgegebener eigener Satz (`ai/checks.ts`), bevor „Weiter“ kam; `true`/`false` = Urteil schon gesehen (`seenCheck`). */ sent?: string | boolean };
 type Stored = { targets: Target[]; pos: number; results: Done[]; step?: Step | null };
 type Unit = 1 | 2 | 3 | 4 | 5;
 
@@ -71,9 +71,16 @@ function readStored(key: string): Stored | null {
   const st = v.step as Partial<Step> | null | undefined;
   const step = st && st.lad && [1, 2, 3, 4].includes(st.lad.s) && typeof st.steps === 'number' && Array.isArray(st.used) ? (st as Step) : null;
   // Nach dem Abgeben oder nach dem Ergebnis verlassen: weiter mit dem nächsten Satz, nie derselbe noch einmal; das Ergebnis steht am Ende (O4 Punkt 8).
-  if (step?.sent && v.pos < v.targets.length) return { targets: v.targets as Target[], pos: v.pos + 1, results: [...(v.results as Done[]), { id: step.sent }], step: null };
-  return { targets: v.targets as Target[], pos: v.pos, results: v.results as Done[], step };
+  const sent = v.pos < v.targets.length ? step?.sent : undefined;
+  const results = sent === undefined ? (v.results as Done[]) : [...(v.results as Done[]), typeof sent === 'string' ? { id: sent } : { ok: sent }];
+  const pos = sent === undefined ? v.pos : v.pos + 1;
+  // Alles abgegeben, aber kein Ergebnis mehr da (nie geprüft und weggelegt): eine neue Runde statt einer leeren Schlussseite.
+  if (pos >= v.targets.length && results.length && !results.some(hasResult)) return null;
+  return { targets: v.targets as Target[], pos, results, step: sent === undefined ? step : null };
 }
+
+/** Kennt die Schlussseite das Ergebnis (oder steht es noch aus)? */
+const hasResult = (r: Done): boolean => !('id' in r) || useChecks.getState().items.some((c) => c.id === r.id);
 
 /** Musterbeispiel (Live-Kommentar 07.12.2026), fest je Wort und Muster, Musterform hervorgehoben, Übersetzung darunter. */
 function PatternExample({ pat, seed }: { pat: Parameters<typeof bridgeExample>[0]; seed: string }) {
@@ -217,18 +224,23 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
   const checks = useChecks((s) => s.items);
 
   // Situation und Aussage je Satz: EIN Aufruf beim Öffnen, nur wenn Claude in dieser Ansicht schon geantwortet hat (nie ein Zustimmungsdialog ungefragt).
-  const goals = useAsk(applyBridgeGoal);
+  // Ob gefragt wird, steht schon beim ersten Zeichnen fest: sonst nähme der erste Satz sofort den Rahmen und Claudes Situation käme nie an.
+  const { run: goalRun } = useAsk(applyBridgeGoal);
   const asked = useRef(false);
-  const goalRun = goals.run;
+  const [goalItems] = useState(() =>
+    !useCapabilities.getState().sampleConfirmed
+      ? []
+      : targets.flatMap((x, i) => {
+          const p = i >= pos && !x.goal ? patternById(x.pat) : null;
+          return p ? [{ id: `s${i}`, word: x.word.word, meaning: x.word.de, pat: { say: p.say?.en ?? p.use.en, form: p.form.en, example: p.ex[0]?.en ?? '' } }] : [];
+        }),
+  );
+  const [goalBusy, setGoalBusy] = useState(goalItems.length > 0);
   useEffect(() => {
-    if (asked.current || !useCapabilities.getState().sampleConfirmed) return;
-    const items = targets.flatMap((x, i) => {
-      const p = i >= pos && !x.goal ? patternById(x.pat) : null;
-      return p ? [{ id: `s${i}`, word: x.word.word, meaning: x.word.de, pat: { say: p.say?.en ?? p.use.en, form: p.form.en, example: p.ex[0]?.en ?? '' } }] : [];
-    });
-    if (!items.length) return;
+    if (asked.current || !goalItems.length) return;
     asked.current = true;
-    void goalRun({ items, uiLang: lang, ctx: tutorCtx(useLive.getState().docs['app/profile']) }).then((out) => {
+    void goalRun({ items: goalItems, uiLang: lang, ctx: tutorCtx(useLive.getState().docs['app/profile']) }).then((out) => {
+      setGoalBusy(false);
       if (out) setTargets((l) => l.map((x, i) => { const g = out.goals.find((y) => y.id === `s${i}`); return g && !x.goal ? { ...x, goal: { sit: g.sit, say: g.say } } : x; }));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,10 +260,23 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
   const cur = targets[pos] ?? null;
   const pat = cur ? patternById(cur.pat) : null;
 
-  const finishUnit = (list: readonly Done[]): void => {
-    // Tagesweg: nach dem letzten Satz ist Schritt 3 erledigt; als Anwenden-Tag zählt er nur, wenn etwas bearbeitet wurde.
-    if (unit) unitDone(unit, undefined, { apDone: list.length > 0 });
+  /** Tagesweg: nach dem letzten Satz ist Schritt 3 erledigt; als Anwenden-Tag zählt er nur, wenn etwas bearbeitet wurde. `stay`: die Schlussseite bleibt. */
+  const finishUnit = (list: readonly Done[], stay: boolean): void => {
+    if (unit) unitDone(unit, undefined, { apDone: list.length > 0, stay });
   };
+  // Nach dem letzten Abgeben verlassen oder die App geschlossen: die Runde öffnet auf der Schlussseite, und der Schritt zählt.
+  useEffect(() => {
+    if (over) finishUnit(results, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  /** Mit dem Knopf der Schlussseite sind die Ergebnisse gesehen; weggelegt werden sie, wenn die Seite zu ist (nach ✕ bleiben sie auf „Anwenden“). */
+  const seen = useRef<readonly string[]>([]);
+  useEffect(
+    () => () => {
+      for (const c of useChecks.getState().items) if (c.state === 'done' && seen.current.includes(c.id)) dismissCheck(c.id);
+    },
+    [],
+  );
   /** Weiter zum nächsten Muster. `add` = Ergebnis dieses Satzes, falls es eines gibt. */
   const advance = (add: Done | null): void => {
     const list = add ? [...results, add] : results;
@@ -265,8 +290,8 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
     blur();
     if (!last) return;
     if (durations.current.length) void saveBridgeStat(durations.current, round);
-    // Steht noch ein Ergebnis aus, zeigt erst die Schlussseite alle Sätze; sonst geht es wie bisher sofort weiter.
-    if (!list.some((r) => 'id' in r)) finishUnit(list);
+    // Gezählt wird jetzt. Steht noch ein Ergebnis aus, zeigt erst die Schlussseite alle Sätze; sonst geht es wie bisher sofort weiter.
+    finishUnit(list, list.some((r) => 'id' in r));
   };
 
   /** Stufe weiterschalten (gespeichert ist sie schon: `StepCard`, `bridgeCheck.ts` bzw. hier für „angesehen“ und „Verstehe ich nicht“). */
@@ -288,13 +313,14 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
   };
 
   if (over || !cur || !pat) {
-    const ok = results.filter((r) => ('id' in r ? ((o) => !!o && bridgeVerdict(o) === 'ok')(checks.filter((c) => c.id === r.id).map(outOf)[0]) : r.ok)).length;
+    const here = results.filter(hasResult);
+    const ok = here.filter((r) => ('id' in r ? ((o) => !!o && bridgeVerdict(o) === 'ok')(checks.filter((c) => c.id === r.id).map(outOf)[0]) : r.ok)).length;
     return (
       <>
         <ExerciseTop onClose={onClose} ctx={unit ? 'duty' : 'xtra'} />
         <SessionEnd
           right={ok}
-          total={Math.max(1, results.length)}
+          total={Math.max(1, here.length)}
           ms={Math.max(1, endedAt - startedAt)}
           title={t('axBEndTitle')}
           {...(ids.length ? { lead: <LateResults ids={ids} /> } : {})}
@@ -302,7 +328,8 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
             label: (unit && ids.length ? stepNextLabel(t) : null) ?? t('axBBack'),
             run: () => {
               local.remove(saveKey);
-              if (unit && ids.length) finishUnit(results);
+              seen.current = ids;
+              if (unit && ids.length) finishUnit(results, false);
               else onClose();
             },
           }}
@@ -313,16 +340,16 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
 
   const top = <ExerciseTop onClose={onClose} progress={{ n: pos + 1, total: targets.length }} ctx={unit ? 'duty' : 'xtra'} area="words" areaLabel={t('axBBarTitle')} />;
   const s = step.lad.s;
-  if (s === 1)
+  const then = ladderNext(pat.id, s, { day, steps: step.steps, used: new Set(step.used) });
+  if (then === 'look')
     return (
       <>
         {top}
         <LookCard pat={pat} onDone={() => onStep('seen', null)} />
       </>
     );
-  // Stufe 2 und 3: höchstens `LADDER_CARDS` Karten, dann reicht es für heute (ruhiger Satz, dann weiter).
-  const stage = s === 2 || s === 3 ? s : null;
-  if (stage && step.steps >= LADDER_CARDS)
+  // Stufe 2 und 3: höchstens `LADDER_CARDS` Karten oder so viele, wie der Vorrat hergibt, dann reicht es für heute (ruhiger Satz, dann weiter).
+  if (then === 'enough')
     return (
       <>
         {top}
@@ -335,7 +362,7 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
         </div>
       </>
     );
-  if (stage && ladderTask(pat.id, stage, { day, avoid: new Set(step.used) }))
+  if (then === 'card')
     return (
       <>
         {top}
@@ -352,7 +379,8 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
         lad={step.lad}
         no={{ n: pos + 1, total: targets.length }}
         unit={unit}
-        goalBusy={isBusy(goals.phase)}
+        goalBusy={goalBusy}
+        round={saveKey}
         onSent={(id) => setStep((x) => ({ ...x, sent: id }))}
         onUnclear={() => onStep('unclear', null)}
         onNext={advance}
@@ -369,13 +397,15 @@ type OwnProps = {
   no: { n: number; total: number };
   unit: Unit | null;
   goalBusy: boolean;
+  /** Schlüssel der gemerkten Runde (`BridgeMeta.round`). */
+  round: string;
   onSent: (id: string) => void;
   onUnclear: () => void;
   onNext: (add: Done | null) => void;
 };
 
 /** Stufe 4: der eigene Satz. */
-function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: OwnProps) {
+function Own({ cur, pat, lad, no, unit, goalBusy, round, onSent, onUnclear, onNext }: OwnProps) {
   const { t, lang } = useT();
   const help = useAsk(applyBridgeHelp);
   const ai = useAiAvailable();
@@ -457,6 +487,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
       // Übernommener Satzanfang: das Muster stand schon im vorgegebenen Teil – kein Beleg „frei verwendet“ (Prüfbefund 13.11.2026).
       starterUsed: starterUsed(given, starterHead),
       lad,
+      round,
     };
     const id = submitCheck(BRIDGE_CHECK, bridgeAskVars(cur, pat, given, lang, tutorCtx(useLive.getState().docs['app/profile']), shown), meta);
     setSent({ id, given });

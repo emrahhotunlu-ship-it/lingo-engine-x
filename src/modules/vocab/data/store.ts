@@ -175,19 +175,15 @@ export async function writeUse(deps: VocabDeps, path: string, a: Answer, u: UseI
  *    noch erlaubt; sonst nur Beleg und Verlaufseintrag (`evidenceOnly`).
  *  - Als eigener geprüfter Satz (Stufe 7) zählt höchstens EINER je Wort und Lerntag: steht für heute schon ein eigener Satz in „Deine Sätze“
  *    (`os`), zählt dieser nicht noch einmal (`evDone`).
- *  - Die Stufe beim Schreiben ist die frische (`lvAt`). Schon gebucht (`sync ≥ t`) → nichts.
+ *  - Die Stufe beim Schreiben ist die frische (`lvAt`).
+ *  - Schon gebucht → nichts; kam das Wort nach der Abgabe noch einmal dran, zählt der Satz nur noch als Beleg (`applyLate`, wie beim eigenen Satz).
  */
 export async function writeBridgeUse(deps: VocabDeps, path: string, a: Answer, u: UseInput, o: BookOpts): Promise<UseResult | null> {
   const base = ctxOf(path, u.t, o);
-  const day = dayKey(u.t);
   let out: UseResult | null = null;
   const done = await commit(deps, path, a, o.cat, (lex) => {
-    if (lex.sync >= u.t) return null;
     const plan = o.planned && mayPlan(lex, u.t);
-    const ownToday = (lex.os ?? []).some(([t]) => dayKey(t) === day);
-    const fresh: UseInput = { ...u, lvAt: lex.lv, evidenceOnly: !plan, evDone: u.evDone === true || ownToday };
-    const r = applyUse(lex, fresh, { ...base, planned: plan });
-    out = r.lex.sync >= u.t ? r : { ...r, lex: { ...r.lex, sync: u.t } };
+    out = applyLate(lex, { ...u, lvAt: lex.lv, evidenceOnly: !plan }, { ...base, planned: plan });
     return out;
   });
   return done ? out : null;

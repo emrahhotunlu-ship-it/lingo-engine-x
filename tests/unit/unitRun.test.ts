@@ -148,6 +148,24 @@ describe('Fokus 2.0 F3 (Prüfbefund L2): Zähler der Anwenden-Tage nur, wenn die
     run.handleUnitDone(3, undefined, { apDone: true });
     await vi.waitFor(() => expect(profile().apc).toEqual({ n: 2, d: D }));
   });
+
+  it('`stay` (Anwenden, ein Ergebnis steht noch aus): Schritt sofort gebucht, die Schlussseite bleibt; ihr Knopf führt weiter und zählt nichts doppelt', async () => {
+    setup({ 'app/profile': { ...baseProfile(), apc: { n: 1, d: '2026-10-05' } } });
+    store.useTodayPlan.setState({ day: D, plan: plan(D, ['ch:u-task']), status: 'ready', exhausted: null });
+    useClock.setState({ today: D, now: berlin(D, 10, 0) });
+    useNav.getState().go({ name: 'unitCard', step: 'next' });
+    useUnitRun.setState({ ...EMPTY_RUN, day: D, block: 3, duty: 'ch:u-task', kind: 'task.apply', via: 'provider' }, true);
+    run.handleUnitDone(3, undefined, { apDone: true, stay: true });
+    await vi.waitFor(() => expect(actOf(D)).toEqual({ 'u-task': 1 }));
+    expect(profile().apc).toEqual({ n: 2, d: D });
+    expect(useNav.getState().route).toMatchObject({ name: 'unitCard' });
+    expect(useUnitRun.getState()).toMatchObject({ block: 3, duty: 'ch:u-task', apDone: false });
+    run.handleUnitDone(3, undefined, { apDone: true });
+    await vi.waitFor(() => expect(useNav.getState().route).toMatchObject({ name: 'today' }));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(actOf(D)).toEqual({ 'u-task': 1 });
+    expect(profile().apc).toEqual({ n: 2, d: D });
+  });
 });
 
 describe('Älterer gespeicherter Plan (Sprechaufgabe in Block 3, Block 2 = Input)', () => {
