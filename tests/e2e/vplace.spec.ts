@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { bootAt, layoutProblems, MIGRATED, openSettings, SEED_EVENING, screen } from './fixtures';
 import { dump } from './trainerHelpers';
 
@@ -13,6 +13,13 @@ const patch = (): Record<string, Doc> => ({
   'app/profile': { vcfg: { min: 15, ret: 0.9, mod: 1 }, newPerDay: 5 },
 });
 
+/** Seit „Mein Stand“ (O6) liegt die Übersicht der Wörter-App auf Fortschritt › Wörter eingeklappt unter „Mehr zu den Wörtern“. */
+async function openWordsOverview(page: Page): Promise<void> {
+  await page.getByTestId('tab-words').click();
+  const more = page.getByTestId('words-planning');
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+}
+
 for (const vp of [
   { name: 'Handy 390', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
   { name: 'Desktop 1440', use: { viewport: { width: 1440, height: 900 } } },
@@ -23,7 +30,7 @@ for (const vp of [
     test('Einstufung: Start, Erkennen, Selbst bilden, Stopp nach zwei schweren Stufen, Ergebnis gespeichert', async ({ page }) => {
       const { errors, external } = await bootAt(page, { name: 'overview' }, { migrated: false, fake: { patch: patch() } });
       await screen(page, 'overview');
-      await page.getByTestId('tab-words').click();
+      await openWordsOverview(page);
       const entry = page.getByTestId('vo-place');
       await entry.scrollIntoViewIfNeeded();
       await expect(entry).toHaveAttribute('data-edge', '');
@@ -107,7 +114,7 @@ for (const vp of [
 
       await page.getByTestId('vp-done').click();
       await screen(page, 'overview');
-      await page.getByTestId('tab-words').click();
+      await openWordsOverview(page);
       await expect(page.getByTestId('vo-place')).toHaveAttribute('data-edge', '2500');
       expect(external).toEqual([]);
       expect(errors).toEqual([]);
