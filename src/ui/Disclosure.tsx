@@ -15,7 +15,7 @@ export function Disclosure({ label, children, testId, defaultOpen = false }: { l
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         data-testid={testId}
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-muted transition-colors hover:text-fg"
+        className="lx-leise"
       >
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: DURATION.base }} className="inline-flex">
           <Icon name="chevronDown" size={18} />
@@ -32,7 +32,7 @@ export function Disclosure({ label, children, testId, defaultOpen = false }: { l
             transition={{ duration: DURATION.base, ease: EASE_OUT }}
             className="overflow-hidden"
           >
-            <div className="pt-2">{children}</div>
+            <div className="pt-3">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

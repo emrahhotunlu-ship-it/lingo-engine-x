@@ -47,6 +47,8 @@ type Props = {
   greet?: Greet | null;
   onRevise: () => void;
   onDone: () => void;
+  /** Kurz nach dem Erscheinen: „Fertig“ nimmt noch keinen Tipp an. */
+  held?: boolean;
   /** Überschrift (nur für Screenreader) – nach dem Prüfen springt der Fokus hierher, ohne die Tastatur zu öffnen. */
   headRef?: Ref<HTMLHeadingElement>;
 };
@@ -77,7 +79,7 @@ const ruleState = (rule: Rule | null, run: ApplyRun): WordUse['state'] | null =>
   return hit ? (hit.ok ? 'ok' : 'bad') : 'none';
 };
 
-export function ApplyResult({ run, save, targets, pointLabels, goal, self, checksLeft, tpl, greet: suggest = null, onRevise, onDone, headRef }: Props) {
+export function ApplyResult({ run, save, targets, pointLabels, goal, self, checksLeft, tpl, greet: suggest = null, onRevise, onDone, held = false, headRef }: Props) {
   const { t, lang } = useT();
   const [reported, setReported] = useState(false);
   const [allSpots, setAllSpots] = useState(false);
@@ -430,7 +432,7 @@ export function ApplyResult({ run, save, targets, pointLabels, goal, self, check
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" size="lg" onClick={onDone} data-testid="ax-done">
+        <Button variant="primary" size="lg" onClick={onDone} aria-disabled={held || undefined} data-held={held ? '' : undefined} data-testid="ax-done">
           {t('axDone')}
         </Button>
         {checksLeft > 0 && (
@@ -454,7 +456,7 @@ export function Fold({ label, testId, children }: { label: string; testId: strin
   const id = useId();
   return (
     <div className="flex flex-col gap-2" data-open={String(open)}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid={testId} className="lx-ax-text inline-flex min-h-11 items-center gap-2 self-start rounded-lg font-semibold text-muted transition-colors hover:text-fg">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} data-testid={testId} className="lx-leise">
         <Icon name={open ? 'chevronDown' : 'chevronRight'} size={18} />
         {label}
       </button>

@@ -44,11 +44,6 @@
 
 /* ------------------------------------------------------------------ Zeilen unter der Liste, leise „Mehr üben“ */
 .lx-vg-rows { display: flex; flex-direction: column; }
-.lx-vg-quiet {
-  display: block; align-self: center; min-height: 44px; margin: 4px auto 0; padding: 0 16px; border-radius: var(--r);
-  font-size: var(--t-hint); font-weight: 550; color: var(--fg-2);
-}
-.lx-vg-quiet:active { background: var(--surface-2); }
 .lx-vg-all { display: flex; flex-direction: column; gap: 6px; }
 /* „Du bist hier“ im Lernpfad ohne Programm (PathList, Schalter `program` aus). */
 .lx-vg-pill { background: var(--act-btn); color: var(--act-btn-fg); }

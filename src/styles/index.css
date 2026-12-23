@@ -773,7 +773,7 @@ h3 {
   .lx-skeleton {
     position: relative;
     overflow: hidden;
-    background: var(--lx-track);
+    background: var(--lx-surface);
     border-radius: 0.75rem;
   }
 

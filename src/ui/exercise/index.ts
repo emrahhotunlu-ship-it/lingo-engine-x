@@ -16,6 +16,7 @@ export type { SentenceInputProps } from './SentenceInput';
 export { Verdict } from './Verdict';
 export { AUTO_NEXT_MS, shouldAutoAdvance } from './autoAdvance';
 export { explainDepth, visibleLines, visibleWordCount } from './explainDepth';
+export { useSettled } from './useSettled';
 export { useAutoAdvance } from './useAutoAdvance';
 export { FootRow } from './FootRow';
 export { patternHead } from './resultPlan';

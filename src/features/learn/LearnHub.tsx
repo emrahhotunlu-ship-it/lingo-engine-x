@@ -155,14 +155,15 @@ export function LearnHub() {
         ) : (
           <VRow icon="check" title={t('nbLernenFixNone')} sub={t('nbLernenFixNoneSub')} data-testid="hub-errors-none" />
         )}
-        {!gmod && lookupRows}
+        {/* EINE Tafel für „Wiederholen und nachschlagen“ (O3b). */}
+        {gmod ? (
+          <div className="border-t border-line" data-testid="hub-more-list">
+            {lookupRows}
+          </div>
+        ) : (
+          lookupRows
+        )}
       </div>
-
-      {gmod && (
-        <div className="lx-vg-rows" data-testid="hub-more-list">
-          {lookupRows}
-        </div>
-      )}
 
       {gmod ? null : program ? (
         // Die vollständige Themenliste bleibt eingeklappt erreichbar (kein doppelter Kapitelkopf neben der Kapitelliste).
@@ -182,7 +183,7 @@ export function LearnHub() {
         </section>
       )}
 
-      <button type="button" className="lx-vg-quiet" onClick={() => openSheet('x:extra', { scope: 'grammar' })} data-testid="hub-extra">
+      <button type="button" className="lx-leise" onClick={() => openSheet('x:extra', { scope: 'grammar' })} data-testid="hub-extra">
         {t('vgMore')}
       </button>
 

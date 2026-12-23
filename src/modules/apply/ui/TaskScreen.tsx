@@ -22,6 +22,7 @@ import {
   useTodayPlan,
   type MessageKey,
   type ScreenProps,
+  useSettled,
 } from '../sharedUi';
 import { applyKeypoints, applyReply, applySummary, c1Mail, mailVars, patListText, tutorCtx } from '../shared';
 import { copyCheck } from '../domain/copy';
@@ -138,6 +139,8 @@ function useKeepFieldVisible(active: boolean): void {
     };
   }, [active]);
 }
+
+const noop = (): void => undefined;
 
 export function ApplyTaskScreen({ route }: ScreenProps<'applyTask'>) {
   const kind = route.kind;
@@ -403,6 +406,8 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
 
   // UX-Befund 3: Nach dem Prüfen (und nach „Lösung zeigen“) springt die Seite zum Ergebnis; der Fokus geht auf die Überschrift (öffnet keine Tastatur).
   const shown = run ? (revealed ? `r${run.check}` : `s${run.check}`) : '';
+  // Ein zweites Enter oder ein Doppeltipp überspringt weder die markierten Stellen noch das Ergebnis (400 ms wie in jeder Übung).
+  const settled = useSettled(shown || null);
   useEffect(() => {
     if (!shown) return;
     const head = (shown.startsWith('r') ? resultHead : selfHead).current;
@@ -438,6 +443,8 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
   return (
     <>
       <ApplyTop kind={kind} unit={unit} onClose={onBack} dock={dock} />
+      {/* O3b: die Schreibaufgabe steht auf derselben Karte wie jede Übung (vorher lose auf dem Grund). */}
+      <article className="lx-glass lx-exercise flex flex-col gap-6" data-kern="">
       <header className="flex flex-col gap-2">
         <h1 className="lx-ax-title m-0" data-testid="ax-task">
           {title}
@@ -519,7 +526,7 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
                 disabled={editorOff}
                 onChange={(e) => setGreet(e.target.value)}
                 data-testid="ax-part-greet"
-                className="lx-ax-input lx-glass min-h-11 w-full scroll-mt-40 rounded-[var(--radius-control)] px-4 py-2 text-fg"
+                className="lx-ax-input min-h-11 w-full scroll-mt-40 rounded-[var(--radius-control)] px-4 py-2 text-fg"
               />
             </div>
             {[...m.mail.must.map((x, k) => t('axPartLabel', { n: k + 1, point: x[lang] })), t('axPartClose')].map((label, k) => (
@@ -551,7 +558,7 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
                   onPaste={() => setPasted(true)}
                   onDrop={() => setPasted(true)}
                   data-testid={`ax-part-${k}`}
-                  className="lx-ax-input lx-glass w-full scroll-mt-40 resize-y rounded-[var(--radius-control)] px-4 py-3 text-fg placeholder:text-subtle"
+                  className="lx-ax-input w-full scroll-mt-40 resize-y rounded-[var(--radius-control)] px-4 py-3 text-fg placeholder:text-subtle"
                 />
               </div>
             ))}
@@ -592,7 +599,7 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
                 } else setPasted(true);
               }}
               data-testid="ax-input"
-              className="lx-ax-input lx-glass w-full scroll-mt-40 resize-y rounded-[var(--radius-control)] px-4 py-3 text-fg placeholder:text-subtle"
+              className="lx-ax-input w-full scroll-mt-40 resize-y rounded-[var(--radius-control)] px-4 py-3 text-fg placeholder:text-subtle"
             />
           </>
         )}
@@ -650,7 +657,8 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
           self={self}
           text={run.text}
           onChange={(fixes) => setSelf({ ...self, fixes })}
-          onReveal={reveal}
+          onReveal={settled ? reveal : noop}
+          held={!settled}
           headRef={selfHead}
           onFocus={onSelfFocus}
           onBlur={onFieldBlur}
@@ -668,10 +676,12 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
           tpl={TPL[kind]}
           greet={m.kind === 'summary' ? null : m.greet}
           onRevise={revise}
-          onDone={done}
+          onDone={settled ? done : noop}
+          held={!settled}
           headRef={resultHead}
         />
       )}
+      </article>
       {/* Touch mit Fokus im Feld: Platz unter dem Inhalt (liegt hinter der Tastatur), damit die Seite das Feld über die Tastatur rollen kann. */}
       {device === 'touch' && room && <div aria-hidden="true" className="h-[50vh] flex-none" data-testid="ax-kb-room" />}
     </>
@@ -680,7 +690,7 @@ function TaskBody({ m, kind, day, unit, device, onStarted, onBack, onCombo }: Bo
 
 function Frame({ top, kind, materialId, device, children }: { top: ReactNode; kind: WriteKind; materialId?: string; device?: Device; children: ReactNode }) {
   return (
-    <div className="lx-ax mx-auto flex w-full max-w-[47.5rem] flex-col gap-6 px-4 py-4 sm:py-8" data-testid="ax-flow" data-kind={kind} data-material={materialId} data-device={device}>
+    <div className="lx-ax mx-auto flex w-full max-w-3xl flex-col gap-4 py-4 sm:py-8" data-testid="ax-flow" data-kind={kind} data-material={materialId} data-device={device}>
       {top}
       {children}
     </div>
@@ -758,12 +768,14 @@ type SelfProps = {
   text: string;
   onChange: (fixes: string[]) => void;
   onReveal: () => void;
+  /** Kurz nach dem Erscheinen: nimmt noch keinen Tipp an. */
+  held: boolean;
   headRef: Ref<HTMLHeadingElement>;
   onFocus: (e: FocusEvent<HTMLElement>) => void;
   onBlur: (e: FocusEvent<HTMLElement>) => void;
 };
 
-function SelfFix({ self, text, onChange, onReveal, headRef, onFocus, onBlur }: SelfProps) {
+function SelfFix({ self, text, onChange, onReveal, held, headRef, onFocus, onBlur }: SelfProps) {
   const { t } = useT();
   const id = useId();
   const n = self.spots.length;
@@ -817,13 +829,13 @@ function SelfFix({ self, text, onChange, onReveal, headRef, onFocus, onBlur }: S
                   onChange(next);
                 }}
                 data-testid={`ax-self-input-${k}`}
-                className="lx-ax-input lx-glass min-h-11 w-full scroll-mt-40 rounded-[var(--radius-control)] px-4 py-2 text-fg"
+                className="lx-ax-input min-h-11 w-full scroll-mt-40 rounded-[var(--radius-control)] px-4 py-2 text-fg"
               />
             </li>
           );
         })}
       </ol>
-      <Button variant="primary" size="lg" className="self-start" onClick={onReveal} data-testid="ax-reveal">
+      <Button variant="primary" size="lg" className="self-start" onClick={onReveal} aria-disabled={held || undefined} data-held={held ? '' : undefined} data-testid="ax-reveal">
         {t('axReveal')}
       </Button>
     </section>

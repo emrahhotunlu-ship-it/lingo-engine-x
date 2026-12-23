@@ -61,7 +61,7 @@ export function ApplyPage() {
   const stepOpen = hasStep && !stepDone;
 
   return (
-    <div className="lx-ax mx-auto flex w-full max-w-[47.5rem] flex-col gap-8 px-4 py-6 sm:py-10" data-testid="apply-hub" data-v="3" data-profile={device}>
+    <div className="lx-ax mx-auto flex w-full max-w-[47.5rem] flex-col gap-6 pt-2 pb-6" data-testid="apply-hub" data-v="3" data-profile={device}>
       <TabTitle title={t('axTitle')} sub={<p className="lx-ax-hint m-0 text-muted">{t('axLead')}</p>} />
 
       <LateResults />
@@ -75,8 +75,7 @@ export function ApplyPage() {
               icon="sparkle"
               channel="grammar"
               title={t(short ? 'axKindBridgeOne' : 'axKindBridge')}
-              sub={t('axTodaySub', { why: t('axWhyBridge') })}
-              value={t('axMin', { n: typeof planMin === 'number' ? planMin : BRIDGE_MIN })}
+              sub={`${t('axMin', { n: typeof planMin === 'number' ? planMin : BRIDGE_MIN })} · ${t('axTodaySub', { why: t('axWhyBridge') })}`}
               chevron
               onClick={startToday}
               testId="ax-today-start"
@@ -92,8 +91,7 @@ export function ApplyPage() {
             icon="sparkle"
             channel="grammar"
             title={t(hasStep ? 'axBFree' : 'axKindBridge')}
-            sub={!ai ? t('axNeedsAi') : t(hasStep ? 'axBFreeSub' : 'axWhyBridge')}
-            value={t('axMin', { n: freeMin })}
+            sub={!ai ? t('axNeedsAi') : `${t('axMin', { n: freeMin })} · ${t(hasStep ? 'axBFreeSub' : 'axWhyBridge')}`}
             chevron
             onClick={() => go({ name: 'applyBridge' })}
             disabled={!ai}
@@ -107,8 +105,7 @@ export function ApplyPage() {
             icon={ICON[kind]}
             channel="grammar"
             title={t(TITLE[kind])}
-            sub={!ai ? t('axNeedsAi') : t(WHY[kind])}
-            value={t('axMinRange', { a: FREE_MIN[0], b: FREE_MIN[1] })}
+            sub={!ai ? t('axNeedsAi') : `${t('axMinRange', { a: FREE_MIN[0], b: FREE_MIN[1] })} · ${t(WHY[kind])}`}
             chevron
             onClick={() => go({ name: 'applyTask', kind })}
             disabled={!ai}
@@ -116,7 +113,7 @@ export function ApplyPage() {
             data={{ 'data-kind': kind }}
           />
         ))}
-        {wordsOn && <Row icon="sparkle" channel="grammar" title={t('axUseTitle')} sub={t('axUseSub')} value={t('axMin', { n: 5 })} chevron onClick={() => go({ name: 'vlearn', kind: 'use' })} testId="ax-row-use" />}
+        {wordsOn && <Row icon="sparkle" channel="grammar" title={t('axUseTitle')} sub={`${t('axMin', { n: 5 })} · ${t('axUseSub')}`} chevron onClick={() => go({ name: 'vlearn', kind: 'use' })} testId="ax-row-use" />}
       </RowList>
 
       {moreFix > 0 && (

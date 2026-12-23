@@ -213,8 +213,8 @@ export function ChapterDetail({
         </section>
       )}
 
+      <div className="lx-gruppe flex flex-col gap-4" style={{ paddingBlock: 16 }}>
       {flags.program && <GateSection chapter={chapter.n} />}
-
       <section className="lx-vg-sec" aria-labelledby={`vg-goal-${view}`}>
         <h3 id={`vg-goal-${view}`} className="lx-vg-lbl">
           {t('pxChGoal')}
@@ -251,6 +251,7 @@ export function ChapterDetail({
         <p className="lx-vg-p2">{t('pxChTeacherHelp')}</p>
         <CopyBox text={chapter.note} label={t('pxChTeacher')} testId="chapter-note-copy" copiedTestId="chapter-note-copied" />
       </section>
+      </div>
 
       <TopicSheet topic={topic} onClose={() => setTopic(null)} />
     </div>

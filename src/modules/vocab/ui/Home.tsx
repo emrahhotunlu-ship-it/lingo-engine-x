@@ -318,7 +318,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
         </ul>
       )}
       {list.length > shown && (
-        <button type="button" className="lx-vg-quiet" onClick={() => setShown((n) => n + PAGE)} data-testid="vw-more">
+        <button type="button" className="lx-leise" onClick={() => setShown((n) => n + PAGE)} data-testid="vw-more">
           {t('vmWhShowMore', { n: list.length - shown })}
         </button>
       )}

@@ -44,12 +44,19 @@ html[data-theme] :is(.lx-kspeak, .lx-btn-quiet, .lx-btn.lx-glass) {
 }
 
 /* ------------------------------------------------------------------ Tafeln auf dem Glas */
-html[data-theme] :is(.lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
+html[data-theme] :is(.lx-ax .lx-card, .lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
 html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) :is(.lx-card, .lx-v-card, .lx-glass:not(.lx-btn), .lx-kh-tile) {
   background: var(--tafel);
   box-shadow: var(--tafel-s);
 }
 
+/* Zeilen stehen nie lose auf dem Grund: zusammengehörige Zeilen teilen sich eine Tafel (O3b). */
+html[data-theme] :is(.lx-gruppe, .lx-vg-rows, .lx-vw-words) {
+  padding: 2px 16px;
+  border-radius: var(--r);
+  background: var(--tafel);
+  box-shadow: var(--tafel-s);
+}
 /* Der Kartenstapel schneidet an den Seiten ab (nächste Karte gleitet herein): Rand für den Schatten, sonst endet er in einer sichtbaren Kante. */
 .lx-stack {
   margin-inline: -16px;

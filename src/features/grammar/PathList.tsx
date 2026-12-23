@@ -67,7 +67,7 @@ export function PathList({ onOpen, highlight = null, program = false }: { onOpen
                   {t('hxPathChapter', { n: ci + 1, name: lang === 'en' ? c.name.en : c.name.de })}
                   {/* Mit Programm zeigt nur die C1-Reise „Du bist hier“ (UX-Prüfung B2). */}
                   {here && !program && (
-                    <span className="lx-vg-pill ml-2 inline-flex h-[1.375rem] items-center rounded-full px-2.5 align-middle text-xs font-bold" data-testid="chapter-here">
+                    <span className="lx-vg-pill ml-2 inline-flex h-[1.375rem] items-center rounded-full px-2.5 align-middle text-xs font-bold tracking-normal" data-testid="chapter-here">
                       {t('hxPathHere')}
                     </span>
                   )}
@@ -96,8 +96,8 @@ export function PathList({ onOpen, highlight = null, program = false }: { onOpen
                       data-state={r.state}
                       data-points={lernwegOf(r.id)}
                       aria-current={highlight === r.id ? 'step' : undefined}
-                      className={`flex min-h-[3.25rem] w-full items-center gap-3 rounded-[0.875rem] border px-3.5 py-2 text-left transition-colors hover:bg-surface-strong ${highlight === r.id ? 'bg-surface-strong' : 'bg-surface-solid border-line'}`}
-                      style={highlight === r.id ? { borderColor: 'var(--lx-ch-grammar)' } : undefined}
+                      className={`flex min-h-[3.25rem] w-full items-center gap-3 lx-gruppe text-left`}
+                      style={highlight === r.id ? { outline: '2px solid var(--act)' } : undefined}
                     >
                       <span className="sr-only">{first + k}</span>
                       {/* UX-Prüfung W10: je Thema EINE Zeile – Titel und Punkte; Zustand, Muster-Zähler und „als Nächstes“ nur für Vorleseprogramme

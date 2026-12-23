@@ -79,7 +79,7 @@ export function ScreenHeader({
   titleAction?: ReactNode;
 }) {
   // Neubau (WP0b, Prototyp v1): links „‹ Herkunft“, rechts Übersetzen, Claude, Zahnrad; darunter der Titel.
-  const h1 = <h1 className="min-w-0 text-2xl leading-tight font-bold tracking-[-0.02em] sm:text-3xl">{title}</h1>;
+  const h1 = <h1 className="min-w-0 text-xl leading-tight font-bold tracking-[-0.02em] sm:text-2xl">{title}</h1>;
   return (
     <header className="flex flex-col gap-2">
       <div className="flex min-h-11 items-center justify-between gap-3">

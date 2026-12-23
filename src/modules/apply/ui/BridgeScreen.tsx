@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
+import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, FootRow, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
 import { dismissCheck, KeyboardRoom, readPartial, recordFlag, retryCheck, submitCheck, useCapabilities, useChecks, useTouchTyping } from '../sharedStep';
 import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, LADDER_CARDS, ladderOf, ladderStep, ladderTask, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, LadderEvent, LadderState, PatVerdict, PatWhy, WordWhy } from '../shared';
@@ -102,7 +102,7 @@ function Fold({ label, testId, children, open: given, onToggle }: { label: strin
   };
   return (
     <div className="flex flex-col gap-2" data-open={String(open)}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} data-testid={testId} className="lx-ax-text inline-flex min-h-11 items-center gap-2 self-start rounded-lg font-semibold text-muted transition-colors hover:text-fg">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} data-testid={testId} className="lx-leise">
         <Icon name={open ? 'chevronDown' : 'chevronRight'} size={18} />
         {label}
       </button>
@@ -713,9 +713,6 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
   // Hilfe unter dem Feld: Bauweise, Satzanfang, „Beispiel mit meinem Wort“ (Claude). Daneben „Verstehe ich nicht“. Alles bleibt freiwillig.
   const helpArea = !sent && !typing && (
     <div className="lx-t-support flex flex-col gap-1" data-testid="bx-hilfe-area">
-      <button type="button" className="lx-vu-link self-start text-muted" style={{ margin: 0 }} onClick={unclear} data-testid="bx-unclear">
-        {t('axBUnclear')}
-      </button>
       <Fold label={t('axBHilfe')} testId="bx-hilfe" open={hilfeOpen} onToggle={setHilfeOpen}>
         <div className="flex flex-col gap-3" data-testid="bx-hilfe-panel">
           <p className="m-0 text-muted" lang={lang} data-testid="bx-form">
@@ -814,6 +811,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
             {helpArea}
           </div>
         }
+        foot={!sent && !typing ? <FootRow label={t('axBUnclear')} onClick={unclear} testId="bx-unclear" /> : null}
         hint={!sent && limited ? { text: t('axLimit'), tone: 'near' } : !sent && warn ? { text: warn === 'cut' ? t('axBUnfinished') : t('axBWordMissing', { word: cur.word.word }), tone: 'near' } : null}
         state={!sent && (warn || limited) ? 'retry' : undefined}
         secondary={sent ? [] : [{ id: 'skip', label: t('rxSkip'), onClick: next, testId: 'bx-skip' }]}

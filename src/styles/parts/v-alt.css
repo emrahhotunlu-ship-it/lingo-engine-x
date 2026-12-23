@@ -101,7 +101,6 @@ button.lx-btn-primary:hover:not(:disabled) { filter: none; background-color: var
 
 /* ------------------------------------------------------------------ Zeilenlisten (style.css:194–200 `.row`): Liste ohne Kartenrahmen */
 .lx-rowlist {
-  background: transparent;
-  padding-inline: 0;
+  padding: 2px 16px;
 }
 .lx-rowlist > li { border-top-color: var(--line); }
