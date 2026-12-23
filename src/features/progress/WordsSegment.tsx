@@ -12,7 +12,10 @@ import { buildChunkCards } from '../../domain/srs/chunkCards';
 import { WK_MIN_N, WK_TARGETS, wordKernStats, type Rate } from '../../domain/metrics/wordKern';
 import type { MessageKey } from '../../i18n';
 import { learningCount, vocabModuleOn } from '../../modules/vocab/api';
+import { countTiers, wordUnits } from '../../domain/progress/stand/words';
+import { Slot } from '../../app/slots';
 import { PathTab } from './PathTab';
+import { AlmostCard } from './stand/AlmostCard';
 import { StatsTab } from './StatsTab';
 
 // Segment „Wörter“ (Gesamtkonzept 3.5): höchstens drei Karten – Fest (Zuwachs und Prognose), Wortschatzziel,
@@ -30,7 +33,8 @@ export function useVocabMetrics() {
   const moduleOn = useLive((s) => vocabModuleOn(s.docs['app/profile']));
   const invalid = useLive((s) => s.invalid);
   const cards = useMemo(() => buildTrainCards(vocab, now, invalidIdsOf(invalid, 'vocab')), [vocab, now, invalid]);
-  const fest = useMemo(() => festCount(cards, now), [cards, now]);
+  // Paket O6: mit der Wörter-App zählt „sicher“ (Wörter und Wendungen, dieselbe Regel wie „Mein Stand“); ohne sie bleibt die alte Fest-Zahl.
+  const fest = useMemo(() => (moduleOn ? countTiers(wordUnits(vocab, chunk)).safe : festCount(cards, now)), [moduleOn, vocab, chunk, cards, now]);
   // Mit der Wörter-App zählt „im Lernen“ dieselben Wörter wie der Reiter Wörter (ux-reviewer 05.11.2026 Nr. 14: Heute 124, Wörter 127).
   const onWay = useMemo(
     () =>
@@ -309,19 +313,25 @@ export function WordsSegment() {
   const { t } = useT();
   const { cards, fest, now } = useVocabMetrics();
   const kern = useWordKern(cards, now);
-  // Großpaket A S6: Mit eingeschalteter Wörter-App zeigt deren Übersicht die Behaltensrate (30 Tage); die alte Karte (28 Tage) entfällt dann,
-  // damit nicht zwei verschiedene Zahlen für dasselbe untereinander stehen.
   const vmod = useLive((s) => vocabModuleOn(s.docs['app/profile']));
+  // Paket O6: Hauptzahl, Veränderung und Kurve stehen oben in „Mein Stand“. Hier folgt nur noch, was dahinter liegt; „Einsatzbereit“ entfällt mit der
+  // Wörter-App, weil niemand mehr in seine Quelle (`act/…`) schreibt.
   return (
     <div className="flex flex-col gap-4" data-testid="seg-words">
-      <FestCard fest={fest} />
-      <PathTab part="goal" />
+      {!vmod && <FestCard fest={fest} />}
+      {vmod ? <AlmostCard /> : <PathTab part="goal" />}
       {!vmod && <QualityCard cards={cards} now={now} kern={kern} />}
+      {vmod && (
+        <Disclosure label={t('moSMoreWords')} testId="words-planning">
+          <Slot name="progress.words" />
+        </Disclosure>
+      )}
       <Disclosure label={t('nbProfilMeasures')} testId="measures-words">
         {/* UX-Prüfung WL2 S5: Abschnitte mit Trennlinie, damit die Liste nicht als ein Block liest. */}
         <div className="flex flex-col gap-5 [&>*+*]:border-t [&>*+*]:border-line [&>*+*]:pt-5">
           <WordKernMeasure st={kern} />
-          <ReadyMeasure cards={cards} />
+          {!vmod && <ReadyMeasure cards={cards} />}
+          {vmod && <PathTab part="goal" />}
           <TestsMeasures />
           <StatsTab />
           <PathTab part="cando" />

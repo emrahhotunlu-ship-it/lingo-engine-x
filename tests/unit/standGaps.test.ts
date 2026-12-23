@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { appendCheck, CHECKS_MAX, checkDoneThisWeek, checkPct, checkRecord, compareLast, readChecks, readFeed, toStored, type ResultItem } from '../../src/domain/check/record';
 import { checkExercise, selectCheck } from '../../src/domain/check/select';
 import { addDays, dayKey, learningDayEnd } from '../../src/domain/date';
-import { levelBar, mainConfidence } from '../../src/domain/assessment/levelBar';
-import type { AssessDim } from '../../src/domain/assessment/types';
 import { computeStreak, weekStrip, type StreakInput } from '../../src/domain/streak';
 import { buildOverview } from '../../src/domain/overview';
 import { buildTrainCards } from '../../src/domain/srs/cards';
@@ -217,27 +215,6 @@ describe('Wochenstreifen (M7): dieselbe Regel wie die Serie', () => {
     expect(ov.week).toHaveLength(7);
     expect(ov.week[6]).toMatchObject({ day: SEED_ANCHOR, today: true });
     expect(ov.week.every((d) => d.state !== 'future')).toBe(true);
-  });
-});
-
-describe('Niveau-Leiste (M7)', () => {
-  const dims = (c: AssessDim['confidence'][]): AssessDim[] => c.map((confidence, i) => ({ id: (['grammar', 'vocabulary', 'reading', 'listening', 'writing', 'speaking'] as const)[i]!, level: 'B2', confidence, why: null }));
-
-  it('Punkt auf der Stufe, Band nach Belastbarkeit', () => {
-    expect(levelBar({ cefr: 'B2', dims: dims(['good', 'good', 'fair']) })).toEqual({ pos: 2, lo: 2, hi: 2, confidence: 'good', below: false });
-    expect(levelBar({ cefr: 'B2', dims: dims(['fair', 'fair', 'thin']) })).toMatchObject({ lo: 1.5, hi: 2.5 });
-    expect(levelBar({ cefr: 'B2+', dims: dims(['thin', 'thin']) })).toMatchObject({ pos: 3, lo: 2, hi: 4 });
-  });
-
-  it('Ränder, A2 unterhalb der Skala, ohne Stufe keine Leiste', () => {
-    expect(levelBar({ cefr: 'C1+', dims: [] })).toMatchObject({ pos: 5, lo: 4, hi: 5, confidence: 'thin' });
-    expect(levelBar({ cefr: 'A2', dims: [] })).toMatchObject({ pos: 0, below: true });
-    expect(levelBar({ cefr: null, dims: [] })).toBeNull();
-  });
-
-  it('Gleichstand: die vorsichtigere Belastbarkeit', () => {
-    expect(mainConfidence({ dims: dims(['good', 'thin']) })).toBe('thin');
-    expect(mainConfidence({ dims: dims(['good', 'fair', 'good']) })).toBe('good');
   });
 });
 

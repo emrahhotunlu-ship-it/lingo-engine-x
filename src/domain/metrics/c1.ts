@@ -6,7 +6,7 @@ import { recentWeeks, type PatternsDoc } from '../patterns/patterns';
 import type { TrainCard } from '../srs/types';
 import { patsOf, readPatEntry } from './pattern';
 import { vtestView, type VtestView } from './tests';
-import { festUnits, retention28, type Retention28 } from './vocab';
+import { festUnits, retention28, ruleCut, sameRule, type Retention28 } from './vocab';
 
 // Messwerte der sieben C1-Kriterien (Lernplattform 3.0 §4.5, P44): EINE Quelle je Zahl. Kriterienzeile, Detail, „Messwerte dahinter“, Prognose
 // und die Belegzeilen von `assess@4` lesen nur hier. Rein: Tag, Uhr und Dokumente kommen vom Aufrufer, nichts wird gespeichert.
@@ -140,11 +140,12 @@ export function k4Measure(cards: readonly Card[], history: unknown, nowMs: numbe
   const learned = cards.filter((c) => !c.hidden && !c.isNew).length;
   const rows = arr(history)
     .filter(isObj)
-    .map((h) => ({ d: h.d, v: num(h.vu) }))
-    .filter((h): h is { d: string; v: number } => isDayKey(h.d) && h.v !== null)
+    .map((h) => ({ d: h.d, v: num(h.vu), vr: h.vr }))
+    .filter((h): h is { d: string; v: number; vr: unknown } => isDayKey(h.d) && h.v !== null)
     .filter((h) => daysBetween(h.d, today) >= 0 && daysBetween(h.d, today) <= C1_TREND_DAYS)
+    .filter((h) => h.d >= ruleCut(today))
     .sort((a, b) => a.d.localeCompare(b.d));
-  const first = rows[0];
+  const first = sameRule(rows)[0];
   const days = first ? daysBetween(first.d, today) : 0;
   const growth = first && days >= 21 ? { delta: fest - first.v, days } : null;
   return { fest, learned, retention: retention28(cards, nowMs), growth };

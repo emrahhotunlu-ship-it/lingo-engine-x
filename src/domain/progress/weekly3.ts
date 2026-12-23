@@ -42,11 +42,11 @@ export function bigNumber(history: unknown, days: readonly string[], newFest: nu
   if (first && last) {
     const rows = arr(history)
       .filter((h) => isDayKey(h.d) && h.d >= ruleCut(last, ruleFrom) && typeof h.vu === 'number' && Number.isFinite(h.vu))
-      .map((h) => ({ d: str(h.d), v: num(h.vu) }))
+      .map((h) => ({ d: str(h.d), v: num(h.vu), vr: h.vr }))
       .sort((a, b) => (a.d < b.d ? -1 : 1));
     const end = [...rows].reverse().find((r) => r.d <= last && r.d >= first);
     const start = [...rows].reverse().find((r) => r.d < first && daysBetween(r.d, first) <= START_MAX_AGE);
-    if (end && start) return { n: end.v - start.v, src: 'vu' };
+    if (end && start && (end.vr ?? null) === (start.vr ?? null)) return { n: end.v - start.v, src: 'vu' };
   }
   return newFest > 0 ? { n: newFest, src: 'ff' } : null;
 }
@@ -274,6 +274,8 @@ export function weekly3(i: {
   chosen?: number | null;
   /** Themen mit Radar-Fehlern in den letzten 7 Tagen (`radarOpenTopics`). */
   radarOpen?: ReadonlySet<string>;
+  /** Neu sichere Wörter der Woche (Paket O6, aus dem Verlauf der Wörter-App) für den Text an die Lehrkraft; fehlt = Feld `ff` (alte Regel). */
+  newWords?: readonly string[];
 }): Weekly3 {
   const week = lastWeekOf(i.today);
   const fest = newFestWords({ days: week.days, vocab: i.vocab, chunk: i.chunk });
@@ -299,7 +301,7 @@ export function weekly3(i: {
     teacher: teacherText({
       note: chapter?.note ?? null,
       practiced: practiced.slice(0, 3).map(teacherName),
-      fest: fest.map((f) => f.word),
+      fest: i.newWords ?? fest.map((f) => f.word),
       tricky,
     }),
     options: focusOptions({ grammar: i.grammar, today: i.today, confusion: i.confusion, chosen: i.chosen ?? null }),

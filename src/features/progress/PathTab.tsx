@@ -125,15 +125,7 @@ export function PathTab({ part }: { part: 'goal' | 'cando' }) {
           <p className="mt-2 text-base font-medium" data-testid="vocab-goal" data-now={goal.now ?? ''}>
             {goalText}
           </p>
-          {goal.now !== null && (
-            <div className="mt-3" data-testid="vocab-bar">
-              <div className="relative h-2 rounded-full bg-surface" role="img" aria-label={t('vgBarLabel', { now: goal.now, mark: C1_MARK })}>
-                <div className="dz-fill-words h-2 rounded-full" style={{ width: `${Math.min(100, Math.round((goal.now / goal.target) * 100))}%` }} />
-                <span className="absolute top-[-3px] h-3.5 w-0.5 bg-fg" style={{ left: `${(C1_MARK / goal.target) * 100}%` }} aria-hidden="true" />
-              </div>
-              <p className="lx-tnum mt-1 text-xs text-muted">{t('vgMark', { mark: C1_MARK })}</p>
-            </div>
-          )}
+          {goal.now !== null && <p className="lx-tnum mt-1 text-xs text-muted">{t('vgMark', { mark: C1_MARK })}</p>}
           {goal.measured && !goal.reached && goal.perWeek >= 1 && <p className="lx-tnum mt-1 text-sm text-muted">{t('vgPace', { n: goal.perWeek })}</p>}
         </div>
         {gap.length > 0 && (

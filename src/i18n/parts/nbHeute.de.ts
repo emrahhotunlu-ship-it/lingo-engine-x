@@ -49,7 +49,7 @@ export const nbHeuteDe = {
   nbHeuteTruthSure: 'Heute neu sicher: {n}',
   nbHeuteTruthFixed: 'Fehler weg: {n}',
   nbHeuteTruthOver: 'Überfällige abgebaut: {n}',
-  nbHeuteMsFest: '{n} Wörter sind jetzt fest.',
+  nbHeuteMsFest: '{n} Wörter sind jetzt sicher.',
   nbHeuteMsTopic: 'Dein erstes Grammatikthema ist jetzt fest.',
   nbHeuteMsFix: '{n} Fehlersätze sind jetzt fest.',
   nbHeuteMsOver: 'Nichts mehr überfällig.',

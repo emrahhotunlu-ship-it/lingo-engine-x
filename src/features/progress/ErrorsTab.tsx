@@ -17,7 +17,7 @@ import { actionRoute, startAction } from './actionRoute';
 // oben in diesem Reiter statt über allen Reitern von „Dein Stand“.
 
 export function radarName(r: Pick<RadarRow, 'c' | 'kind'>, t: (k: MessageKey) => string, lang: 'de' | 'en'): string {
-  if (r.kind === 'cat') return t(`rc_${r.c}` as MessageKey);
+  if (r.kind === 'cat') return t(`moSRad_${r.c}` as MessageKey);
   if (r.kind === 'rule') return t('awAuxName');
   if (r.kind === 'topic') return topicName(r.c, lang);
   return r.c;
@@ -34,7 +34,10 @@ export function ErrorRadar() {
   const api = useHiddenInput();
   const now = useClock((s) => s.now);
   const radar = useDocWatch('app/radar');
-  const rows = useMemo(() => radarView(radar.data?.events, now), [radar.data, now]);
+  const all = useMemo(() => radarView(radar.data?.events, now), [radar.data, now]);
+  // Paket O6: Eine große Null ist keine Aussage. Was 30 Tage fehlerfrei blieb, steht als eine Zeile darunter.
+  const rows = all.filter((r) => r.n30 > 0);
+  const clean = all.filter((r) => r.n30 === 0);
 
   if (radar.status === 'loading') {
     return (
@@ -50,7 +53,7 @@ export function ErrorRadar() {
       <h2 id="radar-title" className="text-lg font-semibold">
         {t('radarTitle')}
       </h2>
-      {rows.length === 0 ? (
+      {all.length === 0 ? (
         <p className="text-sm text-muted">{t('radarEmpty')}</p>
       ) : (
         <ul className="flex flex-col divide-y divide-line">
@@ -103,6 +106,11 @@ export function ErrorRadar() {
             </li>
           ))}
         </ul>
+      )}
+      {clean.length > 0 && (
+        <p className="m-0 border-t border-line pt-4 text-sm text-muted" data-testid="radar-clean">
+          {t('moSRadClean', { names: clean.map((r) => radarName(r, t, lang)).join(', ') })}
+        </p>
       )}
     </Card>
   );

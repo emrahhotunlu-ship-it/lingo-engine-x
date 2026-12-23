@@ -19,11 +19,16 @@ import { maybeAutoAssess } from './assessRun';
 import { GrammarSegment } from './GrammarSegment';
 import { HistoryTab } from './HistoryTab';
 import { JudgeTab } from './JudgeTab';
-import { StandLevels } from './StandHeader';
+import { PathCard } from './stand/PathCard';
+import { useWordStand } from './stand/useWordStand';
+import { WeekGoalCard } from './stand/WeekGoalCard';
+import { WordsCard } from './stand/WordsCard';
 import { FestZero, WordsSegment, useVocabMetrics } from './WordsSegment';
+import { vocabModuleOn } from '../../modules/vocab/api';
+import { Card } from '../../ui/Card';
 import { Slot } from '../../app/slots';
 
-// „Fortschritt" (Kap. 6.13, Neubau plan.md §1.3; Fokus-Umbau 3.5: ohne Kurs, ohne „Wörter gesamt“): Kopf Fest · Niveau-Skala, darunter drei
+// „Fortschritt" (Kap. 6.13, Neubau plan.md §1.3; Paket O6 „Mein Stand“ 23.12.2026): oben Wortschatz, Woche und Weg zu C1, darunter drei
 // Segmente Wörter · Grammatik · Rückblick – kein endloses Scrollen am Handy, nichts
 // doppelt. Serie und Wochenstreifen stehen im Profil-Blatt, die Tests und der Wochenbericht dort als
 // Zeilen. Das Profil-Blatt öffnet die Seite direkt auf einem Reiter (`route.tab`); sonst gilt der
@@ -80,13 +85,15 @@ function AssessChangeNote({ change }: { change: NonNullable<ReturnType<typeof as
 }
 
 export function ProgressScreen() {
-  const { t, num, date, lang } = useT();
+  const { t, num, date } = useT();
   const route = useNav((s) => s.route);
   const now = useClock((s) => s.now);
   const docs = useLive((s) => s.docs);
   const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const status = useLive((s) => s.status);
   const { fest, onWay } = useVocabMetrics();
+  const vmod = useLive((s) => vocabModuleOn(s.docs['app/profile']));
+  const stand = useWordStand();
   const grammar = useLive((s) => s.collections.grammar) ?? EMPTY;
   const archive = useLive((s) => s.collections.archive) ?? EMPTY;
   const [tab, setTab] = useState<Segment>(() => {
@@ -130,18 +137,21 @@ export function ProgressScreen() {
   });
 
   return (
-    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
-      {/* plan.md §1.3: EINE Kopfkarte – Wörter · Niveau, darunter die Niveau-Skala. */}
-      <motion.section variants={item} aria-label={t('ovTitle')} aria-busy={status === 'waiting'} className="lx-glass flex flex-col gap-5 rounded-[var(--radius-card)] p-4 sm:p-6" data-testid="stand-head">
-        {/* UX-Prüfung W7: „Fest · 12 Wörter fest“ sagte „fest“ zweimal – die Einheit trägt es allein. */}
-        {fest === 0 ? <FestZero onWay={onWay} testId="stand-fest" /> : <Stat label="" value={num(fest)} unit={t(fest === 1 ? 'nbProfilFestUnit_one' : 'nbProfilFestUnit_other')} testId="stand-fest" />}
-        <div className="flex flex-col gap-3 border-t border-line pt-4">
-          {change && <AssessChangeNote change={change} />}
-          <StandLevels dims={(assess?.data.dims ?? []).filter((d) => (FOCUS_DIMS as readonly string[]).includes(d.id))} cefr={assess?.data.cefr ?? null} sameLang={!assess || assess.lang === lang} />
+    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col lg:max-w-[68rem] gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
+      {/* Paket O6 „Mein Stand“: Wortschatz · diese Woche · Weg zu C1. Jede Zahl steht auf der Seite einmal. */}
+      {change && <AssessChangeNote change={change} />}
+      <motion.div variants={item} className="grid items-start gap-6 lg:grid-cols-2" aria-busy={status === 'waiting'} data-testid="stand-head">
+        <div className="flex min-w-0 flex-col gap-6">
+          {vmod ? (
+            <WordsCard stand={stand} />
+          ) : (
+            <Card>{fest === 0 ? <FestZero onWay={onWay} testId="stand-fest" /> : <Stat label="" value={num(fest)} unit={t(fest === 1 ? 'nbProfilFestUnit_one' : 'nbProfilFestUnit_other')} testId="stand-fest" />}</Card>
+          )}
+          <WeekGoalCard />
         </div>
-      </motion.section>
-
-      <Slot name="progress.head" />
+        {/* Trägt den Weg zum Blatt „Weg zu C1“ selbst; der Slot `progress.head` (nur `WayHead`) wird deshalb nicht mehr gezeichnet. */}
+        <PathCard stand={stand} />
+      </motion.div>
 
       <LateRescueCard />
 
@@ -154,11 +164,7 @@ export function ProgressScreen() {
       <motion.div variants={item}>
         <Tabs label={t('progTabs')} items={TABS.map((x) => ({ id: x.id, label: t(x.label), testId: `tab-${x.id}` }))} value={tab} onChange={choose} testId="progress-tabs">
           {tab === 'words' && (
-            <>
-              {/* Großpaket A S6: die Übersicht der Wörter-App (Slot) steht oben, der bisherige Teil darunter. */}
-              <Slot name="progress.words" />
-              <WordsSegment />
-            </>
+            <WordsSegment />
           )}
           {tab === 'grammar' && (
             <>

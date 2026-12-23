@@ -2,7 +2,6 @@ import { dayKey, daysBetween, isDayKey } from '../date';
 import { histOf } from '../srs/flip';
 import { newQuotaLeft } from '../srs/queue';
 import { retrievability } from '../srs/scheduler';
-import { KERN_FROM } from '../srs/spacing';
 import { FREE_ANSWER } from '../srs/variety';
 import type { TrainCard } from '../srs/types';
 import { wordFest } from '../tutor/learnerWords';
@@ -27,9 +26,16 @@ export const FEST_GOAL = 1500;
  * wurden nach der alten Regel gezählt: Ein Unterschied zwischen alt und neu ist kein Rückgang. Zuwachs und Wochenzahl vergleichen deshalb nur
  * Werte ab diesem Tag (kein neues Speicherfeld nötig). Die Erklärzeile zur neuen Zählung steht `FEST_NOTE_DAYS` Tage lang.
  */
-// Wort-Lernen 2 (21.10.2026, Paket „Kern“): Fest braucht zusätzlich einen freien richtigen Abruf nach ≥ 21 Tagen Pause (`cardStatus.ts`, `longGap`).
-// Stichtag deshalb neu (vorher 2026-10-19, Paket ST): Tagesbilder davor zählten nach der vorigen Regel. Soll auf den Tag des Live-Gangs zeigen.
-export const FEST_RULE_FROM = KERN_FROM;
+// Paket O6 (23.12.2026): gezählt wird „sicher“ nach der Stufe der Wörter-App (`cardStatus.ts`, `lexTier`). Tagesbilder davor zählten nach der alten,
+// stillstehenden Regel. Der Stichtag schneidet sie ab; dazu trägt jedes neue Tagesbild `vr` (Regelnummer), siehe `sameRule`.
+export const FEST_RULE_FROM = '2026-12-24';
+/** Nummer der Zählregel im Tagesbild (`history[].vr`); fehlt = Regel 1. */
+export const FEST_RULE = 2;
+/** Nur Tagesbilder nach derselben Regel wie das neueste: So entsteht aus einer Umstellung nie ein erfundener Zuwachs. Reihenfolge: ältestes zuerst. */
+export function sameRule<T extends { vr?: unknown }>(rows: readonly T[]): T[] {
+  const last = rows[rows.length - 1]?.vr ?? null;
+  return rows.filter((r) => (r.vr ?? null) === last);
+}
 export const FEST_NOTE_DAYS = 42;
 /** Die Grenze gilt erst, wenn der Tag selbst nach ihr liegt (vor dem Stichtag gibt es noch keine Werte der neuen Regel; so bleiben Testwelten und Vorabstände unverändert). */
 export const ruleCut = (day: string, ruleFrom: string = FEST_RULE_FROM): string => (day >= ruleFrom ? ruleFrom : '');
@@ -143,10 +149,10 @@ export function festGrowth28(festNow: number, history: unknown, today: string, r
   const rows = (Array.isArray(history) ? history : [])
     .filter((h): h is Doc => !!h && typeof h === 'object')
     .filter((h) => isDayKey(h.d) && h.d >= cut && typeof h.va === 'number' && Number.isFinite(h.va))
-    .map((h) => ({ d: h.d as string, va: h.va as number }))
+    .map((h) => ({ d: h.d as string, va: h.va as number, vr: h.vr }))
     .filter((h) => daysBetween(h.d, today) >= 0 && daysBetween(h.d, today) <= GROWTH_WINDOW_DAYS)
     .sort((a, b) => (a.d < b.d ? -1 : 1));
-  const first = rows[0];
+  const first = sameRule(rows)[0];
   if (!first) return null;
   const days = daysBetween(first.d, today);
   if (days < GROWTH_MIN_DAYS) return null;
@@ -185,10 +191,10 @@ function growthOf(key: GrowthKey, now: number, history: unknown, today: string, 
   const rows = (Array.isArray(history) ? history : [])
     .filter((h): h is Doc => !!h && typeof h === 'object')
     .filter((h) => isDayKey(h.d) && h.d >= cut && typeof h[key] === 'number' && Number.isFinite(h[key]))
-    .map((h) => ({ d: h.d as string, v: h[key] as number }))
+    .map((h) => ({ d: h.d as string, v: h[key] as number, vr: h.vr }))
     .filter((h) => daysBetween(h.d, today) >= 0 && daysBetween(h.d, today) <= GROWTH_WINDOW_DAYS)
     .sort((a, b) => (a.d < b.d ? -1 : 1));
-  const first = rows[0];
+  const first = sameRule(rows)[0];
   if (!first) return null;
   const days = daysBetween(first.d, today);
   if (days < minDays) return null;

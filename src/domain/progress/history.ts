@@ -1,6 +1,7 @@
 import { addDays, daysBetween, isDayKey } from '../date';
 import { topicP } from '../grammar/bkt';
 import { TOPICS } from '../content';
+import { FEST_RULE } from '../metrics/vocab';
 
 // Verlauf (Plan §7.4, E14): `profile.history[]` (≤ 120) wird fortgeführt – ein Tagesbild je
 // Lerntag, gekennzeichnet mit `lx` (neue Definition). Die Formeln der alten App sind nicht
@@ -33,6 +34,8 @@ export type HistSnap = { d: string; o: number | null; vo: number | null; co: num
   va?: number;
   /** Wörter und Wendungen fest (`festUnits`, P22); `va` behält seine alte Bedeutung (nur Vokabeln). */
   vu?: number;
+  /** Nummer der Zählregel für `va`/`vu` (Paket O6): 2 = „sicher“ nach der Stufe der Wörter-App; fehlt = alte Regel. Werte verschiedener Regeln werden nie verglichen. */
+  vr?: number;
   /** Dokumentzahl der Datenbank an diesem Tag (P22, Grundlage der Prognose in P29). */
   dc?: number;
 };
@@ -65,7 +68,7 @@ export function historySnapshot(i: { day: string; nowMs: number; profile: Doc; g
     vs: i.vocabNow ?? numOr(prev.vs, null),
     lx: 2,
     ...(typeof i.festNow === 'number' && Number.isFinite(i.festNow) ? { va: Math.max(0, Math.round(i.festNow)) } : {}),
-    ...(typeof i.unitsFest === 'number' && Number.isFinite(i.unitsFest) ? { vu: Math.max(0, Math.round(i.unitsFest)) } : {}),
+    ...(typeof i.unitsFest === 'number' && Number.isFinite(i.unitsFest) ? { vu: Math.max(0, Math.round(i.unitsFest)), vr: FEST_RULE } : {}),
     ...(typeof i.docCount === 'number' && Number.isFinite(i.docCount) && i.docCount > 0 ? { dc: Math.round(i.docCount) } : {}),
   };
 }
