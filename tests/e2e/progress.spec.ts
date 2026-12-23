@@ -55,10 +55,11 @@ test('Öffnen löst genau eine Einschätzung aus (complex, ohne Zwischenspeicher
   // Seit assess@3 nur noch Grammatik und Wortschatz (der Verlaufseintrag der alten App behält seine sechs Fertigkeiten).
   expect(((doc.data as Record<string, unknown>).dims as unknown[]).length).toBe(2);
   expect(await calls(page, 'assess')).toEqual([{ id: 'assess', tier: 'complex', cache: false }]);
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   await expect(page.getByTestId('assess-stamp')).toContainText('20. September 2026');
-  await expect(page.getByTestId('dim')).toHaveCount(2);
-  expect(await page.getByTestId('dim').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(['vocabulary', 'grammar']);
+  // Paket O6: drei Bausteine statt zweier Balken; der Termin der nächsten Einschätzung steht dabei.
+  expect(await page.getByTestId('path-block').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(['grammar', 'phrases', 'writing']);
+  await expect(page.getByTestId('stand-stamp')).toContainText('1. Okt.');
   // Tagessperre: Reiterwechsel und Rückkehr lösen keinen zweiten Lauf aus.
   await page.getByTestId('tab-today').click();
   await screen(page, 'today');
@@ -75,14 +76,14 @@ test('„Neu einschätzen" fragt ausdrücklich neu, „Denkt nach …" mit Stopp
   await openOverview(page);
   await tab(page, 'judge');
   await expect(page.getByTestId('assess-phase')).toBeVisible();
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   await expect(page.getByTestId('assess-stop')).toBeVisible();
   await expect(page.getByTestId('assess-renew')).toBeVisible({ timeout: 15_000 });
   await page.getByTestId('assess-renew').click();
   await expect(page.getByTestId('assess-phase')).toBeVisible();
   await page.getByTestId('assess-stop').click();
   await expect(page.getByTestId('assess-renew')).toBeVisible();
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   expect(await calls(page, 'assess')).toHaveLength(2);
 });
 
@@ -93,7 +94,7 @@ test('rate_limited: Hinweis, kein zweiter Aufruf, alter Stand bleibt', async ({ 
   await expect(page.getByTestId('assess-error')).toBeVisible();
   await page.waitForTimeout(1000);
   expect(await calls(page, 'assess')).toHaveLength(1);
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   expect((await dump(page))['app/assess']?.d).toBe('2026-09-18');
 });
 
@@ -101,7 +102,7 @@ test('ohne sample: Einschätzung wird angezeigt, ohne Knopf und ohne Aufruf', as
   await boot(page, { migrated: true, fake: { capabilities: { sample: false } } });
   await openOverview(page);
   await tab(page, 'judge');
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   await expect(page.getByTestId('assess-renew')).toHaveCount(0);
   await expect(page.locator('[data-ai]')).toHaveCount(0);
 });
@@ -110,7 +111,7 @@ test('not_granted: Knopf verschwindet, Stand bleibt', async ({ page }) => {
   await boot(page, { migrated: true, fake: { sampleFail: { assess: 'not_granted' } } });
   await openOverview(page);
   await tab(page, 'judge');
-  await expect(page.getByTestId('stand-levels')).toHaveAttribute('data-cefr', 'B2');
+  await expect(page.getByTestId('stand-path')).toHaveAttribute('data-level', 'B2');
   await expect(page.getByTestId('assess-renew')).toHaveCount(0);
   expect(await calls(page, 'assess')).toHaveLength(1);
 });
@@ -264,17 +265,10 @@ test('Weg nach C1: Status je Punkt, „Kann ich" wird in profile.canDo gespeiche
   await expect.poll(async () => ((await dump(page))['app/profile']?.canDo as Record<string, unknown>)[id ?? '']).toBeNull();
 });
 
-// Wochenrückblick 3.0 (P50): „neu Fest“ kommt aus `ff` (erster Fest-Tag); die Testdaten haben es noch nicht, deshalb setzt der Test es für die Woche 07.–13.09.
-const FF_WEEK = { 'vocab/deserve': { ff: '2026-09-08' }, 'vocab/convince': { ff: '2026-09-09' }, 'vocab/avoid': { ff: '2026-09-11' } };
-
-test('Wochenbericht mit Fakten und gespeichertem KI-Text; Verlauf mit Diagramm und Messwerten; Statistik mit Karten-Messwerten', async ({ page }) => {
-  const { errors } = await boot(page, { migrated: true, fake: { patch: FF_WEEK } });
+test('Verlauf mit Diagramm und Messwerten; Statistik mit Karten-Messwerten; der Rückblick kostet keinen KI-Aufruf', async ({ page }) => {
+  const { errors } = await boot(page, { migrated: true });
   await openWeekly(page);
-  await expect(page.getByTestId('wk3')).toHaveAttribute('data-week', '2026-W37');
-  await expect(page.getByTestId('wk-name').first()).toBeVisible();
-  await expect(page.getByTestId('weekly-text')).toBeVisible();
-  await expect.poll(async () => ((await dump(page))['app/weekly']?.items as unknown[] | undefined)?.length).toBe(1);
-  expect(await calls(page, 'weekly-report')).toHaveLength(1);
+  await expect(page.getByTestId('wk-review')).toBeVisible();
   // Verlauf: Diagramm und Messwerte (BKT) zugeklappt (UX-Beratung Nr. 6).
   await openOverview(page);
   await tab(page, 'history');
@@ -288,25 +282,7 @@ test('Wochenbericht mit Fakten und gespeichertem KI-Text; Verlauf mit Diagramm u
   await expect(page.getByTestId('heatmap')).toHaveCount(0);
   await page.getByTestId('measures-words').click();
   await expect(page.getByTestId('stats')).toBeVisible();
-  // Zweites Öffnen: der Bericht liegt schon vor, kein weiterer Aufruf.
-  await openWeekly(page);
-  await expect(page.getByTestId('weekly-text')).toBeVisible();
-  expect(await calls(page, 'weekly-report')).toHaveLength(1);
-  expect(errors).toEqual([]);
-});
-
-test('Verlauf: Wochenbericht schlägt fehl → Hinweis mit „Erneut versuchen", der Neuversuch fragt frisch (refresh)', async ({ page }) => {
-  const { errors } = await boot(page, { migrated: true, fake: { patch: FF_WEEK, sampleFailOnce: { 'weekly-report': 'upstream_error' } } });
-  await openWeekly(page);
-  await expect(page.getByTestId('weekly-error')).toBeVisible();
-  await expect(page.getByTestId('weekly-text')).toHaveCount(0);
-  expect(await calls(page, 'weekly-report')).toHaveLength(1);
-  await page.getByTestId('weekly-retry').click();
-  await expect(page.getByTestId('weekly-text')).toBeVisible();
-  await expect(page.getByTestId('weekly-error')).toHaveCount(0);
-  const all = await calls(page, 'weekly-report');
-  expect(all).toHaveLength(2);
-  expect(all[1]?.cache).toMatchObject({ refresh: true });
+  expect(await calls(page, 'weekly-report')).toHaveLength(0);
   expect(errors).toEqual([]);
 });
 
@@ -364,18 +340,18 @@ test('Fortschritt Wörter: Fest-Zahl im Kopf, höchstens drei Karten, Messwerte 
   expect(errors).toEqual([]);
 });
 
-test('Fortschritt Grammatik: „sicher z von 47“ mit Verteilung, Fehlersätze, Fehler-Radar; Fallen unter den Messwerten', async ({ page }) => {
+test('Fortschritt Grammatik: sichere Muster je Kapitel (Summe = Baustein oben), Fehlersätze, Fehler-Radar; Fallen unter den Messwerten', async ({ page }) => {
   const { errors } = await boot(page, { migrated: true, fake: { capabilities: { sample: false } } });
   await openOverview(page);
   await tab(page, 'errors');
   const seg = page.getByTestId('seg-grammar');
-  await expect(seg.getByTestId('grammar-path')).toHaveAttribute('data-total', '47');
+  const total = Number(await seg.getByTestId('grammar-path').getAttribute('data-total'));
   const safe = Number(await seg.getByTestId('grammar-path').getAttribute('data-safe'));
-  await expect(seg.getByTestId('grammar-safe')).toHaveText(`${safe} von 47`);
-  const stages = await seg.getByTestId('grammar-legend').locator('[data-stage]').all();
-  expect(stages).toHaveLength(4);
-  const sum = (await Promise.all(stages.map(async (st) => Number((await st.locator('dd').textContent()) ?? 0)))).reduce((a, b) => a + b, 0);
-  expect(sum).toBe(47);
+  const rows = seg.getByTestId('grammar-chapter');
+  await expect(rows).toHaveCount(7);
+  const sum = await rows.evaluateAll((els) => els.reduce((n, e) => n + Number(e.getAttribute('data-total')), 0));
+  expect(sum).toBe(total);
+  await expect(page.locator('[data-testid="path-block"][data-id="grammar"] [data-testid="path-value"]')).toHaveText(`${safe} von ${total} Mustern sicher`);
   await expect(seg.getByTestId('error-sentences')).toBeVisible();
   const open = Number(await seg.getByTestId('error-sentences').getAttribute('data-open'));
   const firm = Number(await seg.getByTestId('error-sentences').getAttribute('data-firm'));
@@ -386,13 +362,12 @@ test('Fortschritt Grammatik: „sicher z von 47“ mit Verteilung, Fehlersätze,
   expect(errors).toEqual([]);
 });
 
-// Lernplattform 2.0 P7 (§2.7): Wörter ist das Standardsegment, „B2“ steht höchstens zweimal, keine Gesamtstufe, Messwerte unter dem Verlauf.
-test('P7 Fortschritt: Standardsegment Wörter, Stufe je Bereich mit C1-Marke, B2 höchstens zweimal, keine Gesamtstufe', async ({ page }) => {
+// Lernplattform 2.0 P7 (§2.7): Wörter ist das Standardsegment, „B2“ steht höchstens zweimal, eine beruhigte Niveau-Aussage (Paket O6), Messwerte unter dem Verlauf.
+test('P7 Fortschritt: Standardsegment Wörter, eine Niveau-Aussage, B2 höchstens zweimal', async ({ page }) => {
   const { errors } = await boot(page, { migrated: true });
   await openOverview(page);
   await expect(page.getByTestId('tab-words')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId('stand-line')).toHaveText(/^Wörter .+ · Grammatik .+$/);
-  await expect(page.getByTestId('c1-mark')).toHaveCount(2);
+  await expect(page.getByTestId('stand-level')).toContainText('B2');
   await expect(page.getByTestId('assess-cefr')).toHaveCount(0);
   await expect(page.getByText('Gesamtstufe')).toHaveCount(0);
   // Der Hinweis „Claude hat dich neu eingeschätzt: … jetzt B2 (vorher B2+)“ (Entscheidung 1B, 04.11.2026) nennt die Stufen bewusst noch einmal – er zählt nicht mit.
@@ -417,9 +392,6 @@ test('1B Fortschritt: neue Einschätzung kommt mit Hinweis „neu eingeschätzt 
   await expect(note).toBeVisible({ timeout: 15_000 });
   await expect(note).toContainText('Claude hat dich am 20. September neu eingeschätzt');
   await expect(note).toContainText(/Wörter jetzt \S+ \(vorher B2\+\)/);
-  const line = await page.getByTestId('stand-line').innerText();
-  const now = (await note.innerText()).match(/Wörter jetzt (\S+)/)?.[1];
-  expect(line).toContain(`Wörter ${now}`);
   expect(errors).toEqual([]);
 });
 

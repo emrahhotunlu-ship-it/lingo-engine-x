@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useClock } from '../../../app/clock';
 import { useNav } from '../../../app/nav';
 import { useLive } from '../../../data/live';
-import { learnWeek, weekTarget, weekTargetPatch, WEEK_TARGETS } from '../../../domain/progress/stand/week';
+import { learnWeek, weekTarget, weekTargetPatch, WEEK_TARGETS } from '../../../domain/progress/stand/learnWeek';
 import { useT } from '../../../i18n';
 import { logWarn } from '../../../platform/diagnostics';
 import { Card } from '../../../ui/Card';

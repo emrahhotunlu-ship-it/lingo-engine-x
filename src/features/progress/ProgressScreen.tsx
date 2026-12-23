@@ -10,6 +10,7 @@ import { dayKeyNoon } from '../../domain/date';
 import { FOCUS_DIMS } from '../../domain/assessment/types';
 import { buildOverview } from '../../domain/overview';
 import { useT, type MessageKey } from '../../i18n';
+import { useCapabilities } from '../../platform/capabilities';
 import { local } from '../../platform/storage';
 import { Tabs } from '../../ui/Tabs';
 import { DURATION, EASE_OUT } from '../../ui/motion';
@@ -85,7 +86,7 @@ function AssessChangeNote({ change }: { change: NonNullable<ReturnType<typeof as
 }
 
 export function ProgressScreen() {
-  const { t, num, date } = useT();
+  const { t, num, date, lang } = useT();
   const route = useNav((s) => s.route);
   const now = useClock((s) => s.now);
   const docs = useLive((s) => s.docs);
@@ -114,10 +115,12 @@ export function ProgressScreen() {
     if (routeTab) setTab(segmentOf(routeTab));
   }
 
-  // Auslöser der Einschätzung (Plan W1): Reiter „Dein Stand" geöffnet – höchstens einmal je Tag.
+  // Auslöser der Einschätzung (Plan W1): Reiter geöffnet, höchstens einmal je Tag und nur zum Termin (`assessDue`). Erneut geprüft, wenn Daten, KI
+  // oder Sprache erst nach dem Öffnen bereit sind (sonst blieb die Einschätzung in der alten Sprache stehen).
+  const sample = useCapabilities((s) => s.sample);
   useEffect(() => {
-    void maybeAutoAssess(Date.now());
-  }, []);
+    if (status === 'ready') void maybeAutoAssess(Date.now());
+  }, [status, sample, lang]);
 
   const ov = useMemo(
     () => buildOverview({ nowMs: now, profile: docs['app/profile'], course: docs['app/course'], assess: docs['app/assess'], schema: docs['app/schema'], vocab, grammar, archives: archive.values() }),
@@ -137,7 +140,7 @@ export function ProgressScreen() {
   });
 
   return (
-    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col lg:max-w-[68rem] gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
+    <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col lg:max-w-6xl gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
       {/* Paket O6 „Mein Stand“: Wortschatz · diese Woche · Weg zu C1. Jede Zahl steht auf der Seite einmal. */}
       {change && <AssessChangeNote change={change} />}
       <motion.div variants={item} className="grid items-start gap-6 lg:grid-cols-2" aria-busy={status === 'waiting'} data-testid="stand-head">

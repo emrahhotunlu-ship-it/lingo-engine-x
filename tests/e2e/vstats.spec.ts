@@ -39,6 +39,9 @@ for (const vp of [
       const { errors, external } = await bootAt(page, { name: 'overview' }, { migrated: false, fake: { patch: patch() } });
       await screen(page, 'overview');
       await page.getByTestId('tab-words').click();
+      // Paket O6: Stufen und Vorschau liegen hinter „Planung und Behalten“; die Hauptzahl steht oben in „Mein Stand“.
+      await expect(page.getByTestId('stand-words')).toHaveAttribute('data-safe', '1');
+      await page.getByTestId('words-planning').click();
       const vo = page.getByTestId('vo');
       await expect(vo).toBeVisible();
       await expect(page.getByTestId('vo-counts')).toBeVisible();
@@ -54,9 +57,6 @@ for (const vp of [
       await expect(page.getByTestId('vo-outlook-note')).not.toBeEmpty();
       await expect(page.getByTestId('vo-ret')).toHaveAttribute('data-status', /^(few|ok)$/);
       await expect(page.getByTestId('vo-ret-note')).not.toBeEmpty();
-      // Die Übersicht steht über dem bisherigen Teil.
-      const [a, b] = await Promise.all([vo.boundingBox(), page.getByTestId('seg-words').boundingBox()]);
-      expect(a!.y).toBeLessThan(b!.y);
       expect(await layoutProblems(page)).toEqual([]);
       // Großpaket B2: „Alle Wörter“ führt in den Reiter Wörter (neue Liste), nicht mehr in die alte Liste.
       await page.getByTestId('vo-list').click();

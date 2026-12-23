@@ -6,7 +6,7 @@ import { useDocWatch } from '../../data/watch';
 import { addDays } from '../../domain/date';
 import { patternById } from '../../domain/grammar/patterns';
 import { reviewLines, toughest, type ReviewLine } from '../../domain/progress/stand/review';
-import { learnWeek, reviewDay } from '../../domain/progress/stand/week';
+import { learnWeek, reviewDay } from '../../domain/progress/stand/learnWeek';
 import { safeDelta, type WordUnit } from '../../domain/progress/stand/words';
 import { topicName } from '../../domain/progress/weekly';
 import { weekly3 } from '../../domain/progress/weekly3';
@@ -80,7 +80,7 @@ export function WeeklyReview3() {
   const radarOpen = useMemo(() => radarOpenTopics(radar.data?.events, weekEndMs(last)), [radar.data, last]);
   const delta = useMemo(() => safeDelta(stand.units, stand.history, addDays(first, -1), last === today ? undefined : last), [stand.units, stand.history, first, last, today]);
   const w = useMemo(
-    () => weekly3({ today: ref, nowMs: now, vocab, chunk, grammar, profile: obj(profile), confusion: conf.confusion, fixed: 0, chosen, radarOpen, newWords: delta?.gained.map((u) => u.head) ?? [] }),
+    () => weekly3({ today: ref, nowMs: now, vocab, chunk, grammar, profile: obj(profile), confusion: conf.confusion, chosen, radarOpen, newWords: delta?.gained.map((u) => u.head) ?? [] }),
     [ref, now, vocab, chunk, grammar, profile, conf.confusion, chosen, radarOpen, delta],
   );
   const nameOf = (id: string): string => patternById(id)?.name[lang] ?? id;
@@ -112,7 +112,7 @@ export function WeeklyReview3() {
       case 'words': {
         const g = l.gained.length;
         const x = l.lost.length;
-        if (g && x) return t('moSR_both', { g, words: quote(l.gained), l: x, lost: quote(l.lost) });
+        if (g && x) return t('moSR_both', { g, words: quote(l.gained), l: x, fresh: quote(l.lost) });
         if (g) return t(g === 1 ? 'moSR_gained_one' : 'moSR_gained_other', { n: g, words: quote(l.gained) });
         return t(x === 1 ? 'moSR_lost_one' : 'moSR_lost_other', { n: x, words: quote(l.lost) });
       }

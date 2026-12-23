@@ -5,7 +5,7 @@ import { latestMoment, roundMoment } from '../../../src/domain/progress/stand/mo
 import { levelStatement, pathBlocks } from '../../../src/domain/progress/stand/path';
 import { reviewLines, REVIEW_MAX, toughest } from '../../../src/domain/progress/stand/review';
 import { bestSentence, looksOff, ownSentences, sentenceOfDay, writingStats } from '../../../src/domain/progress/stand/sentences';
-import { isLearnDay, learnWeek, reviewDay, weekTarget, weekTargetPatch } from '../../../src/domain/progress/stand/week';
+import { isLearnDay, learnWeek, reviewDay, weekTarget, weekTargetPatch } from '../../../src/domain/progress/stand/learnWeek';
 import type { WordEvent, WordUnit } from '../../../src/domain/progress/stand/words';
 
 const at = (day: string, h = 12): number => Date.parse(`${day}T${String(h).padStart(2, '0')}:00:00+01:00`);

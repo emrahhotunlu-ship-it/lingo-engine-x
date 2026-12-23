@@ -27,7 +27,7 @@ export function AlmostCard() {
         <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
           {next.map((u) => (
             <li key={u.path} className="border-t border-line">
-              <button type="button" className="flex min-h-13 w-full flex-col justify-center py-2 text-left" onClick={() => go({ name: 'vword', path: u.path })} data-testid="almost-word">
+              <button type="button" className="flex min-h-14 w-full flex-col justify-center py-2 text-left" onClick={() => go({ name: 'vword', path: u.path })} data-testid="almost-word">
                 <span className="font-medium" lang="en">
                   {u.head}
                 </span>

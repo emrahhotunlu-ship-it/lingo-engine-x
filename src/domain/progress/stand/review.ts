@@ -1,6 +1,6 @@
 import { dayKey } from '../../date';
 import { liveErrorsOf } from '../../grammar/errors';
-import type { LearnWeek } from './week';
+import type { LearnWeek } from './learnWeek';
 import { bestSentence, type OwnSentence } from './sentences';
 import { nextSafe, type SafeDelta, type WordEvent, type WordUnit } from './words';
 

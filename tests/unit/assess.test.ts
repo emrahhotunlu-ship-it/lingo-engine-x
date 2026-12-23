@@ -155,7 +155,7 @@ describe('assessDue (Plan §4.4)', () => {
     expect(assessDue({ ...base, assess: { ...inRhythm, d: '2026-09-14' }, profileAnswers: a.answers + 39 })).toBe('none');
     expect(assessDue({ ...base, assess: { ...inRhythm, d: '2026-09-15' }, profileAnswers: a.answers + 900 })).toBe('none');
     expect(assessDue({ ...base, assess: { ...a, hist: [], d: '2026-09-17' } })).toBe('first');
-    expect(assessDue(base)).toBe('none');
+    expect(assessDue({ ...base, assess: { ...inRhythm, d: '2026-09-19' } })).toBe('none');
   });
   it('Sprachwechsel wirkt auch am selben Tag, aber nur einmal je Tag automatisch', () => {
     expect(assessDue({ ...base, uiLang: 'en', assess: { ...a, d: today } })).toBe('lang');

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { dayKeyNoon, weekdayShort } from '../../../domain/date';
-import type { LearnDay, LearnDayState } from '../../../domain/progress/stand/week';
+import type { LearnDay, LearnDayState } from '../../../domain/progress/stand/learnWeek';
 import { useT, type MessageKey } from '../../../i18n';
 
 // Wochenreihe (Paket O6): sieben feine Punkte Mo bis So. Gelernt = gefüllt, heute = Ring, frei/kommt noch = leer, Pause = Strich. Nie nur Farbe: jeder
@@ -8,7 +8,7 @@ import { useT, type MessageKey } from '../../../i18n';
 
 const SHAPE: Record<LearnDayState, string> = {
   learned: 'size-3 rounded-full bg-fg',
-  today: 'size-3 rounded-full border-[1.5px] border-fg',
+  today: 'size-3 rounded-full border-2 border-fg',
   free: 'size-3 rounded-full border border-subtle opacity-60',
   ahead: 'size-3 rounded-full border border-subtle opacity-60',
   pause: 'h-0.5 w-3 rounded-full bg-subtle',

@@ -43,7 +43,7 @@ export function WordsCard({ stand }: { stand: WordStand }) {
             )}
           </div>
         )}
-        {status === 'loading' ? <Skeleton className="h-[5.75rem] w-full" /> : <WordCurve points={series} />}
+        {status === 'loading' ? <Skeleton className="h-24 w-full" /> : <WordCurve points={series} />}
         {status === 'error' && <p className="m-0 text-sm text-muted">{t('moSHistError')}</p>}
         {l > 0 && (
           <p className="m-0 text-sm text-muted" data-testid="stand-forgot">

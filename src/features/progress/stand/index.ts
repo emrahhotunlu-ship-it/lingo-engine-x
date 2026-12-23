@@ -16,5 +16,5 @@ export { useOwnSentences } from './usePath';
 export { useRoundMoment } from './useRoundMoment';
 export { useWordStand, useWordUnits } from './useWordStand';
 export { WordCurve } from './WordCurve';
-export { learnWeek, weekTarget } from '../../../domain/progress/stand/week';
+export { learnWeek, weekTarget } from '../../../domain/progress/stand/learnWeek';
 export { sentenceOfDay } from '../../../domain/progress/stand/sentences';

@@ -102,7 +102,7 @@ export const moO6En: Record<keyof typeof moO6De, string> = {
   moSR_gained_other: '{n} more words are solid: {words}.',
   moSR_lost_one: 'One word needs a refresh: {words}.',
   moSR_lost_other: '{n} words need a refresh: {words}.',
-  moSR_both: '{g} more words are solid ({words}); {l} need a refresh ({lost}).',
+  moSR_both: '{g} more words are solid ({words}), and {l} need a refresh ({fresh}).',
   moSR_best: 'Your best sentence: “{s}”',
   moSR_bestFixed: 'Your best sentence, slightly improved: “{s}”',
   moSR_toughWord: 'The most stubborn one was “{w}”: missed on {n} days.',

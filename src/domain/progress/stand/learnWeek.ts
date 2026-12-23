@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from '../../date';
+import { addDays } from '../../date';
 import { vacationDays } from '../../streak';
 import { weekDays } from '../weekly';
 
@@ -70,4 +70,3 @@ export function weekTargetPatch(cur: unknown, n: number): { wz: number } | null 
   return { wz: n };
 }
 
-export const daysAgo = (day: string, today: string): number => daysBetween(day, today);

@@ -24,8 +24,8 @@ function Group({ title, words, today, onOpen, testId }: { title: string | null; 
       )}
       <ul className="m-0 grid list-none gap-x-6 p-0 sm:grid-cols-2">
         {words.map((u) => (
-          <li key={u.path} className="border-t border-line [content-visibility:auto] [contain-intrinsic-size:auto_3.25rem]">
-            <button type="button" className="flex min-h-13 w-full flex-col justify-center py-2 text-left" onClick={() => onOpen(u.path)} data-testid="stand-word" data-path={u.path}>
+          <li key={u.path} className="border-t border-line [content-visibility:auto] [contain-intrinsic-size:auto_3.5rem]">
+            <button type="button" className="flex min-h-14 w-full flex-col justify-center py-2 text-left" onClick={() => onOpen(u.path)} data-testid="stand-word" data-path={u.path}>
               <span className="font-medium" lang="en">
                 {u.head}
               </span>
