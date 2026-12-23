@@ -5,11 +5,16 @@ Neueste Aussage schlägt ältere. Quelle: eigene Aussagen in diesem Projekt und 
 ## Maßstab
 Der Look „Kontakte“ aus seinem Küchen-Projekt, abgenommen am 22.12.2026, hell („Ja, so passt die Farbe“) und dunkel („Gefällt mir extrem gut“): gedämpftes Glas, leiser Flieder/Aprikose nur im Hintergrund, weiße Tafeln, neutrale Glas-Bedienteile, **ein glänzender Graphit-Knopf**, Lichtkanten, weiche Schatten.
 
+**Neueste Aussage (23.12.2026, 15 Uhr):** „nicht mehr so feminin, sondern etwas neutraler … was du gebaut hast ist zu extrem flieder / lila / pink … du sollst nicht einfach die Kontaktseite nachbauen, wenn dann als Designsystem übernehmen … oder wir polieren das Jetzige extrem.“ Daraus folgt:
+- **Kein Umbau und keine Kopie.** Die vorhandene App wird poliert: Aufbau und Funktionen bleiben, Material und Sorgfalt kommen aus seinem Designsystem.
+- **Neutral:** Grau und Graphit ohne sichtbaren Farbstich, hell wie dunkel. Kein Flieder, Rosa, Lila, auch nicht im Hintergrund. Messgrenze: Farbigkeit höchstens 50 % von `gelobt-kontakte-hell`.
+
 ## Mag er
 Glas, Tiefe, Glanz, weiche Verläufe über den ganzen Schirm · Angaben in weichen Flächen mit Zeichen davor · klare Stufen zwischen Grund, Fläche und Auswahl · ruhige, kurze Bewegung.
 
 ## Lehnt er ab
 - **23.12.2026, drei Musterrichtungen (Klartext, Zwei Seiten, Wortblume): „sieht ja mal richtig billig aus?“** Flache Farbflächen, leere Hälften, dicke Balken, Moosgrün mit Punktblume.
+- **Flieder, Lila, Rosa als Grundton (23.12.2026)**, „zu feminin“.
 - Grün/Petrol als Leitfarbe („dieses Grün gefällt mir nicht“, 03.11.) · Blau · Gold/Gelb · kräftiges Flieder auf Knöpfen.
 - Flache helle Kästen ohne Tiefe · loser Text · Leerraum und Schiefes · zu viel auf einmal, Wiederholungen.
 
