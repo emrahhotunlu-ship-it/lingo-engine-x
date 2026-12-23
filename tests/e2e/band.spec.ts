@@ -6,7 +6,7 @@ import { expected, forcedPatch, planPatch, TYPE_MODE } from './trainerHelpers';
 // Rückmeldung nach dem Prüfen (UX-Neuanfang B, freigegebene Vorschau `5Zwv5noCiNwzrzzfQsfzXy`, Emrah 02.11.2026).
 // Ersetzt das feste Band (Relaunch P3): Die Erklärung kommt von selbst und steht ganz da, nichts ist abgeschnitten.
 // - Handy: EINE Rückmeldung im Fluss (`data-flow`) in fester Reihenfolge: Urteil mit „Wieder in …“ · Lösung · Warum · Merke ·
-//   (Claude-Erklärung) · „Mehr“ (klappt an Ort und Stelle auf) · „Frag Claude“ mit Schnellfragen. Unten fest nur „Weiter“.
+//   (Claude-Erklärung) · „Weiter“ · „Mehr“ (klappt an Ort und Stelle auf). „Weiter“ steht seit 23.12.2026 überall in der Karte.
 // - Wort falsch / Lösung gezeigt / fast richtig, Deutsch und Englisch, 390×844 und 390×700; längste C1-Rückmeldung (err-0039);
 //   Grammatik mit dem längsten echten Warum (259 Zeichen, grammar-bank.json tasks[47], past-perfect).
 // - Laptop (1024 und 1440, Feinzeiger): Vollbild ohne Navigationsleiste; Mitte Urteil und Lösung, rechts „Erklärung“ und
@@ -114,14 +114,13 @@ async function word(page: Page, kind: WordCase, lang: Lang) {
   return booted;
 }
 
-type Flow = { position: string; vh: number; barTop: number; flowBottom: number; whyText: string; whyClipped: boolean; order: string[]; band: number; sheet: number };
+type Flow = { position: string; vh: number; flowBottom: number; whyText: string; whyClipped: boolean; order: string[]; band: number; sheet: number };
 /** Misst die Rückmeldung im Fluss, nachdem sie ganz nach unten gerollt wurde. */
 const measureFlow = (page: Page): Promise<Flow> =>
   page.evaluate(async () => {
     window.scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((r) => setTimeout(r, 250));
     const res = document.querySelector<HTMLElement>('[data-testid="result"]');
-    const bar = document.querySelector<HTMLElement>('[data-testid="actionbar"]');
     const why = res?.querySelector<HTMLElement>('[data-block="why"]');
     const order = [...(res?.querySelectorAll<HTMLElement>('[data-block="verdict"], [data-block="why"], [data-block="remember"], [data-slot="more"], [data-testid="claude-ask-inline"]') ?? [])].map(
       (el) => el.getAttribute('data-block') ?? el.getAttribute('data-slot') ?? el.getAttribute('data-testid') ?? '',
@@ -130,7 +129,6 @@ const measureFlow = (page: Page): Promise<Flow> =>
     return {
       position: res ? getComputedStyle(res).position : '',
       vh: window.innerHeight,
-      barTop: Math.round(bar?.getBoundingClientRect().top ?? window.innerHeight),
       flowBottom: Math.round(lastBottom),
       whyText: (why?.textContent ?? '').replace(/\s+/g, ' ').trim(),
       whyClipped: !!why && why.scrollHeight > why.clientHeight + 2,
@@ -163,34 +161,31 @@ async function flowRules(page: Page, label: string): Promise<Flow> {
   // (ux-reviewer 05.11.2026 Nr. 11: kein zweiter Claude-Zugang neben „Weiter“).
   await expect(page.getByTestId('claude-explain')).toBeVisible();
   await expect(page.getByTestId('claude-ask-about')).toHaveCount(0);
-  // Design-Befund 4 (23.12.2026): bei den Wörtern gilt das auf jeder Höhe – „Weiter“ steht am Platz von „Prüfen“.
-  const words = (await page.getByTestId('exercise').getAttribute('data-area')) === 'words';
-  if ((page.viewportSize()?.height ?? 900) < 760 || words) {
-    // Politur P1 (13.11.2026), kurzer Touch-Bildschirm: „Weiter“ steht IM Ergebnis direkt nach dem, was man lesen muss (Urteil, Warum),
-    // vor allem Zusätzlichen (Regel, „Mehr“) – sonst lag es nach dem Prüfen außerhalb des Bilds.
-    const next = page.getByTestId('result').locator('[data-slot="next"]').getByTestId('next');
-    await expect(next).toBeVisible();
-    const order = await page.evaluate(() => {
-      const res = document.querySelector<HTMLElement>('[data-testid="result"]');
-      const nx = res?.querySelector<HTMLElement>('[data-slot="next"]');
-      const why = res?.querySelector<HTMLElement>('[data-block="why"]');
-      if (!nx || !why) return true;
-      return !!(why.compareDocumentPosition(nx) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    expect(order, '„Weiter“ nach dem Warum').toBe(true);
-  } else {
-    // Ganz unten gerollt verschwindet nichts hinter der festen Leiste; dort steht nur „Weiter“. Erneut messen, bis das Einrollen nach dem
-    // Prüfen und die Erklärung von Claude fertig sind (beide ändern Lage und Höhe noch kurz).
-    await expect
-      .poll(
-        async () => {
-          const n = await measureFlow(page);
-          return n.flowBottom - n.barTop;
-        },
-        { timeout: 5000 },
-      )
-      .toBeLessThanOrEqual(1);
-  }
+  // „Weiter“ steht IN der Karte, direkt nach dem, was man lesen muss (Urteil, Warum), vor allem Zusätzlichen (Regel, „Mehr“): seit Politur P1
+  // (13.11.2026) auf kurzen Bildschirmen, seit dem Feinschliff O3b (23.12.2026) auf jeder Höhe und auch in der Grammatik. Eine feste Leiste unten,
+  // hinter der etwas liegen könnte, gibt es damit nicht mehr (vorher verglich der Test bei 844 px mit ihrer Oberkante).
+  const next = page.getByTestId('result').locator('[data-slot="next"]').getByTestId('next');
+  await expect(next).toBeVisible();
+  const order = await page.evaluate(() => {
+    const res = document.querySelector<HTMLElement>('[data-testid="result"]');
+    const nx = res?.querySelector<HTMLElement>('[data-slot="next"]');
+    const why = res?.querySelector<HTMLElement>('[data-block="why"]');
+    if (!nx || !why) return true;
+    return !!(why.compareDocumentPosition(nx) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order, '„Weiter“ nach dem Warum').toBe(true);
+  // Alles ist erreichbar: Ganz unten gerollt endet die Karte im Bild, und „Weiter“ lässt sich antippen (nichts liegt darüber). Erneut messen, bis
+  // das Einrollen nach dem Prüfen und die Erklärung von Claude fertig sind (beide ändern Lage und Höhe noch kurz).
+  await expect
+    .poll(
+      async () => {
+        const n = await measureFlow(page);
+        return n.flowBottom - n.vh;
+      },
+      { timeout: 5000 },
+    )
+    .toBeLessThanOrEqual(0);
+  await next.click({ trial: true });
   await expect(page.getByTestId('actionbar').getByTestId('next')).toBeVisible();
   return m;
 }
@@ -201,7 +196,7 @@ for (const vh of [844, 700] as const) {
 
     for (const lang of ['de', 'en'] as const) {
       for (const kind of ['wrong', 'shown', 'near'] as const) {
-        test(`Wort ${kind} (${lang}): Rückmeldung im Fluss, Warum ganz da, Frag Claude sichtbar, unten nur Weiter`, async ({ page }) => {
+        test(`Wort ${kind} (${lang}): Rückmeldung im Fluss, Warum ganz da, Frag Claude sichtbar, Weiter in der Karte`, async ({ page }) => {
           const { errors } = await word(page, kind, lang);
           const res = page.getByTestId('result');
           // Gleich nach dem Prüfen stehen Urteil und Lösung im Bild, unter der Übungsleiste.

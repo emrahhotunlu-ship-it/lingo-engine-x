@@ -308,3 +308,43 @@ for (const vp of [
     });
   });
 }
+
+// Befund Gesamtlauf 23.12.2026: „Branche“ war nach dem Speichern leer. Gespeichert wurde richtig, aber das Formular selbst war leer:
+// (1) Das Blatt holt sich kurz nach dem Öffnen den Fokus. Bei ausgelastetem Gerät kam das erst, als schon ein Feld angetippt war – die nächste
+//     Eingabe löschte dann nur den alten Text. (2) Beim Laden geöffnet stand das Formular leer da, und „Speichern“ hätte das Gespeicherte ersetzt.
+test.describe('Berufsprofil: Formular verliert nichts', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  const stored = { v: 1, role: 'Account manager', field: 'B2B software', who: ['CFO'], sit: ['negotiation'], terms: ['audit trail'], t: 1 };
+
+  test('Feld gleich beim Öffnen angetippt: das Blatt nimmt ihm den Fokus nicht wieder weg', async ({ page }) => {
+    await boot(page, { migrated: true });
+    await screen(page, 'today');
+    await page.evaluate(() => {
+      const seen = new MutationObserver(() => {
+        const field = document.querySelector<HTMLInputElement>('[data-testid="wp-field"]');
+        if (!field) return;
+        seen.disconnect();
+        field.focus();
+        field.select();
+      });
+      seen.observe(document.body, { childList: true, subtree: true });
+    });
+    await openSettings(page);
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('wp-field')).toBeFocused();
+    await page.keyboard.insertText('B2B software');
+    await expect(page.getByTestId('wp-field')).toHaveValue('B2B software');
+  });
+
+  test('beim Laden geöffnet: das gespeicherte Profil steht im Formular, Speichern ändert nur das Geänderte', async ({ page }) => {
+    await boot(page, { migrated: true, fake: { subscribeDelayMs: 2500, patch: { 'app/profile': { ctx2: stored, ii: { v: 1, t: '07:30', cue: 'coffee' } } } } });
+    await page.getByTestId('side-settings').click();
+    await expect(page.getByTestId('set-group-context')).toBeVisible();
+    await expect(page.getByTestId('wp-field')).toHaveValue('B2B software');
+    await expect(page.getByTestId('study-time-input')).toHaveValue('07:30');
+    await page.getByTestId('wp-role').fill('Sales director');
+    await page.getByTestId('wp-save').click();
+    await expect.poll(async () => ((await dump(page))['app/profile']?.ctx2 as Doc | undefined)?.role).toBe('Sales director');
+    expect((await dump(page))['app/profile']?.ctx2).toMatchObject({ field: 'B2B software', who: ['CFO'], sit: ['negotiation'], terms: ['audit trail'] });
+  });
+});

@@ -170,6 +170,8 @@ export type Check = {
   app: string;
   /** Verglichene Größen: Breite/Höhe ±2 px, x/y ±2 px (nur wo die Lage gleich ist), Schriftwerte exakt. */
   props: Array<keyof Box>;
+  /** Seit der Vorschau neu entschiedene Werte (mit Begründung am Messpunkt): Sie ersetzen den Wert der Vorschau und werden genauso streng geprüft. */
+  neu?: Partial<Box>;
 };
 
 /** Vergleicht zwei Messungen: Längen ±2 px, Schriftgröße, Zeilenhöhe, Gewicht und Radius exakt. Gibt die Befunde zurück. */

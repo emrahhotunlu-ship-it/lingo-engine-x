@@ -18,10 +18,15 @@ import { CUE_LABEL, ifThenLine } from './studyTimeText';
 const CHIP = 'lx-hit inline-flex items-center rounded-full border px-3 text-sm';
 const INPUT = 'lx-glass min-h-11 w-full rounded-[var(--radius-control)] px-3 text-base text-fg placeholder:text-subtle';
 
+/** Erst wenn das Profil gelesen ist: Beim Laden geöffnet stand das Formular sonst leer da, obwohl eine Lernzeit gespeichert ist (Befund 23.12.2026). */
 export function StudyTime() {
-  const { t, lang } = useT();
   const db = useCapabilities((s) => s.db);
   const profile = useLive((s) => s.docs['app/profile']);
+  return db === 'ready' && profile ? <StudyTimeForm profile={profile} /> : null;
+}
+
+function StudyTimeForm({ profile }: { profile: Readonly<Record<string, unknown>> }) {
+  const { t, lang } = useT();
   const saved = readIi(profile);
   const [time, setTime] = useState(saved?.t ?? '');
   const [preset, setPreset] = useState<CueId | null>(saved && isCueId(saved.cue) ? saved.cue : null);
@@ -30,7 +35,6 @@ export function StudyTime() {
   const [guide, setGuide] = useState(false);
   const timeId = useId();
   const ownId = useId();
-  if (db !== 'ready' || !profile) return null;
   const ifThen = ifThenLine(preset ?? own, t);
 
   const save = async (): Promise<void> => {
