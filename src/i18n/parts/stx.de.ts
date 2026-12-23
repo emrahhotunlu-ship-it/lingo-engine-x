@@ -26,7 +26,7 @@ export const stxDe = {
   stxStepLongGap: 'Nach 3 Wochen Pause frei gewusst',
   stxYes: 'ja',
   stxNot: 'noch nicht',
-  stxExplain: 'Sicher: an mindestens 3 Tagen ohne Hilfe gewusst, mit wachsendem Abstand. Fast sicher: noch eine Stufe bis sicher. Alles davor lernst du gerade.',
+  stxExplain: 'Sicher: an 2 Tagen frei abgerufen. Fest: an 3 Tagen frei abgerufen, im neuen Satz gekonnt oder selbst benutzt und nach mindestens 3 Wochen Pause noch frei gewusst. Wackelt: nach einem Fehler oder langer Pause noch nicht wieder bestätigt.',
   // Jetzt im Kopf
   stxMindLabel: 'Jetzt im Kopf',
   stxMindGood: 'gut',
@@ -38,7 +38,7 @@ export const stxDe = {
   // Messwerte dahinter
   stxRawStage: 'Höchste Stufe',
   // Erklärzeile zur strengeren Fest-Zählung (gilt ab 20.10.2026, einige Wochen sichtbar)
-  stxFestRuleNote: 'Sicher zählt ein Wort, das du an mindestens 3 Tagen ohne Hilfe gewusst hast. Es fällt nur durch falsche Antworten heraus.',
+  stxFestRuleNote: 'Fest zählt jetzt strenger: Ein Wort zählt erst, wenn du es nach mindestens 3 Wochen Pause noch frei wusstest. Darum ist die Zahl gerade kleiner.',
   stxGoalSafe: 'sicher',
   stxGoalFirm: 'fest',
   // Filter der Wortliste
