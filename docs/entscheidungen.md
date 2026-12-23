@@ -929,3 +929,4 @@ Wortlaut (gekürzt): „willst du eine extra richtig gute Politur durchführen? 
 - **Mehrere Chats, dieser Chat ist Orchestrator** (ersetzt „Keine Unterchats mehr“ vom 01.11.2026 für diese Offensive). Fragen weiter nur als Pop-up im Hauptchat.
 - Live geht weiter nur nach ausdrücklichem „Live“.
 - Plan, Pakete, Regeln: `docs/umbau/offensive/plan.md`.
+- **Pop-up 23.12.2026:** Lernzeit **A: 25 Minuten** am Tag (Tagesziel `goalMin` 15 → 25, wird mit dem Live-Gang gesetzt) · Design **A: drei Richtungen zeigen**, eine wählen, dann ganze App umbauen · Motivation: **sichtbar wachsender Wortschatz, klarer Weg zu C1, Wochenziel mit Rückblick** („Nutzen im echten Job“ nicht gewählt) · Preply-Ton liegt **am Mac**.
