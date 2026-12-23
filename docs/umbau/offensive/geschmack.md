@@ -20,3 +20,6 @@ Glas, Tiefe, Glanz, weiche Verläufe über den ganzen Schirm · Angaben in weich
 
 ## So ist es gemeint
 „Billig“ = Tiefe, Glanz und Sorgfalt fehlen, nicht: andere Farbe. Immer vom zuletzt Gelobten ausgehen. Zweimal abgelehnt = zurück zum Gelobten. Prüfer-Noten zählen nur im Vergleich mit dem Gelobten (die abgelehnten Muster hatten 7–9 von 10 bekommen).
+
+## 23.12.2026, abends: Richtung angenommen
+Bilder „Jetzt/Neu“ von Heute und Wort-Karte (Grau, Weiß, Schwarz mit Tiefe): **„B: Ja, mit etwas Farbe“.** Also: Aufbau und Material so lassen, dazu eine zurückhaltende Farbe für Hauptknopf und Fortschritt. Zwei Farbvorschläge folgen als Bild. Ausgeschlossen bleiben Lila, Flieder, Rosa, Blau, Petrol, Grün, Gold.

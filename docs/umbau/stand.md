@@ -1265,3 +1265,11 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Alte rote Tests** (`c1pack`, `phase5-a11y`, Wackler): Branch `claude/offensive-tests`.
 - **Danach:** übrige Bildschirme im neuen Aussehen inkl. Heute-Bausteine (Wochenreihe, Kurve, „Dein Satz ist geprüft“, Einstieg am Tag der Preply-Stunde), dann O7: voller Lauf, ein Test-Link.
 - **Offene Fragen an Emrah, gebündelt zum Test-Link:** Claude-Stimme am Computer; Preply-Ton als eigene Seite am Mac und „Lesson Insights“; 7 Bedeutungen korrigieren; O6 Fragen 1–4; O4 Fragen 1–2 (Situation offen; „Verstehe ich nicht“ nach falscher Antwort).
+
+## 23.12.2026, 17:55 UTC – Neues Aussehen angenommen, O8 und Fehlerkorrekturen zusammengeführt
+- Emrah zu den Bildern „Jetzt/Neu“ (Artefakt `GdwrGZtKe7vAJd4nXqe9HJ`): **„B: Ja, mit etwas Farbe“**. Zwei Farbvorschläge entstehen auf `claude/offensive-farbe`, der Feinschliff aller übrigen Seiten läuft als „O3b“ auf `claude/offensive-feinschliff` (`auftrag-o3b.md`).
+- `claude/umbau-fokus` enthält jetzt O1, O2, O4, O5, O6, O8, das neutrale Aussehen (Heute, Wort-Karte) und die Korrekturen der alten roten Tests. 8.323 Einzeltests, Typen, Stil, Bau, Größe, Plattform grün.
+- **Echter Fehler behoben:** Beim schnellen Tippen ohne Fokus im Feld konnten Buchstaben die Reihenfolge wechseln (`HiddenInput.tsx`). Rest offen: ohne Fokus gehören T und W den Tastenkürzeln; stockt das Gerät stark, kann so ein Buchstabe fehlen.
+- Die fünf nach O6 roten Klicktests sind geklärt; die Zeile „Deine Daten aus der alten App …“ ist auf Fortschritt zurück.
+- **Danach O7:** voller Lauf (wenn sonst nichts läuft), ein Test-Link mit `tts` und Laufzeit 0.2.111, Ziel 25 Minuten erst live.
+- **Neue Frage aus O8:** Schreibaufgabe mit mehreren Wörtern ebenfalls ohne Warten (Empfehlung ja, Folgepaket).
