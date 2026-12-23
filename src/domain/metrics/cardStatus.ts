@@ -3,6 +3,7 @@ import { isLearningState, retrievability } from '../srs/scheduler';
 import type { TrainCard } from '../srs/types';
 import { longGapProven } from '../srs/spacing';
 import { FREE_ANSWER, FREE_MIN_GRADE, sentKey } from '../srs/variety';
+import { tierOfLv } from '../progress/stand/words';
 
 // EIN ehrlicher Status je Wort- oder Wendungskarte (Paket ST, docs/umbau/wort-lernen-plan.md). Alles wird beim Lesen aus dem Verlauf
 // (`hist`) und der Planung (`fsrs`) abgeleitet. Nichts davon wird gespeichert; `stage`, `S`, `D`, `due` werden nie beschrieben.
@@ -17,6 +18,12 @@ import { FREE_ANSWER, FREE_MIN_GRADE, sentKey } from '../srs/variety';
 //             ∧ (seit Wort-Lernen 2, `FEST_RULE_FROM`) mindestens ein freier richtiger Abruf nach ≥ 21 Lerntagen Pause (`longGap` = Feld `lg`): Gedächtnis gemessen, nicht geschätzt
 // „Wackelt“ geht vor „Sicher“ und „Fest“: Ein Rückfall nimmt „Fest“ und „Sicher“ sofort, eine sehr lange Pause (Abruf unter 70 %,
 // bei einer festen Karte erst nach Monaten) ebenfalls. So steht nie „Sicher“ oder „Fest“ neben „Jetzt im Kopf: wackelig“.
+
+// Wörter-App (Paket O6, 23.12.2026): Hat die Karte einen Lernstand der Wörter-App (`lex`), gilt allein deren Stufe – EINE Regel für „sicher“
+// (`progress/stand/words.ts`): Stufe 5 bis 7 = Sicher, eingeführt = Lernt, sonst Neu. „Fest“ und „Wackelt“ gibt es dort nicht mehr, denn die
+// Belege der alten Regel (`lg`, Satzschlüssel im Verlauf) schreibt seit dem 02.11.2026 niemand; die Fest-Zahl stand deshalb still.
+// `isFest…` heißt für diese Karten „sicher“. Karten ohne `lex` behalten die Regeln oben unverändert.
+// Bei ausgeschalteter Wörter-App (Rückweg-Schalter) ist `lex` eingefroren; dann steht auch diese Zahl, bis sie wieder an ist.
 
 export type UnitState = 'new' | 'learning' | 'wobbly' | 'safe' | 'firm';
 export const UNIT_STATES: readonly UnitState[] = ['new', 'learning', 'wobbly', 'safe', 'firm'];
@@ -118,6 +125,24 @@ function entriesOf(doc: Readonly<Record<string, unknown>>): Entry[] {
 
 /** Abfragen mit Stütze (Anfangsbuchstabe, Bausteine, Partnerwort zur Auswahl) und ein Wort der Wendung als Lücke (`cloze_part`: nur Hilfe, nie freier Tag oder Satz-Beleg). `complete` (Satzanfang) zählt wie in `variety.ts` als frei. */
 const SUPPORTED: ReadonlySet<string> = new Set(['cloze_hint', 'tiles', 'colloc_gap', 'cloze_part']);
+/** Zustand aus der Wörter-App oder `null` (kein `lex`). Dieselben Schwellen wie `tierOfLv`. */
+function lexTier(doc: Readonly<Record<string, unknown>>): 'new' | 'learning' | 'safe' | null {
+  const l = doc.lex;
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
+  const { lv, intro, of } = l as Record<string, unknown>;
+  if (typeof lv !== 'number' || !Number.isFinite(lv)) return null;
+  // Doppel aus der Umrechnung verweisen auf das führende Wort und zählen nirgends mit (wie `wordUnits`).
+  if (typeof of === 'string' && of) return 'new';
+  const t = tierOfLv(lv, typeof intro === 'string' && intro !== '');
+  return t === 'almost' ? 'learning' : t;
+}
+
+/** Wurde die Karte schon gelernt? Mit Wörter-App zählt deren Einführung, sonst das alte „nicht neu“. */
+export function isLearned(c: Pick<TrainCard, 'isNew' | 'doc'>): boolean {
+  const lex = lexTier(c.doc);
+  return lex ? lex !== 'new' : !c.isNew;
+}
+
 /** Eigene Sätze (Claude prüft): sind per Definition ein neuer Satz. */
 const OWN_SENTENCE: ReadonlySet<string> = new Set(['produce', 'act_scene', 'act_rewrite', 'act_impulse', 'act_combo', 'act_mail']);
 
@@ -181,7 +206,12 @@ function evidence(c: StatusCard) {
   return { recognizes, helped, newSentence, own: na > 0, lastWrong, lastWasWrong, unrecovered, freeDays, noHistory: hist.length === 0, flipOnly, longGap };
 }
 
-const festByEvidence = (c: StatusCard, e: ReturnType<typeof evidence>, r: number | null): boolean =>
+const festByEvidence = (c: StatusCard, e: ReturnType<typeof evidence>, r: number | null): boolean => {
+  const lex = lexTier(c.doc);
+  return lex ? lex === 'safe' : festLegacy(c, e, r);
+};
+
+const festLegacy = (c: StatusCard, e: ReturnType<typeof evidence>, r: number | null): boolean =>
   !c.isNew && c.stage >= FEST_STAGE && c.fsrs.stability >= FEST_DAYS && !isLearningState(c.fsrs) && !e.unrecovered && (e.newSentence || e.own) && e.longGap && !(r !== null && r < WOBBLY_R);
 
 /** Erfüllt die Karte (ohne `hidden`) die Fest-Regel? Auch für den Schreibweg (`ff`, erster Fest-Tag) mit dem Stand nach der Antwort. */
@@ -221,11 +251,13 @@ export function cardStatusFrom(c: StatusCard, e: CardEvidence, nowMs: number): C
   }
   // Wackelt: Stufe ≥ 4 – oder eine Karte, die nach ihrem Beleg „Sicher“ wäre (2 freie Tage): „Sicher“ und „Jetzt im Kopf: wackelig“ zugleich gibt es nie.
   const wobbly = !c.isNew && (c.stage >= WOBBLY_FROM_STAGE || e.freeDays >= SAFE_FREE_DAYS) && (e.unrecovered || (r !== null && r < WOBBLY_R));
+  const lex = lexTier(c.doc);
   let tier: UnitState;
-  if (c.isNew) tier = 'new';
+  if (lex) tier = lex;
+  else if (c.isNew) tier = 'new';
   else if (festByEvidence(c, e, r)) tier = 'firm';
   else if (wobbly) tier = 'wobbly';
   else if (e.freeDays >= SAFE_FREE_DAYS && !isLearningState(c.fsrs) && !e.unrecovered) tier = 'safe';
   else tier = 'learning';
-  return { tier, recognizes: e.recognizes, helped: e.helped, freeDays: e.freeDays, newSentence: e.newSentence, own: e.own, mind, r, lastWrong: e.lastWrong, lastWasWrong: e.lastWasWrong, unrecovered: e.unrecovered, noHistory: e.noHistory, flipOnly: e.flipOnly, longGap: e.longGap, onlyGap: tier === 'safe' && !e.longGap && festByEvidence(c, { ...e, longGap: true }, r) };
+  return { tier, recognizes: e.recognizes, helped: e.helped, freeDays: e.freeDays, newSentence: e.newSentence, own: e.own, mind, r, lastWrong: e.lastWrong, lastWasWrong: e.lastWasWrong, unrecovered: e.unrecovered, noHistory: e.noHistory, flipOnly: e.flipOnly, longGap: e.longGap, onlyGap: !lex && tier === 'safe' && !e.longGap && festByEvidence(c, { ...e, longGap: true }, r) };
 }

@@ -6,6 +6,7 @@ import { recentWeeks, type PatternsDoc } from '../patterns/patterns';
 import type { TrainCard } from '../srs/types';
 import { patsOf, readPatEntry } from './pattern';
 import { vtestView, type VtestView } from './tests';
+import { isLearned } from './cardStatus';
 import { festUnits, retention28, type Retention28 } from './vocab';
 
 // Messwerte der sieben C1-Kriterien (Lernplattform 3.0 §4.5, P44): EINE Quelle je Zahl. Kriterienzeile, Detail, „Messwerte dahinter“, Prognose
@@ -131,16 +132,16 @@ export type K4Measure = {
   /** Gelernte Karten (nicht neu, nicht ausgeblendet): 0 = noch keine Daten. */
   learned: number;
   retention: Retention28;
-  /** Zuwachs der Fest-Zahl in bis zu 8 Wochen aus dem Tagesbild `vu` (mindestens 21 Tage Datenbasis), sonst `null`. */
+  /** Zuwachs der Fest-Zahl in bis zu 8 Wochen aus dem Tagesbild `su` (mindestens 21 Tage Datenbasis), sonst `null`. */
   growth: { delta: number; days: number } | null;
 };
 
 export function k4Measure(cards: readonly Card[], history: unknown, nowMs: number, today: string): K4Measure {
   const fest = festUnits(cards, nowMs);
-  const learned = cards.filter((c) => !c.hidden && !c.isNew).length;
+  const learned = cards.filter((c) => !c.hidden && isLearned(c)).length;
   const rows = arr(history)
     .filter(isObj)
-    .map((h) => ({ d: h.d, v: num(h.vu) }))
+    .map((h) => ({ d: h.d, v: num(h.su) }))
     .filter((h): h is { d: string; v: number } => isDayKey(h.d) && h.v !== null)
     .filter((h) => daysBetween(h.d, today) >= 0 && daysBetween(h.d, today) <= C1_TREND_DAYS)
     .sort((a, b) => a.d.localeCompare(b.d));

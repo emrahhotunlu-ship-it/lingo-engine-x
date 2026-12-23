@@ -5,7 +5,7 @@ import { dayKey } from '../../src/domain/date';
 import { slotPlan, type PatInfo } from '../../src/domain/grammar/slotPlan';
 import { isWrongLang } from '../../src/domain/lang/detect';
 import { lastWeekOf, newFestWords, weekFacts } from '../../src/domain/progress/weekly';
-import { bigNumber, teacherName, focusFor, focusOptions, focusTopicOf, focusWeekOf, readWf, teacherText, weeklyUse, weekly3, wfOp } from '../../src/domain/progress/weekly3';
+import { teacherName, focusFor, focusOptions, focusTopicOf, focusWeekOf, readWf, teacherText, weeklyUse, weekly3, wfOp } from '../../src/domain/progress/weekly3';
 import type { Confusion } from '../../src/domain/tutor/confusion';
 import { patternsOf, topicsWithPatterns } from '../../src/domain/grammar/patterns';
 
@@ -14,7 +14,6 @@ import { patternsOf, topicsWithPatterns } from '../../src/domain/grammar/pattern
 
 type Doc = Record<string, unknown>;
 const at = (iso: string): number => Date.parse(iso);
-const hist = (rows: Array<[string, number]>): Doc[] => rows.map(([d, vu]) => ({ d, vu }));
 
 describe('Fenster: die letzte abgeschlossene Woche über die Zeitumstellung', () => {
   it('am Montag 26.10. (04:00 und später) ist KW 43 (19.–25.10.) die letzte Woche; vor 04:00 noch KW 42', () => {
@@ -34,25 +33,6 @@ describe('Fenster: die letzte abgeschlossene Woche über die Zeitumstellung', ()
       ['c', { word: 'gamma', ff: '2026-10-19' }],
     ]);
     expect(newFestWords({ days, vocab }).map((w) => w.word)).toEqual(['gamma', 'alpha']);
-  });
-});
-
-describe('große Zahl „+n fest“', () => {
-  const days = lastWeekOf('2026-10-26').days;
-  it('Wochenende gegen den Wert vor der Woche; negativ nach einer Pause', () => {
-    expect(bigNumber(hist([['2026-10-18', 100], ['2026-10-25', 131]]), days, 5, '')).toEqual({ n: 31, src: 'vu' });
-    expect(bigNumber(hist([['2026-10-17', 100], ['2026-10-22', 96]]), days, 0, '')).toEqual({ n: -4, src: 'vu' });
-  });
-  it('nimmt den letzten Wert der Woche und den letzten davor, nicht den ersten', () => {
-    expect(bigNumber(hist([['2026-10-10', 80], ['2026-10-17', 100], ['2026-10-20', 110], ['2026-10-24', 120]]), days, 0, '')).toEqual({ n: 20, src: 'vu' });
-    // Ein Vergleichswert, der mehr als 3 Tage vor der Woche liegt, ist kein Wochenvergleich.
-    expect(bigNumber(hist([['2026-10-14', 100], ['2026-10-24', 120]]), days, 5, '')).toEqual({ n: 5, src: 'ff' });
-  });
-  it('ohne Vergleichswert gilt die Zahl der neu Festen (ff), sonst nichts', () => {
-    expect(bigNumber(hist([['2026-10-25', 131]]), days, 4, '')).toEqual({ n: 4, src: 'ff' });
-    expect(bigNumber(hist([['2026-09-01', 50], ['2026-10-25', 131]]), days, 4, '')).toEqual({ n: 4, src: 'ff' });
-    expect(bigNumber(undefined, days, 0, '')).toBeNull();
-    expect(bigNumber([{ d: 'kaputt', vu: 3 }, { d: '2026-10-25' }], days, 0, '')).toBeNull();
   });
 });
 
@@ -228,34 +208,24 @@ describe('Einsatz-Satz und Gesamtbild', () => {
     expect(weeklyUse(99, '2026-W43')).toBeNull();
   });
 
-  it('weekly3: Zahl, Namen, Text und Vorschläge aus einem Aufruf; ohne Daten ohne Zahl, aber mit Kapitel-Notiz', () => {
+  it('weekly3: Namen, Text und Vorschläge aus einem Aufruf; ohne Daten mit Kapitel-Notiz', () => {
     const today = '2026-10-26';
     const vocab = new Map<string, Doc>([['a', { word: 'leverage', ff: '2026-10-22' }]]);
     const chunk = new Map<string, Doc>([['x', { en: 'on the same page', ff: '2026-10-20' }]]);
     const grammar = new Map<string, Doc>([['articles', { pats: { 'art.definite': { n: 10, c: 9, last: at('2026-10-21T10:00:00+02:00'), i: '2026-10-01', s: '2026-10-21', r: 31, k: 5, dd: ['2026-10-20', '2026-10-21'] } } }]]);
     const conf: Confusion = { window: { from: '', to: '', prevFrom: '', prevTo: '' }, pairs: [], pats: [{ pat: 'art.definite', n: 10, w: 4, prevN: 0, prevW: 0, weeks: [0, 1, 1, 2] }], lines: [], ids: [], allowed: [], mapped: 4 };
-    const w = weekly3({ today, nowMs: at('2026-10-26T10:00:00+01:00'), vocab, chunk, grammar, profile: { history: hist([['2026-10-18', 200], ['2026-10-25', 203]]) }, confusion: conf, fixed: 2 });
+    const w = weekly3({ today, nowMs: at('2026-10-26T10:00:00+01:00'), vocab, chunk, grammar, profile: {}, confusion: conf, newWords: ['stroke'] });
     expect(w.w).toBe('2026-W43');
-    // Der Vergleichswert vom 18.10. stammt aus der alten Fest-Regel (vor dem 20.10.): kein Vergleich, sondern die Zahl der neu Festen (`ff`).
-    expect(w.big).toEqual({ n: 2, src: 'ff' });
     expect(w.fest.map((f) => f.label)).toEqual(['on the same page', 'leverage']);
     expect(w.patternsSafe).toEqual(['art.definite']);
-    expect(w.fixed).toBe(2);
     expect(w.teacher).toContain('This week I worked on');
+    // Paket O6: neu sichere Wörter kommen aus dem Verlauf der Wörter-App, nicht mehr aus `ff`.
+    expect(w.teacher).toContain('recall reliably: stroke.');
     expect(w.teacher).toContain('Still tricky:');
     expect(isWrongLang(w.teacher, 'en')).toBe(false);
-    const empty = weekly3({ today, nowMs: at('2026-10-26T10:00:00+01:00'), vocab: new Map(), chunk: new Map(), grammar: new Map(), profile: {}, confusion: null, fixed: 0 });
-    expect(empty.big).toBeNull();
+    const empty = weekly3({ today, nowMs: at('2026-10-26T10:00:00+01:00'), vocab: new Map(), chunk: new Map(), grammar: new Map(), profile: {}, confusion: null });
     expect(empty.fest).toEqual([]);
     expect(empty.options).toEqual([]);
-  });
-
-  it('Werte vor der strengeren Fest-Regel werden nie verglichen: kein „−9“ nur wegen der Regel', () => {
-    const days = ['2026-10-19', '2026-10-20', '2026-10-21', '2026-10-22', '2026-10-23', '2026-10-24', '2026-10-25'];
-    expect(bigNumber(hist([['2026-10-18', 9], ['2026-10-25', 0]]), days, 0)).toBeNull();
-    expect(bigNumber(hist([['2026-10-18', 9], ['2026-10-25', 0]]), days, 3)).toEqual({ n: 3, src: 'ff' });
-    // Ab 20.10. verglichen: Start und Ende nach derselben Regel.
-    expect(bigNumber(hist([['2026-10-26', 0], ['2026-11-01', 2]]), ['2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02'], 0)).toEqual({ n: 2, src: 'vu' });
   });
 
   it('weekFacts über die Zeitumstellung: ff am 25.10. in KW 43', () => {

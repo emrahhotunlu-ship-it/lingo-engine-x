@@ -53,7 +53,7 @@ test.describe('Handy 390', () => {
     await screen(page, 'today');
     await openProfileRow(page, 'profile-weekly');
     await screen(page, 'weekly');
-    await expect(page.getByTestId('weekly-text')).toBeVisible();
+    await expect(page.getByTestId('wk-review')).toBeVisible();
     expect(await layoutProblems(page)).toEqual([]);
     expect(errors).toEqual([]);
   });

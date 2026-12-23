@@ -81,7 +81,6 @@ export const progressEn: Record<keyof typeof progressDe, string> = {
   cdStatus_self: 'Self-assessed',
   cdStatus_open: 'Still open',
   cdStatus_thin: 'Not enough data',
-  c1gapTitle: "What is still missing for C1, according to Claude",
   vgTitle: 'Vocabulary goal',
   vgLine: 'Goal 8,000 words · passive estimate {now} · in about {weeks} weeks',
   vgLineNoPace: 'Goal 8,000 words · passive estimate {now} · pace still unclear',

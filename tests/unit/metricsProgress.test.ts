@@ -98,7 +98,7 @@ describe('retention28', () => {
 });
 
 describe('festGrowth28 und festForecast', () => {
-  const snap = (daysAgo: number, va: number) => ({ d: addDays(TODAY, -daysAgo), va });
+  const snap = (daysAgo: number, sa: number) => ({ d: addDays(TODAY, -daysAgo), sa });
   it('ohne Tagesbilder oder unter 21 Tagen Datenbasis keine Zahl', () => {
     expect(festGrowth28(50, undefined, TODAY, '')).toBeNull();
     expect(festGrowth28(50, [], TODAY, '')).toBeNull();

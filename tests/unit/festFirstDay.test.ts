@@ -65,12 +65,12 @@ describe('ff (erster Fest-Tag)', () => {
 
 describe('Tagesbild: vu und dc', () => {
   const base = { day: DAY, nowMs: NOW, profile: {} as Doc, grammar: new Map<string, Doc>(), vocabNow: 100 };
-  it('schreibt vu und dc nur, wenn die Werte vorliegen; va bleibt eigenständig', () => {
+  it('schreibt su und dc nur, wenn die Werte vorliegen; sa bleibt eigenständig', () => {
     const plain = historySnapshot({ ...base, festNow: 40 });
-    expect('vu' in plain).toBe(false);
+    expect('su' in plain).toBe(false);
     expect('dc' in plain).toBe(false);
     const snap = historySnapshot({ ...base, festNow: 40, unitsFest: 55, docCount: 1234 });
-    expect(snap).toMatchObject({ va: 40, vu: 55, dc: 1234 });
+    expect(snap).toMatchObject({ sa: 40, su: 55, dc: 1234 });
     expect('dc' in historySnapshot({ ...base, docCount: 0 })).toBe(false);
   });
   it('das Tagesbild bleibt ein gültiger Verlaufseintrag (einmal je Tag)', () => {

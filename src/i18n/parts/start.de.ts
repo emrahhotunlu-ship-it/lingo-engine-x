@@ -10,6 +10,6 @@ export const startDe = {
   stDiagNone: '–',
   stDiagLabel: 'Start',
   stChapter: 'Kapitelstand',
-  stWords: 'Wörter fest',
+  stWords: 'Wörter sicher',
   stEnter: 'Eingabetaste startet',
 };

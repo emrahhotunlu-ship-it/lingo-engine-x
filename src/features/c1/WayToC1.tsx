@@ -17,13 +17,11 @@ import { useCapabilities } from '../../platform/capabilities';
 import { useWide } from '../../platform/input';
 import { Button } from '../../ui/Button';
 import { Disclosure } from '../../ui/Disclosure';
-import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { Skeleton } from '../../ui/Skeleton';
 import { topicName } from '../grammar/topicUi';
 import { runAssess, stopAssess, useAssessRun } from '../progress/assessRun';
 import { useDocsOnce } from '../progress/useOnce';
-import { useChapterState } from './ProgramMap';
 import { PATTERNS_DOC, wayFromLive, wayLiveLoaded, wayLoadState, wayLogPaths } from './wayData';
 
 // „Weg zu C1“ (Lernplattform 3.0 §4.4, P45): Kopfzeile im Fortschritt (Slot `progress.head`) und das Blatt.
@@ -95,37 +93,6 @@ export function useWay(open: boolean): { way: Way; loading: boolean; failed: boo
   }, [docs, collections, invalid, today, nowMs, ready, once.value, paths, items]);
   const state = wayLoadState({ db: dbCap, liveStatus, onceStatus: once.status, liveLoaded: liveReady });
   return { way, loading: state === 'loading', failed: state === 'error' };
-}
-
-// ------------------------------------------------------------------ Kopfzeile im Fortschritt
-
-export function WayHead() {
-  const { t, lang } = useT();
-  const [open, setOpen] = useState(false);
-  const state = useChapterState();
-  const chs = programChapters();
-  const cur = state.current >= 0 ? chs[state.current] : undefined;
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={t('pxWayHeadAria')}
-        aria-haspopup="dialog"
-        data-testid="way-head"
-        className="lx-glass flex min-h-14 w-full items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 text-left transition-colors hover:bg-surface sm:px-6"
-      >
-        <span className="flex min-w-0 flex-col">
-          <span className="text-base font-semibold tracking-tight">{t('pxWayHead')}</span>
-          <span className="truncate text-sm text-muted" data-testid="way-head-sub">
-            {cur ? t('pxWayHeadSub', { n: cur.n, name: cur.name[lang] }) : t('pxWayHeadSubNone')}
-          </span>
-        </span>
-        <Icon name="chevronRight" size={20} />
-      </button>
-      <WayToC1 open={open} onClose={() => setOpen(false)} />
-    </>
-  );
 }
 
 // ------------------------------------------------------------------ Blatt

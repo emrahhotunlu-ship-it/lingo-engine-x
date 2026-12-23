@@ -39,6 +39,7 @@ const ALLOWED: ReadonlyArray<RegExp> = [
   /^ax[A-Z]/,
   // Fehlerprotokoll (Diagnose) zeigt Schreibzugriffe der Datenbank, keine Fertigkeit.
   /^diagMsg_/,
+  /^moSBlock_writing$/, // Paket O6 (Emrah 23.12.2026): Baustein „Freies Schreiben“ im Weg zu C1
 ];
 const allowed = (key: string) => ALLOWED.some((re) => re.test(key));
 

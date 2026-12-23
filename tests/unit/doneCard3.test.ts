@@ -83,10 +83,10 @@ describe('goalLine: ein Ziel, eingefroren, Zahlen live', () => {
   const base = { vocabFest: 190, history: [], today: '2026-10-07' };
   it('Fest-Marke: „noch n“ aus dem Stand jetzt', () => {
     expect(goalLine({ ...base, nx: 'fest250', festUnits: 190 })).toEqual({ key: 'moGoalFest', params: { need: 250, left: 60 } });
-    expect(tde('moGoalFest', { need: 250, left: 60 })).toBe('Nächstes Ziel: 250 Wörter und Wendungen fest · noch 60');
+    expect(tde('moGoalFest', { need: 250, left: 60 })).toBe('Nächstes Ziel: 250 Wörter und Wendungen sicher · noch 60');
   });
   it('mit Verlauf ab 21 Tagen steht ein Zeitraum, sonst nie', () => {
-    const history = Array.from({ length: 30 }, (_, i) => ({ d: new Date(Date.UTC(2026, 8, 7 + i)).toISOString().slice(0, 10), vu: 100 + i * 3 }));
+    const history = Array.from({ length: 30 }, (_, i) => ({ d: new Date(Date.UTC(2026, 8, 7 + i)).toISOString().slice(0, 10), su: 100 + i * 3 }));
     const live = nextGoal({ festUnits: 190, vocabFest: 190, history, today: '2026-10-06' });
     expect(live?.id).toBe('fest250');
     if (live?.weeks) expect(goalLine({ ...base, history, today: '2026-10-06', nx: 'fest250', festUnits: 190 })?.key).toBe('moGoalFestWeeks');

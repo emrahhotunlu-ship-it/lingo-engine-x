@@ -8,7 +8,7 @@ import type { PromptTemplate } from './types';
 // assess@4 (Lernplattform 3.0 R4 „Messen“, P45): assess@3 unverändert plus das Urteil „Weg zu C1“. Claude liest die Belegzeilen der sieben
 // Kriterien (`[c1:k1]`…`[c1:k7]`), der C1-Checks (`[chk:<Monat>]`), der Kapitelprüfungen (`[gate:<Kapitel>]`) und der Einstufung (`[place]`)
 // und urteilt IN WORTEN: Status, ein bis zwei Sätze Begründung, höchstens drei fehlende Kriterien. Keine Punktzahl, keine Prozentzahl „x % C1“.
-// `complex`, nie zwischengespeichert, höchstens alle 3 Tage (`assessDue`). Das Feld `c1` wird tolerant gelesen; fehlt es, zeigt das Blatt
+// `complex`, nie zwischengespeichert, automatisch nur zum 1. und 15. des Monats (`assessDue`). Das Feld `c1` wird tolerant gelesen; fehlt es, zeigt das Blatt
 // den festen Satz „a von 7 Kriterien erreicht“. Den Status entscheidet der Code in beide Richtungen: „ready“ genau dann, wenn alle sieben
 // Kriterien erreicht sind; „on_track“ nur, wenn mindestens die Hälfte der offenen Kriterien „auf Kurs“ ist. Ist nach dem einen Neuversuch nur
 // `c1` ungültig, fällt nur `c1` weg (`lenient`), die übrige Einschätzung bleibt.

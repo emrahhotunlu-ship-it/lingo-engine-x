@@ -9,7 +9,6 @@ import { logWarn } from '../../platform/diagnostics';
 export const SLOT_NAMES = [
   'today.done', // features/today/TodayScreen: Abschlusskarte
   'today.extra', // features/today/TodayScreen: unter „Extra“
-  'progress.head', // features/progress/ProgressScreen: unter der Kopfkarte
   'progress.words', // … Reiter Wörter
   'progress.grammar', // … Reiter Grammatik
   'progress.review', // … Reiter Rückblick
