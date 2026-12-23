@@ -88,7 +88,7 @@ export const kernEn: Record<keyof typeof kernDe, string> = {
   hwDay3: 'How long the day is depends on your daily goal in Settings (10 to 40 minutes).',
   hwReviewH: 'Review',
   hwReview1: 'The app reschedules every word just before you would forget it. What you know well comes back less often; what is hard comes back sooner.',
-  hwReview2: 'A word counts as “solid” once you wrote it without help on at least three days and remembered it for at least a week.',
+  hwReview2: 'A word counts as “solid” once you knew it without help on at least three days and are likely to remember it for more than a week.',
   hwReview3: 'Wrong grammar sentences come back the next day as mistake sentences until they stick.',
   hwGradeH: 'Grading',
   hwGrade1: 'You never grade yourself. The app looks at whether the answer was right, how fast it came and whether you needed a hint.',

@@ -67,6 +67,10 @@ describe('Verlauf aus belegten Antworten', () => {
     const one = wordHistory(eventsOf([vlog(tup('2026-12-01', 'vocab/young', 2, 2), tup('2026-12-20', 'vocab/up', 3, 5))]));
     expect(safeDelta(units, one, '2026-12-10')).toMatchObject({ gained: [], lost: [], delta: 0 });
   });
+  it('ist die erste bekannte Antwort falsch, war das Wort davor sicher: der Verlust wird genannt', () => {
+    const one = wordHistory(eventsOf([vlog(tup('2026-12-01', 'vocab/young', 2, 2), tup('2026-12-20', 'vocab/down', 1, 4))]));
+    expect(safeDelta(units, one, '2026-12-10')!.lost.map((u) => u.head)).toEqual(['down']);
+  });
   it('vor dem ersten bekannten Tag gibt es keine Aussage', () => {
     expect(safeDelta(units, h, '2026-11-01')).toBeNull();
     expect(safeSeries(units, wordHistory([]), TODAY, 56)).toEqual([]);
@@ -89,8 +93,10 @@ describe('dieselbe Regel in den gemeinsamen Zählern (Heute, Abschluss, Weg zu C
     expect(festUnits(cards.filter((x) => ['up', 'down', 'still'].includes(x.word)), now)).toBe(2);
   });
   it('aus der Umstellung der Zählung entsteht kein erfundener Zuwachs', () => {
-    const old = Array.from({ length: 20 }, (_, k) => ({ d: addDays('2026-12-24', k), va: 1, vu: 1 }));
-    const neu = Array.from({ length: 10 }, (_, k) => ({ d: addDays('2027-01-13', k), va: 31, vu: 47, vr: 2 }));
-    expect(festGrowthUnits({ vocabFest: 31, unitsFest: 47, history: [...old, ...neu], today: '2027-01-22' })).toBeNull();
+    const old = Array.from({ length: 28 }, (_, k) => ({ d: addDays('2026-12-01', k), va: 1, vu: 1 }));
+    expect(festGrowthUnits({ vocabFest: 31, unitsFest: 47, history: old, today: '2026-12-29' })).toBeNull();
+    const neu = [{ d: '2026-12-29', sa: 31, su: 47 }];
+    expect(festGrowthUnits({ vocabFest: 35, unitsFest: 52, history: [...old, ...neu], today: '2027-01-10' })).toBeNull();
+    expect(festGrowthUnits({ vocabFest: 35, unitsFest: 52, history: [...old, ...neu], today: '2027-01-20' })?.delta).toBe(4);
   });
 });

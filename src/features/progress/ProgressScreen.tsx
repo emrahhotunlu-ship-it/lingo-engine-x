@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { CountUp } from '../../ui/CountUp';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useClock } from '../../app/clock';
 import { useNav } from '../../app/nav';
 import { useLive } from '../../data/live';
@@ -8,7 +8,6 @@ import { assessChange } from '../../domain/assessment/change';
 import { readAssess } from '../../domain/assessment/envelope';
 import { dayKeyNoon } from '../../domain/date';
 import { FOCUS_DIMS } from '../../domain/assessment/types';
-import { buildOverview } from '../../domain/overview';
 import { useT, type MessageKey } from '../../i18n';
 import { useCapabilities } from '../../platform/capabilities';
 import { local } from '../../platform/storage';
@@ -49,7 +48,6 @@ const TABS: ReadonlyArray<{ id: Segment; label: MessageKey }> = [
   { id: 'review', label: 'nbProfilSegReview' },
 ];
 const isTab = (v: unknown): v is ProgressTab => typeof v === 'string' && (v in LEGACY || TABS.some((x) => x.id === v));
-const EMPTY = new Map<string, Record<string, unknown>>();
 
 const item = {
   hidden: { opacity: 0, y: 10 },
@@ -86,17 +84,13 @@ function AssessChangeNote({ change }: { change: NonNullable<ReturnType<typeof as
 }
 
 export function ProgressScreen() {
-  const { t, num, date, lang } = useT();
+  const { t, num, lang } = useT();
   const route = useNav((s) => s.route);
-  const now = useClock((s) => s.now);
   const docs = useLive((s) => s.docs);
-  const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const status = useLive((s) => s.status);
   const { fest, onWay } = useVocabMetrics();
   const vmod = useLive((s) => vocabModuleOn(s.docs['app/profile']));
   const stand = useWordStand();
-  const grammar = useLive((s) => s.collections.grammar) ?? EMPTY;
-  const archive = useLive((s) => s.collections.archive) ?? EMPTY;
   const [tab, setTab] = useState<Segment>(() => {
     const fromRoute = route.name === 'overview' ? route.tab : undefined;
     if (fromRoute) return segmentOf(fromRoute);
@@ -114,6 +108,11 @@ export function ProgressScreen() {
     setSeenRouteTab(routeTab);
     if (routeTab) setTab(segmentOf(routeTab));
   }
+  // Wer gezielt einen Reiter öffnet (Profil-Blatt), landet auch dort: Die Reiter liegen am Handy unter „Mein Stand“.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (routeTab && status === 'ready') tabsRef.current?.scrollIntoView({ block: 'start' });
+  }, [routeTab, status]);
 
   // Auslöser der Einschätzung (Plan W1): Reiter geöffnet, höchstens einmal je Tag und nur zum Termin (`assessDue`). Erneut geprüft, wenn Daten, KI
   // oder Sprache erst nach dem Öffnen bereit sind (sonst blieb die Einschätzung in der alten Sprache stehen).
@@ -122,10 +121,6 @@ export function ProgressScreen() {
     if (status === 'ready') void maybeAutoAssess(Date.now());
   }, [status, sample, lang]);
 
-  const ov = useMemo(
-    () => buildOverview({ nowMs: now, profile: docs['app/profile'], course: docs['app/course'], assess: docs['app/assess'], schema: docs['app/schema'], vocab, grammar, archives: archive.values() }),
-    [now, docs, vocab, grammar, archive],
-  );
   const assess = useMemo(() => readAssess(docs['app/assess']), [docs]);
   const today = useClock((s) => s.today);
   const change = useMemo(() => assessChange(assess, today), [assess, today]);
@@ -143,7 +138,7 @@ export function ProgressScreen() {
     <motion.div className="mx-auto flex w-full max-w-[47.5rem] flex-col lg:max-w-6xl gap-6 py-6 sm:py-10" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.04 } } }}>
       {/* Paket O6 „Mein Stand“: Wortschatz · diese Woche · Weg zu C1. Jede Zahl steht auf der Seite einmal. */}
       {change && <AssessChangeNote change={change} />}
-      <motion.div variants={item} className="grid items-start gap-6 lg:grid-cols-2" aria-busy={status === 'waiting'} data-testid="stand-head">
+      <motion.div variants={item} className="grid items-start gap-6 md:grid-cols-2" aria-busy={status === 'waiting'} data-testid="stand-head">
         <div className="flex min-w-0 flex-col gap-6">
           {vmod ? (
             <WordsCard stand={stand} />
@@ -152,7 +147,6 @@ export function ProgressScreen() {
           )}
           <WeekGoalCard />
         </div>
-        {/* Trägt den Weg zum Blatt „Weg zu C1“ selbst; der Slot `progress.head` (nur `WayHead`) wird deshalb nicht mehr gezeichnet. */}
         <PathCard stand={stand} />
       </motion.div>
 
@@ -164,7 +158,7 @@ export function ProgressScreen() {
         </p>
       )}
 
-      <motion.div variants={item}>
+      <motion.div variants={item} ref={tabsRef} className="scroll-mt-24">
         <Tabs label={t('progTabs')} items={TABS.map((x) => ({ id: x.id, label: t(x.label), testId: `tab-${x.id}` }))} value={tab} onChange={choose} testId="progress-tabs">
           {tab === 'words' && (
             <WordsSegment />
@@ -185,11 +179,6 @@ export function ProgressScreen() {
         </Tabs>
       </motion.div>
 
-      {ov.schema && ov.schema.migratedAt > 0 && (
-        <motion.p variants={item} className="text-xs text-subtle">
-          {t('migratedOn', { date: date(ov.schema.migratedAt) })}
-        </motion.p>
-      )}
     </motion.div>
   );
 }

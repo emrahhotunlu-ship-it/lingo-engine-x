@@ -22,7 +22,8 @@ import { tierOfLv } from '../progress/stand/words';
 // Wörter-App (Paket O6, 23.12.2026): Hat die Karte einen Lernstand der Wörter-App (`lex`), gilt allein deren Stufe – EINE Regel für „sicher“
 // (`progress/stand/words.ts`): Stufe 5 bis 7 = Sicher, eingeführt = Lernt, sonst Neu. „Fest“ und „Wackelt“ gibt es dort nicht mehr, denn die
 // Belege der alten Regel (`lg`, Satzschlüssel im Verlauf) schreibt seit dem 02.11.2026 niemand; die Fest-Zahl stand deshalb still.
-// `isFest…` heißt für diese Karten „sicher“. Karten ohne `lex` (alte App, Rückweg) behalten die Regeln oben unverändert.
+// `isFest…` heißt für diese Karten „sicher“. Karten ohne `lex` behalten die Regeln oben unverändert.
+// Bei ausgeschalteter Wörter-App (Rückweg-Schalter) ist `lex` eingefroren; dann steht auch diese Zahl, bis sie wieder an ist.
 
 export type UnitState = 'new' | 'learning' | 'wobbly' | 'safe' | 'firm';
 export const UNIT_STATES: readonly UnitState[] = ['new', 'learning', 'wobbly', 'safe', 'firm'];
@@ -128,10 +129,18 @@ const SUPPORTED: ReadonlySet<string> = new Set(['cloze_hint', 'tiles', 'colloc_g
 function lexTier(doc: Readonly<Record<string, unknown>>): 'new' | 'learning' | 'safe' | null {
   const l = doc.lex;
   if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
-  const { lv, intro } = l as Record<string, unknown>;
+  const { lv, intro, of } = l as Record<string, unknown>;
   if (typeof lv !== 'number' || !Number.isFinite(lv)) return null;
+  // Doppel aus der Umrechnung verweisen auf das führende Wort und zählen nirgends mit (wie `wordUnits`).
+  if (typeof of === 'string' && of) return 'new';
   const t = tierOfLv(lv, typeof intro === 'string' && intro !== '');
   return t === 'almost' ? 'learning' : t;
+}
+
+/** Wurde die Karte schon gelernt? Mit Wörter-App zählt deren Einführung, sonst das alte „nicht neu“. */
+export function isLearned(c: Pick<TrainCard, 'isNew' | 'doc'>): boolean {
+  const lex = lexTier(c.doc);
+  return lex ? lex !== 'new' : !c.isNew;
 }
 
 /** Eigene Sätze (Claude prüft): sind per Definition ein neuer Satz. */

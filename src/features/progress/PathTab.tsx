@@ -29,7 +29,7 @@ const SHOWN = 4;
 const STATUS_ICON: Record<CanDoStatus, IconName> = { reached: 'check', self: 'flag', open: 'target', thin: 'info' };
 
 /** `goal` = Zielkarte (Wortschatzziel, Claudes Lücke), `cando` = Can-do-Liste (Messwerte dahinter). */
-export function PathTab({ part }: { part: 'goal' | 'cando' }) {
+export function PathTab({ part, gaps = true }: { part: 'goal' | 'cando'; /** Claudes Lücken mitzeigen (stehen mit der Wörter-App schon in „Weg zu C1“). */ gaps?: boolean }) {
   const { t, tn, lang } = useT();
   const now = useClock((s) => s.now);
   const today = useClock((s) => s.today);
@@ -70,7 +70,7 @@ export function PathTab({ part }: { part: 'goal' | 'cando' }) {
   const statusOf = (i: CanDoItem) => canDoStatus(i, env);
   const summary = canDoSummary(FOCUS_CANDO_ITEMS, statusOf);
   const goal = useMemo(() => vocabGoal({ profile, cards: buildTrainCards(vocab, now, invalidIdsOf(invalid, 'vocab')), today, nowMs: now }), [profile, vocab, now, invalid, today]);
-  const gap = assess && assess.lang === lang ? assess.data.c1gap : [];
+  const gap = gaps && assess && assess.lang === lang ? assess.data.c1gap : [];
 
   const goalText = !goal.measured || goal.now === null
     ? t('vgUnmeasured')

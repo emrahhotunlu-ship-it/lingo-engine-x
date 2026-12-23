@@ -35,7 +35,7 @@ export function roundMoment(i: { events: readonly WordEvent[]; units: readonly W
     const now = list.filter((e) => inRound(e) && e.note > 0);
     if (!now.length) continue;
     n++;
-    if (now[0]!.note >= 2) right++;
+    if (now[0]!.note >= 3 && now[0]!.hint === 0) right++;
     const u = units.get(path);
     if (!u) continue;
     const last = now[now.length - 1]!;
@@ -52,11 +52,12 @@ export function roundMoment(i: { events: readonly WordEvent[]; units: readonly W
     }
     const graded = before.filter((e) => e.note > 0);
     const prev = graded[graded.length - 1];
-    const free = now[0]!.hint === 0 && now[0]!.note >= 3;
+    // Aufdecken bewertet man selbst: kein Beleg für „ohne Hilfe gewusst“.
+    const free = now[0]!.hint === 0 && now[0]!.note >= 3 && now[0]!.form !== 'flip';
     if (!prev || !free) continue;
     let wrong = 0;
     for (let k = graded.length - 1; k >= 0 && graded[k]!.note === 1; k--) wrong++;
-    const gap = daysBetween(dayKey(prev.t), i.day);
+    const gap = daysBetween(dayKey(before[before.length - 1]!.t), i.day);
     if (wrong >= 2) found.push({ rank: 1, m: { id: `back:${path}`, kind: 'back', ...base, wrong } });
     else if (gap >= GAP_DAYS) found.push({ rank: 2 - gap / 1000, m: { id: `gap:${path}`, kind: 'gap', ...base, days: gap } });
     else if (known && known.lv < 4 && last.lv === 4) found.push({ rank: 3, m: { id: `almost:${path}`, kind: 'almost', ...base } });

@@ -57,6 +57,11 @@ describe('eigene Sätze', () => {
     expect(list[0]!.text).toContain('an important');
     expect(bestSentence(list)?.id).toBe('a');
   });
+  it('ein Satz nach angesehenem Hilfe-Beispiel ist kein eigener Beleg', () => {
+    const h = [{ items: [b('h', '2026-12-15', true, 'We will have replaced the old system by December.', { h: 1 })] }];
+    expect(ownSentences(h)).toEqual([]);
+    expect(writingStats(h, '2026-12-01', '2026-12-31')).toEqual({ n: 1, clean: 0, texts: 0 });
+  });
   it('Gegenprobe erkennt falsche regelmäßige Formen, lässt richtige Sätze durch', () => {
     for (const s of ['He has rised it.', 'i am here', 'a important unit', 'the the plan']) expect(looksOff(s), s).toBe(true);
     for (const s of ['We needed a European partner.', 'She learned that the team agreed.', 'They had had enough by then?'.replace('had had', 'had')]) expect(looksOff(s), s).toBe(false);
@@ -68,7 +73,7 @@ describe('eigene Sätze', () => {
     expect(sentenceOfDay(list, '2026-12-15')).toBeNull();
   });
   it('Schreibzahl zählt Claudes Urteil im Zeitraum', () => {
-    expect(writingStats(docs, '2026-12-16', '2026-12-31')).toEqual({ n: 3, clean: 1 });
+    expect(writingStats(docs, '2026-12-16', '2026-12-31')).toEqual({ n: 3, clean: 1, texts: 0 });
   });
 });
 
@@ -126,13 +131,16 @@ describe('Niveau-Aussage und fester Rhythmus', () => {
 });
 
 describe('Bausteine und Rückblick', () => {
-  const base = { grammar: { safe: 21, total: 231, newSafe: 3, next: 'used to' }, units: Array.from({ length: 6 }, (_, k) => unit(`p${k}`, k ? 4 : 5, { phrase: true, due: k })), phraseDelta: 1, sentences: [], writing: { n: 20, clean: 2 }, writingBefore: { n: 10, clean: 0 } };
+  const base = { grammar: { safe: 21, total: 231, newSafe: 3, practiced: true, next: 'used to', topic: 'used-to' }, units: Array.from({ length: 6 }, (_, k) => unit(`p${k}`, k ? 4 : 5, { phrase: true, due: k })), phraseDelta: 1, sentences: [], writing: { n: 20, clean: 2, texts: 0 }, writingBefore: { n: 10, clean: 0, texts: 0 } };
   it('zwei fehlerfreie Texte sind noch kein Wachstum', () => {
     const [g, p, w] = pathBlocks(base);
     expect([g!.state, p!.state, w!.state]).toEqual(['growing', 'growing', 'open']);
     expect(p).toMatchObject({ safe: 1, total: 6, next: 'p1' });
-    expect(pathBlocks({ ...base, writing: { n: 20, clean: 6 } })[2]!.state).toBe('growing');
-    expect(pathBlocks({ ...base, writing: { n: 3, clean: 3 } })[2]!.state).toBe('few');
+    expect(pathBlocks({ ...base, writing: { n: 20, clean: 6, texts: 0 } })[2]!.state).toBe('growing');
+    // Lauter kurze Sätze sind nie „geschafft“, erst mit drei ganzen Texten.
+    expect(pathBlocks({ ...base, writing: { n: 20, clean: 18, texts: 2 } })[2]!.state).toBe('growing');
+    expect(pathBlocks({ ...base, writing: { n: 20, clean: 18, texts: 3 } })[2]!.state).toBe('done');
+    expect(pathBlocks({ ...base, writing: { n: 3, clean: 3, texts: 0 } })[2]!.state).toBe('few');
   });
   it('hartnäckig ist ein Wort erst an zwei Tagen der Woche', () => {
     const days = learnWeek({}, '2026-12-16', '2026-12-23').days.map((d) => d.day);

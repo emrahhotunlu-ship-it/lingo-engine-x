@@ -41,8 +41,9 @@ export function levelStatement(a: AssessRead | null, lang: 'de' | 'en', today: s
   let pending = null as { l: Level; d: string } | null;
   for (const [d, l] of rows.slice(1)) {
     if (l === level) {
+      // Nach einem Ausreißer beginnt die Zählung neu: „stabil“ heißt zweimal nacheinander gleich.
+      runs = pending ? 1 : runs + 1;
       pending = null;
-      runs++;
     } else if (pending?.l === l) {
       level = l;
       since = pending.d;
@@ -57,8 +58,8 @@ export function levelStatement(a: AssessRead | null, lang: 'de' | 'en', today: s
 
 export type BlockState = 'done' | 'growing' | 'open' | 'few';
 export type PathBlock =
-  | { id: 'grammar'; state: BlockState; safe: number; total: number; next: string | null; proof: OwnSentence | null }
-  | { id: 'phrases'; state: BlockState; safe: number; total: number; next: string | null; proof: OwnSentence | null }
+  | { id: 'grammar'; state: BlockState; safe: number; total: number; next: string | null; /** Thema des nächsten Musters: der Knopf startet genau diese Übung. */ topic: string | null; proof: OwnSentence | null }
+  | { id: 'phrases'; state: BlockState; safe: number; total: number; next: string | null; /** Wortseite der nächsten Wendung. */ path: string | null; proof: OwnSentence | null }
   | { id: 'writing'; state: BlockState; clean: number; n: number; proof: OwnSentence | null };
 
 /** Grammatik gilt als geschafft, wenn 80 % der Bausteine des C1-Programms sicher sind (dieselbe Schwelle wie K1). */
@@ -67,12 +68,14 @@ export const GRAMMAR_DONE = 0.8;
 export const WRITING_DONE = 0.75;
 export const WRITING_MIN = 8;
 export const WRITING_DAYS = 28;
+/** … darunter mindestens so viele ganze Texte: Kurze Sätze mit vorgegebenem Wort belegen noch kein Schreiben auf C1. */
+export const WRITING_TEXTS = 3;
 /** „Wächst“ erst bei mindestens 3 fehlerfreien Texten und 10 Punkten mehr als in den 28 Tagen davor (ein einzelner Satz ist kein Trend). */
 export const WRITING_GROW_MIN = 3;
 export const WRITING_GROW = 0.1;
 
 export function pathBlocks(i: {
-  grammar: { safe: number; total: number; newSafe: number; next: string | null };
+  grammar: { safe: number; total: number; newSafe: number; practiced: boolean; next: string | null; topic: string | null };
   units: readonly WordUnit[];
   phraseDelta: number | null;
   sentences: readonly OwnSentence[];
@@ -100,10 +103,11 @@ export function pathBlocks(i: {
   return [
     {
       id: 'grammar',
-      state: g.safe === 0 ? 'few' : g.safe >= g.total * GRAMMAR_DONE ? 'done' : g.newSafe >= 2 ? 'growing' : 'open',
+      state: !g.practiced ? 'few' : g.safe >= g.total * GRAMMAR_DONE ? 'done' : g.newSafe >= 2 ? 'growing' : 'open',
       safe: g.safe,
       total: g.total,
       next: g.next,
+      topic: g.topic,
       proof: pGram,
     },
     {
@@ -112,11 +116,12 @@ export function pathBlocks(i: {
       safe: pSafe,
       total: learned.length,
       next: nextPhrase?.head ?? null,
+      path: nextPhrase?.path ?? null,
       proof: pPhrase,
     },
     {
       id: 'writing',
-      state: i.writing.n < WRITING_MIN ? 'few' : share(i.writing) >= WRITING_DONE ? 'done' : i.writingBefore.n >= WRITING_MIN && i.writing.clean >= WRITING_GROW_MIN && share(i.writing) >= share(i.writingBefore) + WRITING_GROW ? 'growing' : 'open',
+      state: i.writing.n < WRITING_MIN ? 'few' : share(i.writing) >= WRITING_DONE && i.writing.texts >= WRITING_TEXTS ? 'done' : i.writingBefore.n >= WRITING_MIN && i.writing.clean >= WRITING_GROW_MIN && share(i.writing) >= share(i.writingBefore) + WRITING_GROW ? 'growing' : 'open',
       clean: i.writing.clean,
       n: i.writing.n,
       proof: pWrite,

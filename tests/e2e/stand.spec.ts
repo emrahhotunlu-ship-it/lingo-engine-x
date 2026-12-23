@@ -46,7 +46,7 @@ test.describe('Handy', () => {
     await expect(card).toHaveAttribute('data-safe', '4');
     // 21.09. gegen 14.09.: vier dazu, eins vergessen.
     await expect(card).toHaveAttribute('data-delta', '3');
-    await expect(page.getByTestId('stand-trend')).toContainText('4 dazu, 1 vergessen');
+    await expect(page.getByTestId('stand-trend')).toContainText('4 dazu, 1 zum Auffrischen');
     await expect(page.getByTestId('stand-forgot')).toContainText('overcome');
     await expect(page.getByTestId('word-curve')).toHaveAttribute('data-to', '4');
     await page.getByTestId('stand-open-words').click();

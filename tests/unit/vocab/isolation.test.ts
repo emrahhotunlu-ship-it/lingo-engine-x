@@ -148,8 +148,11 @@ describe('Wörter-Modul: Isolation', () => {
       'src/features/learn/ui.tsx',
       // Mehrere Bedeutungen (30.11.2026): neue Wörter aus Wort-Fenster und Übersetzer fragen über api.addWordSenses nach weiteren Bedeutungen.
       'src/features/lookup/store.ts',
+      // Paket O6: „Mein Stand“ fragt den Schalter und liest den Verlauf über die Pfad-Helfer der registry.
+      'src/features/progress/ProgressScreen.tsx',
       'src/features/progress/WordsSegment.tsx',
       'src/features/progress/actionRoute.ts',
+      'src/features/progress/stand/useWordStand.ts',
       'src/features/settings/LearningSection.tsx',
       'src/features/today/ExtraRow.tsx',
       'src/features/today/TodayScreen.tsx',

@@ -14,6 +14,7 @@ import { radarOpenTopics, weekEndMs } from '../../domain/radar/open';
 import { useT } from '../../i18n';
 import { Card } from '../../ui/Card';
 import { Chip } from '../../ui/Chips';
+import { Disclosure } from '../../ui/Disclosure';
 import { Eyebrow } from '../../ui/Eyebrow';
 import { Skeleton } from '../../ui/Skeleton';
 import { useConfusion } from '../tutor/diagnoseStore';
@@ -112,7 +113,11 @@ export function WeeklyReview3() {
       case 'words': {
         const g = l.gained.length;
         const x = l.lost.length;
-        if (g && x) return t('moSR_both', { g, words: quote(l.gained), l: x, fresh: quote(l.lost) });
+        // Mehr als drei Namen stehen direkt darunter vollständig; der Satz nennt dann nur die Zahl.
+        if (g && x && (g > IN_SENTENCE || x > IN_SENTENCE)) return t('moSR_bothMany', { g, l: x });
+        if (g > IN_SENTENCE) return t('moSR_gainedMany', { n: g });
+        if (!g && x > IN_SENTENCE) return t('moSR_lostMany', { n: x });
+        if (g && x) return t('moSR_both', { words: quote(l.gained), fresh: quote(l.lost) });
         if (g) return t(g === 1 ? 'moSR_gained_one' : 'moSR_gained_other', { n: g, words: quote(l.gained) });
         return t(x === 1 ? 'moSR_lost_one' : 'moSR_lost_other', { n: x, words: quote(l.lost) });
       }
@@ -127,6 +132,7 @@ export function WeeklyReview3() {
       }
     }
   };
+  const many = (delta?.gained.length ?? 0) > IN_SENTENCE || (delta?.lost.length ?? 0) > IN_SENTENCE;
   const loading = liveStatus !== 'ready' || stand.status === 'loading' || !sentencesReady;
 
   return (
@@ -149,8 +155,8 @@ export function WeeklyReview3() {
                 </p>
               ))}
             </div>
-            <WordChips title={t('moSR_allWords')} words={(delta?.gained.length ?? 0) > IN_SENTENCE ? (delta?.gained ?? []) : []} testId="wk-names" />
-            <WordChips title={t('moSR_allLost')} words={(delta?.lost.length ?? 0) > IN_SENTENCE ? (delta?.lost ?? []) : []} testId="wk-lost" />
+            <WordChips title={t('moSR_allWords')} words={many ? (delta?.gained ?? []) : []} testId="wk-names" />
+            <WordChips title={t('moSR_allLost')} words={many ? (delta?.lost ?? []) : []} testId="wk-lost" />
             {w.patternsSafe.length > 0 && (
               <div className="flex flex-col gap-2" data-testid="wk-patterns">
                 <p className="lx-eyebrow m-0 text-subtle">{t('moWkPatternsTitle')}</p>
@@ -170,7 +176,9 @@ export function WeeklyReview3() {
             )}
           </Card>
           <FocusPick options={w.options} today={today} profileWf={obj(profile).wf} />
-          <TeacherCard text={w.teacher} />
+          <Disclosure label={t('moSR_teacher')} testId="wk-teacher-open">
+            <TeacherCard text={w.teacher} />
+          </Disclosure>
           {w.use && (
             <Card className="flex flex-col gap-2" aria-labelledby="wk-use-title" data-testid="wk-use">
               <h2 id="wk-use-title" className="m-0 text-lg font-semibold">

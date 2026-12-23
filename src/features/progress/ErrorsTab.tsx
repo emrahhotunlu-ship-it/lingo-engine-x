@@ -16,6 +16,9 @@ import { actionRoute, startAction } from './actionRoute';
 // Reiter offen ist (Plan E19). Neubau: Reparatur-Sätze (Zeile) und Deutsch-Fallen (Karte) stehen
 // oben in diesem Reiter statt über allen Reitern von „Dein Stand“.
 
+/** Ein Wortpaar ohne Satz („for → on“) sagt nichts: gezeigt wird ein Beispiel nur mit Satz oder als ganze Wortgruppe. */
+const tells = (e: RadarRow['examples'][number]): boolean => !!e.q || (e.a ?? '').trim().split(/\s+/).length >= 3;
+
 export function radarName(r: Pick<RadarRow, 'c' | 'kind'>, t: (k: MessageKey) => string, lang: 'de' | 'en'): string {
   if (r.kind === 'cat') return t(`moSRad_${r.c}` as MessageKey);
   if (r.kind === 'rule') return t('awAuxName');
@@ -30,7 +33,7 @@ const LIVE_SOURCES: ReadonlySet<string> = new Set(['g', 'v', 'k']);
 
 /** Fehler-Radar als eine Karte (Gesamtkonzept 3.5: höchstens drei Karten je Segment). */
 export function ErrorRadar() {
-  const { t, tn, lang, num } = useT();
+  const { t, lang, num } = useT();
   const api = useHiddenInput();
   const now = useClock((s) => s.now);
   const radar = useDocWatch('app/radar');
@@ -69,22 +72,26 @@ export function ErrorRadar() {
                         {t('awAuxLead')}
                       </p>
                     )}
-                    {r.nPrev30 > 0 && <p className="text-sm text-muted">{t(`radarTrend_${r.trend}`, { n: r.nPrev30 })}</p>}
+                    <p className="lx-tnum m-0 text-sm text-muted">
+                      {t(r.n30 === 1 ? 'moSRadNow_one' : 'moSRadNow_other', { n: num(r.n30) })}
+                      {r.nPrev30 > 0 && `, ${t('moSRadPrev', { n: num(r.nPrev30) })}`}
+                    </p>
                     {r.sources.some((s) => SOURCES.has(s)) && (
                       <p className="text-xs text-subtle" data-label="">
                         {t('radarSources')}: {[...new Set(r.sources.filter((s) => SOURCES.has(s)).map((s) => (LIVE_SOURCES.has(s) ? s : 'earlier')))].map((s) => t(`src_${s}` as MessageKey)).join(' · ')}
                       </p>
                     )}
                   </div>
-                  <p className="lx-tnum shrink-0 text-right">
-                    <span className="text-3xl font-semibold tracking-tight">{num(r.n30)}</span>
-                    <span className="block text-xs text-muted">{tn('radarUnit', r.n30)}</span>
-                  </p>
                 </div>
-                {r.examples.length > 0 && (
+                {r.examples.some(tells) && (
                   <ul className="flex flex-col gap-2 border-t border-line pt-3" aria-label={t('radarExamples')}>
-                    {r.examples.map((e, i) => (
+                    {r.examples.filter(tells).map((e, i) => (
                       <li key={i} className="flex flex-col gap-0.5 text-sm">
+                        {e.q && (
+                          <span className="text-muted" lang="en">
+                            {e.q}
+                          </span>
+                        )}
                         {e.g && (
                           <span className="text-danger-text line-through decoration-1" lang="en">
                             {e.g}

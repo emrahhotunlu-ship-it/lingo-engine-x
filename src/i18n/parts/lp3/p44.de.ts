@@ -30,7 +30,7 @@ export const pxP44De = {
   pxKGoal_k1: 'Alle 7 Kapitelprüfungen bestanden, 80 % der Muster sicher und 75 % der getippten C1-Aufgaben richtig (mindestens 20 in 28 Tagen).',
   pxKGoal_k2: 'Höchstens 2 Rückfälle in deine Deutsch-Fallen in 4 Wochen.',
   pxKGoal_k3: 'Etwa 4.000 Wörter im Wortschatztest, die untere Grenze mindestens 3.600.',
-  pxKGoal_k4: '750 Wörter und Wendungen sicher, davon 88 % nach 28 Tagen noch gewusst.',
+  pxKGoal_k4: '750 Wörter und Wendungen sicher, und 88 % richtig, wenn ein Wort nach mindestens 7 Tagen Pause drankommt (letzte 28 Tage).',
   pxKGoal_k5: 'Im C1-Check am Laptop 60 % der Punkte, jeder Teil mindestens 40 %, zweimal hintereinander.',
   pxKGoal_k6: '80 % der Fehler richtig korrigiert (mindestens 20 Antworten), fehlerfreie Sätze zu 75 % stehen gelassen.',
   pxKGoal_k7: 'Höchstens 3,0 Fehler je 100 Wörter in eigenen Texten, an zwei Checks hintereinander.',

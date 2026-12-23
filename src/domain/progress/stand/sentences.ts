@@ -31,6 +31,9 @@ function isWrongRegular(w: string): boolean {
   return [w.slice(0, -2), w.slice(0, -1), w.slice(0, -2).replace(/(.)\1$/, '$1')].some((s) => NO_ED.has(s));
 }
 
+/** Vorher das Hilfe-Beispiel angesehen (`fb.h`) oder Starthilfe benutzt (`fb.help`): kein eigener Beleg. */
+const helped = (fb: Doc): boolean => !!fb.h || !!fb.help;
+
 /** Eigene, geprüfte Sätze aus den Monatsdokumenten, neueste zuerst. */
 export function ownSentences(docs: Iterable<Doc | null | undefined>): OwnSentence[] {
   const out: OwnSentence[] = [];
@@ -41,7 +44,7 @@ export function ownSentences(docs: Iterable<Doc | null | undefined>): OwnSentenc
       const own = str(raw.text);
       const day = str(raw.d);
       const fb = isObj(raw.fb) ? raw.fb : {};
-      if (!own || !day) continue;
+      if (!own || !day || helped(fb)) continue;
       const fixed = str(fb.fixed);
       const base = { id: str(raw.id) || `${day}:${own.slice(0, 20)}`, d: day, word: str(fb.wd), pat: str(fb.pat) };
       const fits = (s: string): boolean => s.length <= SENTENCE_MAX && words(s).length >= MIN_WORDS && !looksOff(s);
@@ -67,11 +70,12 @@ export function sentenceOfDay(list: readonly OwnSentence[], today: string): OwnS
   return pool[(Math.abs(daysBetween('2026-01-01', today)) + off) % pool.length] ?? null;
 }
 
-export type WritingStats = { n: number; clean: number };
+/** `texts` = längere Texte (Mail, Antwort, Zusammenfassung) unter `n`. */
+export type WritingStats = { n: number; clean: number; texts: number };
 
 /** Geprüfte eigene Texte und Sätze seit `from`: wie viele gesamt, wie viele ohne einen Fehler. Zählt Claudes Urteil, nicht die Gegenprobe. */
 export function writingStats(docs: Iterable<Doc | null | undefined>, from: string, to: string): WritingStats {
-  const s: WritingStats = { n: 0, clean: 0 };
+  const s: WritingStats = { n: 0, clean: 0, texts: 0 };
   for (const d of docs) {
     if (!d || !Array.isArray(d.items)) continue;
     for (const raw of d.items as unknown[]) {
@@ -79,7 +83,8 @@ export function writingStats(docs: Iterable<Doc | null | undefined>, from: strin
       const day = str(raw.d);
       if (day < from || day > to || typeof raw.ok !== 'boolean') continue;
       s.n++;
-      if (raw.ok) s.clean++;
+      if (!['bridge', 'clinic'].includes(str(raw.k))) s.texts++;
+      if (raw.ok && !helped(isObj(raw.fb) ? raw.fb : {})) s.clean++;
     }
   }
   return s;

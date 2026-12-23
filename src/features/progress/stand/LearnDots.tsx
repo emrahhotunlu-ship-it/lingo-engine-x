@@ -9,8 +9,8 @@ import { useT, type MessageKey } from '../../../i18n';
 const SHAPE: Record<LearnDayState, string> = {
   learned: 'size-3 rounded-full bg-fg',
   today: 'size-3 rounded-full border-2 border-fg',
-  free: 'size-3 rounded-full border border-subtle opacity-60',
-  ahead: 'size-3 rounded-full border border-subtle opacity-60',
+  free: 'size-3 rounded-full border border-subtle',
+  ahead: 'size-3 rounded-full border border-subtle',
   pause: 'h-0.5 w-3 rounded-full bg-subtle',
 };
 

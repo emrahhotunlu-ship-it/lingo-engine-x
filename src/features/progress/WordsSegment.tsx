@@ -331,7 +331,7 @@ export function WordsSegment() {
         <div className="flex flex-col gap-5 [&>*+*]:border-t [&>*+*]:border-line [&>*+*]:pt-5">
           <WordKernMeasure st={kern} />
           {!vmod && <ReadyMeasure cards={cards} />}
-          {vmod && <PathTab part="goal" />}
+          {vmod && <PathTab part="goal" gaps={false} />}
           <TestsMeasures />
           <StatsTab />
           <PathTab part="cando" />

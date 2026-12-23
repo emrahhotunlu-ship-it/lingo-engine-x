@@ -3,7 +3,7 @@ import { useClock } from '../../app/clock';
 import { useLive } from '../../data/live';
 import { programChapters } from '../../domain/c1/chapters';
 import { errorSentenceStats } from '../../domain/metrics/grammar';
-import { useT, type MessageKey } from '../../i18n';
+import { useT } from '../../i18n';
 import { Card } from '../../ui/Card';
 import { Disclosure } from '../../ui/Disclosure';
 import { PatternsStandCard } from '../patterns/StandCard';
@@ -26,7 +26,7 @@ function PathCard() {
   const total = chapters.reduce((n, c) => n + c.patTotal, 0);
   return (
     <Card aria-labelledby="gp-title" className="flex flex-col gap-3" data-testid="grammar-path" data-safe={safe} data-total={total}>
-      <h2 id="gp-title" className="lx-eyebrow m-0">
+      <h2 id="gp-title" className="m-0 text-lg font-semibold">
         {t('moSGramTitle')}
       </h2>
       <ul className="m-0 flex list-none flex-col p-0" aria-label={t('moSGramList')} data-testid="grammar-chapters">
@@ -48,11 +48,6 @@ function ErrorSentencesCard() {
   const repair = useLive((s) => s.docs['app/repair']);
   const grammar = useLive((s) => s.collections.grammar) ?? EMPTY;
   const e = useMemo(() => errorSentenceStats(repair as Doc | undefined, grammar, now), [repair, grammar, now]);
-  const cells: Array<[MessageKey, number, string]> = [
-    ['nbProfilErrOpen', e.open, 'open'],
-    ['nbProfilErrFirm', e.firm, 'firm'],
-    ['nbProfilErrRecurring', e.recurring, 'recurring'],
-  ];
   return (
     <Card aria-labelledby="es-title" className="flex flex-col gap-3" data-testid="error-sentences" data-open={e.open} data-firm={e.firm} data-recurring={e.recurring} data-due={e.due}>
       <h2 id="es-title" className="text-lg font-semibold">
@@ -62,16 +57,15 @@ function ErrorSentencesCard() {
         <p className="text-sm text-muted">{t('nbProfilErrEmpty')}</p>
       ) : (
         <>
-          <dl className="lx-tnum grid grid-cols-3 gap-3">
-            {cells.map(([k, n, id]) => (
-              <div key={id} className="flex flex-col-reverse gap-0.5" data-testid={`errsent-${id}`}>
-                <dt className="text-xs text-muted">{t(k)}</dt>
-                <dd className="text-2xl font-semibold tracking-tight">{num(n)}</dd>
-              </div>
-            ))}
-          </dl>
-          {e.due > 0 && <p className="lx-tnum text-xs text-subtle">{`${num(e.due)} ${t('nbProfilErrDue')}`}</p>}
-          <p className="text-xs text-subtle">{t('nbProfilErrLead')}</p>
+          <p className="lx-tnum m-0 flex items-baseline gap-2" data-testid="errsent-firm">
+            <span className="text-2xl font-semibold tracking-tight">{num(e.firm)}</span>
+            <span className="text-muted">{t(e.firm === 1 ? 'moSErrFirm_one' : 'moSErrFirm_other')}</span>
+          </p>
+          <p className="lx-tnum m-0 text-sm text-muted">
+            {t('moSErr', { open: e.open, back: e.recurring })}
+            {e.due > 0 && ` ${t('moSErrDue', { n: e.due })}`}
+          </p>
+          <p className="m-0 text-sm text-muted">{t('moSErrLead')}</p>
         </>
       )}
     </Card>

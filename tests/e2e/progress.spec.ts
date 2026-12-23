@@ -59,7 +59,7 @@ test('Öffnen löst genau eine Einschätzung aus (complex, ohne Zwischenspeicher
   await expect(page.getByTestId('assess-stamp')).toContainText('20. September 2026');
   // Paket O6: drei Bausteine statt zweier Balken; der Termin der nächsten Einschätzung steht dabei.
   expect(await page.getByTestId('path-block').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')))).toEqual(['grammar', 'phrases', 'writing']);
-  await expect(page.getByTestId('stand-stamp')).toContainText('1. Okt.');
+  await expect(page.getByTestId('stand-path')).toContainText('Nächste Einschätzung ab 1. Okt.');
   // Tagessperre: Reiterwechsel und Rückkehr lösen keinen zweiten Lauf aus.
   await page.getByTestId('tab-today').click();
   await screen(page, 'today');

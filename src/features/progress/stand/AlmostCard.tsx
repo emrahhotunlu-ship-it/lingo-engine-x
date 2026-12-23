@@ -12,7 +12,7 @@ import { WordListSheet } from './WordListSheet';
 const SHOWN = 6;
 
 export function AlmostCard() {
-  const { t, num } = useT();
+  const { t } = useT();
   const go = useNav((s) => s.go);
   const stand = useWordStand();
   const [open, setOpen] = useState(false);
@@ -38,7 +38,7 @@ export function AlmostCard() {
         </ul>
         {stand.counts.almost > next.length && (
           <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 border-t border-line pt-3 text-left font-medium" onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid="almost-all">
-            {t('moSAlmostAll', { n: num(stand.counts.almost) })}
+            {t('moSAlmostAll')}
             <Icon name="chevronRight" size={18} className="flex-none text-subtle" />
           </button>
         )}

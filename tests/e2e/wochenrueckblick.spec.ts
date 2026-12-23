@@ -32,11 +32,13 @@ for (const [label, width, height] of [
           await expect(page.getByTestId('wk-line').nth(2)).toContainText('we will have finished the rollout');
           await expect(page.getByTestId('wk-line').nth(3)).toContainText('annoy');
           // Alle vier neu sicheren Wörter stehen da, nicht nur Beispiele.
-          await expect(page.getByTestId('wk-name')).toHaveCount(4);
+          await expect(page.getByTestId('wk-names').getByTestId('wk-name')).toHaveCount(4);
+          await expect(page.getByTestId('wk-lost').getByTestId('wk-name')).toContainText(['overcome']);
           await expect(page.getByTestId('wk-name').filter({ hasText: 'on the same page' })).toHaveAttribute('data-path', 'chunk/zz-page');
           await expect(page.getByTestId('wk-pattern')).toHaveCount(1);
           await expect(page.getByTestId('wk-pattern')).toHaveAttribute('data-pat', 'art.definite');
           // EINE Karte für den Lehrer, die erste Zeile ist die Kapitel-Notiz.
+          await page.getByTestId('wk-teacher-open').click();
           await expect(page.getByTestId('wk-teacher')).toHaveCount(1);
           const textarea = page.getByTestId('wk-teacher').locator('textarea');
           const value = await textarea.inputValue();
@@ -99,7 +101,6 @@ test.describe('Handy 390: Verhalten', () => {
   test('Rückblick fragt nie Claude, auch mit sample', async ({ page }) => {
     await openReview(page);
     await expect(page.getByTestId('wk-review')).toBeVisible();
-    await expect(page.getByTestId('wk-teacher')).toHaveCount(1);
     await page.waitForTimeout(500);
     const n = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { sampleCalls: Array<{ id: string | null }> } }).__LINGO_FAKE__.sampleCalls.filter((c) => c.id === 'weekly-report').length);
     expect(n).toBe(0);
@@ -108,6 +109,7 @@ test.describe('Handy 390: Verhalten', () => {
   test('Das Wort „verfehlt“ und Ausrufezeichen kommen auf der ganzen Seite nie vor (DE und EN)', async ({ page }) => {
     for (const lang of ['de', 'en'] as Lang[]) {
       await openReview(page, { lang });
+      await page.getByTestId('wk-teacher-open').click();
       const text = await page.getByTestId('weekly-page').innerText();
       const area = await page.getByTestId('wk-teacher').locator('textarea').inputValue();
       expect(`${text}\n${area}`).not.toMatch(/verfehl|!/i);

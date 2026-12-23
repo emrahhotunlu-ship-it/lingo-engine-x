@@ -21,8 +21,8 @@ export function WeekGoalCard() {
   const go = useNav((s) => s.go);
   const [failed, setFailed] = useState(false);
   const w = useMemo(() => learnWeek(profile, today, today), [profile, today]);
-  const left = w.goal - w.done;
-  const line = w.goal === 0 ? t('moSWeekPause') : w.reached ? t('moSWeekReached') : w.possible ? t(`moSWeekLeft_${left === 1 ? 'one' : 'other'}`, { n: left }) : t('moSWeekNext');
+  // „Noch n Tage“ stünde doppelt neben „n von m“: eine Zeile gibt es nur, wenn sie etwas Neues sagt, sonst die Regel, was als Lerntag zählt.
+  const line = w.goal === 0 ? t('moSWeekPause') : w.reached ? t('moSWeekReached') : w.possible ? t('moSWeekRule') : t('moSWeekNext');
   const save = async (n: number): Promise<void> => {
     try {
       const ok = await recordProfileFields('progress:week-goal', (cur) => weekTargetPatch(cur, n));
@@ -38,9 +38,11 @@ export function WeekGoalCard() {
         <h2 id="stand-week-title" className="lx-eyebrow m-0">
           {t('moSWeek')}
         </h2>
-        <p className="lx-tnum m-0 text-base font-semibold" data-testid="stand-week-count">
-          {t('moSWeekCount', { n: w.done, goal: w.goal })}
-        </p>
+        {w.goal > 0 && (
+          <p className="lx-tnum m-0 text-base font-semibold" data-testid="stand-week-count">
+            {t('moSWeekCount', { n: w.done, goal: w.goal })}
+          </p>
+        )}
       </div>
       <LearnDots days={w.days} />
       <p className="m-0 text-sm text-muted" data-testid="stand-week-line">
@@ -53,7 +55,6 @@ export function WeekGoalCard() {
       <Disclosure label={t('moSWeekSet')} testId="stand-week-set">
         <div className="flex flex-col gap-2">
           <Segmented label={t('moSWeekSetLabel')} value={String(weekTarget(profile))} columns={5} testId="stand-week-target" options={WEEK_TARGETS.map((n) => ({ value: String(n), label: String(n), testId: `stand-week-${n}` }))} onChange={(v) => void save(Number(v))} />
-          <p className="m-0 text-sm text-muted">{t('moSWeekRule')}</p>
           {failed && (
             <p role="status" className="m-0 text-sm text-danger-text">
               {t('moSWeekSetFail')}

@@ -72,8 +72,7 @@ describe('Hub-Dateien', () => {
     const where: Record<string, string> = {
       'today.done': 'features/today/TodayScreen.tsx',
       'today.extra': 'features/today/TodayScreen.tsx',
-      'progress.head': 'features/progress/ProgressScreen.tsx',
-      'progress.words': 'features/progress/ProgressScreen.tsx',
+      'progress.words': 'features/progress/WordsSegment.tsx',
       'progress.grammar': 'features/progress/ProgressScreen.tsx',
       'progress.review': 'features/progress/ProgressScreen.tsx',
       'grammar.head': 'features/learn/JourneyPage.tsx',

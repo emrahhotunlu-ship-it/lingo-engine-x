@@ -12,17 +12,17 @@ const KEY = `${KEY_PREFIX}moment:last`;
 
 export function useRoundMoment(since: number, done: boolean): Moment | null {
   const today = useClock((s) => s.today);
-  const { events, units, status } = useWordStand();
+  const { events, units, fresh: complete } = useWordStand();
   const [shown, setShown] = useState<{ since: number; m: Moment } | null>(null);
   const has = shown?.since === since;
-  const fresh = events.length > 0 && events[events.length - 1]!.t >= since;
+  const fresh = complete && events.length > 0 && events[events.length - 1]!.t >= since;
   useEffect(() => {
-    if (!done || has || status !== 'ready' || !fresh) return;
+    if (!done || has || !fresh) return;
     const m = roundMoment({ events, units, day: today, since, lastId: local.get(KEY), coversFrom: addDays(today, -67) });
     if (!m) return;
     local.set(KEY, m.id);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setShown({ since, m });
-  }, [done, has, status, fresh, events, units, today, since]);
+  }, [done, has, fresh, events, units, today, since]);
   return has ? shown.m : null;
 }

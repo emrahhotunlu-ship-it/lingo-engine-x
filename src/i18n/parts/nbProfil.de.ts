@@ -19,7 +19,7 @@ export const nbProfilDe = {
   nbProfilGroupTests: 'Tests',
   nbProfilSegWords: 'Wörter',
   nbProfilSegGrammar: 'Grammatik',
-  nbProfilSegReview: 'Rückblick',
+  nbProfilSegReview: 'Einschätzung',
   nbProfilSubWords: 'Ziel C1, Karten, Zahlen',
   nbProfilSubGrammar: 'Fehler-Radar der letzten 30 Tage',
   nbProfilSubReview: 'Niveau, Urteil, Verlauf',

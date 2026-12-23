@@ -88,7 +88,7 @@ export const kernDe = {
   hwDay3: 'Wie lang der Tag ist, bestimmt dein Tagesziel in den Einstellungen (10 bis 40 Minuten).',
   hwReviewH: 'Wiederholen',
   hwReview1: 'Die App plant jedes Wort neu, kurz bevor du es vergessen würdest. Was du sicher kannst, kommt seltener; was schwer ist, kommt früher wieder.',
-  hwReview2: 'Ein Wort gilt als „sicher“, wenn du es an mindestens drei Tagen ohne Hilfe selbst geschrieben und mindestens eine Woche behalten hast.',
+  hwReview2: 'Ein Wort gilt als „sicher“, wenn du es an mindestens drei Tagen ohne Hilfe gewusst hast und es voraussichtlich länger als eine Woche behältst.',
   hwReview3: 'Falsche Grammatik-Sätze kommen als Fehlersätze am nächsten Tag zurück, bis sie sitzen.',
   hwGradeH: 'Bewertung',
   hwGrade1: 'Du bewertest dich nicht selbst. Die App schaut, ob die Antwort richtig war, wie schnell sie kam und ob du einen Tipp gebraucht hast.',

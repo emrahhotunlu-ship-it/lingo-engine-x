@@ -2,8 +2,8 @@ import { useId } from 'react';
 import { dayKeyNoon } from '../../../domain/date';
 import { useT } from '../../../i18n';
 
-// Fein gezeichnete Wortschatz-Kurve (Paket O6): eine Linie, ein Endpunkt, Anfangs- und Endwert als Text. Keine Achsen, kein Raster. Die Kurve beginnt
-// nicht bei null; deshalb stehen beide Zahlen immer dabei. Farben nur aus vorhandenen Variablen (Schriftfarbe), kein Akzent.
+// Fein gezeichnete Wortschatz-Kurve (Paket O6): eine Linie, ein Endpunkt, der Anfangswert als Text (der Endwert ist die Hauptzahl darüber). Keine Achsen, kein Raster. Die Kurve beginnt
+// nicht bei null; deshalb steht der Anfangswert immer dabei. Farben nur aus vorhandenen Variablen (Schriftfarbe), kein Akzent.
 
 export type CurvePoint = { d: string; n: number };
 
@@ -24,7 +24,7 @@ export function WordCurve({ points, height = 72 }: { points: readonly CurvePoint
   const from = dateShort(dayKeyNoon(a.d));
   return (
     <figure className="m-0 flex flex-col gap-1.5" data-testid="word-curve" data-from={a.n} data-to={b.n}>
-      <div className="relative" style={{ height }}>
+      <div className="relative mr-1" style={{ height }}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 block h-full w-full overflow-visible" role="img" aria-label={t('moSCurve', { from, a: a.n, b: b.n })}>
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
@@ -35,7 +35,7 @@ export function WordCurve({ points, height = 72 }: { points: readonly CurvePoint
           <path d={`${line}L${W} ${H}L0 ${H}Z`} fill={`url(#${id})`} />
           <path d={line} fill="none" stroke="var(--lx-fg)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="absolute size-2 -translate-x-full -translate-y-1/2 rounded-full bg-fg" style={{ left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
+        <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg" style={{ left: '100%', top: `${(end[1] / H) * 100}%` }} aria-hidden="true" />
       </div>
       <figcaption className="lx-tnum flex justify-between text-xs text-muted" aria-hidden="true">
         <span>{`${from} · ${num(a.n)}`}</span>

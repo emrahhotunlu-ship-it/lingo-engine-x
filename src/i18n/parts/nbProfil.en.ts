@@ -20,7 +20,7 @@ export const nbProfilEn: Record<keyof typeof nbProfilDe, string> = {
   nbProfilGroupTests: 'Tests',
   nbProfilSegWords: 'Words',
   nbProfilSegGrammar: 'Grammar',
-  nbProfilSegReview: 'Review',
+  nbProfilSegReview: 'Assessment',
   nbProfilSubWords: 'C1 goal, cards, numbers',
   nbProfilSubGrammar: 'Error radar, last 30 days',
   nbProfilSubReview: 'Level, verdict, history',

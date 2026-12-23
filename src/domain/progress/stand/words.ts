@@ -3,7 +3,7 @@ import { addDays, dayKey, daysBetween } from '../../date';
 // Paket O6 „Mein Stand“ (23.12.2026): EINE Regel für „sicher“ bei Wörtern und Wendungen. Kopf, Kurve, Listen, Wochenrückblick und der Satz am
 // Rundenende lesen nur diese Datei. Rein, nichts wird gespeichert.
 //
-//   sicher      = Stufe 5 bis 7 der Wörter-App: an mindestens 3 Tagen ohne Hilfe selbst geschrieben und mindestens eine Woche behalten
+//   sicher      = Stufe 5 bis 7 der Wörter-App: an mindestens 3 Tagen ohne Hilfe gewusst, erwarteter Abstand (Stabilität) mindestens 7 Tage
 //   fast sicher = Stufe 4
 //   lernst du   = Stufe 1 bis 3
 //   neu         = noch nicht eingeführt
@@ -13,7 +13,8 @@ import { addDays, dayKey, daysBetween } from '../../date';
 // Stufe nur durch eine falsche Antwort, nie durch Zeit.
 //
 // Der Verlauf wird aus `vlog` zurückgerechnet (jede Antwort trägt die Stufe DANACH). Vor der ersten bekannten Stufe eines Worts gilt dessen erste
-// bekannte Stufe: So entsteht nie ein Zuwachs oder Verlust, der nicht durch zwei bekannte Antworten belegt ist.
+// bekannte Stufe; war diese Antwort falsch, stand das Wort davor eine Stufe höher (`descend`, wie `lvBefore` in der Wörter-App). So fehlt kein
+// belegter Verlust, und ein Zuwachs braucht immer zwei bekannte Antworten.
 
 type Doc = Readonly<Record<string, unknown>>;
 const isObj = (v: unknown): v is Doc => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -121,6 +122,7 @@ export type WordHistory = {
 
 export function wordHistory(events: readonly WordEvent[]): WordHistory {
   const by = new Map<string, Array<{ d: string; lv: number }>>();
+  const before = new Map<string, number>();
   let from: string | null = null;
   for (const e of events) {
     if (e.lv <= 0) continue;
@@ -128,7 +130,10 @@ export function wordHistory(events: readonly WordEvent[]): WordHistory {
     from ??= d;
     const l = by.get(e.path);
     if (l) l.push({ d, lv: e.lv });
-    else by.set(e.path, [{ d, lv: e.lv }]);
+    else {
+      by.set(e.path, [{ d, lv: e.lv }]);
+      before.set(e.path, e.note === 1 && e.lv >= ALMOST_LV ? e.lv + 1 : e.lv);
+    }
   }
   return {
     from,
@@ -136,7 +141,7 @@ export function wordHistory(events: readonly WordEvent[]): WordHistory {
       if (unit.intro === null || unit.intro > day) return false;
       const l = by.get(unit.path);
       if (!l) return unit.lv >= SAFE_LV;
-      let lv = l[0]!.lv;
+      let lv = before.get(unit.path)!;
       for (const x of l) {
         if (x.d > day) break;
         lv = x.lv;
