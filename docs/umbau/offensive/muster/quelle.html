@@ -64,7 +64,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 @media(prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
 
 @container (min-width:600px) and (max-width:1023px){.app{font-size:18px}}
-@container (min-width:1700px){.app{font-size:19px}.d2 nav button,.d3 nav button{font-size:15px}.d1 .res,.d3.ex .t{font-size:21px!important}.d2 .side{font-size:19px!important}}
+@container (min-width:1700px){.app{font-size:19px}.d2 nav button,.d3 nav button{font-size:16px}.d1 .res h2{font-size:21px}.d3 .key{font-size:18px}.d1 .res,.d3.ex .t{font-size:21px!important}.d2 .side{font-size:19px!important}}
 /* ================= 1 KLARTEXT: der Satz ist der Bildschirm ================= */
 .d1{font-family:Schib,system-ui,sans-serif;--bg:#fff;--ink:#11142b;--mut:#565a75;--act:#2438d8;--act-t:#2438d8;--act-s:#e6e9ff;--on:#fff;--idle:#eceef5;--ok:#bff0cd;--ok-ink:#07301a;--no:#ffe0d0;--no-ink:#4a1a0b;--tr:#aab1e6;--hot:#2438d8;
  display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"t" "f" "n"}
@@ -92,6 +92,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d1 .res h2{font-size:15px;font-weight:650}
 .d1 .vr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0 -8px}
 .d1 .res .ans{font-size:34px;line-height:1.15;font-weight:750;letter-spacing:-.02em;margin-bottom:6px}
+.d1 .f.open .res{mask-image:linear-gradient(#000 calc(100% - 22px),#0000)}.d1 .f.open .more{padding-bottom:22px}
 .d1 .more{margin-top:12px}.d1 .more p+p,.d1 .more ul,.d1 .more .tl{margin-top:10px}
 .d1 .more .tl{--dot:var(--ok)}.d1 .no .tl{--dot:var(--no)}
 .d1 .cols{display:flex;align-items:flex-end;gap:3px;height:64px;margin:6px 0 0}
@@ -179,12 +180,12 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
  .d2 .bars{flex:1 1 150px!important;max-height:44cqh}.d2 .stand .ring{flex:0 1 auto}
  .d2 .sent{font-size:31px}
  .d2 .stand{display:grid;overflow:visible}.d2 .stand .pg{overflow:auto}
- .d2 .cta1{display:none}.d2 h1{font-size:38px;margin-bottom:10px}.d2 .bars{height:150px}
+ .d2 .cta1{display:none}.d2 h1{font-size:27px;margin-bottom:10px}.d2 .bars{height:150px}
  .d2 .ring i{height:110px}}
 @container (min-width:1024px){
  .d2,.d2.ex{grid-template:minmax(0,1fr)/92px minmax(0,1fr);padding:16px 20px 16px 8px}
  .d2.ex{grid-template-columns:minmax(0,1fr);padding-left:20px}
- .d2 nav{order:-1;flex-direction:column;justify-content:flex-start;gap:8px;padding-top:8px}
+ .d2 nav{order:-1;flex-direction:column;justify-content:flex-start;gap:8px;padding-top:max(8px,calc(50cqh - 376px))}
  .d2 .pg,.d2 .side,.d2 .side.res{padding:36px}.d2 h1{font-size:46px}.d2 .pgs,.d2.ex .pgs{grid-template-rows:minmax(0,min(100%,720px))!important;align-content:center}.d2 .sent{font-size:46px}.d2 .de2{font-size:44px}.d2 .ans{font-size:46px}.d2 .side{font-size:18px}
  .d2 .plan b{font-size:22px}.d2 .bars{height:200px}}
 @container (min-width:1700px){
@@ -221,6 +222,9 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d3 .bloom .v{font-weight:700;color:var(--sun)}.d3 .bloom.no .v{color:#ffc3b5}
 .d3 .bloom .ans{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .d3 .wrong .gap ins{background:none;color:inherit;box-shadow:inset 0 0 0 3px var(--bad)}
+.d3 .vr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0 -6px}.d3 .vr .link{color:var(--ink);font-weight:500;font-size:1rem}.d3 .bloom .link{color:var(--dink)}
+.d3:not(.dark) nav button{color:#55695b}.d3:not(.dark) nav [aria-current]{color:var(--act-t)}.d3 nav [aria-current]{box-shadow:inset 0 4px var(--act-t)}
+.d3.dark :is(.cta,.bar button:last-child){background:var(--dink);color:#12301d}
 .d3 .twigs{display:none}
 .d3 .more p+p,.d3 .more ul{margin-top:10px}.d3 .more li{padding:8px 0;border-top:1px solid var(--ln)}
 .d3 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.d3 .key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px}
@@ -233,7 +237,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d3 .stand{padding-bottom:20px!important}.d3 .stand li{padding:9px 0;border-top:1px solid var(--ln)}
 .d3.st{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"t" "n"}
 .d3.st .wrap{grid-area:t;overflow:auto}
-@container (max-width:1023px){.d3 .res-h,.d3 .bud{display:none}}
+@container (max-width:1023px){.d3 .vr.res-h,.d3 .bud{display:none}}
 @container (max-width:599px){.d3 .bloom .m{display:none}.d3 .hero{height:min(36cqh,250px)}}
 @container (min-width:600px){.d3 .t{padding:28px 40px 0}.d3.ex .t{padding-top:7cqh;font-size:19px}.d3 .hero{height:46cqh}.d3 .hero svg.fl{width:82cqw;right:-18cqw;top:-8cqh}.d3 .hero .cap{left:40px;top:32px}.d3 .cap b{font-size:76px}.d3 h1{font-size:36px}.d3 .steps{font-size:19px}.d3 .sent{font-size:44px;margin:8px 0}.d3 .top{padding:8px 40px}.d3 .pic{padding:24px 60px 40px}.d3 .pic .tl{font-size:17px}.d3 .bloom{padding:22px 40px 30px}.d3 .bloom .ans{font-size:56px}.d3 .grow{padding:28px 40px}.d3 .grow .fl{max-width:430px}
  .d3 .bar{padding-bottom:28px}}
@@ -245,7 +249,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
  .d3 .t{padding:48px 56px 0}.d3.ex .t{padding-top:16cqh}.d3 .bar{padding-bottom:48px}.d3 .cta{margin-bottom:48px}.d3 h1{font-size:44px}.d3 nav{justify-content:flex-start;padding:4px 44px;gap:12px}
  .d3 .sent{font-size:50px}.d3 .top{padding:20px 48px}.d3 .pic{margin:auto 0;padding:0 10%}
  .d3 .bloom{flex:1;padding:0;display:block;position:relative}
- .d3 .bloom>.v,.d3 .bloom>.ans,.d3 .bloom>.m{display:none}
+ .d3 .bloom>.vr,.d3 .bloom>.ans,.d3 .bloom>.m{display:none}
  .d3 .twigs{display:block;position:absolute;inset:0}
  .d3 .twigs svg{position:absolute;inset:0;width:100%;height:100%}
  .d3 .twigs div{position:absolute;translate:-50% -50%;text-align:center;line-height:1.25;width:34%}
@@ -260,7 +264,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
  .d3 .res-h{font-weight:750;font-size:22px}.d3.ex .t{font-size:18px}}
 @container (min-width:1700px){.d3 .t{padding:64px 88px 0}.d3.ex .t{padding-top:8cqh}.d3 .sent{font-size:58px}.d3 h1{font-size:56px}.d3 .steps{font-size:23px}.d3 .stand .t{gap:16px}.d3 .twigs .c{font-size:42px;width:340px}.d3 .bud div{font-size:52px}.d3 .twigs b{font-size:28px}.d3 nav{padding-left:76px}.d3 .pic .tl{font-size:22px}}
 /* sehr niedrige Bildschirme (Leiste, Tastatur) */
-@container (max-width:599px) and (max-height:500px){.d3 .hero{height:22cqh}.d3 .hero .cap{top:8px}.d3 .t{padding-top:10px;gap:6px}.d3 .steps li{padding:1px 0}.d3 .cta{min-height:52px;margin-bottom:10px}
+@container (max-width:599px) and (max-height:500px){.d3 .hero{height:112px}.d3 .hero .cap{top:7px;line-height:1.1}.d3 .cap b{font-size:38px}.d3 .t{padding-top:10px;gap:6px}.d3 .steps li{padding:1px 0}.d3 .cta{min-height:52px;margin-bottom:10px}
  .d3.ex .bar{padding:6px 0 10px}.d1 .t{padding-top:12px;gap:8px}.d1 .go{min-height:92px;padding:14px 20px}.d1 .f:is(.ok,.no) .res{max-height:37cqh}.d1 .res .ans{font-size:28px}.d1 .big{font-size:27px}.d1 .sent{font-size:24px;line-height:1.3}
  .d1 .f{padding:12px 20px}.d2 .task{gap:6px;padding-top:14px}.d2 .sent{font-size:22px;line-height:1.4}.d2 .side.res{max-height:55cqh;padding-top:10px;gap:6px}.d2 .ans{font-size:26px}}
 </style></head><body>
@@ -364,8 +368,8 @@ function d3(){
  const c=cur();
  if(S.scr==='heute')return`<section class="p hero">${flower(11)}<div class="cap"><b class="num">412</b>Wörter fest<br><span class="m">21 mehr als<br>letzte Woche</span></div></section><section class="t"><h1>25 Minuten, dann ist dein Wochenziel geschafft</h1><ul class="steps"><li><b>17 min</b>28 Wörter, 4 davon neu</li><li><b>5 min</b>6 Grammatik-Aufgaben</li><li><b>3 min</b>2 eigene Sätze</li></ul><button class="cta" data-go="wort">Wörter ${S.log.w.length?'weiter üben':'starten'}</button></section>${nav(1)}`;
  if(S.scr==='stand')return`<div class="wrap"><section class="p grow"><div id="grow">${growIn(S.wk)}</div><input type="range" id="wk" min="0" max="11" value="${S.wk}" aria-label="Woche wählen"><div class="key"><span style="--c:var(--sun)">fest</span><span style="--c:var(--leaf)">auf dem Weg</span><span style="--c:var(--new)">neu</span><span style="--c:transparent;margin-left:-18px">Kreis: grobes Ziel für C1</span></div></section><section class="t stand" style="overflow:auto"><h1>Du bist bei einem starken B2</h1><div class="way">${['B2','B2+','C1','C1+'].map((x,k)=>`<span class="${k<2?'y':''}"><i></i>${x}</span>`).join('')}</div><p>Für C1 fehlen noch drei Dinge:</p><ul>${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul><h2>Diese Woche: 109 von 125 Minuten</h2><div class="days num">${WEEK.map(d=>`<span><i style="--s:${d[1]?d[1]*1.15:6}px"></i>${d[0]}</span>`).join('')}</div><p>Neu fest, zum Beispiel: leverage, streamline, stakeholder. Schwer war „mitigate“, es kommt nächste Woche öfter dran.</p></section></div>${nav(1)}`;
- return`<section class="p"><div class="top"><span class="num">${pos()}</span>${seeds()}${back}</div>${S.res?`<div class="bloom pop ${good()?'ok':'no'}" role="status"><p class="v">${HEAD[S.res]}</p><p class="ans" lang="en">${c.a}</p><p class="m">${c.de}</p>${twigs(c)}</div>`:c.tl?`<div class="pic">${tl(c)}</div>`:`<div class="bud"><div>${c.de}</div></div>`}</section>
- <section class="t ${isOpen()?'open':''} ${S.res&&!good()?'wrong':''} ${!S.res&&!c.tl?'budded':''}">${S.res?`<p class="res-h">${HEAD[S.res]}</p>`:`<p class="m">${task()}</p><p class="${c.tl?'':'de'}"><b>${c.de}</b></p>`}${sent(c)}${hint()}${S.res?`${yours()}<p>${c.why}</p><div class="more">${tl(c)}${S.open?cols(c):''}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">${c.tr}</p><p class="m">Kommt ${c.back} wieder.</p></div>${appeal()}`:''}${bar()}</section>`}
+ return`<section class="p"><div class="top"><span class="num">${pos()}</span>${seeds()}${back}</div>${S.res?`<div class="bloom pop ${good()?'ok':'no'}" role="status"><div class="vr"><p class="v">${HEAD[S.res]}</p>${appeal()}</div><p class="ans" lang="en">${c.a}</p><p class="m">${c.de}</p>${twigs(c)}</div>`:c.tl?`<div class="pic">${tl(c)}</div>`:`<div class="bud"><div>${c.de}</div></div>`}</section>
+ <section class="t ${isOpen()?'open':''} ${S.res&&!good()?'wrong':''} ${!S.res&&!c.tl?'budded':''}">${S.res?`<div class="vr res-h"><p>${HEAD[S.res]}</p>${appeal()}</div>`:`<p class="m">${task()}</p><p class="${c.tl?'':'de'}"><b>${c.de}</b></p>`}${sent(c)}${hint()}${S.res?`${yours()}<p>${c.why}</p><div class="more">${tl(c)}${S.open?cols(c):''}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">${c.tr}</p><p class="m">Kommt ${c.back} wieder.</p></div>`:''}${bar()}</section>`}
 
 /* ---------- Zeichnen ---------- */
 function done(){const k=kind(),L=S.log[k];return`<div class="fin" style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center"><p style="font-size:34px;font-weight:700;line-height:1.15">${L.filter(x=>x==='ok').length} von ${list().length} richtig</p>${end()}<button data-act="after" style="min-height:56px;padding:0 28px;border-radius:${[4,14,30][S.dir]}px;background:var(--act);color:var(--on);font-weight:700">${k==='w'?'Weiter mit Grammatik':'Zu meinem Stand'}</button><button class="link" data-act="redo">Noch einmal von vorn</button></div>`}
