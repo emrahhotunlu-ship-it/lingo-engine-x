@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { recurring, keyFromDiff, keysOfCorrection } from '../../src/domain/lesson/recurring';
 import { sentenceFixes } from '../../src/domain/lesson/fixes';
-import { buildRound, checkGapAnswer, lessonSteps, LIMITS, openSteps } from '../../src/domain/lesson/round';
+import { buildRound, checkGapAnswer, gramResult, lessonSteps, LIMITS, openSteps } from '../../src/domain/lesson/round';
 import { compareTalk, countTypes, looksLikeTalk, ownText, parseTranscript, selfSpeaker, talkCount, talkForPrompt, TALK_MAX_BYTES } from '../../src/domain/lesson/transcript';
 import type { Lesson } from '../../src/domain/lesson/types';
+import { afterUnclear } from '../../src/domain/grammar/unclear';
+import type { GrammarAnswer } from '../../src/domain/learn/types';
 import { checkCorrections, checkGaps, quoted, tidyPhrase, wordGate } from '../../src/domain/lesson/verify';
 import { repairPicks } from '../../src/features/lesson/save';
 import { repairId } from '../../src/domain/repair/repair';
@@ -274,6 +276,18 @@ describe('Prüfbefunde 23.12.2026', () => {
     const w = ex.words[0]!;
     const out = speakingSchema({ uiLang: 'de', own: 'x', talk: 'ME: x\nTEACHER: We will settle in soon, I promise.' }).parse({ ...ex, errors: [], words: [w, { ...w, ex: 'We will settle in soon, I promise.' }] });
     expect(out.words).toHaveLength(1);
+  });
+});
+
+describe('Grammatik-Aufgabe in der Stunden-Runde', () => {
+  it('„Verstehe ich nicht“ und danach falsch zählt nicht als Fehler (Zusage im Blatt „Einfach erklärt“); richtig zählt, ein echter Fehler auch', () => {
+    const a = (o: Partial<GrammarAnswer> = {}): GrammarAnswer => ({ kind: 'g', help: { level: 0 }, grade: 4, verdict: 'correct', dontKnow: false, ...o }) as unknown as GrammarAnswer;
+    expect(gramResult(a())).toBe(true);
+    expect(gramResult(a({ verdict: 'wrong', grade: 1 }))).toBe(false);
+    expect(gramResult(a({ verdict: 'wrong', grade: 1, dontKnow: true }))).toBe(false);
+    expect(gramResult(afterUnclear(a({ verdict: 'wrong', grade: 1, dontKnow: true })))).toBeNull();
+    expect(gramResult(afterUnclear(a()))).toBe(true);
+    expect(gramResult(a({ void: true }))).toBeNull();
   });
 });
 

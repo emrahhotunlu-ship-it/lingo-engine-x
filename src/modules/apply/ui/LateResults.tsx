@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
 import { Button, Icon, useT, type IconName } from '../sharedUi';
-import { dismissCheck, retryCheck, useChecks } from '../sharedStep';
+import { retryCheck, useChecks } from '../sharedStep';
 import { patternById, termExplainer } from '../shared';
 import { bridgeVerdict, evaded, hasFix } from '../domain/bridgeResult';
-import { BRIDGE_CHECK, metaOf, outOf } from './bridgeCheck';
+import { BRIDGE_CHECK, metaOf, outOf, seenCheck } from './bridgeCheck';
 
 // Ergebnisse der Sätze, die Emrah abgegeben und nicht abgewartet hat (Offensive O4 Punkt 7): am Ende der Runde und auf der Seite „Anwenden“, nie über
 // einer laufenden Aufgabe. Je Satz eine Karte: Satz, Urteil, was falsch war, bessere Fassung, „Merk dir“.
@@ -11,18 +10,11 @@ import { BRIDGE_CHECK, metaOf, outOf } from './bridgeCheck';
 const ICON: Record<'ok' | 'near' | 'wrong', IconName> = { ok: 'check', near: 'minus', wrong: 'close' };
 const TONE = { ok: 'bg-ok-soft text-ok-text', near: 'bg-surface-strong text-muted', wrong: 'bg-wrong-soft text-wrong-text' } as const;
 
-/** `ids`: nur diese Abgaben (Rundenende, ohne „Gesehen“; beim Verlassen gelten sie als gesehen). Ohne: alle offenen und ungesehenen. */
+/** `ids`: nur diese Abgaben (Rundenende, ohne „Gesehen“; gesehen sind sie mit dem Knopf der Schlussseite, nach ✕ stehen sie auf „Anwenden“). Ohne: alle offenen und ungesehenen. */
 export function LateResults({ ids }: { ids?: readonly string[] }) {
   const { t, lang } = useT();
   const all = useChecks((s) => s.items);
   const items = all.filter((x) => x.kind === BRIDGE_CHECK && !x.gone && metaOf(x) && (!ids || ids.includes(x.id)));
-  const key = ids?.join('|') ?? null;
-  useEffect(() => {
-    if (key === null) return;
-    return () => {
-      for (const id of key.split('|')) if (useChecks.getState().items.find((x) => x.id === id)?.state === 'done') dismissCheck(id);
-    };
-  }, [key]);
   if (!items.length) return null;
   return (
     <section className="lx-glass flex flex-col gap-4 rounded-[var(--radius-card)] p-5" aria-label={t('axLateTitle')} data-testid="late-results">
@@ -83,7 +75,7 @@ export function LateResults({ ids }: { ids?: readonly string[] }) {
                 </>
               )}
               {!ids && it.state !== 'open' && (
-                <Button variant="quiet" className="self-start" onClick={() => dismissCheck(it.id)} aria-label={`${t('axLateSeen')}: ${pat?.name[lang] ?? m.sentence}`} data-testid="late-seen">
+                <Button variant="quiet" className="self-start" onClick={() => seenCheck(it)} aria-label={`${t('axLateSeen')}: ${pat?.name[lang] ?? m.sentence}`} data-testid="late-seen">
                   {t('axLateSeen')}
                 </Button>
               )}

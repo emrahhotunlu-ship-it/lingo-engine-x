@@ -59,5 +59,7 @@ export type UnitDone = (block: UnitBlockNo, result?: UnitTaskResult, opts?: Unit
 /**
  * Kennzeichen beim Abschluss. `apDone` (Fokus 2.0 F3, Prüfbefund L2): Schritt 3 hat die eingefrorene Disziplin des Tages (`u.ap`) wirklich erledigt.
  * Nur dann zählt der Zähler der Anwenden-Tage weiter; Ersatzwege (eigener Satz statt Aufgabe, Satzbau ohne Claude) melden es nicht.
+ * `stay`: der Schritt ist gemacht und zählt sofort, die Übung zeigt aber noch ihre Schlussseite (Anwenden: ein Ergebnis steht aus). Weiter geht es
+ * erst mit dem Knopf dort (zweiter Aufruf ohne `stay`; gezählt wird nur einmal).
  */
-export type UnitDoneOpts = { apDone?: boolean };
+export type UnitDoneOpts = { apDone?: boolean; stay?: boolean };

@@ -83,6 +83,23 @@ describe('bookBridgeUse: Rückfluss eines beurteilten eigenen Satzes', () => {
     expect(rows.every((r) => r[3] === 'own' && ((r[11] as number) & 16) === 16)).toBe(true);
   });
 
+  it('Urteil kommt nach: Wort inzwischen noch einmal geübt → der Satz zählt trotzdem einmal als Beleg, der Plan bleibt (Nahtstelle 23.12.2026)', async () => {
+    const newer = { ...lexAt(6, { dueIn: -1, s: 10 }), sync: NOW + 60_000 };
+    const s = setup({ 'vocab/postpone': wordDoc('postpone', newer) });
+    expect(await s.book(use())).toMatchObject({ planned: false, ev: true, own: 1 });
+    expect(s.lex('vocab/postpone')).toMatchObject({ sync: NOW + 60_000, ev: { o: 1 } });
+    expect(s.lex('vocab/postpone').b).toEqual(newer.b);
+    expect(s.vlog(NOW)).toHaveLength(1);
+    // Zweimal gebucht (zweiter Tab, Nachbuchen): am Zeitpunkt des Satzes erkannt.
+    expect(await s.book(use())).toBeNull();
+    expect(s.lex('vocab/postpone').ev.o).toBe(1);
+    // Falsch: steht im Verlauf, ändert den Lernstand nicht.
+    const w = setup({ 'vocab/postpone': wordDoc('postpone', newer) });
+    expect(await w.book(use({ v: 'wrong', err: 'sense' }))).toMatchObject({ planned: false, ev: false });
+    expect(w.vlog(NOW)).toHaveLength(1);
+    expect(w.lex('vocab/postpone').lv).toBe(6);
+  });
+
   it('unter Stufe 5 kein Beleg für Stufe 7; „falsch“ wird im Verlauf gemeldet', async () => {
     const s = setup({ 'vocab/postpone': wordDoc('postpone', lexAt(4, { dueIn: 20, day: TODAY })) });
     expect(await s.book(use())).toMatchObject({ ev: false, own: 0, planned: false });

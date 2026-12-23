@@ -4,7 +4,7 @@ import { checkTyped } from '../answer/check';
 import { normalize } from '../answer/normalize';
 import { wordTypo } from '../grammar/check';
 import { locate } from '../srs/context';
-import type { GrammarTask } from '../learn/types';
+import type { GrammarAnswer, GrammarTask } from '../learn/types';
 import type { Lesson, LessonCorrection, LessonOwn } from './types';
 import { GAP, plain, wordGate } from './verify';
 
@@ -68,6 +68,9 @@ export function lessonSteps(l: Lesson, first: readonly number[] = []): LessonSte
   (l.own ?? []).forEach((o, i) => out.push({ kind: 'own', id: `o${i}`, o }));
   return out;
 }
+
+/** Grammatik-Antwort in der Runde: richtig oder falsch; `null` = zählt nicht (gemeldet, oder „Verstehe ich nicht“ und dann falsch). */
+export const gramResult = (a: Pick<GrammarAnswer, 'verdict' | 'dontKnow' | 'lost' | 'void'>): boolean | null => (a.void || a.lost ? null : a.verdict !== 'wrong' && !a.dontKnow);
 
 const doneOf = (l: Lesson, id: string): boolean => l.done?.[id] === 1;
 

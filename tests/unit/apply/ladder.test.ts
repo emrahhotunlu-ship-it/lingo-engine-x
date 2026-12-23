@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { helpedAnswer } from '../../../src/domain/learn/right';
-import { ladderOf, ladderPatch, ladderStep, ladderTask, type LadderState } from '../../../src/domain/apply/ladder';
+import { ladderNext, ladderOf, ladderPatch, ladderStep, ladderTask, type LadderState } from '../../../src/domain/apply/ladder';
 import { patternById, patternsOf, topicsWithPatterns } from '../../../src/domain/grammar/patterns';
 import { easierTask } from '../../../src/domain/grammar/easier';
 import { grammarWrite } from '../../../src/domain/grammar/write';
@@ -67,6 +67,69 @@ describe('Anwenden: Stufen statt Sprung', () => {
       }
     expect(none[2], `ohne Lücke: ${none[2].join(' ')}`).toHaveLength(0);
     expect(none[3].length, `ohne Umformung: ${none[3].join(' ')}`).toBeLessThan(25);
+  });
+});
+
+describe('Nahtstellen (23.12.2026): Umbauen ohne Wiederholung, Vorrat leer, zwei Tabs', () => {
+  const ids = topicsWithPatterns().flatMap((t) => patternsOf(t)!.patterns.map((p) => p.id));
+  /** Vorgegebener Satz einer Umformung, ohne Lücke und Pfeil. */
+  const lead = (t: { prompt: string; x?: unknown }): string => ((t.x as { from?: string } | undefined)?.from ?? t.prompt.split('→')[0] ?? '').trim();
+
+  it('zwei Karten „Umbauen“ in Folge: nie derselbe Satz erst mit Bausteinen, dann zum Tippen', () => {
+    let tiles = 0;
+    for (const id of ids) {
+      const a = ladderTask(id, 3, { day: D, first: true });
+      if (!a) continue;
+      const b = ladderTask(id, 3, { day: D, avoid: new Set([a.key]) });
+      if (a.ease === 'tiles') tiles++;
+      if (b) expect(lead(b), id).not.toBe(lead(a));
+    }
+    expect(tiles).toBeGreaterThan(100);
+  });
+
+  it('Vorrat der Stufe aufgebraucht: „reicht für heute“ statt sofort eigener Satz; ohne jede Aufgabe entfällt die Stufe', () => {
+    for (const id of ids) {
+      const used = new Set<string>();
+      let steps = 0;
+      while (ladderNext(id, 3, { day: D, steps, used }) === 'card') {
+        used.add(ladderTask(id, 3, { day: D, avoid: used, first: steps === 0 })!.key);
+        steps++;
+      }
+      expect(ladderNext(id, 3, { day: D, steps, used }), id).toBe(steps ? 'enough' : 'own');
+    }
+    expect(ladderNext('cp.pp', 1, { day: D, steps: 0, used: new Set() })).toBe('look');
+    expect(ladderNext('cp.pp', 4, { day: D, steps: 0, used: new Set() })).toBe('own');
+  });
+
+  it('nie über Tage in „Umbauen“ fest: am nächsten Tag gibt es wieder Karten; richtig gelöst ist jedes Muster nach höchstens zwei Tagen beim eigenen Satz', () => {
+    for (const id of ids) {
+      let lad = st(3);
+      for (const day of ['2026-12-23', '2026-12-24']) {
+        const used = new Set<string>();
+        let steps = 0;
+        // Neuer Tag: `used` ist leer, nie gleich „reicht für heute“.
+        expect(ladderNext(id, lad.s, { day, steps, used }), id).not.toBe('enough');
+        while (lad.s === 3 && ladderNext(id, 3, { day, steps, used }) === 'card') {
+          used.add(ladderTask(id, 3, { day, avoid: used, first: steps === 0 && lad.k === 0 })!.key);
+          steps++;
+          lad = ladderStep(lad, 'clean', day);
+        }
+      }
+      expect(ladderNext(id, lad.s, { day: '2026-12-25', steps: 0, used: new Set() }), id).toBe('own');
+    }
+  });
+
+  it('dieselbe Abgabe bewegt die Stufe nur einmal (zweiter Tab, Nachbuchen); die Marke überlebt Karten dazwischen', () => {
+    const doc = { pats: { 'cp.pp': { n: 3, c: 2 } } };
+    const one = ladderPatch(doc, 'cp.pp', 'clean', D, 1000)!;
+    expect(one).toEqual({ ap: { 'cp.pp': { s: 2, k: 1, w: 0, d: D, t: 1000 } } });
+    expect(ladderPatch({ ...doc, ...one }, 'cp.pp', 'clean', D, 1000)).toBeNull();
+    const card = ladderPatch({ ...doc, ...one }, 'cp.pp', 'helped', D)!;
+    expect(card.ap['cp.pp']).toMatchObject({ k: 1, t: 1000 });
+    expect(ladderPatch({ ...doc, ...card }, 'cp.pp', 'clean', D, 1000)).toBeNull();
+    expect(ladderPatch({ ...doc, ...card }, 'cp.pp', 'clean', D, 2000)!.ap['cp.pp']).toMatchObject({ s: 3, t: 2000 });
+    // Ältere Einträge ohne Marke und Unlesbares stören nicht.
+    expect(ladderPatch({ ap: { 'cp.pp': { s: 2, k: 0, w: 0, d: D, t: 'x' } } }, 'cp.pp', 'clean', D)!.ap['cp.pp']).toEqual({ s: 2, k: 1, w: 0, d: D });
   });
 });
 

@@ -1846,7 +1846,8 @@ export class LearnRun {
     const day = plan.d;
     const isDone = (path: string, track: string): boolean => {
       const l = cat.get(path)?.lex;
-      return !!l && (track === 'n' ? l.intro === day : doneToday(l, day));
+      // Abgegebener eigener Satz, Urteil steht noch aus: getan ist er – sonst stünde er am Ende als „kommt morgen“ da und fiele aus dem Plan.
+      return !!l && (track === 'n' ? l.intro === day : doneToday(l, day) || this.ownDay.has(path));
     };
     const dropped = plan.plan.filter((e) => !isDone(e[0], e[1])).length;
     this.capped = dropped;

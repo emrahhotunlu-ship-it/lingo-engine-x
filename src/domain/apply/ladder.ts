@@ -12,11 +12,12 @@ import { isUnclear, unclearOf } from '../grammar/unclear';
 //   3 Umbauen   Satz umbauen (geprüfter Vorrat; das erste Mal mit Bausteinen)
 //   4 Selbst    eigener Satz mit einem Wort aus der Wörter-App
 // Aufstieg: 2 saubere Antworten in der Stufe (erster Versuch, ohne Hilfe). Abstieg: 2 Fehler. „Verstehe ich nicht“: höchstens Stufe 2, ohne Fehler.
-// Gespeichert wird nur `grammar/<thema>.ap[<muster>] = {s, k, w, d}` (ergänzend, tolerant gelesen); nie BKT, nie `pats`.
+// Gespeichert wird nur `grammar/<thema>.ap[<muster>] = {s, k, w, d, t?}` (ergänzend, tolerant gelesen); nie BKT, nie `pats`.
 
 type Doc = Readonly<Record<string, unknown>>;
 export type LadderStage = 1 | 2 | 3 | 4;
-export type LadderState = { s: LadderStage; k: number; w: number; d: string | null };
+/** `t` = Abgabe-Zeit des zuletzt gebuchten eigenen Satzes: dieselbe Abgabe zählt nie zweimal (zweiter Tab, Nachbuchen nach einem Absturz). */
+export type LadderState = { s: LadderStage; k: number; w: number; d: string | null; t?: number };
 export const LADDER_UP = 2;
 export const LADDER_DOWN = 2;
 /** Höchstens so viele Karten (ohne eigenen Satz) je Muster und Runde: danach geht es am nächsten Tag weiter. */
@@ -32,7 +33,7 @@ export function readLadder(raw: unknown): LadderState | null {
   if (!isObj(raw)) return null;
   const s = int(raw.s, 1, 4);
   if (s === null) return null;
-  return { s: s as LadderStage, k: int(raw.k, 0, 9) ?? 0, w: int(raw.w, 0, 9) ?? 0, d: typeof raw.d === 'string' && DAY.test(raw.d) ? raw.d : null };
+  return { s: s as LadderStage, k: int(raw.k, 0, 9) ?? 0, w: int(raw.w, 0, 9) ?? 0, d: typeof raw.d === 'string' && DAY.test(raw.d) ? raw.d : null, ...(typeof raw.t === 'number' && raw.t > 0 ? { t: raw.t } : {}) };
 }
 
 /**
@@ -69,15 +70,18 @@ export function ladderStep(cur: LadderState, ev: LadderEvent, day: string): Ladd
   return at(cur.s, cur.k, cur.w);
 }
 
-/** Patch für `writer.transform` auf dem frischen Thema-Dokument; `null` = nichts zu schreiben (Dokument fehlt, Aufbau unerwartet, Liste voll). */
-export function ladderPatch(cur: Doc | null | undefined, pat: string, ev: LadderEvent, day: string): { ap: Record<string, LadderState> } | null {
+/** Patch für `writer.transform` auf dem frischen Thema-Dokument; `null` = nichts zu schreiben (Dokument fehlt, Aufbau unerwartet, Liste voll, Abgabe `t` schon gebucht). */
+export function ladderPatch(cur: Doc | null | undefined, pat: string, ev: LadderEvent, day: string, t?: number): { ap: Record<string, LadderState> } | null {
   if (!cur || !PAT.test(pat) || !DAY.test(day)) return null;
   if (cur.ap !== undefined && cur.ap !== null && !isObj(cur.ap)) return null;
   const ap = isObj(cur.ap) ? cur.ap : {};
   if (pat in ap ? !readLadder(ap[pat]) : Object.keys(ap).length >= LADDER_KEYS) return null;
+  const had = readLadder(ap[pat])?.t;
+  if (t !== undefined && had === t) return null;
+  const mark = t ?? had;
   // „Verstehe ich nicht“ rechnet von der gespeicherten Stufe: der gerade geschriebene Vermerk `nu` setzte sie sonst zusätzlich zurück.
   const from = (ev === 'unclear' ? readLadder(ap[pat]) : null) ?? ladderOf(ev === 'unclear' ? { ...cur, nu: null } : cur, pat, day);
-  return { ap: { [pat]: ladderStep(from, ev, day) } };
+  return { ap: { [pat]: { ...ladderStep(from, ev, day), ...(mark !== undefined ? { t: mark } : {}) } } };
 }
 
 const oneGap = (p: string): boolean => (p.match(/_{3,}/g)?.length ?? 0) === 1;
@@ -114,9 +118,24 @@ function pool(): Map<string, GrammarTask[]> {
 
 /** Aufgabe der Stufe 2 oder 3 (fest je Lerntag und Platz): ungesehene zuerst, getippte Lücke vor Auswahl. `null` = diese Stufe entfällt für das Muster. */
 export function ladderTask(pat: string, stage: 2 | 3, o: { day: string; seen?: ReadonlySet<string>; avoid?: ReadonlySet<string>; first?: boolean; profile?: InputProfile }): GrammarTask | null {
-  const all = [...(pool().get(`${pat}|${stage}`) ?? []), ...(stage === 2 ? exampleGaps(pat) : [])].filter((t) => !o.avoid?.has(t.key));
+  // Schon gestellt heißt: der Satz war da – die Fassung mit Bausteinen hat einen eigenen Schlüssel (sonst käme derselbe Satz gleich noch einmal zum Tippen).
+  const had = (t: GrammarTask): boolean => !!o.avoid?.size && (o.avoid.has(t.key) || (stage === 3 && o.avoid.has(withTiles(t).key)));
+  const all = [...(pool().get(`${pat}|${stage}`) ?? []), ...(stage === 2 ? exampleGaps(pat) : [])].filter((t) => !had(t));
   const score = (t: GrammarTask): number => (o.seen?.has(t.key) ? 10 : 0) + (t.type === 'mc' ? 2 : 0) + (t.key.startsWith('ap-ex|') ? 4 : 0);
   const t = [...all].sort((a, b) => score(a) - score(b) || hash32(`${o.day}|${a.key}`) - hash32(`${o.day}|${b.key}`))[0];
   if (!t) return null;
   return stage === 3 && o.first ? withTiles(t) : t;
+}
+
+/**
+ * Was für ein Muster als Nächstes kommt: `look` ansehen · `card` Aufgabe der Stufe · `enough` reicht für heute · `own` eigener Satz. Ist der Vorrat der
+ * Stufe in dieser Runde aufgebraucht (`used`), geht es am nächsten Tag weiter (dann ist `used` leer) – nie mit einem Sprung zum eigenen Satz. Nur wenn
+ * es für das Muster gar keine Aufgabe dieser Stufe gibt, entfällt die Stufe.
+ */
+export function ladderNext(pat: string, s: LadderStage, o: { day: string; steps: number; used: ReadonlySet<string> }): 'look' | 'card' | 'enough' | 'own' {
+  if (s === 1) return 'look';
+  if (s === 4) return 'own';
+  if (o.steps >= LADDER_CARDS) return 'enough';
+  if (ladderTask(pat, s, { day: o.day, avoid: o.used })) return 'card';
+  return ladderTask(pat, s, { day: o.day }) ? 'enough' : 'own';
 }

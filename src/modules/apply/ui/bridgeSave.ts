@@ -8,7 +8,7 @@ import { bridgeOutItem, bridgeRepair, countsFreeUse, flowbackOn, helpCopied, rep
 // Dokument) und ist für sich idempotent:
 //  - Ergebnis über die Kennung (Art + Zeit der Prüfung),
 //  - Fehlersatz über den Satz selbst (`repairId`),
-//  - Wort-Beleg über die Zeit der Prüfung (`sync ≥ t`) und „höchstens ein eigener Satz je Wort und Lerntag“ (Wörter-App, `writeBridgeUse`),
+//  - Wort-Beleg über die Zeit der Prüfung (`applyLate`) und „höchstens ein eigener Satz je Wort und Lerntag“ (Wörter-App, `writeBridgeUse`),
 //  - Muster-Beleg über den Lerntag (`fu[muster].d`); nie, wenn der vorgeschlagene Satzanfang übernommen wurde (`starterUsed`, das Muster stand
 //    dann schon im vorgegebenen Teil) oder vorher die Hilfe „Beispiel mit meinem Wort“ angesehen wurde (`run.help`);
 //  - nach der Hilfe kein Wort-Beleg, wenn der eigene Satz zu nah am Hilfesatz ist (`helpCopied`, ≥ 60 % seiner Wörter).

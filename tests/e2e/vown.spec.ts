@@ -79,6 +79,29 @@ test.describe('Handy 390', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Nahtstelle: das Urteil trifft genau beim Tipp auf „Weiter, ohne zu warten“ ein → das Ergebnis bleibt stehen', async ({ page }) => {
+    await toOwn(page, { sampleDelayMs: 900 });
+    // Der Finger landet im selben Augenblick, in dem am Platz des Knopfs „Weiter“ erscheint.
+    await page.evaluate(() => {
+      const w = window as unknown as { hit?: number };
+      new MutationObserver((_m, o) => {
+        const b = document.querySelector<HTMLElement>('[data-testid="vm-use-next"]');
+        if (!b) return;
+        o.disconnect();
+        b.click();
+        w.hit = 1;
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await page.getByTestId('vm-use-check').click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { hit?: number }).hit)).toBe(1);
+    await expect(page.getByTestId('vm-use-judged')).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page.getByTestId('vm-use-judged')).toBeVisible();
+    expect(await vlogN(page)).toBe(0);
+    await page.getByTestId('vm-use-next').click();
+    await expect(page.getByTestId('vm-done')).toBeVisible();
+  });
+
   test('Runde verlassen, Seite neu geladen: das Ergebnis geht nicht verloren', async ({ page }) => {
     await toOwn(page, { sampleDelayMs: 60_000, persist: true, sampleGranted: true, capabilities: { permissions: true } });
     await page.getByTestId('vm-use-check').click();

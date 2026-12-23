@@ -471,6 +471,7 @@ function TilesEnd({
   next,
   secondary,
   title,
+  lead,
 }: SessionEndProps) {
   const { t } = useT();
   const min = Math.max(1, Math.round(ms / 60_000));
@@ -487,6 +488,7 @@ function TilesEnd({
       <p className="sr-only" data-testid="session-end-score">
         {t("nbShEndScore", { right, total })} · {t("nbShEndMinutes", { min })}
       </p>
+      {lead}
       {/* Die Kachel „neu“ nur, wenn der Aufrufer die neuen Wörter wirklich kennt: sonst stand dort immer „0 neu“ (Kap. 2 Nr. 2, keine Widersprüche). */}
       <div className={newItems ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"} aria-hidden="true">
         <Tile

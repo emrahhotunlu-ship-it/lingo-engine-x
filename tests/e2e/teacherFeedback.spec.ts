@@ -98,6 +98,36 @@ test('Arbeitsblatt: die Lücken der Lehrkraft werden Aufgaben, nichts Erfundenes
   expect(errors).toEqual([]);
 });
 
+test('„Verstehe ich nicht“ bei einer Grammatik-Aufgabe zählt am Ende der Runde nicht als Fehler (Nahtstelle 23.12.2026)', async ({ page }) => {
+  const item = { id: 'tf-g1', t: Date.parse('2026-09-10T10:00:00Z'), lang: 'de', raw: 'x', title: 'Stunde G', summary: '', corrections: [], words: [{ en: 'phase out', de: 'auslaufen lassen', pos: 'verb', ex: 'We will phase out the old version.', fromLesson: true }], tasks: [], topics: ['conditionals'] };
+  const { errors } = await openPage(page, { fake: { patch: { 'teacher/2026-09': { v: 1, items: [item] } } } });
+  await page.getByTestId('ls-item').first().click();
+  await page.getByTestId('ls-start').click();
+  const round = page.getByTestId('lesson-round');
+  await expect(page.getByTestId('ls-gap')).toBeVisible();
+  await page.keyboard.type('phase out');
+  await page.getByTestId('ls-check').click();
+  await page.getByTestId('ls-next').click();
+  let grams = 0;
+  await expect(round).toHaveAttribute('data-kind', 'gram');
+  for (; (await round.getAttribute('data-kind')) === 'gram'; grams++) {
+    const card = await page.getByTestId('exercise').getAttribute('data-card');
+    if (grams === 0) {
+      await page.getByTestId('gu-open').click();
+      await expect(page.getByTestId('gu-note')).toContainText('nicht als Fehler');
+      await page.getByTestId('gu-back').click();
+    }
+    await page.getByTestId('dont-know').click();
+    await page.getByTestId('next').click();
+    await expect.poll(async () => (await page.getByTestId('ls-end').count()) > 0 || (await page.getByTestId('exercise').first().getAttribute('data-card').catch(() => card)) !== card).toBe(true);
+  }
+  expect(grams).toBeGreaterThan(1);
+  // Lücke richtig, die nicht verstandene Aufgabe fehlt, die übrigen zählen als falsch.
+  await expect(page.getByTestId('session-end')).toHaveAttribute('data-total', String(grams));
+  await expect(page.getByTestId('session-end')).toHaveAttribute('data-right', '1');
+  expect(errors).toEqual([]);
+});
+
 const TALK = ['Speaker 1: Hi, how was your week?', 'Speaker 2: Good. We work with this customer since three years.', 'Speaker 1: You have worked with them for three years.', 'Speaker 2: Yes. It makes no sense to pay for a software and nobody uses it.', 'Speaker 1: Good point.', 'Speaker 2: Thank you.'].join('\n');
 
 test('Mitschrift: fragt, wer Emrah ist, zeigt nur belegte Aussagen und speichert den Wortlaut nicht', async ({ page }) => {
@@ -111,6 +141,8 @@ test('Mitschrift: fragt, wer Emrah ist, zeigt nur belegte Aussagen und speichert
   await expect(page.getByTestId('ls-share')).toContainText('63 %');
   await expect(page.getByTestId('ls-talk')).toContainText('since three years');
   await expect(page.getByTestId('teacher-feedback')).not.toContainText('I never said this');
+  // Gespeichert wird im Hintergrund, die Karte steht schon vorher da.
+  await expect.poll(async () => (await lessons(page)).length).toBe(1);
   const l = (await lessons(page))[0]!;
   expect(l.raw).toBe('');
   expect(JSON.stringify(l)).not.toContain('Good point');

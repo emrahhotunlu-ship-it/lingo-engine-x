@@ -123,3 +123,74 @@ describe('Prüfen, ohne zu warten', () => {
     expect(items()).toHaveLength(1);
   });
 });
+
+describe('Zwei Tabs auf demselben Gerät', () => {
+  const KEY = 'lx:checks';
+  type Item = { id: string; kind: string; t: number; state: string; vars: unknown; meta: object; data?: unknown; booked?: boolean };
+  const stored = (): Item[] => JSON.parse(mem.get(KEY) ?? '[]') as Item[];
+  /** Der andere Tab schreibt seine Fassung der Ablage. */
+  const other = (fn: (l: Item[]) => Item[]): void => void mem.set(KEY, JSON.stringify(fn(stored())));
+  const item = (id: string, over: Partial<Item> = {}): Item => ({ id, kind: 'own', t: 1, state: 'open', vars: { s: id }, meta: {}, ...over });
+
+  it('die offene Abgabe des anderen Tabs bleibt liegen und wird hier nicht noch einmal gefragt', async () => {
+    booked.length = 0;
+    define();
+    const a = submitCheck('own', { s: 'a' });
+    await vi.waitFor(() => expect(pending).toHaveLength(1));
+    other((l) => [...l, item('b')]);
+    pending[0]!.resolve();
+    await vi.waitFor(() => expect(booked).toEqual([a]));
+    await vi.waitFor(() => expect(stored()).toMatchObject([{ id: a, booked: true }, { id: 'b', state: 'open' }]));
+    // Erneutes Anmelden (nächste Runde) fragt nur Eigenes: „b“ läuft drüben.
+    define();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(pending).toHaveLength(1);
+    // Ist der andere Tab zu, läuft es nach dem Neuladen hier weiter.
+    reloadChecksForTests();
+    define();
+    await vi.waitFor(() => expect(pending).toHaveLength(2));
+  });
+
+  it('Weggewischtes kommt nicht wieder, egal in welchem Tab', () => {
+    mem.set(KEY, JSON.stringify([item('x', { state: 'done', data: { ok: true }, booked: true }), item('y', { state: 'done', data: { ok: true }, booked: true }), item('z', { state: 'failed' })]));
+    reloadChecksForTests();
+    dismissCheck('x');
+    expect(stored().map((i) => i.id)).toEqual(['y', 'z']);
+    // Der andere Tab räumt „y“ weg und legt „n“ dazu; danach schreibt dieser Tab.
+    other((l) => [...l.filter((i) => i.id !== 'y'), item('n', { state: 'failed' })]);
+    dismissCheck('z');
+    expect(stored().map((i) => i.id)).toEqual(['n']);
+    expect(items().map((i) => i.id)).toEqual(['n']);
+  });
+
+  it('was der andere Tab schon fertig hat, wird nicht auf „offen“ zurückgesetzt', async () => {
+    mem.set(KEY, JSON.stringify([item('x')]));
+    reloadChecksForTests();
+    expect(items()).toMatchObject([{ id: 'x', state: 'open' }]);
+    other((l) => l.map((i) => ({ ...i, state: 'done', data: { ok: true }, booked: true })));
+    define();
+    const mine = submitCheck('own', { s: 'm' });
+    expect(stored()).toMatchObject([{ id: 'x', state: 'done', booked: true }, { id: mine, state: 'open' }]);
+    await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0));
+  });
+
+  it('Ablage nicht beschreibbar oder geleert: hier geht trotzdem nichts verloren', async () => {
+    booked.length = 0;
+    define();
+    const a = submitCheck('own', { s: 'a' });
+    await vi.waitFor(() => expect(pending).toHaveLength(1));
+    const w = window as unknown as { localStorage: { setItem: (k: string, v: string) => void } };
+    const set = w.localStorage.setItem;
+    w.localStorage.setItem = () => {
+      throw new Error('voll');
+    };
+    const b = submitCheck('own', { s: 'b' });
+    pending[0]!.resolve();
+    await vi.waitFor(() => expect(booked).toEqual([a]));
+    await vi.waitFor(() => expect(items()).toMatchObject([{ id: a, state: 'done', booked: true }, { id: b, state: 'open' }]));
+    w.localStorage.setItem = set;
+    mem.clear();
+    dismissCheck(a);
+    expect(stored()).toMatchObject([{ id: b, state: 'open' }]);
+  });
+});

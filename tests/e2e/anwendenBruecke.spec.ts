@@ -358,12 +358,13 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await page.getByTestId('bx-check').click();
     // Weiter geht immer; das Ergebnis steht auf der Schlussseite und wird auch ohne Warten gebucht.
     const wait = page.getByTestId('bx-next-wait').or(page.getByTestId('bx-next'));
+    await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
     await wait.click();
     if (await page.getByTestId('late-results').isVisible().catch(() => false)) {
       await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'ok');
-      await page.getByRole('button', { name: /Fertig/ }).click();
-    }
-    await screen(page, 'today');
+      await page.getByTestId('session-end-next').click();
+      await screen(page, 'apply');
+    } else await screen(page, 'today');
     await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
     await expect.poll(async () => (((await doc(page, 'grammar/reported')).ap as Record<string, Doc> | undefined)?.['rs.backshift'])?.k).toBe(1);
     expect(errors).toEqual([]);
@@ -385,6 +386,103 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await screen(page, 'applyBridge');
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'affect');
     expect((await bridgeItems(page)).length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Nahtstelle: „Weiter, ohne zu warten“ beim letzten Satz zählt Schritt 3 sofort; nach ✕ bleibt das Ergebnis auf „Anwenden“, bis es gesehen ist', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 3000, patch: emrah({ apc: { n: 4, d: '2026-09-21' }, kt: { [TUE]: 1 } }) } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await page.getByTestId('bx-input').fill(S1_BAD);
+    await page.getByTestId('bx-check').click();
+    await expect(page.getByTestId('bx-next-wait')).toBeVisible();
+    await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
+    await page.getByTestId('bx-next-wait').click();
+    // Schlussseite: der Satz wird noch geprüft, der Schritt ist schon gebucht – auch wenn Emrah jetzt schließt.
+    await expect(page.getByTestId('late-item')).toHaveAttribute('data-state', 'open');
+    await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
+    expect(await page.getByTestId('late-item').getAttribute('data-state')).toBe('open');
+    await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
+    await expect(page.getByTestId('late-item')).toContainText('Besser: If we had called them earlier');
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(await axe(page)).toEqual([]);
+    await page.screenshot({ path: 'test-results/naht-schlussseite.png', fullPage: true });
+    await page.getByTestId('round-close').click();
+    await screen(page, 'apply');
+    await expect(page.getByTestId('ax-today-done')).toContainText('Erledigt');
+    await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
+    await page.getByTestId('late-seen').click();
+    await expect(page.getByTestId('late-results')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('Nahtstelle: freie Runde nach ✕ wieder geöffnet → die Schlussseite kennt beide Sätze, auch einen schon gesehenen', async ({ page }) => {
+    const patch = emrah({ apc: { n: 4, d: '2026-09-21' } });
+    const profile = patch['app/profile']!;
+    const act = profile.act as Record<string, Doc>;
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 1500, patch: { ...patch, 'app/profile': { ...profile, act: { ...act, [TUE]: { ...act[TUE], 'u-task': 1 } } } } } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('hub-combo-own').click();
+    await screen(page, 'applyBridge');
+    const word = page.getByTestId('bx-task');
+    const first = await word.getAttribute('data-word');
+    for (const last of [false, true]) {
+      const w = (await word.getAttribute('data-word')) ?? '';
+      await page.getByTestId('bx-input').fill(`Looking at the plan again, our team would ${w} much more by the end of May${last ? ' zzpat' : ''}.`);
+      await page.getByTestId('bx-check').click();
+      await expect(page.getByTestId('bx-next-wait')).toBeVisible();
+      await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
+      await page.getByTestId('bx-next-wait').click();
+      if (!last) await expect(word).not.toHaveAttribute('data-word', first ?? '');
+    }
+    const end = page.getByTestId('session-end');
+    await expect(page.getByTestId('late-item')).toHaveCount(2);
+    await expect(page.locator('[data-testid="late-item"][data-state="done"]')).toHaveCount(2);
+    await expect(end).toHaveAttribute('data-total', '2');
+    await expect(end).toHaveAttribute('data-right', '1');
+    await page.getByTestId('round-close').click();
+    await screen(page, 'apply');
+    await expect(page.getByTestId('late-item')).toHaveCount(2);
+    await page.getByTestId('late-seen').first().click();
+    await expect(page.getByTestId('late-item')).toHaveCount(1);
+    await page.getByTestId('hub-combo-own').click();
+    await expect(end).toHaveAttribute('data-total', '2');
+    await expect(end).toHaveAttribute('data-right', '1');
+    await expect(page.getByTestId('late-item')).toHaveCount(1);
+    // Mit dem Knopf ist alles gesehen, danach beginnt eine neue Runde.
+    await page.getByTestId('session-end-next').click();
+    await screen(page, 'apply');
+    await expect(page.getByTestId('late-results')).toHaveCount(0);
+    await page.getByTestId('hub-combo-own').click();
+    await screen(page, 'applyBridge');
+    await expect(page.getByTestId('bridge')).toBeVisible();
+    await expect(end).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('Nahtstelle: Claude hat schon geantwortet → auch der erste Satz bekommt die passende Situation; kommt sie nicht, gilt nach vier Sekunden der Rahmen', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleGranted: true, capabilities: { permissions: true }, sampleDelayMs: 400, patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
+    await screen(page, 'today');
+    await openTab(page, 'apply');
+    await page.getByTestId('ax-today-start').click();
+    await screen(page, 'applyBridge');
+    await expect(page.getByTestId('bx-goal-wait')).toBeVisible();
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-src', 'claude');
+    await expect(page.getByTestId('bx-say')).toHaveText('Sag ihm, was ihr mit einem früheren Anruf geschafft hättet.');
+    expect(await calls(page)).toEqual(['apply-bridge-goal:quick']);
+    // Claude antwortet nicht: der geprüfte Rahmen steht nach höchstens vier Sekunden da (Emrah wartet nie auf Claude).
+    await page.getByTestId('round-close').click();
+    await screen(page, 'apply');
+    await page.evaluate(() => {
+      (window as unknown as { __LINGO_FAKE__: { setSampleDelay(n: number): void } }).__LINGO_FAKE__.setSampleDelay(60_000);
+      for (const k of Object.keys(localStorage)) if (k.startsWith('lx:bridge:')) localStorage.removeItem(k);
+    });
+    await page.getByTestId('ax-today-start').click();
+    await expect(page.getByTestId('bx-goal-wait')).toBeVisible();
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-src', 'frame');
     expect(errors).toEqual([]);
   });
 
