@@ -126,6 +126,7 @@ export function PrimaryAction({ children, onClick, disabled, locked, held, busy,
       onClick={onClick}
       disabled={disabled}
       {...(locked || held ? { 'aria-disabled': true } : {})}
+      data-held={held ? '' : undefined}
       {...(disabled || locked || busy ? { style: LOCKED } : {})}
       busy={busy}
       busyLabel={busyLabel}

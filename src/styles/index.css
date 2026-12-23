@@ -151,7 +151,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: oklch(0.875 0.002 270);
+  --bg: oklch(0.86 0.002 270);
   --bg-deep: oklch(0.845 0.003 270);
   --surface: oklch(0.985 0.001 270);
   --surface-2: oklch(0.948 0.002 270);
@@ -173,7 +173,7 @@
   --ok-soft: oklch(0.25 0.004 270 / 0.07);
   --near: oklch(0.45 0.1 68);
   --near-soft: oklch(0.8 0.135 68 / 0.26);
-  --bad: oklch(0.47 0.15 28);
+  --bad: oklch(0.455 0.15 28);
   --bad-soft: oklch(0.55 0.17 28 / 0.07);
   --ch-words: oklch(0.3 0.005 270);
   --ch-gram: oklch(0.42 0.005 270);
@@ -190,11 +190,11 @@
   --scrim: oklch(0.2 0.005 270 / 0.4);
   --shadow: 0 0 0 1px oklch(0.2 0.005 270 / 0.07), 0 1px 1px oklch(0.2 0.005 270 / 0.05), 0 6px 10px -6px oklch(0.2 0.005 270 / 0.14), 0 26px 48px -26px oklch(0.2 0.005 270 / 0.4);
   --shadow-sm: 0 0 0 1px oklch(0.2 0.005 270 / 0.06), 0 1px 2px oklch(0.2 0.005 270 / 0.06), 0 10px 20px -14px oklch(0.2 0.005 270 / 0.3);
-  --fleck-1: oklch(0.955 0.001 270);
-  --fleck-2: oklch(0.898 0.002 270);
-  --fleck-3: oklch(0.822 0.002 270);
-  --glass: linear-gradient(118deg, oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.6) 38%, oklch(1 0 0 / 0.52) 62%, oklch(1 0 0 / 0.66));
-  --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.78), oklch(1 0 0 / 0.6) 38%, oklch(1 0 0 / 0.52) 62%, oklch(1 0 0 / 0.66));
+  --fleck-1: oklch(0.945 0.001 270);
+  --fleck-2: oklch(0.885 0.002 270);
+  --fleck-3: oklch(0.808 0.002 270);
+  --glass: linear-gradient(118deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.75) 38%, oklch(1 0 0 / 0.69) 62%, oklch(1 0 0 / 0.8));
+  --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.75) 38%, oklch(1 0 0 / 0.69) 62%, oklch(1 0 0 / 0.8));
   --glass-dense: oklch(0.975 0.001 270 / 0.94);
   --glass-hi: oklch(1 0 0);
   --glass-track: oklch(0.25 0.004 270 / 0.44); /* Spur für Balken/Regler (UX 04.11.: ≥ 3:1 zur Fläche) */

@@ -196,12 +196,12 @@ test('M21 + M22: Akzent statt Farbthema (theme.p bleibt stehen), umschaltbar; be
   await openSettings(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Pflaume' })).toHaveCount(0);
-  await dialog.getByRole('radio', { name: 'Bernstein' }).click();
+  await dialog.getByRole('radio', { name: 'Kupfer' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'amber');
   await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'dark', p: 'ocean', a: 'amber' });
   await dialog.getByRole('radio', { name: 'Hell' }).click();
   await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'light', p: 'ocean', a: 'amber' });
-  expect(await tokenDelta(page, '--act-text', 'oklch(0.42 0.11 52)')).toBeLessThanOrEqual(1);
+  expect(await tokenDelta(page, '--act-text', 'oklch(0.42 0.1 40)')).toBeLessThanOrEqual(1);
 
   const ctx = dialog.getByTestId('work-ctx');
   await expect(ctx.getByTestId('work-ctx-save')).toBeDisabled();

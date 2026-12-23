@@ -19,8 +19,8 @@ const VIEWPORTS = [
 const THEMES: Theme[] = ['dark', 'dim', 'light'];
 const LANGS: Lang[] = ['de', 'en'];
 // Seit Relaunch P1 S1-TOK stehen die Flächen in OKLCH (src/styles/index.css, --bg je Modus).
-// Glas/Carbon (Emrah 03.11.2026, Küchenstudio): Dunkel Graphit, Hell Stein.
-const BG: Record<Theme, string> = { dark: 'oklch(0.237 0.011 254)', dim: 'oklch(0.285 0.01 268)', light: 'oklch(0.854 0.011 244)' };
+// Neutrales Material (Emrah 23.12.2026): Dunkel Graphit, Gedämpft mittleres Grau, Hell helles Grau – ohne Farbstich.
+const BG: Record<Theme, string> = { dark: 'oklch(0.215 0.003 270)', dim: 'oklch(0.295 0.003 270)', light: 'oklch(0.86 0.002 270)' };
 
 // Der Browser schreibt dieselbe Farbe je nach Weg als oklch(…) oder lab(…): verglichen wird der gemalte Bildpunkt.
 async function expectBg(page: Page, theme: Theme, name?: string): Promise<void> {

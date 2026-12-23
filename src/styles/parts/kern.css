@@ -331,6 +331,9 @@
     font-size: 28px;
     line-height: 1.5;
   }
+  :root .lx-exercise[data-kres] .lx-keys-line {
+    display: none;
+  }
   :root .lx-exercise[data-kres] .lx-actionbar-column .lx-actionbar-inner {
     flex-wrap: nowrap;
     gap: 14px;

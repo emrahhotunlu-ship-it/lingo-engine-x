@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { boot, layoutProblems, screen } from './fixtures';
+import { boot, layoutProblems, screen, settled } from './fixtures';
 import { answerOnly } from './trainerHelpers';
 import { ankiPatch } from './wortschatzHelpers';
 
@@ -43,6 +43,7 @@ async function untilRecall2(page: Page): Promise<void> {
       await answerOnly(page);
     }
     await expect(page.getByTestId('verdict')).toBeVisible();
+    await settled(page);
     await page.keyboard.press('Enter');
   }
   throw new Error('Abruf 2 nicht erreicht');

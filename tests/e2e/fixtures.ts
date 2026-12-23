@@ -121,6 +121,14 @@ export async function screen(page: Page, name: 'loading' | 'nodb' | 'offline' | 
   }, name);
 }
 
+/**
+ * „Weiter“ (Knopf und Enter) reagiert erst rund 400 ms nach dem Ergebnis (`src/ui/exercise/useSettled.ts`, Schutz vor doppeltem Enter). Vor einem
+ * Enter, das weitergehen soll, wartet der Test wie ein Mensch, bis der Knopf bereit ist. Ohne Ergebnis kehrt die Funktion sofort zurück.
+ */
+export async function settled(page: Page): Promise<void> {
+  await expect(page.locator('[data-held]')).toHaveCount(0);
+}
+
 /** Wurzel-Bildschirm eines Reiters (aus `src/app/shell/tabs.ts`). */
 export const tabRoot = (id: TabId): Route['name'] => (TABS.find((t) => t.id === id) ?? TABS[0]).root.name;
 

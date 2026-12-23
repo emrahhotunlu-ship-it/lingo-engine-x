@@ -222,7 +222,7 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
 }
 /* „Kommt … wieder“ beginnt unter dem Urteil, nicht unter dem Zeichen (Zeichen + 12 px Abstand). */
 .lx-kstrip:has(.lx-vi) .lx-knext {
-  margin-left: calc(var(--lx-vi, 34px) + 12px);
+  margin-left: calc(var(--lx-vi, 34px) + 0.75rem);
 }
 /* Lösung zuerst und am größten; die eigene Antwort steht klein und durchgestrichen darunter. */
 :root .lx-exercise .lx-gap[data-revealed] .lx-gap-reveal {
@@ -326,6 +326,13 @@ html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
 }
 .lx-exercise [data-slot='tutor'] [data-testid='tutor-more'] {
   margin-left: -1rem;
+}
+/* Claudes Text in derselben Größe wie die Wortkarte darüber (am 40-Zoll-Monitor wuchs er sonst allein mit). */
+.lx-exercise .lx-kside [data-slot='tutor'] :is(.lx-t-body, .lx-t-support, [data-slot='examples'] *) {
+  font-size: var(--t-text);
+}
+.lx-exercise .lx-kside [data-slot='tutor'] :is(.lx-t-label, .lx-t-meta) {
+  font-size: var(--t-small);
 }
 /* „Mehr zum Wort“: linksbündig wie alles andere, Pfeil rechts. */
 .lx-vu-dmore [data-testid='explanation-more'] > span:first-child {

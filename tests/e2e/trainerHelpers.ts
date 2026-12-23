@@ -1,4 +1,4 @@
-import { openTab } from './fixtures';
+import { openTab, settled } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 
@@ -186,7 +186,10 @@ const isTouch = (page: Page): Promise<boolean> =>
 export async function answerCurrent(page: Page, opts: { wrong?: boolean } = {}): Promise<string> {
   const { ex, step } = await answerOnly(page, opts);
   if (await isTouch(page)) await page.getByTestId('next').click();
-  else await page.keyboard.press('Enter');
+  else {
+    await settled(page);
+    await page.keyboard.press('Enter');
+  }
   await expect(page.locator(`[data-step="${step}"]`)).toHaveCount(0);
   return ex;
 }
@@ -246,6 +249,7 @@ export async function answerOnly(page: Page, opts: { wrong?: boolean } = {}): Pr
     await page.keyboard.press('Enter');
     // Falsch getippt: erst ein Hinweis, dann der zweite Versuch (hier unverändert → Ergebnis).
     await expect(page.getByTestId('verdict').or(page.getByTestId('hint-line'))).toBeVisible();
+    await settled(page);
     if (await page.getByTestId('hint-line').isVisible()) await page.keyboard.press('Enter');
   }
   await expect(page.getByTestId('verdict')).toBeVisible();
@@ -336,7 +340,10 @@ export async function trainerTour(page: Page, scan: (name: string) => Promise<vo
     await page.waitForTimeout(450);
     await scan(`trainer-${t.ex}-ergebnis`);
     if (await isTouch(page)) await page.getByTestId('next').click();
-    else await page.keyboard.press('Enter');
+    else {
+      await settled(page);
+      await page.keyboard.press('Enter');
+    }
     await expect(page.locator(`[data-step="${step}"]`)).toHaveCount(0);
   }
   expect(visited.size).toBe(TOUR.length);

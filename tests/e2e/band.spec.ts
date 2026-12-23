@@ -163,7 +163,9 @@ async function flowRules(page: Page, label: string): Promise<Flow> {
   // (ux-reviewer 05.11.2026 Nr. 11: kein zweiter Claude-Zugang neben „Weiter“).
   await expect(page.getByTestId('claude-explain')).toBeVisible();
   await expect(page.getByTestId('claude-ask-about')).toHaveCount(0);
-  if ((page.viewportSize()?.height ?? 900) < 760) {
+  // Design-Befund 4 (23.12.2026): bei den Wörtern gilt das auf jeder Höhe – „Weiter“ steht am Platz von „Prüfen“.
+  const words = (await page.getByTestId('exercise').getAttribute('data-area')) === 'words';
+  if ((page.viewportSize()?.height ?? 900) < 760 || words) {
     // Politur P1 (13.11.2026), kurzer Touch-Bildschirm: „Weiter“ steht IM Ergebnis direkt nach dem, was man lesen muss (Urteil, Warum),
     // vor allem Zusätzlichen (Regel, „Mehr“) – sonst lag es nach dem Prüfen außerhalb des Bilds.
     const next = page.getByTestId('result').locator('[data-slot="next"]').getByTestId('next');

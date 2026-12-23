@@ -882,7 +882,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
         <div data-col="main" className="flex min-w-0 flex-col gap-4">
           {main}
           {split && !barInResult && bar}
-          {split && !feedback && keysLine}
+          {split && keysLine}
         </div>
       </div>
       {!split && keysLine}
