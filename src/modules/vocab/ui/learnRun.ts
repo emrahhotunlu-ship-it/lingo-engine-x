@@ -12,7 +12,7 @@ import { openWhys, answerOfUse, promptTarget, type UseModel, modelOfUse } from '
 import { type FirstVerdict, milder, type UseVerdict } from '../prompts/common';
 import { type ExtraFix, isEvade, type WordJudgement } from '../prompts/judge';
 import type { Band } from '../domain/band';
-import { Catalog, formMs, freshOk, isNewLex, type Item } from '../domain/catalog';
+import { Catalog, formMs, freshOk, isNewLex, type Item, TEACHER_PER_DAY } from '../domain/catalog';
 import { srcOf, weightsOf, type WtRaw } from '../domain/sources';
 import type { SourceData } from '../data/refill';
 import { VMOD_PACE_PATH, VMOD_PLACE_PATH, VMOD_TEMPO_PATH } from '../registry';
@@ -25,7 +25,7 @@ import { buildDayPlan, type DayPlan, MIN_NEW, minNewFor, newCostMs } from '../do
 import { type Reason, reasonOf } from '../domain/reason';
 import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, senseTeachOf, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce } from '../domain/planner';
-import { type PickCand, type PickModel, pickOptions } from '../domain/pick';
+import { type PickCand, type PickModel, pickOptions, teacherOrder } from '../domain/pick';
 /** Auswahl nach so vielen anderen Karten (vor Schritt A, der nach ≥ 3 kommt). */
 const PICK_AFTER = 2;
 import { tuple } from '../domain/vlog';
@@ -236,6 +236,8 @@ type Pending = {
   result: AnswerResult;
   committed: boolean;
 };
+
+const teacherCand = (path: string, doc: Doc): PickCand & { at: string } => ({ path, head: headOf(path, doc), de: typeof doc.de === 'string' ? doc.de : '', pos: null, at: typeof doc.added === 'string' ? doc.added : '' });
 
 /** Einwilligung zum Schreiben: Schalter an UND Umrechnung fertig. */
 export function writeGate(profile: Doc | null, schema: Doc | null): 'ok' | 'off' | 'migrate' {
@@ -543,7 +545,10 @@ export class LearnRun {
         });
       }
     }
-    const cat = new Catalog(items);
+    // Offensive O8: Wörter aus dem Unterricht kommen bei der Einführung zuerst.
+    const taught = items.filter((it) => this.docs.get(it.path)?.src === 'teacher');
+    const rank = new Map(teacherOrder(taught.map((it) => teacherCand(it.path, this.docs.get(it.path)!)), TEACHER_PER_DAY - 1).map((p, k) => [p, k]));
+    const cat = new Catalog(items.map((it) => (rank.has(it.path) ? { ...it, teacher: rank.get(it.path)! } : it)));
     this.cat = cat;
     // Offensive O1: ein neuer Pflicht-Plan rechnet die Zeit je Karte frisch aus dem Verlauf (heilt überhöhte Werte von selbst).
     if (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) await this.paceFor(dayNow);

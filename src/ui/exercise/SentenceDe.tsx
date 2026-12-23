@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { knownDe } from '../../ai/sentenceDeStore';
 import { useAiAvailable } from '../../ai/scope';
 import { useAsk } from '../../ai/useAsk';
 import { useT } from '../../i18n';
@@ -9,6 +10,8 @@ import { translate } from '../../prompts/translate';
 // „Auf Deutsch“, der genau diesen Satz EINMAL auf Tipp über das KI-Tor übersetzt (`translate@3`, quick, 24 h zwischengespeichert) – nie von
 // selbst, kein eigener Timeout, kein Wiederholen (A6.2/A6.3; ein zweiter Tipp nach einem Fehler ist der Neuversuch des Nutzers). Gespeichert
 // wird nichts: das Wörter-Modul hat keinen Schreibweg für Satz-Übersetzungen (Schreibgrenze vocab/ in tests/unit/vocab/isolation.test.ts).
+// Offensive O8: eine schon vorab geholte Übersetzung (ai/sentenceDeStore.ts) steht ohne Tipp da. Nur NACH der Antwort einbauen: Deutsch verriete sonst
+// die Lösung.
 // Ohne Claude und ohne gespeicherte Übersetzung: nichts.
 
 export function SentenceDe({ en, de }: { en: string; de: string | null }) {
@@ -16,7 +19,9 @@ export function SentenceDe({ en, de }: { en: string; de: string | null }) {
   const ai = useAiAvailable();
   const ask = useAsk(translate);
   const [fresh, setFresh] = useState<string | null>(null);
-  const text = de?.trim() || fresh;
+  // Einmal je Satz gelesen, damit die Zeile nicht mitten im Lesen auftaucht.
+  const early = useMemo(() => knownDe(en), [en]);
+  const text = de?.trim() || fresh || early;
   const busy = ask.phase === 'queued' || ask.phase === 'thinking' || ask.phase === 'streaming' || ask.phase === 'slow';
   if (!text && (!ai || !en.trim())) return null;
   if (text)

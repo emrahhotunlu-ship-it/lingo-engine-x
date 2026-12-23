@@ -83,6 +83,13 @@ export function talkCount(t: Transcript, me: string): { own: number; other: numb
 
 /** Obergrenze der Mitschrift im Prompt (Bytes); der Rest der 60 KB gehört Anweisung und Beispiel. */
 export const TALK_MAX_BYTES = 46_000;
+/** Mehr als das hilft nicht (rund drei Stunden Gespräch) und kostet nur Wartezeit. */
+const TALK_TOP_BYTES = 150_000;
+/**
+ * Obergrenze für die Grenze dieser Ansicht (`sample.limits().maxPromptBytes`): Vertrag 0.2.49 erlaubt 64 KiB, 0.2.111 256 KiB. Rund 20 KB bleiben für
+ * Anweisung, Beispiel und den einen Neuversuch frei.
+ */
+export const talkMaxBytes = (promptMax: number): number => Math.max(TALK_MAX_BYTES, Math.min(TALK_TOP_BYTES, promptMax - 20_000));
 const enc = new TextEncoder();
 const bytes = (s: string): number => enc.encode(s).length;
 const head = (s: string, max: number): string => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')} …`);

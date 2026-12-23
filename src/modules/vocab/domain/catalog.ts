@@ -24,6 +24,8 @@ export type Item = {
    * Kartenprüfung/Pflege (`word-know`, Pflege-Aufträge) einen Satz liefern. Danach kommt sie trotzdem (die Formen ohne Satz greifen von selbst).
    */
   wait?: boolean;
+  /** Offensive O8: Wort aus Emrahs Unterrichtsstunde (`src: 'teacher'`), Zahl = Reihenfolge (älteste Stunde zuerst, pick.ts `teacherOrder`). */
+  teacher?: number;
 };
 
 /** Grundformen, wenn nichts über den Inhalt bekannt ist (jedes Lexem hat Ursprungssatz und deutschen Chunk). */
@@ -32,6 +34,24 @@ export const BASE_AVAIL: Avail = { de: true };
 export const isNewLex = (l: Lex): boolean => l.intro === null;
 /** Darf dieses Lexem heute als neues Wort eingeführt werden? Neu und nicht wartend (`wait`). */
 export const freshOk = (it: Pick<Item, 'lex' | 'wait'>): boolean => isNewLex(it.lex) && !it.wait;
+
+/** Höchstens so viele Lehrer-Wörter je Lerntag vor allen anderen (sonst käme an einem Tag eine ganze Wortliste derselben Stunde). */
+export const TEACHER_PER_DAY = 5;
+
+/**
+ * Neue Wörter in der Reihenfolge ihrer Einführung (Offensive O8, learning-scientist 23.12.2026): zuerst Lehrer-Wörter, abzüglich der heute schon
+ * eingeführten höchstens `TEACHER_PER_DAY`, dann alle übrigen nach `order`. Ändert nie die Zahl neuer Wörter je Tag.
+ */
+export function freshQueue(items: readonly Item[], day: string): { first: Item[]; rest: Item[] } {
+  const fresh = items.filter(freshOk);
+  const today = items.filter((it) => it.teacher !== undefined && it.lex.intro === day).length;
+  const first = fresh
+    .filter((it) => it.teacher !== undefined)
+    .sort((a, b) => a.teacher! - b.teacher!)
+    .slice(0, Math.max(0, TEACHER_PER_DAY - today));
+  const head = new Set(first.map((it) => it.path));
+  return { first, rest: fresh.filter((it) => !head.has(it.path)).sort((a, b) => a.order - b.order || a.path.localeCompare(b.path)) };
+}
 
 export function formMs(f: Form, med: FormStats): number {
   return med[f] ?? DEFAULT_FORM_MS[f];

@@ -136,7 +136,7 @@ describe('Texte der Wort-Seite', () => {
   it('Spuren: neu, lernst du, sicher; Schreiben noch nicht dran', () => {
     const l = learned(T0);
     expect(trackStatus(emptyLex('w', 'edge', T0), 'u')).toBe('vmWpStNew');
-    expect(trackStatus({ ...l, lv: 3 }, 'u')).toBe('vmWpStSure');
+    expect(trackStatus({ ...l, lv: 3 }, 'u')).toBe('vmWpGrpRecognize');
     expect(trackStatus({ ...l, b: null }, 'b')).toBe('vmWpStNotYet');
   });
   it('Ergebnis in Worten', () => {

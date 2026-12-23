@@ -1,3 +1,4 @@
+import { topicName } from '../grammar/topicUi';
 import { useNav, type Route } from '../../app/nav';
 import type { Lang } from '../../app/settings';
 import { AUX_ACTION, isKnownAction } from '../../domain/assessment/actions';
@@ -44,8 +45,7 @@ export function actionLabel(action: string, t: T, lang: Lang): string {
   if (action === AUX_ACTION) return t('awAuxName');
   const [kind, id] = action.split(':') as [string, string | undefined];
   if ((kind === 'grammar' || kind === 'errors') && id) {
-    const topic = TOPICS.find((x) => x.id === id);
-    if (topic) return lang === 'en' ? (topic.name_en ?? topic.name) : topic.name;
+    if (TOPICS.some((x) => x.id === id)) return topicName(id, lang);
   }
   if (kind === 'lesson' && id) {
     const l = lessonById(id);

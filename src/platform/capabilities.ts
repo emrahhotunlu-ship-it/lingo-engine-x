@@ -48,6 +48,7 @@ export function initCapabilities(): void {
     sampleNs = ns;
     useCapabilities.setState({ sample: ns ? 'ready' : 'absent' });
     if (ns) void confirmFromPermissions();
+    if (ns) void readLimits(ns);
   });
   void capability('downloads').then((ns) => {
     downloadsNs = ns;
@@ -68,6 +69,21 @@ async function confirmFromPermissions(): Promise<void> {
     logWarn('platform:permissions', err);
   }
 }
+
+/** Größte Eingabe laut Vertrag 0.2.49 (64 KiB); neuere Laufzeiten nennen mehr (0.2.111: 256 KiB). */
+const PROMPT_MAX_OLD = 65_536;
+let promptMax = PROMPT_MAX_OLD;
+async function readLimits(ns: SampleFn): Promise<void> {
+  try {
+    const n = (await ns.limits?.())?.maxPromptBytes;
+    if (typeof n === 'number' && Number.isFinite(n)) promptMax = Math.max(PROMPT_MAX_OLD, n);
+  } catch (err) {
+    // Ohne Auskunft gilt die alte Grenze.
+    logWarn('platform:limits', err);
+  }
+}
+/** Größte Eingabe je Aufruf in dieser Ansicht (UTF-8-Bytes). */
+export const samplePromptMax = (): number => promptMax;
 
 export const getDb = (): Db | null => dbNs;
 export const getSample = (): SampleFn | null => (useCapabilities.getState().sampleRevoked ? null : sampleNs);

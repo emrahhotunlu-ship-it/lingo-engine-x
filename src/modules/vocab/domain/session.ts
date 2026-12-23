@@ -1,5 +1,5 @@
 import { addDays, dayKey, dayStartOf, learningDayEnd } from '../shared';
-import { type Catalog, danger, dueOn, formFor, freshOk, isNewLex } from './catalog';
+import { type Catalog, danger, dueOn, formFor, freshOk, freshQueue, isNewLex } from './catalog';
 import type { DayPlan } from './day';
 import { mayPlan, RETRY_GAP, STEP_A_GAP, STEP_B_GAP, STEP_B_MS } from './planner';
 import { hash32 } from './rand';
@@ -118,7 +118,8 @@ export class SessionRun {
       }
       const introduced = items.filter((it) => it.lex.intro === day).length;
       const quota = Math.max(0, this.opts.cfg.newPerDay - introduced);
-      const fresh = items.filter(freshOk).sort((a, b) => a.order - b.order || a.path.localeCompare(b.path));
+      const { first, rest } = freshQueue(items, day);
+      const fresh = [...first, ...rest];
       // Großpaket WT (learning-scientist Befund 8): im Schnellstart nie zwei verwechselbare neue am selben Tag und nie die neuen des heutigen Plans.
       const quick = FREE_KINDS[this.kind] !== undefined;
       const blocked = new Set<string>(quick && this.plan?.d === day ? this.plan.plan.map((e) => e[0]) : []);
@@ -135,7 +136,8 @@ export class SessionRun {
       const blocked = new Set<string>();
       for (const it of items) if (it.lex.intro === day) for (const sib of this.cat.siblingsOf(it.path)) blocked.add(sib);
       const out: Slot[] = [];
-      for (const it of items.filter((x) => freshOk(x) && notCarried(x.path)).sort((a, b) => a.order - b.order || a.path.localeCompare(b.path))) {
+      const { first, rest } = freshQueue(items.filter((x) => notCarried(x.path) || !freshOk(x)), day);
+      for (const it of [...first, ...rest]) {
         if (out.length >= NEW5_SIZE) break;
         if (blocked.has(it.path)) continue;
         out.push({ path: it.path, form: 'intro', step: 0, intro: true, why: 'new' });

@@ -1,5 +1,5 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
-import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshOk, isNewLex } from './catalog';
+import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshQueue, isNewLex } from './catalog';
 import { nextSrc, type Src, weightsOf } from './sources';
 import { safeDays } from './tracks';
 import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
@@ -208,16 +208,22 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   // Großpaket A S7: neue Kandidaten je Quelle (eigene Funde, Wortpartner, Beruf, Häufigkeitsliste), gleichmäßig nach Gewicht gemischt;
   // innerhalb einer Quelle nach `order`. Ist eine Quelle erschöpft (oder nur noch Geschwister), füllen die übrigen.
   const bySrc = new Map<Src, string[]>();
-  for (const it of cat
-    .items()
-    .filter(freshOk)
-    .sort((a, b) => a.order - b.order || a.path.localeCompare(b.path))) {
+  const { first, rest: others } = freshQueue(cat.items(), day);
+  for (const it of others) {
     const s = it.src ?? 'own';
     (bySrc.get(s) ?? bySrc.set(s, []).get(s)!).push(it.path);
   }
   const w = weightsOf(cfg.w);
   const bySrcN: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
   const open = new Set<Src>([...bySrc.keys()]);
+  // Offensive O8: Wörter aus dem Unterricht zuerst; sie zählen als eigene Funde, die übrigen Plätze gehen an die anderen Quellen.
+  for (const it of first) {
+    if (fresh.length >= nFresh) break;
+    if (blocked.has(it.path)) continue;
+    fresh.push(it.path);
+    bySrcN[it.src ?? 'own']++;
+    for (const x of cat.siblingsOf(it.path)) blocked.add(x);
+  }
   while (fresh.length < nFresh) {
     const s = nextSrc(bySrcN, open, w);
     if (!s) break;
