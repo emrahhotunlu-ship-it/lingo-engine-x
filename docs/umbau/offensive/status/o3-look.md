@@ -26,3 +26,7 @@ Schon auf der Basis rot, nicht von hier: `phase5-a11y.spec.ts` (6, `tf-words` fe
 - **Gesperrtes „Weiter“/„Prüfen“:** nur Umriss, keine graue Fläche. **Bindestrich-Wörter** brechen nie im Wort um (`src/ui/keepHyphens.tsx`). **Doppeltes „Warum“** bei „richtig“ ohne Satz ist weg. **Fortschritt auf Duo innen** sitzt im Glas ohne leeren Streifen.
 - **Eigene Antwort** wird beim Prüfen sichtbar durchgestrichen (kurze CSS-Bewegung, aus bei „weniger Bewegung“).
 - **Notiz für den nächsten Schritt:** Die Lösung gleitet noch nicht aus der Lücke an ihren Platz; dafür müsste die Lücke beim Prüfen dasselbe Element bleiben.
+
+Geprüft: 8.269 Unit-Tests (zwei liefen unter Last in die Zeitgrenze, allein grün), Typen, Lint, Größe, `test:ui` 9/9, `perf` 16/16, Browser-Suite einmal ganz (ohne `rueckweg*`). Rot bleiben nur Fälle, die auch auf der Basis rot sind oder dort inzwischen behoben wurden:
+- Nach O6 veraltet, auch auf `claude/umbau-fokus` rot: `migration` „Trockenlauf“, `vplace` „Einstufung“ (2), `vswitch` „Einschalten“ (2) – sie suchen die alte Fortschritt-Seite.
+- Auf `claude/umbau-fokus` schon behoben (`3f6575b7`), kommt mit der nächsten Zusammenführung: `phase5-a11y` (6), `c1pack` „beim ersten Aufdecken“, `c1xErr` „Taste N“.
