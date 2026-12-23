@@ -181,7 +181,12 @@
       },
       "_store": {
         "basis": 10500,
-        "zuwachs": {}
+        "zuwachs": {
+          "Offensive O1": {
+            "bytes": 300,
+            "freigabe": "Unterchat O1 23.12.2026: Formenvergleich Einzahl/Mehrzahl und Termin-Regel (docs/umbau/offensive/auftrag-o1.md); Bestätigung durch den Hauptchat beim Zusammenführen"
+          }
+        }
       },
       "_vlog": {
         "basis": 2400,
@@ -193,6 +198,10 @@
           "Kurzer Tag 2A": {
             "bytes": 400,
             "freigabe": "Hauptsitzung 04.11.2026: shrinkDayPlan und kurzer Tag im Wörter-Planer (Emrahs Entscheidung 2A)"
+          },
+          "Offensive O1": {
+            "bytes": 800,
+            "freigabe": "Unterchat O1 23.12.2026: Aufholplan im Wörter-Planer (docs/umbau/offensive/auftrag-o1.md); Bestätigung durch den Hauptchat beim Zusammenführen"
           }
         }
       },

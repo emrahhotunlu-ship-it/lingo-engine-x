@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
 import { dayWeight, pickDay } from '../../../src/modules/vocab/domain/balance';
 import { capDays } from '../../../src/modules/vocab/domain/cap';
-import { Catalog } from '../../../src/modules/vocab/domain/catalog';
-import { buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, newCostMs, REVIEW_SHARE, reviewCapMs } from '../../../src/modules/vocab/domain/day';
+import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
+import { applyMove, buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, newCostMs, REVIEW_SHARE, reviewCapMs, WAIT_MAX_DAYS } from '../../../src/modules/vocab/domain/day';
 import { formMs } from '../../../src/modules/vocab/domain/catalog';
 import { planMed } from '../../../src/modules/vocab/domain/pace';
 import { corridor, fuzzRange } from '../../../src/modules/vocab/domain/fuzz';
@@ -309,30 +309,31 @@ describe('Tagesplan (M12, M13, M21)', () => {
     // 15 Minuten, 3 Wiederholungen (je 14 s): es bleibt Zeit für mehr als 10 neue (je 52 s) → das Tempo deckelt.
     expect(buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 15, newPerDay: 10 }, {}).plan.fresh).toBe(10);
     expect(buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 21, newPerDay: 2 }, {}).plan.fresh).toBe(2);
-    const nc = 156_000;
+    const nc = 104_000;
     const min = 60_000;
-    // Mindestzahl: 2, bei sehr kurzer Wörter-Zeit 1, nie über dem Tempo, bei Tempo 0 keine.
-    expect(minNewFor(10, 18 * min, nc)).toBe(2);
-    expect(minNewFor(10, 10 * min, nc)).toBe(1);
+    // Mindestzahl: 3 (Offensive O1), bei sehr kurzer Wörter-Zeit 1, nie über dem Tempo, bei Tempo 0 keine.
+    expect(minNewFor(10, 18 * min, nc)).toBe(3);
+    expect(minNewFor(10, 10 * min, nc)).toBe(2);
     expect(minNewFor(10, 5 * min, nc)).toBe(1);
     expect(minNewFor(1, 25 * min, nc)).toBe(1);
     expect(minNewFor(0, 25 * min, nc)).toBe(0);
     // Deckel der Wiederholungen: alles bis auf die Mindestzahl neuer, nie unter 60 %.
-    expect(reviewCapMs(10, 18 * min, nc)).toBe(18 * min - 2 * nc);
-    expect(reviewCapMs(10, 5 * min, nc)).toBe(REVIEW_SHARE * 5 * min);
+    expect(reviewCapMs(10, 18 * min, nc)).toBe(18 * min - 3 * nc);
+    expect(reviewCapMs(10, 5 * min, nc)).toBe(5 * min - nc);
+    expect(reviewCapMs(10, 3 * min, nc)).toBeCloseTo(REVIEW_SHARE * 3 * min);
     expect(reviewCapMs(0, 18 * min, nc)).toBe(18 * min);
-    // Neue: Rest der Zeit, mindestens 2, höchstens das Tempo.
-    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(6);
+    // Neue: Rest der Zeit, mindestens 3, höchstens das Tempo.
+    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(10);
     expect(freshFor({ quota: 4, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(4);
-    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 18 * min, nc })).toBe(2);
+    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 18 * min, nc })).toBe(3);
     expect(freshFor({ quota: 0, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(0);
   });
-  it('realistische Zeiten (planMed), 18/21/25 Wörter-Minuten, 30 fällig, 10 neue verfügbar: Wiederholungen werden nie verdrängt', () => {
+  it('realistische Zeiten (planMed), 18/21/25 Wörter-Minuten, 60 fällig, 10 neue verfügbar: Wiederholungen werden nie verdrängt', () => {
     const med = planMed(null);
-    const cat = new Catalog([...mk(30, -1), ...fresh(10)]);
+    const cat = new Catalog([...mk(60, -1), ...fresh(10)]);
     const nc = newCostMs(med);
     const one = formMs('gap', med);
-    expect(nc).toBe(156_000);
+    expect(nc).toBe(104_000);
     const seen: Record<number, [number, number]> = {};
     for (const min of [18, 21, 25]) {
       const budget = min * 60_000;
@@ -341,24 +342,24 @@ describe('Tagesplan (M12, M13, M21)', () => {
       const reviewMs = reviews.reduce((a, e) => a + formMs(e[2], med), 0);
       seen[min] = [reviews.length, plan.fresh];
       // Die Wiederholungen bekommen alles bis auf den Platz der zwei neuen – mindestens 60 % der Wörter-Zeit, sofern so viel fällig ist.
-      expect(reviewMs).toBeGreaterThan(Math.min(30 * one, reviewCapMs(10, budget, nc)) - one);
-      expect(reviewMs).toBeGreaterThanOrEqual(Math.min(30 * one, REVIEW_SHARE * budget) - one);
+      expect(reviewMs).toBeGreaterThan(Math.min(60 * one, reviewCapMs(10, budget, nc)) - one);
+      expect(reviewMs).toBeGreaterThanOrEqual(Math.min(60 * one, REVIEW_SHARE * budget) - one);
       // Neue: mindestens 2, höchstens das Tempo, und nie mehr, als nach den Wiederholungen übrig ist.
       expect(plan.fresh).toBeGreaterThanOrEqual(MIN_NEW);
       expect(plan.fresh).toBeLessThanOrEqual(Math.max(MIN_NEW, Math.floor((budget - reviewMs) / nc)));
       expect(plan.min).toBeLessThanOrEqual(min + 0.05);
     }
     // Vorher (Regel 08.11.): 21 und 25 Minuten → 10 neue und höchstens eine Handvoll Wiederholungen (Prüfbericht S1).
-    expect(seen).toEqual({ 18: [18, 2], 21: [22, 2], 25: [28, 2] });
+    expect(seen).toEqual({ 18: [27, 3], 21: [33, 3], 25: [42, 3] });
     // Wenig fällig (5): die neuen füllen den Rest, höchstens das Tempo.
     const few = new Catalog([...mk(5, -1), ...fresh(10)]);
-    expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 18, newPerDay: 10 }, med).plan.fresh).toBe(5);
+    expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 18, newPerDay: 10 }, med).plan.fresh).toBe(9);
     expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 18, newPerDay: 4 }, med).plan.fresh).toBe(4);
-    expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 25, newPerDay: 10 }, med).plan.fresh).toBe(8);
+    expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 25, newPerDay: 10 }, med).plan.fresh).toBe(10);
   });
   it('der erste Abruf nach dem Einführungstag steht immer im Plan und kommt zuerst (E3: „gestern gelernt“)', () => {
     const yesterday = dayKey(T0 - D);
-    const young = Array.from({ length: 6 }, (_, i) => {
+    const young = Array.from({ length: 12 }, (_, i) => {
       const l = learned(T0 - D);
       return { path: `vocab/young-${i}`, lex: { ...l, intro: yesterday, day: yesterday, u: { ...l.u, due: T0 }, b: { ...l.b!, due: T0 } }, order: 500 + i };
     });
@@ -368,38 +369,78 @@ describe('Tagesplan (M12, M13, M21)', () => {
     expect(firstRecallOpen({ intro: dayKey(T0), day: null }, dayKey(T0))).toBe(false);
     expect(firstRecallOpen({ intro: dayKey(T0 - 9 * D), day: null }, dayKey(T0))).toBe(false);
     const med = planMed(null);
-    // 5 Wörter-Minuten Deckel wären 4 Wiederholungen; die 6 von gestern kommen trotzdem alle, vor den 200 alten Kernwörtern.
+    // 5 Wörter-Minuten Deckel wären 6 Wiederholungen; die 12 von gestern kommen trotzdem alle, vor den 200 alten Kernwörtern.
     const cat = new Catalog([...mk(200, -3, 'core'), ...young, ...fresh(4)]);
     const { plan } = buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 5, newPerDay: 10 }, med);
-    expect(plan.plan.slice(0, 6).map((e) => e[0]).sort()).toEqual(young.map((y) => y.path).sort());
+    expect(plan.plan.slice(0, 12).map((e) => e[0]).sort()).toEqual(young.map((y) => y.path).sort());
     // Am kurzen Tag gilt die Zeit auch für sie.
     const short = buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 5, newPerDay: 2, short: true }, med).plan;
-    expect(short.plan.filter((e) => e[0].includes('young')).length).toBeLessThan(6);
+    expect(short.plan.filter((e) => e[0].includes('young')).length).toBeLessThan(12);
     expect(short.fresh).toBe(1);
   });
   it('Kontingent 0 → keine neuen', () => {
     const cat = new Catalog([...mk(5, -1), ...fresh(10)]);
     expect(buildDayPlan(cat, T0, { ...DEFAULT_CFG, newPerDay: 0 }, {}).plan.fresh).toBe(0);
   });
-  // Emrah 04.11.2026 (Wahl A): der Plan passt in die eingestellte Wörter-Zeit (1 Tagesbudget statt 2); Kernwörter zuerst, sie werden nie
-  // verschoben (bleiben fällig und kommen morgen zuerst), Randwörter werden auf die nächsten 7 Tage verteilt.
-  it('Rückstand: höchstens 1 Tagesbudget; nur Randwörter werden verschoben, Kernwörter zuerst', () => {
+  // Offensive O1 (23.12.2026, Befund B3): der Rückstand wird abgebaut, nicht verschoben. Vorher bekamen hier alle Randwörter neue Termine.
+  it('Rückstand: höchstens 1 Tagesbudget, Kernwörter zuerst, nichts Gefährdetes wird verschoben', () => {
     const cat = new Catalog([...mk(60, -3, 'core'), ...mk(140, -3, 'edge'), ...fresh(3)]);
     const { plan, moves } = buildDayPlan(cat, T0, DEFAULT_CFG, {});
     expect(plan.min).toBeLessThanOrEqual(DEFAULT_CFG.min + 3.1);
-    expect(moves.length).toBeGreaterThan(0);
-    for (const m of moves) expect(m.path).toMatch(/edge/);
+    expect(moves).toEqual([]);
+    expect(plan.moved).toBe(0);
     const due = plan.plan.filter((e) => e[1] !== 'n');
-    const corePlanned = due.filter((e) => e[0].includes('core')).length;
-    expect(corePlanned).toBeGreaterThan(0);
-    // Solange Kernwörter offen bleiben, steht kein Randwort im Plan.
-    if (corePlanned < 60) expect(due.every((e) => e[0].includes('core'))).toBe(true);
-    for (const m of moves) expect(m.to > dayKey(T0) && m.to <= addDays(dayKey(T0), 7)).toBe(true);
-    // Start-Bildschirm (V3 Schritt 4): `sp` zählt den ganzen Rückstand je Lerntag (Verschobene am Zieltag, nicht verschobene morgen).
+    // Kernwörter zuerst; jeder 5. Platz gehört dem am längsten wartenden Wort (hier alle gleich lang).
+    expect(due.filter((e) => e[0].includes('core')).length).toBeGreaterThanOrEqual(Math.floor(due.length * 0.75));
+    // Start-Bildschirm: `sp` zählt den ganzen Rückstand auf höchstens 7 Lerntage.
     const sp = plan.sp ?? [];
     expect(sp.reduce((a, x) => a + x[1], 0)).toBe(200 - plan.due);
     for (const [d] of sp) expect(d > dayKey(T0) && d <= addDays(dayKey(T0), 7)).toBe(true);
     expect(vmodDayWriteSchema.safeParse({ v: 1, ...plan }).success).toBe(true);
+  });
+  it('Rückstand: am nächsten Tag kommen dieselben offenen Wörter dran, keins bleibt liegen (Befund B3: im Mittel 18 Tage überfällig)', () => {
+    const cat = new Catalog(mk(120, -3, 'edge'));
+    const seen = new Set<string>();
+    for (let d = 0; d < 8 && seen.size < 120; d++) {
+      const { plan } = buildDayPlan(cat, T0 + d * D, DEFAULT_CFG, {});
+      for (const [p] of plan.plan) {
+        seen.add(p);
+        cat.byPath.delete(p);
+      }
+    }
+    expect(seen.size).toBe(120);
+  });
+  it('Rückstand: gefestigte Wörter, die noch sicher sitzen, bekommen einmal ihren echten Termin; junge und zuletzt falsche nie', () => {
+    const safe = (i: number, over: Partial<Lex>, sd = 7): Item => {
+      const l = learned(T0 - 20 * D);
+      const tr = { ...l.b!, s: 60, last: T0 - 7 * D, sd, due: T0 - 1000, st: 2 as const, reps: 5 };
+      return { path: `vocab/safe-${i}`, lex: { ...l, day: null, ev: { ...l.ev, f: ['2026-10-01', '2026-10-10'] }, u: { ...tr }, b: { ...tr }, lv: 4, ...over }, order: 900 + i };
+    };
+    const cat = new Catalog([...mk(200, -3), safe(1, {}), safe(2, { lv: 2 }), safe(3, {}, 1), safe(4, { ct: { at: T0 - D, w: null } })]);
+    const { moves } = buildDayPlan(cat, T0, DEFAULT_CFG, {});
+    expect(moves.map((m) => m.path)).toEqual(['vocab/safe-1']);
+    expect(moves[0]!.to > dayKey(T0) && moves[0]!.to <= addDays(dayKey(T0 - 7 * D), WAIT_MAX_DAYS)).toBe(true);
+    const before = cat.get('vocab/safe-1')!.lex;
+    const after = applyMove(before, moves[0]!, dayStartOf);
+    // Nur die Termine ändern sich; Stufe, Stabilität, Belege und `mv` bleiben.
+    expect({ ...after, u: { ...after.u, due: 0 }, b: { ...after.b!, due: 0 } }).toEqual({ ...before, u: { ...before.u, due: 0 }, b: { ...before.b!, due: 0 } });
+    expect(after.b!.due).toBe(dayStartOf(moves[0]!.to));
+    // data-guard O1: Verstehen gerade verfehlt (Abstand 1 Tag), Benutzen stark und noch nicht fällig → bleibt fällig.
+    const missedU = safe(5, {});
+    missedU.lex.b!.due = T0 + 3 * D;
+    missedU.lex.u.sd = 1;
+    expect(buildDayPlan(new Catalog([...mk(200, -3), missedU]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
+    // Ein späterer Termin der anderen Spur bleibt, wie er ist.
+    const later = { ...before, b: { ...before.b!, due: T0 + 3 * D } };
+    expect(applyMove(later, moves[0]!, dayStartOf).b!.due).toBe(T0 + 3 * D);
+    // learning-scientist O1: neues Wort auf Stufe 3 mit erst einem Beleg-Tag darf nicht warten.
+    expect(buildDayPlan(new Catalog([...mk(200, -3), safe(6, { ev: { f: ['2026-10-10'], o: 0, s: 0 } })]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
+    // Gestern falsch: kommt vor allen älteren Wörtern, auch vor Kernwörtern („kommt morgen wieder“).
+    const missed = safe(7, { pri: 'edge' }, 1);
+    missed.lex.b!.last = T0 - D;
+    expect(buildDayPlan(new Catalog([...mk(200, -3, 'core'), missed]), T0, DEFAULT_CFG, {}).plan.plan[0]![0]).toBe('vocab/safe-7');
+    // Ohne Rückstand wird nichts verschoben.
+    expect(buildDayPlan(new Catalog([safe(1, {})]), T0, DEFAULT_CFG, {}).moves).toEqual([]);
   });
   it('ohne Rückstand kein `sp`', () => {
     expect(buildDayPlan(new Catalog([...mk(5, -1), ...fresh(3)]), T0, DEFAULT_CFG, {}).plan.sp).toBeUndefined();

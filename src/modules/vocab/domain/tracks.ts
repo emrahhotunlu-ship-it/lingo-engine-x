@@ -61,6 +61,11 @@ export function ivlFactor(from: number, to: number): number {
   return scheduler(to).next_interval(ref, 0) / scheduler(from).next_interval(ref, 0);
 }
 
+/** Tage nach der letzten Buchung, bis die Abrufwahrscheinlichkeit auf `ret` gefallen ist (FSRS-Intervall ohne Deckel, mindestens 1). */
+export function safeDays(t: Pick<Track, 's'>, ret: number): number {
+  return Math.max(1, Math.round(scheduler(ret).next_interval(Math.max(0.1, t.s), 0)));
+}
+
 /** Abrufwahrscheinlichkeit der Spur zum Zeitpunkt `nowMs` (0 bei neuer Spur). */
 export function retr(t: Track | null, nowMs: number): number {
   if (!t || t.st === 0 || !(t.s > 0) || t.last === null) return 0;

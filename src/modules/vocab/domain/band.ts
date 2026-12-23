@@ -9,7 +9,7 @@ import type { Lex, Outcome } from './types';
 // Warum · Wortpartner · Kommt wieder · Knöpfe. Texte stehen in src/i18n/parts/vm.*.ts; hier nur Schlüssel und Werte.
 // „Kommt wieder“ kommt aus dem GESPEICHERTEN Ergebnis (`AnswerResult.lex`), nie neu gerechnet (Kap. 2 Nr. 2).
 
-export type Verdict = 'ok' | 'syn' | 'almost' | 'infl' | 'spell' | 'evade' | 'colloc' | 'notYet' | 'dunno';
+export type Verdict = 'ok' | 'syn' | 'almost' | 'form' | 'infl' | 'spell' | 'evade' | 'colloc' | 'notYet' | 'dunno';
 export type Tone = 'ok' | 'almost' | 'no' | 'info';
 
 export type Line =
@@ -89,6 +89,8 @@ export function verdictOf(o: Outcome, note: string | undefined, grade: number | 
     case 'syn':
       return 'syn';
     case 'typo':
+      // Offensive O1: richtiges Wort in anderer Form ist kein „fast richtig“ – die Überschrift sagt zuerst, dass das Wort stimmt.
+      return note === 'numPl' || note === 'numSg' || note === 'form' || note === 'afterA' ? 'form' : 'almost';
     case 'hyph':
     case 'odd':
       return 'almost';
@@ -115,7 +117,7 @@ export function verdictOf(o: Outcome, note: string | undefined, grade: number | 
   }
 }
 
-const TONE: Record<Verdict, Tone> = { ok: 'ok', syn: 'ok', almost: 'almost', infl: 'almost', spell: 'almost', evade: 'almost', colloc: 'almost', notYet: 'no', dunno: 'info' };
+const TONE: Record<Verdict, Tone> = { ok: 'ok', syn: 'ok', almost: 'almost', form: 'almost', infl: 'almost', spell: 'almost', evade: 'almost', colloc: 'almost', notYet: 'no', dunno: 'info' };
 
 const DIFF_OUTCOMES: ReadonlySet<Outcome> = new Set(['typo', 'spell', 'infl', 'hyph']);
 
@@ -176,15 +178,21 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       if (check.note === 'gap') return rule('vmWhyGap', v);
       if (check.note === 'article') return rule('vmWhyArticleOk', v);
       if (check.note === 'uk') return rule('vmWhyUk', v);
+      if (check.note === 'numPl' || check.note === 'numSg') return rule('vmWhyNumOk', v);
       if (check.note === 'hyphen') return rule('vmWhyHyphen', v);
       return teachWhy ?? meaning;
     case 'syn':
       return rule(check.note === 'uk' ? 'vmWhySynUk' : 'vmWhySyn', v);
     case 'typo':
+      if (check.note === 'numPl') return rule('vmWhyNumPl', v);
+      if (check.note === 'numSg') return rule('vmWhyNumSg', v);
+      if (check.note === 'form') return rule('vmWhyForm', v);
+      if (check.note === 'afterA') return rule('vmWhyAfterA', v);
       return rule(check.note === 'an' ? 'vmWhyTypoAn' : 'vmWhyTypo', v);
     case 'spell':
       return rule('vmWhySpell', v);
     case 'infl':
+      if (check.note === 'afterA') return rule('vmWhyAfterA', v);
       return rule(check.note === 'article' ? 'vmWhyInflArticle' : 'vmWhyInfl', v);
     case 'hyph':
       return rule(pos ? 'vmWhyHyphPos' : 'vmWhyHyphNoPos', v);

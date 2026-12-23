@@ -255,8 +255,9 @@ describe('Tippfehler-Regeln (a)–(h) in fester Reihenfolge (M40)', () => {
     expect(out('organise', T('organize'))).toBe('ok');
     expect(checkAnswer('organise', T('organize'), dict).note).toBe('uk');
   });
-  it('(c) Beugung: lead times → Beugung, nicht anderes Wort; postpone statt postponed → Hard + Grammatik', () => {
-    expect(out('lead times', T('lead time'))).toBe('infl');
+  it('(c) Beugung: lead times → richtiges Wort, andere Zahl (Offensive O1), nicht anderes Wort; postpone statt postponed → Hard + Grammatik', () => {
+    expect(out('lead times', T('lead time'))).toBe('typo');
+    expect(checkAnswer('lead times', T('lead time'), dict).note).toBe('numSg');
     expect(out('postpone', T('postponed'))).toBe('infl');
     expect(gradeOf({ form: 'gap', outcome: 'infl', hint: 0 })).toBe(2);
   });

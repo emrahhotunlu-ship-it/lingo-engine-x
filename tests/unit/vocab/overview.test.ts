@@ -19,12 +19,12 @@ describe('Übersicht: 14-Tage-Vorschau', () => {
     const o = outlook(new Catalog(items), {}, T0, { min: 15, newPerDay: 5 }, 4);
     expect(o.days.map((d) => d.d)).toEqual(['2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06']);
     expect(o.days.map((d) => d.nFresh)).toEqual([5, 5, 2, 0]);
-    // Politur P2: dieselben Zeiten wie der Tagesplan (ohne Messwerte Startwert × 3 = 156 s je neues Wort), nicht die bloße Antwortzeit.
-    expect(newCostMs(planMed({}))).toBe(156_000);
+    // Politur P2: dieselben Zeiten wie der Tagesplan (ohne Messwerte Startwert × 2 = 104 s je neues Wort), nicht die bloße Antwortzeit.
+    expect(newCostMs(planMed({}))).toBe(104_000);
     expect(o.days[0]!.fresh).toBeCloseTo((5 * newCostMs(planMed({}))) / 60_000, 1);
     expect(o.days[0]!.review).toBe(0);
-    // Mehr Tempo als Zeit: 15 Minuten fassen 5 neue (je 2,6 Min.).
-    expect(outlook(new Catalog(items), {}, T0, { min: 15, newPerDay: 10 }, 1).days[0]!.nFresh).toBe(5);
+    // Mehr Tempo als Zeit: 15 Minuten fassen 8 neue (je 1,7 Min.).
+    expect(outlook(new Catalog(items), {}, T0, { min: 15, newPerDay: 10 }, 1).days[0]!.nFresh).toBe(8);
   });
   it('Tempo 0: keine neuen; volle Wiederholungstage bekommen nur die Mindestzahl (Politur P2, E3 „Wiederholungen zuerst“)', () => {
     const many = Array.from({ length: 80 }, (_, i) => ({ path: `vocab/r${i}`, lex: learned(T0 + D), order: i }));
@@ -33,9 +33,9 @@ describe('Übersicht: 14-Tage-Vorschau', () => {
     expect(outlook(cat, {}, T0, { min: 15, newPerDay: 0 }, 2).days.map((d) => d.nFresh)).toEqual([0, 0]);
     const o = outlook(cat, {}, T0, { min: 15, newPerDay: 5 }, 2);
     expect(o.days[0]!.review).toBeGreaterThan(15);
-    expect(o.days[0]!.nFresh).toBe(2);
+    expect(o.days[0]!.nFresh).toBe(3);
     // Am Tag ohne Wiederholungen füllen die neuen den Rest (höchstens der Vorrat).
-    expect(o.days[1]!.nFresh).toBe(3);
+    expect(o.days[1]!.nFresh).toBe(2);
     expect(o.peak).toBeGreaterThanOrEqual(Math.round(o.days[0]!.review));
     expect(o.avg).toBe(Math.round((o.days[0]!.review + o.days[0]!.fresh + o.days[1]!.review + o.days[1]!.fresh) / 2));
   });

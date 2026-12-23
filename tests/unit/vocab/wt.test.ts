@@ -83,10 +83,10 @@ describe('Tagesziel in Wörtern', () => {
     const due: Item[] = Array.from({ length: 80 }, (_, i) => ({ path: `vocab/due-${i}`, lex: learnedDue(T0 - 20 * D, T0 - D), order: 100 + i }));
     // Nichts fällig: die neuen füllen die Zeit, höchstens das Tempo.
     expect(buildDayPlan(new Catalog(fresh), T0, { ...DEFAULT_CFG, min: 15, cnt: 0, newPerDay: 10 }, {}).plan.fresh).toBe(10);
-    expect(buildDayPlan(new Catalog(fresh), T0, { ...DEFAULT_CFG, min: 15, cnt: 0, newPerDay: 10 }, planMed(null)).plan.fresh).toBe(5);
+    expect(buildDayPlan(new Catalog(fresh), T0, { ...DEFAULT_CFG, min: 15, cnt: 0, newPerDay: 10 }, planMed(null)).plan.fresh).toBe(8);
     // Viel fällig: nur die Mindestzahl neuer; im Wörter-Modus (cnt 50) bleibt das ganze Kontingent.
     const full = new Catalog([...due, ...fresh]);
-    expect(buildDayPlan(full, T0, { ...DEFAULT_CFG, min: 15, cnt: 0, newPerDay: 10 }, planMed(null)).plan.fresh).toBe(2);
+    expect(buildDayPlan(full, T0, { ...DEFAULT_CFG, min: 15, cnt: 0, newPerDay: 10 }, planMed(null)).plan.fresh).toBe(3);
     expect(buildDayPlan(full, T0, { ...DEFAULT_CFG, min: 40, cnt: 50, newPerDay: 10 }, planMed(null)).plan.fresh).toBe(10);
   });
 });

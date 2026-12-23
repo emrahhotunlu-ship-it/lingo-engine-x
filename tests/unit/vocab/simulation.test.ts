@@ -48,7 +48,8 @@ describe('Simulation des neuen Planers (Kurzlauf)', () => {
   // Emrah 07.11.2026 („Text“ A): die Schreibaufgabe mit mehreren Wörtern steht nicht mehr in der Wörter-Pflicht (sondern unter Anwenden).
   it('Wörter-Pflicht ohne Schreibaufgabe; nichts bleibt unbegrenzt liegen', () => {
     expect(a.transferDays).toBe(0);
-    expect(a.overdueEnd).toBeLessThanOrEqual(3);
+    // Offensive O1 (23.12.2026): gemessen 5 (vorher 3). Offene Wörter bleiben fällig stehen, statt mit neuem Termin aus der Zählung zu fallen.
+    expect(a.overdueEnd).toBeLessThanOrEqual(6);
   });
   it('V2: ≥ 50 % aktive Abfragen ab Stufe 3, 30–40 % ohne Satz ab Stufe 4, Auswahl nur in Lernschritten (plan.md §10 V2)', () => {
     for (const x of [a, b]) {

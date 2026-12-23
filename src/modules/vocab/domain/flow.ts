@@ -12,6 +12,7 @@ import type { UseInput } from './apply';
 import type { Task } from './session';
 import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, shownMeanings, viewOf } from './senses';
 import { hash32 } from './rand';
+import { sameNumberDe } from './wordForms';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
 // Wörter-Modul V3 Schritt 2b: Ablauf EINER Lernkarte, rein gerechnet (v3-bau.md §1–3). Was die Karte zeigt (`cardOf`), wie eine Antwort
@@ -353,11 +354,14 @@ export function meaningVariants(de: string): string[] {
  * Bedeutung prüfen (Form `meaning`): genau eine Bedeutung aus `de` → richtig; ein Teil davon, der den Kern trägt (≥ 60 % der Länge, ganze
  * Wörter) → richtig; kleiner Tippfehler (1, ab 7 Zeichen 2) → Tippfehler; sonst falsch. Strenger Vergleich mit Ausweg „War das auch richtig?“.
  */
-export function checkMeaning(given: string, de: string): Check {
+export function checkMeaning(given: string, de: string, noun = false): Check {
   const g = canonDe(given);
   if (!g) return { outcome: 'dunno' };
   const vs = meaningVariants(de);
   if (vs.includes(g)) return { outcome: 'ok' };
+  // Einzahl oder Mehrzahl der deutschen Bedeutung ist gleich gut (Offensive O1: „Frist“ für „Fristen“).
+  const alt = noun ? vs.find((v) => sameNumberDe(g, v)) : undefined;
+  if (alt) return { outcome: 'ok', hit: alt };
   for (const v of vs) {
     const words = ` ${v} `;
     if (g.length >= 4 && words.includes(` ${g} `) && g.length >= 0.6 * v.length) return { outcome: 'ok', hit: v };
@@ -378,12 +382,12 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
   if (dunno) return { outcome: 'dunno' };
   if (asksMeaning(m.mode)) {
     // Erst die gelernte Bedeutung; dann die Wörterbuch-Bedeutungen derselben Wortart (Emrah 05.11.2026: „grant“ → „gewähren“ war richtig).
-    const own = checkMeaning(given, m.de);
+    const own = checkMeaning(given, m.de, m.pos === 'noun');
     // Mehrere Bedeutungen (learning-scientist 30.11.2026, Blocker 1): die Bedeutung eines Geschwisters ist IM SATZ falsch – genau das soll die
     // Karte unterscheiden („The main appeal of the dashboard …“ → „Berufung“ ist die andere Bedeutung). Ohne Satz ist sie fair „stimmt auch“.
     if (own.outcome === 'wrong' && m.otherSenses?.length) {
       for (const o of m.otherSenses) {
-        const hit = checkMeaning(given, o);
+        const hit = checkMeaning(given, o, m.pos === 'noun');
         if (hit.outcome !== 'ok' && hit.outcome !== 'typo') continue;
         return m.mode === 'meaning' && m.sentence ? { outcome: 'wrong', note: 'sense', hit: o } : { outcome: 'ok', note: 'dict', hit: o };
       }
@@ -394,7 +398,7 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
     const pos = m.pos ? POS_DICT[m.pos] : null;
     const extra = dict.senses(baseAnswer(m.head)).filter((s) => !pos || s.pos.toLowerCase().startsWith(pos)).map((s) => s.de);
     if (!extra.length) return own;
-    const alt = checkMeaning(given, extra.join('; '));
+    const alt = checkMeaning(given, extra.join('; '), m.pos === 'noun');
     // learning-scientist W7 SOLL 3: richtig, aber eine andere Bedeutung als die gelernte – das Warum sagt es („stimmt auch, gelernt: …“).
     return alt.outcome === 'ok' ? { ...alt, note: 'dict' } : own;
   }

@@ -215,8 +215,8 @@ describe('Tempo in der Runde (LearnRun)', () => {
     if (v.k !== 'start') return;
     expect(v.s.tempo).toMatchObject({ n: 10, why: 'start' });
     expect(readTempo(w.h.dump()['vmod/tempo'])).toMatchObject({ n: 10, base: 10, why: 'start', d: dayKey(T0) });
-    // 18 Wörter-Minuten, nichts fällig: 6 neue (je 2,6 Min.), obwohl das Tempo 10 erlaubt.
-    expect(v.s.fresh).toBe(6);
+    // 18 Wörter-Minuten, nichts fällig: mit den Startzeiten (1,7 Min. je neues Wort) passen alle 10.
+    expect(v.s.fresh).toBe(10);
   });
 
   it('zu viel vergessen (60 % über 14 Tage): −2, die Zeile nennt die Zahlen; der Plan hält sich an das Tempo', async () => {
@@ -238,14 +238,14 @@ describe('Tempo in der Runde (LearnRun)', () => {
     if (va.k !== 'start') throw new Error(va.k);
     expect(va.s.tempo).toMatchObject({ n: 5, why: 'up', ok: 63, all: 70 });
     expect(va.s.fresh).toBe(5);
-    // Rückstand: 60 fällige Wiederholungen (42 Min.) bei 18 Wörter-Minuten.
+    // Rückstand: 60 fällige Wiederholungen (28 Min.) bei 18 Wörter-Minuten.
     const many = [...Array.from({ length: 60 }, (_, i): [string, Record<string, unknown>] => [`vocab/r${i}`, { word: `rword${i}`, de: `Wort ${i}`, pos: 'noun', ex: `We use the rword${i} every day.`, order: 100 + i, lex: learned(`vocab/r${i}`, T0 - 10 * D) }]), ...tenFresh()];
     const b = world({ docs: many, seed: { ...vlogSeed(history(7, 10, 9)), 'vmod/tempo': stored } });
     await b.start();
     const vb = b.run.get();
     if (vb.k !== 'start') throw new Error(vb.k);
     expect(vb.s.tempo).toMatchObject({ n: 4, why: 'backlog' });
-    expect(vb.s.fresh).toBe(2);
+    expect(vb.s.fresh).toBe(3);
     expect(vb.s.fewer).toBe(true);
   });
 

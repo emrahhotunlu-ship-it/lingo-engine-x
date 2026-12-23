@@ -5,8 +5,9 @@ import { emptyLex } from '../../../src/modules/vocab/domain/planner';
 import { SessionRun } from '../../../src/modules/vocab/domain/session';
 import { DEFAULT_CFG } from '../../../src/modules/vocab/domain/types';
 import { readPace } from '../../../src/modules/vocab/data/shrink';
-import { HOLD_SLACK_MS } from '../../../src/modules/vocab/ui/learnRun';
-import { D, learned, play, T0, world } from './p2World';
+import { createWriter } from '../../../src/data/writer';
+import { HOLD_SLACK_MS, LearnRun } from '../../../src/modules/vocab/ui/learnRun';
+import { D, learned, play, PROFILE, T0, world } from './p2World';
 
 // Großpaket P „Politur“, Paket P2 „Wörter lernen“ (docs/umbau/politur/plan.md §P2, Emrahs Entscheidung E3 vom 13.11.2026):
 // Wiederholungen zuerst, Tempo nach Behalten, Hören, „Kennst du es schon?“, schärfere Auswahl, Problemwörter. Hier die Abläufe der Runde
@@ -60,7 +61,7 @@ describe('Wiederholungen zuerst in der Runde (E3)', () => {
     expect(firstIntro).toBe(4);
     expect(q[firstIntro + 1]).toMatch(/^intro:/);
     expect(q.slice(firstIntro).some((x) => x.startsWith('nosent:'))).toBe(true);
-    // Langsam (90 s je Karte statt der geplanten 42 s, 18 Wörter-Minuten): die Zeit reicht nicht für alles. Die Untergrenze von zwei neuen
+    // Langsam (90 s je Karte statt der geplanten 28 s, 18 Wörter-Minuten): die Zeit reicht nicht für alles. Die Untergrenze von zwei neuen
     // Wörtern je Lerntag bleibt aber eingestreut (Prüfbefund BLOCKER 13.11.2026) – der Zeitdeckel nimmt am Ende Wiederholungen weg (sie
     // bleiben fällig und kommen morgen zuerst), nie die Mindestzahl neuer Wörter.
     const slow = world({ due: 12, fresh: 2, tick: () => 30_000 });
@@ -96,6 +97,11 @@ describe('Wiederholungen zuerst in der Runde (E3)', () => {
     expect(seen.filter((x) => x.startsWith('gap_hint:'))).toHaveLength(2);
     await w.run.settled();
     await new Promise((r) => setTimeout(r, 0));
+    // Offensive O1: gerechnet wird aus dem Verlauf, sobald der nächste Pflicht-Plan entsteht (am Folgetag).
+    expect(w.h.dump()['vmod/pace']).toBeUndefined();
+    w.setNow(T0 + D);
+    const next = new LearnRun({ deps: { writer: createWriter(w.h.db), device: 'phone' }, dict: { isWord: () => false, misspell: new Map(), confusable: new Map(), toUS: (x) => x }, lang: () => 'de', drafts: { get: () => null, set: () => undefined, remove: () => undefined }, readDay: () => w.read('vmod/day'), read: w.read, now: () => T0 + D });
+    await next.start({ kind: 'pflicht', docs: Object.entries(w.h.dump()).filter(([p]) => p.startsWith('vocab/')), profile: PROFILE, schema: { vocabModule: { v: 1, t: 1, state: 'done' } } });
     const pace = readPace(w.h.dump()['vmod/pace']);
     expect(pace?.nosent).toBeGreaterThan(0);
     // Vorher blieben beide ungemessen (der Plan rechnete neue Wörter immer mit dem Startwert).
