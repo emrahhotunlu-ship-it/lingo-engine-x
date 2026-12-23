@@ -151,7 +151,7 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: oklch(0.86 0.002 270);
+  --bg: oklch(0.895 0.002 270);
   --bg-deep: oklch(0.845 0.003 270);
   --surface: oklch(0.985 0.001 270);
   --surface-2: oklch(0.948 0.002 270);
@@ -190,9 +190,9 @@
   --scrim: oklch(0.2 0.005 270 / 0.4);
   --shadow: 0 0 0 1px oklch(0.2 0.005 270 / 0.07), 0 1px 1px oklch(0.2 0.005 270 / 0.05), 0 6px 10px -6px oklch(0.2 0.005 270 / 0.14), 0 26px 48px -26px oklch(0.2 0.005 270 / 0.4);
   --shadow-sm: 0 0 0 1px oklch(0.2 0.005 270 / 0.06), 0 1px 2px oklch(0.2 0.005 270 / 0.06), 0 10px 20px -14px oklch(0.2 0.005 270 / 0.3);
-  --fleck-1: oklch(0.945 0.001 270);
-  --fleck-2: oklch(0.885 0.002 270);
-  --fleck-3: oklch(0.808 0.002 270);
+  --fleck-1: oklch(0.965 0.001 270);
+  --fleck-2: oklch(0.915 0.002 270);
+  --fleck-3: oklch(0.862 0.002 270);
   --glass: linear-gradient(118deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.75) 38%, oklch(1 0 0 / 0.69) 62%, oklch(1 0 0 / 0.8));
   --glass-soft: linear-gradient(118deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.75) 38%, oklch(1 0 0 / 0.69) 62%, oklch(1 0 0 / 0.8));
   --glass-dense: oklch(0.975 0.001 270 / 0.94);
@@ -1403,7 +1403,8 @@ button.lx-btn-primary {
   font-size: 1.0625rem;
 }
 button.lx-btn-primary:disabled {
-  background: var(--lx-surface-strong);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
   color: var(--lx-fg-subtle);
   opacity: 1;
 }

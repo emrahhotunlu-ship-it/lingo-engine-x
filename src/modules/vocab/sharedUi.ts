@@ -24,6 +24,7 @@ export { Button } from '../../ui/Button';
 export { Skeleton } from '../../ui/Skeleton';
 export { Icon } from '../../ui/Icon';
 export { toast } from '../../ui/Toast';
+export { keepHyphens } from '../../ui/keepHyphens';
 // Übersicht und Einstellungen Wörter (Großpaket A S6): Auswahl als Radiogruppe.
 export { Segmented } from '../../ui/Segmented';
 export { Disclosure } from '../../ui/Disclosure';

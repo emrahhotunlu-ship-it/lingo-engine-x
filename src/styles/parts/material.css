@@ -51,6 +51,10 @@ html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [da
 }
 
 /* Der Kartenstapel schneidet an den Seiten ab (nächste Karte gleitet herein): Rand für den Schatten, sonst endet er in einer sichtbaren Kante. */
+.lx-stack {
+  margin-inline: -16px;
+  padding-inline: 16px;
+}
 @media (min-width: 1200px) {
   .lx-stack {
     margin-inline: -36px;
@@ -109,6 +113,10 @@ html[data-theme] .lx-kh-st {
   margin: 0;
   padding: 14px 16px;
   border: 0;
+}
+/* Ohne Tafel endet der Text am Rand der Karte: „12 Aufgaben zur Woche · ca. 5 Min.“ bleibt am iPhone eine Zeile. */
+html[data-theme] .lx-kh-st:not([data-st='now']) {
+  padding-right: 0;
 }
 html[data-theme] .lx-kh-st .lx-kh-dot {
   position: relative;
@@ -202,6 +210,85 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   html:root body .lx-actionbar-column [data-slot='secondary'] button {
     flex: 1 1 auto;
     min-height: 48px;
+  }
+}
+/* Wörter im Satz trennen nie am Bindestrich („trade-/off“). */
+.lx-exercise .lx-word {
+  white-space: nowrap;
+}
+/* Große Flächen füllen (Design-Prüfung 23.12.2026): die Übungskarte ist auf Handy und Innendisplay ein ganzes Blatt bis unten (die Tastatur legt sich
+   über den leeren Teil, die Knöpfe bleiben direkt unter der Antwort); am großen Schirm wachsen Karte, Ränder und Knöpfe mit der Schrift. */
+@media (max-width: 1023.98px) and (min-height: 760px) {
+  .lx-exercise[data-kern]:not([data-kres]),
+  .lx-exercise[data-kres] .lx-kcard.lx-result {
+    min-height: calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+/* Schiene links: „Grammatik“ und „Fortschritt“ stehen auch in der größeren Schrift ganz da. */
+@media (min-width: 600px) {
+  html[data-theme] .lx-nav-tabs .lx-nav-item {
+    width: 84px;
+  }
+}
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  :root .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
+    padding: 28px;
+  }
+  :root .lx-exercise[data-kres] .lx-kcard.lx-result > .lx-kstrip[data-slot] {
+    padding: 24px 28px 0;
+  }
+  :root .lx-exercise[data-kres] .lx-kbody {
+    padding: 22px 28px 28px;
+  }
+}
+@media (min-width: 1280px) and (min-height: 800px) {
+  :root .lx-exercise[data-kern]:not([data-kres]) [data-col='main'] {
+    gap: 24px;
+  }
+  :root .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
+    padding: 44px 48px 48px;
+  }
+  .lx-exercise:not([data-kres]) :is([data-col='main'] > *, [data-slot]),
+  .lx-kbody:not([data-side]) .lx-kleft {
+    max-width: 52rem;
+  }
+  html[data-theme] .lx-kh-st {
+    padding-block: 22px;
+  }
+  html:root body .lx-exercise .lx-actionbar-column .lx-actionbar-inner > *,
+  html:root body .lx-exercise .lx-actionbar-column [data-slot='secondary'] button,
+  .lx-kh-st .lx-kh-go .lx-v-btn {
+    min-height: 56px;
+  }
+}
+@media (min-width: 2000px) and (min-height: 900px) {
+  :root .lx-exbar.lx-kbar,
+  :root .lx-glass.lx-exercise[data-kern],
+  :root :is(.max-w-3xl, .max-w-2xl):has(> .lx-exbar.lx-kbar[data-split]) {
+    max-width: 1560px;
+  }
+  html[data-theme] .lx-frame[data-nav] {
+    --lx-side-w: calc(116px + 14px);
+  }
+  html[data-theme] .lx-nav-tabs .lx-nav-item {
+    width: 104px;
+  }
+  html[data-theme] .lx-kh-st {
+    padding-block: 30px;
+  }
+  html[data-theme] .lx-kh-st .lx-kh-dot {
+    width: 48px;
+    height: 48px;
+  }
+  html[data-theme] .lx-kh-st:not([data-st='now']):not(:last-child)::after {
+    top: 84px;
+    bottom: -24px;
+    left: 39px;
+  }
+  html:root body .lx-exercise .lx-actionbar-column .lx-actionbar-inner > *,
+  html:root body .lx-exercise .lx-actionbar-column [data-slot='secondary'] button,
+  html[data-theme] .lx-kh-st .lx-kh-go .lx-v-btn {
+    min-height: 68px;
   }
 }
 /* Laptop: Hauptknopf links am Inhalt, Nebenknöpfe daneben; nach dem Prüfen steht „Weiter“ an derselben Kante. */
@@ -300,6 +387,19 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   .lx-exercise[data-tight] [data-block='why'] > h3 {
     position: absolute;
     clip-path: inset(50%);
+  }
+}
+/* Beim Prüfen: die Lösung gleitet an ihren Platz (KineticGap), die eigene Antwort wird sichtbar durchgestrichen. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-fx='full'], [data-fx='calm']) .lx-exercise .lx-gap-given {
+    text-decoration-color: transparent;
+    background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
+    animation: lx-strike 260ms 140ms ease-out both;
+  }
+}
+@keyframes lx-strike {
+  to {
+    background-size: 100% 1.5px;
   }
 }
 /* Rückmeldung ohne Kästen in der Karte: Warum, Nachtippen und Claudes Erklärung stehen flach auf dem Glas bzw. der rechten Tafel. */

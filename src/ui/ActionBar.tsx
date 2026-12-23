@@ -112,10 +112,10 @@ type PrimaryProps = {
 };
 
 /**
- * Gesperrt bleibt der Hauptknopf der größte Knopf am selben Platz, aber flach: dieselbe Form als ruhige Platte mit lesbarer Schrift, ohne Glanz und
+ * Gesperrt bleibt der Hauptknopf der größte Knopf am selben Platz, aber flach: dieselbe Form nur als feiner Umriss mit lesbarer Schrift, ohne Glanz und
  * Schatten (Design-Befund 4, 23.12.2026: der blass gefärbte Knopf sah kaputt aus). Als Stil am Knopf, damit er vor jeder Regel gilt.
  */
-const LOCKED = { background: 'var(--act-soft)', color: 'var(--fg-2)', boxShadow: 'inset 0 0 0 1px var(--line-2)', opacity: 1 } as const;
+const LOCKED = { background: 'transparent', color: 'var(--fg-3)', boxShadow: 'inset 0 0 0 1px var(--line-2)', opacity: 1 } as const;
 
 /** Der Hauptknopf der Leiste: gefüllt, 56 px hoch, füllt die Breite (neben einem Zusatzknopf den Rest). */
 export function PrimaryAction({ children, onClick, disabled, locked, held, busy, busyLabel, icon, iconAfter, testId, className, ...data }: PrimaryProps) {

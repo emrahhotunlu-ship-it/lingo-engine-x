@@ -28,6 +28,7 @@ import {
   type ShellFeedback,
   type ShellSecondary,
   toast,
+  keepHyphens,
   TutorButton,
   SentenceDe,
   companionOpenedSince,
@@ -802,7 +803,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
             andere Regel zeigen; die Wortart steht dafür am Label. */}
         {flip.why && !flipMeaningRule ? (
           <p className="lx-t-support" data-testid="vm-why">
-            {whyText(t, flip.why)}
+            {keepHyphens(whyText(t, flip.why))}
           </p>
         ) : null}
         {partnersNode(t, flip.partners)}
@@ -1229,7 +1230,9 @@ function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: L
   // Beim Buchstabenvergleich (Fast richtig) steht nur der Vergleich, ohne „→ Richtig: …“: die Lücke zeigt die Lösung schon (UX-Nachprüfung V3).
   // ux-reviewer W7 Nr. 7: bei richtig zeigt die grüne Lücke die Antwort schon – „Du: … ✓“ wäre die zweite Aussage derselben Sache.
   // Sagt das Warum nur die Bedeutung (die groß in der Wortkarte daneben steht), entfällt es am Laptop – dort steht nur der Satz auf Deutsch.
+  // Karte ohne Satz: die deutsche Bedeutung steht direkt über der Lösung – dann wiederholt es auf jedem Gerät nur dasselbe (Design-Prüfung 23.12.2026).
   const echo = b.why.kind === 'rule' && ECHO_WHY.test(b.why.key);
+  const said = echo && v.card.mode === 'nosent';
   const inGap = b.line.kind === 'answer' || b.line.kind === 'swap' || b.line.kind === 'ok';
   // Nur wenn der Satz auf der Karte stand (nicht bei Hören → Bedeutung, Probe, Karte ohne Satz).
   const shownSentence = v.card.sentence && !bareMeaning(v.card) ? fullText(v.card) : null;
@@ -1250,15 +1253,16 @@ function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: L
     // Live-Kommentar 24.11.2026 („Warum wird an dieser Stelle nicht die deutsche Übersetzung angezeigt oder mindestens angeboten?“): unter dem
     // Warum der gezeigte Satz auf Deutsch – gespeichert sofort, sonst „Auf Deutsch“ auf Tipp (Sätze aus `xEx`/Satzbank und gekürzte Sätze
     // haben meist keine Übersetzung). Die Bedeutung des Wortes bleibt, wo sie ist (Warum, Wortkarte).
-    why: (
+    why: said ? null : (
       <div className="flex flex-col gap-2">
         <p className="lx-t-support" data-testid="vm-why">
-          {whyText(t, b.why)}
+          {keepHyphens(whyText(t, b.why))}
         </p>
         {sentDe}
       </div>
     ),
     ...(echo ? { whySide: sentDe } : {}),
+    mustDo: !!retype,
     // Feste Reihenfolge: Urteil · Lösung · Warum · Wortpartner · Kommt wieder (volle Breite, nie abgeschnitten).
     tail: (
       <>

@@ -10,7 +10,7 @@ const SHOTS = 'test-results/screens';
 mkdirSync(SHOTS, { recursive: true });
 const GERMAN_IN_EN = /[äöüÄÖÜß]|\b(und|nicht|wird|Karten|Tage|Einstellungen|Serie|Heute|Wiederholen)\b/;
 // Neutrales Material (Emrah 23.12.2026): graue Grundtöne ohne Farbstich (der Verlauf liegt als Bild darüber).
-const BG: Record<Theme, number[]> = { dark: [25, 25, 27], dim: [44, 44, 46], light: [208, 209, 210] };
+const BG: Record<Theme, number[]> = { dark: [25, 25, 27], dim: [44, 44, 46], light: [220, 220, 222] };
 // Farbe als Pixel (r, g, b) über ein 1×1-Canvas: der Build schreibt oklch() als lab() um, Texte sind nicht vergleichbar.
 const px = (page: Page, color: string): Promise<number[]> =>
   page.evaluate((c) => {

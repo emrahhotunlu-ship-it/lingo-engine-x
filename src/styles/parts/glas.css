@@ -450,6 +450,12 @@ html[data-theme] .lx-exercise .lx-btn-quiet {
     box-shadow: var(--glas-s);
   }
 }
+/* Innendisplay und Tablet: Tafeln liegen mit Rand IM Glasblatt, oben derselbe Abstand (vorher randvoll mit leerem Streifen darüber, „Fortschritt“). */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > .mx-auto {
+    padding: 20px;
+  }
+}
 /* Monitor: der Inhalt nutzt die Breite des Blatts (statt einer schmalen Spalte in der Mitte). */
 @media (min-width: 1024px) {
   html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > .mx-auto {

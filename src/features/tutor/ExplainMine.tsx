@@ -15,6 +15,7 @@ import { AiMark } from '../../ui/AiMark';
 import { logWarn } from '../../platform/diagnostics';
 import { AiRunPanel, isBusy } from '../../ui/AiRunPanel';
 import { Button } from '../../ui/Button';
+import { keepHyphens } from '../../ui/keepHyphens';
 import { Examples } from '../../ui/exercise/Examples';
 import { submitReport } from '../../ui/ReportSheet';
 import { openCompanion } from '../companion/store';
@@ -200,7 +201,7 @@ export function ExplainMine(props: ExplainMineProps) {
             <div className="flex flex-col gap-0.5" data-testid="tutor-yours">
               <p className="lx-t-label m-0">{t('ttXYours')}</p>
               <p className="lx-t-body m-0" lang={lang}>
-                {pick(o.yours)}
+                {keepHyphens(pick(o.yours))}
               </p>
             </div>
           )}
@@ -209,7 +210,7 @@ export function ExplainMine(props: ExplainMineProps) {
             <div className="flex flex-col gap-0.5" data-testid="tutor-why">
               <p className="lx-t-label m-0">{t('ttXWhy')}</p>
               <p className="lx-t-body m-0" lang={lang}>
-                {pick(o.why)}
+                {keepHyphens(pick(o.why))}
               </p>
             </div>
           )}

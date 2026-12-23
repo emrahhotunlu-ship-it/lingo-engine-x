@@ -123,6 +123,11 @@ export type ShellFeedback = {
    * sichtbaren Inhalt – nie ganz unten, wo sie am Handy unter dem Weiter-Balken verschwindet (UX-Prüfung 19.10.2026).
    */
   act?: ReactNode;
+  /**
+   * Im Ergebnis ist noch etwas zu tun (Wörter: Nachtippen). Auf dem sehr kurzen Bildschirm (Duo außen, unter 600 px Höhe) stehen Nachtippen und
+   * „Weiter“ dann direkt unter der Lösung und das Warum danach – sonst lag „Weiter“ unter dem Bildrand (Design-Prüfung 23.12.2026).
+   */
+  mustDo?: boolean;
   /** Zeilen nach dem Warum (Wörter: Wortpartner, „Kommt wieder“): im Band unter dem Warum, am Laptop unter der Erklärung; nie abgeschnitten. */
   tail?: ReactNode;
   /** G8 (UX M3): leise Zeile nach der Handlung und Claude, vor „Mehr“ (Grammatik: „Aufgabe war unfair?“). */
@@ -235,6 +240,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const short = useMediaQuery('(max-height: 759.98px)');
   const tight = short && !split && (coarse || !keys);
+  const tiny = useMediaQuery('(max-height: 599.98px)') && tight;
   const presentation = useContextPresentation();
   // Kern (Vorschau 9pdpf…, 03.11.2026): keine eigene Seitenspalte mehr. Die Rückmeldung ist EINE Karte – oben der Urteilsstreifen,
   // darunter links Satz, Vergleich und Warum, rechts (Monitor) bzw. darunter (Handy) die Wortkarte/Regel (`side`); „Frag Claude“ steht oben.
@@ -632,6 +638,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
   // Kartenrand: am Laptop in jeder Übung, bei den Wörtern auf jedem Gerät.
   const barInResult = !!feedback && (tight || split || status.area === 'words');
   // Auswahl, kurzer Bildschirm: bei richtig steht „Weiter“ zuerst (am alten Platz), bei falsch nach der Erklärung (erst lesen, dann weiter).
+  const whyLate = tiny && !!feedback?.mustDo;
   const nextFirst = compactChoice && feedback?.verdict === 'ok';
   // Die Zeile „Du: D · Richtig: A …“ entfällt dort, wenn ein Zusatztext dasselbe sagt (die Optionen tragen ✓ und ✕).
   const choiceLine = compactChoice && feedback?.sub ? null : choiceNode;
@@ -705,7 +712,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
             )}
           </div>
         )}
-        {explainNode}
+        {!whyLate && explainNode}
         {feedback.tail && (
           <div className="flex flex-col gap-1.5 empty:hidden" data-slot="tail">
             {feedback.tail}
@@ -713,6 +720,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
         )}
         {/* Kurzer Touch-Bildschirm: „Weiter“ hier – nach dem, was man lesen bzw. tun MUSS, vor allem Zusätzlichen. */}
         {barInResult && !nextFirst && <div data-slot="next">{bar}</div>}
+        {whyLate && explainNode}
         {sideInline && (
           <section className="lx-kside" data-testid="ex-rule" data-inline="" aria-label={t('vuSideRule')}>
             {side}

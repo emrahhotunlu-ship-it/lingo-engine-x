@@ -1,4 +1,4 @@
-import { Choices, ExerciseShell, SpeakButton, useT } from '../sharedUi';
+import { Choices, ExerciseShell, SpeakButton, useT, keepHyphens } from '../sharedUi';
 import type { LearnRun, LearnView } from './learnRun';
 import { nextText, whyText } from './LearnCard';
 
@@ -59,7 +59,7 @@ export function SenseCard({ view, run }: { view: View; run: LearnRun }) {
                 why: why ? (
                   <div className="flex flex-col gap-1.5">
                     <p className="lx-t-support m-0" data-testid="vm-why">
-                      {why}
+                      {why ? keepHyphens(why) : why}
                     </p>
                     {def && (
                       <p className="lx-t-support m-0 text-muted" data-testid="vm-sense-def">

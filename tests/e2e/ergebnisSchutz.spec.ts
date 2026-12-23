@@ -10,6 +10,8 @@ async function firstCard(page: Page, touch: boolean): Promise<void> {
   const press = (id: string) => (touch ? page.getByTestId(id).first().tap() : page.getByTestId(id).first().click());
   await press('tab-vocab');
   await expect(page.getByTestId('vocab-home')).toBeVisible();
+  // Die neue Wörter-App schaltet sich kurz nach dem Start von selbst ein; auf langsamen Rechnern steht hier zuerst noch die alte Übersicht.
+  await expect(page.getByTestId('vh-go').or(page.getByTestId('vh-more')).first()).toBeVisible();
   await press((await page.getByTestId('vh-go').isVisible()) ? 'vh-go' : 'vh-more');
   await expect(page.getByTestId('vm-check')).toBeVisible();
 }

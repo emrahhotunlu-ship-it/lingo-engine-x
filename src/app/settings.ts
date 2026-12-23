@@ -68,7 +68,7 @@ export function resolveTheme(mode: ThemeMode, prefersLight: boolean): ResolvedTh
 }
 
 // Browserleiste in der Grundfarbe des Modus (--bg aus src/styles/index.css, nach sRGB gerundet; gleiche Werte in index.html).
-const THEME_COLOR: Record<ResolvedTheme, string> = { dark: '#19191B', dim: '#2C2C2E', light: '#D0D1D2' };
+const THEME_COLOR: Record<ResolvedTheme, string> = { dark: '#19191B', dim: '#2C2C2E', light: '#DCDCDE' };
 
 export function applyDocumentSettings(lang: Lang, theme: ResolvedTheme, accent: Accent = 'iris'): void {
   const root = document.documentElement;

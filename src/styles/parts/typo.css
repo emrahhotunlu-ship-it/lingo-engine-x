@@ -21,6 +21,39 @@
   }
 }
 
+/* Große Flächen bekommen größere Schrift statt Leere (Design-Prüfung 23.12.2026): iPhone aufgeklappt, Laptop, 40-Zoll-Monitor. Die sechs Rollen
+   bleiben, nur ihre Werte wachsen – dadurch wachsen Heute, Wort-Karte und alle übrigen Bildschirme gleichmäßig mit. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  :root {
+    --t-main: 30px;
+    --t-title: 25px;
+    --t-task: 19px;
+    --t-text: 18px;
+    --t-hint: 16px;
+    --t-small: 14px;
+  }
+}
+@media (min-width: 1280px) and (min-height: 800px) {
+  :root {
+    --t-main: 32px;
+    --t-title: 26px;
+    --t-task: 19px;
+    --t-text: 18px;
+    --t-hint: 16px;
+    --t-small: 14px;
+  }
+}
+@media (min-width: 2000px) and (min-height: 900px) {
+  :root {
+    --t-main: 42px;
+    --t-title: 32px;
+    --t-task: 24px;
+    --t-text: 22px;
+    --t-hint: 19px;
+    --t-small: 16px;
+  }
+}
+
 /* Statuszeile, Überzeilen, Lautschrift · Wortart */
 html:root body .lx-exercise .lx-kintro-ipa,
 html:root body .lx-exercise .lx-vu-blockline,
