@@ -6,6 +6,7 @@ import { validateDoc } from '../../data/validate';
 import { afterEasier, afterUnclear, unclearPatch } from '../../domain/grammar/unclear';
 import type { GrammarAnswer, GrammarTask } from '../../domain/learn/types';
 import { logError } from '../../platform/diagnostics';
+import { KEY_PREFIX, local } from '../../platform/storage';
 import { recordFlag } from '../tutor/flagLog';
 
 // „Verstehe ich nicht“ (Offensive O4): merkt sich, bei welchen Aufgaben dieses Lerntags der Knopf VOR der Antwort gedrückt wurde (`rateUnclear`, die eine
@@ -15,7 +16,14 @@ import { recordFlag } from '../tutor/flagLog';
 
 const keyOf = (t: Pick<GrammarTask, 'topic' | 'key'>): string => `${useClock.getState().today}|${t.topic}|${t.key}`;
 /** `true` = vor der Antwort gedrückt (wertet die Antwort um), `false` = erst danach. */
-export const useUnclear = create<{ keys: ReadonlyMap<string, boolean> }>(() => ({ keys: new Map() }));
+/** Merker im Browser: nach dem Neuladen steht dieselbe Aufgabe wieder da, und die Zusage „zählt nicht als Fehler“ gilt weiter. */
+const STORE = `${KEY_PREFIX}gu`;
+const stored = (): Map<string, boolean> => {
+  const v = local.getJson<unknown>(STORE);
+  const today = `${useClock.getState().today}|`;
+  return new Map(Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string' && k.startsWith(today)).map((k) => [k, true]) : []);
+};
+export const useUnclear = create<{ keys: ReadonlyMap<string, boolean> }>(() => ({ keys: stored() }));
 export const wasUnclear = (t: Pick<GrammarTask, 'topic' | 'key'>): boolean => useUnclear.getState().keys.get(keyOf(t)) === true;
 
 /** Wertung einer Antwort nach „Verstehe ich nicht“ bzw. einer leichteren Aufgabe danach. */
@@ -63,6 +71,7 @@ export function markTaskUnclear(task: GrammarTask, pat: string | null, checked: 
   const key = keyOf(task);
   if (useUnclear.getState().keys.has(key)) return;
   useUnclear.setState((s) => ({ keys: new Map([...s.keys, [key, !checked]]) }));
+  local.set(STORE, JSON.stringify([...useUnclear.getState().keys].filter(([, before]) => before).map(([k]) => k)));
   const day = useClock.getState().today;
   if (pat) {
     if (useLive.getState().collections.grammar?.has(task.topic)) void saveUnclear(task.topic, pat, day);

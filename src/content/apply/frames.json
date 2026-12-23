@@ -33,7 +33,7 @@
     "used-to": [
       {"de": "Beim Abendessen erzählst du, wie man vor den Smartphones im Büro gearbeitet hat.", "en": "Over dinner, you describe how people worked in the office before smartphones.", "starter": "Before smartphones, people in the office …", "pats": ["ut.used-to"]},
       {"de": "Das Team eines neuen Kunden tut sich mit der digitalen Rechnungsfreigabe noch schwer. Du beruhigst deine Kollegin.", "en": "A new customer's team is still struggling with digital invoice approval. You reassure your colleague.", "starter": "Give them time. Their team …", "pats": ["ut.be-used-to"]},
-      {"de": "Ein Freund ist gerade nach Berlin gezogen und vermisst seine alte Stadt. Du machst ihm Mut.", "en": "A friend has just moved to Berlin and misses his old city. You cheer him up.", "starter": "Give it a few months. Once you …", "pats": ["ut.get-used-to"]}
+      {"de": "Ein neuer Kollege findet vieles in der Firma noch ungewohnt. Du machst ihm Mut.", "en": "A new colleague still finds many things at the company unfamiliar. You encourage him.", "starter": "Give it a few months. Once you …", "pats": ["ut.get-used-to"]}
     ],
     "conditionals": [
       {"de": "Du bietest dem Finanzchef eines Interessenten einen Rabatt an, wenn er bis Monatsende unterschreibt.", "en": "You offer a prospect's CFO a discount if he signs by the end of the month.", "starter": "Here is our offer: if you …", "pats": ["cn.first"]},
@@ -43,7 +43,7 @@
     "mixed-cond": [
       {"de": "Nach einer schwachen Präsentation vor Investoren schreibst du deinem Team, was du bedauerst.", "en": "After a weak pitch to investors, you write to your team about what you regret.", "starter": "Looking back on the pitch, I …", "pats": ["mc.wish-past"]},
       {"de": "Du überlegst, wo du heute wärst, wenn du damals das Jobangebot in Boston angenommen hättest.", "en": "Years ago, you turned down a job offer in Boston. You wonder how your life might look today.", "starter": "Just imagine: if I …", "pats": ["mc.past-cond"]},
-      {"de": "Ein Freund klagt über sein langsames Internet zu Hause. Du fasst seinen Wunsch zusammen.", "en": "A friend complains about his slow internet at home. You sum up his wish.", "starter": "So basically, you …", "pats": ["mc.wish-now"]}
+      {"de": "Ein Kollege klagt darüber, was ihm bei der Arbeit fehlt. Du fasst seinen Wunsch zusammen.", "en": "A colleague complains about what is missing at work. You sum up his wish.", "starter": "So basically, you …", "pats": ["mc.wish-now"]}
     ],
     "passive": [
       {"de": "Du sagst einem Kunden, was mit seinen alten Dateien passiert ist, ohne zu sagen, wer es getan hat.", "en": "You tell a customer what happened to his old files without saying who did it.", "starter": "Last weekend, all your old files …", "pats": ["pv.simple"]},
@@ -60,9 +60,9 @@
       {"de": "Du erzählst von einem Vertriebspartner in München. Sein Team gewinnt besonders viele Cloud-Kunden.", "en": "You talk about a reseller in Munich. His team wins an especially large number of cloud customers.", "starter": "We work with a reseller in Munich …", "pats": ["rc.whose"]}
     ],
     "modals-deduction": [
-      {"de": "Bei deinem Nachbarn brennt seit Tagen kein Licht. Du überlegst mit einem Freund, warum.", "en": "Your neighbor's lights have been off for days. You and a friend wonder why.", "starter": "Nobody has seen our neighbor all week, so he …", "pats": ["md.must-now", "md.must-have"]},
+      {"de": "Ein Partner antwortet seit Tagen nicht, was sonst nie vorkommt. Du überlegst, warum.", "en": "A partner hasn't replied for days, which never happens. You wonder why.", "starter": "Our partner hasn't replied all week, so he …", "pats": ["md.must-now", "md.must-have"]},
       {"de": "Der Finanzchef behauptet, er habe das Angebot nie bekommen. Du hältst das für unmöglich.", "en": "The CFO says he never got the proposal. You think that is impossible.", "starter": "I sent it to him twice, so he …", "pats": ["md.cant-have"]},
-      {"de": "Dein Handy lädt seit gestern nicht mehr richtig. Du vermutest, woran es liegen könnte.", "en": "Your phone hasn't charged properly since yesterday. You guess what the reason could be.", "starter": "I'm not sure, but the problem …", "pats": ["md.might-now"]}
+      {"de": "Ein Kunde meldet ein Problem, und niemand kennt die Ursache. Du vermutest, woran es liegt.", "en": "A customer reports a problem, and nobody knows the cause. You guess what the reason could be.", "starter": "I'm not sure, but the problem …", "pats": ["md.might-now"]}
     ],
     "gerund-inf": [
       {"de": "Du beendest eine Mail an den IT-Leiter eines neuen Kunden: Du freust dich auf die Zusammenarbeit.", "en": "You end an email to the head of IT at a new customer. You are happy about the project ahead.", "starter": "We look forward to …", "pats": ["gi.prep-ing"]},

@@ -1901,8 +1901,8 @@
    "pat": "np.participle",
    "why": {
     "ok": {
-     "de": "the employees working on the pilot. Das aktive Partizip ersetzt who work.",
-     "en": "the employees working on the pilot. The active participle replaces who work."
+     "de": "the employees working on the pilot. Die -ing-Form working ersetzt who work.",
+     "en": "the employees working on the pilot. The -ing form working replaces who work."
     },
     "wrong": [
      {
@@ -1916,8 +1916,8 @@
       "if": [
        "are"
       ],
-      "de": "Are ist zu viel. Das Partizip steht allein: employees working on.",
-      "en": "Are is too much. The participle stands alone: employees working on."
+      "de": "Are ist zu viel. Die -ing-Form steht allein: employees working on.",
+      "en": "Are is too much. The -ing form stands alone: employees working on."
      },
      {
       "if": [

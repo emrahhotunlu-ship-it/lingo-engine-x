@@ -2849,18 +2849,18 @@
    "wrong": [
     {
      "opt": "Runs",
-     "de": "Runs ist ein finites Verb. Gesucht ist das Partizip: Running.",
-     "en": "Runs is a finite verb. You need the participle: Running."
+     "de": "Runs ist ein ganzes Verb. Gesucht ist die -ing-Form: Running.",
+     "en": "Runs is a complete verb. You need the -ing form: Running."
     },
     {
      "opt": "Being running in",
-     "de": "Being running ist keine übliche Form: Das Partizip steht allein, Running.",
-     "en": "Being running is not a usual form: the participle stands alone, Running."
+     "de": "Being running ist keine übliche Form: Die -ing-Form steht allein, Running.",
+     "en": "Being running is not a usual form: the -ing form stands alone, Running."
     },
     {
      "opt": "Ran",
-     "de": "Ran ist die einfache Vergangenheit, kein Partizip. Gesucht ist Running.",
-     "en": "Ran is the simple past, not a participle. You need Running."
+     "de": "Ran ist die einfache Vergangenheit, keine -ing-Form. Gesucht ist Running.",
+     "en": "Ran is the simple past, not an -ing form. You need Running."
     }
    ]
   }
@@ -2939,8 +2939,8 @@
      "if": [
       "ran"
      ],
-     "de": "Ran ist die einfache Vergangenheit, kein Partizip. Gesucht ist Running.",
-     "en": "Ran is the simple past, not a participle. You need Running."
+     "de": "Ran ist die einfache Vergangenheit, keine -ing-Form. Gesucht ist Running.",
+     "en": "Ran is the simple past, not an -ing form. You need Running."
     },
     {
      "not": [

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { helpedAnswer } from '../../../src/domain/learn/right';
 import { ladderOf, ladderPatch, ladderStep, ladderTask, type LadderState } from '../../../src/domain/apply/ladder';
 import { patternById, patternsOf, topicsWithPatterns } from '../../../src/domain/grammar/patterns';
 import { easierTask } from '../../../src/domain/grammar/easier';
@@ -86,6 +87,11 @@ describe('„Verstehe ich nicht“', () => {
     expect(afterUnclear(a)).toMatchObject({ help: { level: 2 }, grade: 2 });
     expect(afterUnclear(a).aside).toBeUndefined();
     expect(afterUnclear({ ...a, verdict: 'wrong', grade: 1 })).toMatchObject({ aside: true, lost: true, help: { level: 2 } });
+    // Fehlversuch vor dem Knopf: zählt ebenfalls nicht mehr (Nachprüfung learning-scientist B1).
+    expect(afterUnclear({ ...a, firstWrong: 'zzz' }).firstWrong).toBeUndefined();
+    // Sichtbare Stütze zählt als Hilfe, auch am Rundenende (B3).
+    expect(helpedAnswer({ ...a, sup: true })).toBe(true);
+    expect(helpedAnswer(a)).toBe(false);
     // Leichtere Aufgabe direkt danach: richtig nur mit Hilfe (kein Aufstieg).
     expect(afterEasier(a).help.level).toBe(1);
   });

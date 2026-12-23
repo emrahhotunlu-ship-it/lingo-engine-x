@@ -109,6 +109,8 @@ export type GrammarItemProps = {
   topicRound?: boolean;
   /** Fokus-Thema, Stufe „Verstehen“ (Politur P3): die Lücke zeigt von Anfang an ihre Platzhalter (Stütze), unabhängig von der Beherrschung. */
   support?: boolean;
+  /** Anwenden ab der zweiten Karte (O4): Lücke ohne Platzhalter, sonst zählte dort nie eine Antwort als „ohne Hilfe“. */
+  noMask?: boolean;
   /** Aussage vom Sinn her über der Aufgabe (Offensive O4: Stufen in Anwenden, Stufe „Verstehen“ der Fokus-Runde). */
   lead?: string | null;
   /** Schlüssel der Aufgaben dieser Runde: „Gleich nochmal“ nimmt keinen Satz, der in der Runde noch kommt. */
@@ -246,6 +248,7 @@ function LegacyGrammarItem({
   profile: profileProp,
   topicRound = false,
   support = false,
+  noMask = false,
   roundKeys,
   tutor: tutorOn = false,
   reason = null,
@@ -378,7 +381,7 @@ function LegacyGrammarItem({
   const fixedCase = fb && kwtKey && !fb.dontKnow && fb.verdict === 'correct' ? caseFix(fb.given, kwtKey, solution) : null;
   const typedKind = !choiceType && !findTask;
   const gapKind = typedKind && !whole && (type === 'gap' || type === 'transform' || type === 'kwt');
-  const scaff = type === 'gap' && (support || scaffolded(pStart)) && !noHelp;
+  const scaff = type === 'gap' && (support || scaffolded(pStart)) && !noHelp && !noMask;
   const maskShown = gapKind && type !== 'kwt' && (scaff || tip >= 3);
   const mask = maskShown ? maskOf(solution, { firstLetter: tip >= 3 }) : null;
   // Jede Stufe der Tipp-Leiter zählt als Hilfe: H1 (Leitfrage) bis „Gut“, H2 (Formel) und H3 (erster Buchstabe) bis „Schwer“; der Zweitversuch wie H2/H3.

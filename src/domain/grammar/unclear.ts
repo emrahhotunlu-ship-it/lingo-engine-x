@@ -46,7 +46,9 @@ export const afterEasier = (a: GrammarAnswer): GrammarAnswer => (a.help.level > 
 
 /** Antwort nach „Verstehe ich nicht“: nie „ohne Hilfe“, nie ein Fehler. */
 export function afterUnclear(a: GrammarAnswer): GrammarAnswer {
+  // Ein Fehlversuch davor zählt auch nicht mehr („Diese Aufgabe zählt jetzt nicht als Fehler“); sonst wäre richtig danach härter gewertet als falsch.
   const out: GrammarAnswer = { ...a, help: { ...a.help, level: 2 } };
+  delete out.firstWrong;
   if (a.verdict === 'correct') return { ...out, grade: Math.min(2, a.grade) as GrammarAnswer['grade'] };
   return a.alt ? out : { ...out, aside: true, lost: true };
 }

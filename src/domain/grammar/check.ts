@@ -137,7 +137,7 @@ const NEVER_TYPO: ReadonlySet<string> = new Set([
 const HELPERS: ReadonlySet<string> = new Set(['had', 'has', 'have', 'been', 'being', 'would', 'should', 'could', 'might', 'will', 'were']);
 /** Echte Wörter mit einem Buchstaben Abstand: hier kann ein Denkfehler dahinterstecken (deutsch „hat“), also nie ein Vertipper. */
 const HELPER_NEAR: ReadonlySet<string> = new Set(
-  'was as his hat ham hay bad dad mad sad lad pad ad gas hash hast haste haven hive gave save wave cave shave heave halve bee bean beer beet teen seen keen wood world mould cold gold hold sold told bold shoulder night right light sight fight mighty wild well wall wills bill fill hill kill mill till ill here where ware wire wore we re begin bring boing beings'.split(' '),
+  'hab habe wer was as his hat ham hay bad dad mad sad lad pad ad gas hash hast haste haven hive gave save wave cave shave heave halve bee bean beer beet teen seen keen wood world mould cold gold hold sold told bold shoulder night right light sight fight mighty wild well wall wills bill fill hill kill mill till ill here where ware wire wore we re begin bring boing beings'.split(' '),
 );
 function helperSlip(given: string, target: string): boolean {
   if (!HELPERS.has(target) || given.length < 2 || NEVER_TYPO.has(given) || HELPER_NEAR.has(given)) return false;

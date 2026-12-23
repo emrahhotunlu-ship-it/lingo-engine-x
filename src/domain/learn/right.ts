@@ -10,3 +10,6 @@ export function answerRight(a: Pick<GrammarAnswer, 'dontKnow' | 'verdict' | 'pts
   if (a.pts) return a.pts[0] >= a.pts[1] && a.verdict === 'correct';
   return a.verdict !== 'wrong';
 }
+
+/** Mit Hilfe gelöst (O4, eine Stelle für Speicherung und Rundenende): Tipp, sichtbare Stütze, zweiter Versuch, Auswahl oder Bausteine statt Tippen (c1x), zweite Sicht. */
+export const helpedAnswer = (a: GrammarAnswer): boolean => a.help.level > 0 || a.sup === true || a.firstWrong !== undefined || (!!a.pts && a.free !== true) || a.again === true;

@@ -1596,8 +1596,8 @@
    "pat": "np.participle",
    "why": {
     "ok": {
-     "de": "Das Partizip playing ersetzt who are playing: the kids playing in the garden.",
-     "en": "The participle playing replaces who are playing: the kids playing in the garden."
+     "de": "Die -ing-Form playing ersetzt who are playing: the kids playing in the garden.",
+     "en": "The -ing form playing replaces who are playing: the kids playing in the garden."
     },
     "wrong": [
      {

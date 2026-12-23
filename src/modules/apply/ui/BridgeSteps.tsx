@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ExerciseShell, useLive, useT } from '../sharedUi';
 import { GrammarItem, learnRecorder, saveLadder, saveUnclear, wasUnclear } from '../sharedStep';
-import { answerRight, clearExamples, exampleSpans, ladderTask, techName, termExplainer } from '../shared';
+import { answerRight, clearExamples, exampleSpans, helpedAnswer, ladderTask, techName, termExplainer } from '../shared';
 import type { BridgeTarget, GrammarAnswer, LadderEvent, LadderState, patternById } from '../shared';
 import { Marked } from './Marked';
 
@@ -84,7 +84,7 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
   const saved = useRef<number | null>(null);
   const stage = lad.s === 3 ? 3 : 2;
   const task = useMemo(
-    () => ladderTask(pat.id, stage, { day, seen, avoid: new Set(avoid), first: lad.k === 0 && stage === 3 }),
+    () => ladderTask(pat.id, stage, { day, seen, avoid: new Set(avoid), first: n === 0 && lad.k === 0 && stage === 3 }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [pat.id, stage, n, day],
   );
@@ -92,7 +92,7 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
   /** Rechnet Ergebnis und Stufen-Schritt aus; gespeichert wird je Antwort genau einmal (Verbergen, Verlassen und „Weiter“ tragen denselben Zeitstempel). */
   const settle = (a: GrammarAnswer, then: (ev: LadderEvent, task: StepResult) => void): void => {
     const right = answerRight(a) && a.firstWrong === undefined;
-    const ev: LadderEvent = a.void ? 'helped' : wasUnclear(a.task) ? 'unclear' : right ? (a.help.level === 0 && !a.sup && !a.alt ? 'clean' : 'helped') : 'wrong';
+    const ev: LadderEvent = a.void ? 'helped' : wasUnclear(a.task) ? 'unclear' : right ? (!helpedAnswer(a) && !a.alt ? 'clean' : 'helped') : 'wrong';
     if (saved.current !== a.t) {
       saved.current = a.t;
       if (!a.void) void learnRecorder.grammar(a);
@@ -110,6 +110,7 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
         mod
         badge={t('axLkStage', { n: stage })}
         badgeTone="hint"
+        noMask={n > 0}
         lead={pat.say?.[lang] ?? pat.name[lang]}
         onLeave={(a) => settle(a, onLeave)}
         onDone={(a) => settle(a, onStep)}

@@ -58,7 +58,7 @@ export { LADDER_CARDS, ladderOf, ladderStep, ladderTask } from '../../domain/app
 export type { LadderEvent, LadderState } from '../../domain/apply/ladder';
 export { termExplainer } from '../../domain/grammar/terms';
 export type { GrammarAnswer } from '../../domain/learn/types';
-export { answerRight } from '../../domain/learn/right';
+export { answerRight, helpedAnswer } from '../../domain/learn/right';
 export { applyBridgeGoal } from '../../prompts/applyBridgeGoal';
 export { applyBridgeHelp, spanOf } from '../../prompts/applyBridgeHelp';
 export type { BridgeHelpVars } from '../../prompts/applyBridgeHelp';

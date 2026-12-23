@@ -6312,15 +6312,15 @@
       "if": [
        "because"
       ],
-      "de": "Because gehört nicht in die Lücke: Das Partizip ersetzt den ganzen Nebensatz.",
-      "en": "Because does not belong in the gap: the participle replaces the whole clause."
+      "de": "Because gehört nicht in die Lücke: Die -ing-Form ersetzt den ganzen Nebensatz.",
+      "en": "Because does not belong in the gap: the -ing form replaces the whole clause."
      },
      {
       "if": [
        "being"
       ],
-      "de": "Being working ist keine Form. Das Partizip ist einfach Working.",
-      "en": "Being working is not a form. The participle is simply Working."
+      "de": "Being working gibt es nicht. Richtig ist einfach Working.",
+      "en": "Being working does not exist. It is simply Working."
      }
     ]
    },
@@ -6360,8 +6360,8 @@
       "if": [
        "she"
       ],
-      "de": "As she gehört nicht in die Lücke: Das Partizip ersetzt den Nebensatz.",
-      "en": "As she does not belong in the gap: the participle replaces the clause."
+      "de": "As she gehört nicht in die Lücke: Die -ing-Form ersetzt den Nebensatz.",
+      "en": "As she does not belong in the gap: the -ing form replaces the clause."
      },
      {
       "if": [
@@ -6426,19 +6426,19 @@
    ],
    "why": {
     "ok": {
-     "de": "Der Fehler: Am Satzanfang braucht das Partizip -ing: Opening, nicht Open.",
-     "en": "The error: at the start the participle needs -ing: Opening, not Open."
+     "de": "Der Fehler: Am Satzanfang braucht das Verb -ing: Opening, nicht Open.",
+     "en": "The error: at the start the verb needs -ing: Opening, not Open."
     },
     "wrong": [
      {
       "tap": "none",
-      "de": "Doch, hier steckt ein Fehler: Open wirkt wie ein Befehl, nicht wie ein Partizip.",
-      "en": "There is an error: Open reads like a command, not like a participle."
+      "de": "Doch, hier steckt ein Fehler: Open wirkt wie ein Befehl. Gesucht ist Opening.",
+      "en": "There is an error: Open reads like a command. It has to be Opening."
      },
      {
       "tap": "*",
-      "de": "Der Fehler liegt bei „Open“: Ohne -ing ist es kein Partizip.",
-      "en": "The error is at “Open”: without -ing it is not a participle."
+      "de": "Der Fehler liegt bei „Open“: Hier fehlt -ing, also Opening.",
+      "en": "The error is at “Open”: -ing is missing, so Opening."
      }
     ]
    },
@@ -6516,8 +6516,8 @@
       "if": [
        "was"
       ],
-      "de": "Was designed ist ein finiter Satzteil. Das Partizip steht allein: Designed for.",
-      "en": "Was designed is a finite verb phrase. The participle stands alone: Designed for."
+      "de": "Was designed ist schon ein ganzes Verb. Hier steht die 3. Form allein: Designed for.",
+      "en": "Was designed is already a complete verb. Here the third form stands alone: Designed for."
      }
     ]
    },
@@ -6725,8 +6725,8 @@
       "if": [
        "was"
       ],
-      "de": "As I was gehört nicht in die Lücke: Das Partizip ersetzt den Nebensatz.",
-      "en": "As I was does not belong in the gap: the participle replaces the clause."
+      "de": "As I was gehört nicht in die Lücke: Die -ing-Form ersetzt den Nebensatz.",
+      "en": "As I was does not belong in the gap: the -ing form replaces the clause."
      },
      {
       "if": [
@@ -6842,7 +6842,7 @@
    "why": {
     "ok": {
      "de": "Der Fehler: Dein Telefon geht nicht zur Arbeit. Nach dem Komma muss stehen, wer es tut.",
-     "en": "The error: your phone does not walk to work. The participle needs a matching subject."
+     "en": "The error: your phone does not walk to work. After the comma you need the person who does it."
     },
     "wrong": [
      {
@@ -6859,8 +6859,8 @@
    },
    "topic": "c1-participle",
    "hint": {
-    "de": "Das Partizip am Anfang passt nicht zum Subjekt.",
-    "en": "The participle at the start does not match the subject."
+    "de": "Der erste Satzteil passt nicht zu der Person oder Sache nach dem Komma.",
+    "en": "The first part does not match the person or thing after the comma."
    }
   },
   {
@@ -6886,7 +6886,7 @@
    "why": {
     "ok": {
      "de": "Der Fehler: Die Zahlen lesen den Bericht nicht. Nach dem Komma muss stehen, wer es tut.",
-     "en": "The error: the figures do not read the report. The participle needs a matching subject."
+     "en": "The error: the figures do not read the report. After the comma you need the person who does it."
     },
     "wrong": [
      {
@@ -6903,8 +6903,8 @@
    },
    "topic": "c1-participle",
    "hint": {
-    "de": "Das Partizip am Anfang passt nicht zum Subjekt.",
-    "en": "The participle at the start does not match the subject."
+    "de": "Der erste Satzteil passt nicht zu der Person oder Sache nach dem Komma.",
+    "en": "The first part does not match the person or thing after the comma."
    },
    "errAlt": [
     {
@@ -6937,8 +6937,8 @@
    "err": null,
    "why": {
     "ok": {
-     "de": "Kein Fehler: Ich lese und ich bemerke: Das Partizip passt zum Subjekt I.",
-     "en": "No error: I read and I notice: the participle fits the subject I."
+     "de": "Kein Fehler: Ich lese und ich bemerke. Reading passt zu I.",
+     "en": "No error: I read and I notice. Reading fits I."
     },
     "wrong": [
      {
@@ -9985,8 +9985,8 @@
       "if": [
        "time-consume"
       ],
-      "de": "Das zweite Wort ist ein Partizip: consuming, nicht consume.",
-      "en": "The second word is a participle: consuming, not consume."
+      "de": "Das zweite Wort braucht -ing: consuming, nicht consume.",
+      "en": "The second word needs -ing: consuming, not consume."
      },
      {
       "if": [
@@ -9997,8 +9997,8 @@
      },
      {
       "pat": "cm.participle",
-      "de": "Vor dem Nomen steht Nomen plus Partizip: a time-consuming.",
-      "en": "Before the noun comes noun plus participle: a time-consuming."
+      "de": "Vor dem Hauptwort steht das ganze Doppelwort: a time-consuming.",
+      "en": "The whole double word goes before the noun: a time-consuming."
      }
     ]
    },
@@ -21290,8 +21290,8 @@
       "if": [
        "is"
       ],
-      "de": "Is ist die normale Form. Im Mandativ-Passiv steht be.",
-      "en": "Is is the normal form. The mandative passive takes be."
+      "de": "Is ist die normale Form. Nach einer Forderung steht be.",
+      "en": "Is is the normal form. After a demand you use be."
      }
     ]
    },
@@ -21340,8 +21340,8 @@
       "if": [
        "would"
       ],
-      "de": "Would be passt nicht zur Forderung; im Mandativ steht schlicht be.",
-      "en": "Would be does not suit a demand; the mandative simply uses be."
+      "de": "Would be passt nicht zur Forderung; nach einer Forderung steht schlicht be.",
+      "en": "Would be does not suit a demand; after a demand you simply use be."
      }
     ]
    },
@@ -21431,8 +21431,8 @@
        "does",
        "not"
       ],
-      "de": "Mit doesn't kommt ein Hilfsverb dazu. Im Mandativ steht nur not.",
-      "en": "Doesn't adds a helper verb. The mandative takes only not."
+      "de": "Mit doesn't kommt ein Hilfsverb dazu. Nach einer Forderung steht nur not.",
+      "en": "Doesn't adds a helper verb. After a demand you use only not."
      },
      {
       "if": [
@@ -21713,8 +21713,8 @@
      },
      {
       "tap": "*",
-      "de": "Der Fehler liegt bei „will be“: Im Mandativ-Passiv steht nur be.",
-      "en": "The error is in “will be”: the mandative passive takes only be."
+      "de": "Der Fehler liegt bei „will be“: Nach einer Forderung steht nur be.",
+      "en": "The error is in “will be”: after a demand it is only be."
      }
     ]
    },
@@ -26232,8 +26232,8 @@
    ],
    "why": {
     "ok": {
-     "de": "Richtig: The staff working on the audit. Das aktive Partizip ersetzt who are working.",
-     "en": "Right: The staff working on the audit. The active participle replaces who are working."
+     "de": "Richtig: The staff working on the audit. Die -ing-Form working ersetzt who are working.",
+     "en": "Right: The staff working on the audit. The -ing form working replaces who are working."
     },
     "wrong": [
      {
@@ -26273,8 +26273,8 @@
    ],
    "why": {
     "ok": {
-     "de": "Richtig: All questions raised in the meeting. Das passive Partizip ersetzt that were raised.",
-     "en": "Right: All questions raised in the meeting. The passive participle replaces that were raised."
+     "de": "Richtig: All questions raised in the meeting. Die 3. Form raised ersetzt that were raised.",
+     "en": "Right: All questions raised in the meeting. The third form raised replaces that were raised."
     },
     "wrong": [
      {

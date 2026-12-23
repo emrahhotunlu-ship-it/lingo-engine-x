@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { unitDone } from '../../app/unit/done';
+import { helpedAnswer } from '../../domain/learn/right';
 import { easierTask } from '../../domain/grammar/easier';
 import type { UnitBlockNo } from '../../app/unit/types';
 import { useClock } from '../../app/clock';
@@ -708,7 +709,7 @@ export function commitGrammar(a0: GrammarAnswer): 'typed' | 'choice' | null {
     ok: isOk(a),
     verdict: a.verdict,
     pat: a.task.pat ?? null,
-    help: a.help.level > 0 || a.firstWrong !== undefined,
+    help: helpedAnswer(a),
     given: a.firstWrong ?? a.given,
     right: a.task.x?.kind === 'find' && a.task.x.fixed ? a.task.x.fixed : a.task.prompt.includes('___') ? fillGap(a.task.prompt, a.task.answer) : a.task.answer,
     dontKnow: a.dontKnow,
@@ -980,7 +981,7 @@ export function takeEasier(task: GrammarTask, easier: GrammarTask, after: boolea
   if (after) tasks.splice(s.pos + 1, 0, easier);
   else tasks[s.pos] = easier;
   // Einfügen verschiebt die Marke der Wiederholung am Ende.
-  useGrammarSession.setState({ ...s, tasks, ...(after ? { repeatAt: s.repeatAt === null ? null : s.repeatAt + 1 } : { step: s.step + 1 }) });
+  useGrammarSession.setState({ ...s, tasks, ...(after ? { repeatAt: s.repeatAt === null || s.pos >= s.repeatAt ? s.repeatAt : s.repeatAt + 1 } : { step: s.step + 1 }) });
 }
 
 /** Fehlergrenze (G4): kaputte Aufgabe ohne Bewertung überspringen. */
