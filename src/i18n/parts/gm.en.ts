@@ -85,6 +85,7 @@ export const gmEn = {
   gfTodayLine: '{topic} · stage {n} of 4 ({name})',
 
   guLink: 'I don’t get this',
+  guWhy: 'You did not understand this recently. That is why it comes up more often now, in easier steps.',
   guTitle: 'Explained simply',
   guTech: 'Technical name: {name}',
   guExamples: 'For example',

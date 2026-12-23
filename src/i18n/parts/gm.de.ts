@@ -86,6 +86,7 @@ export const gmDe = {
 
   // Offensive O4: „Verstehe ich nicht“ an jeder Aufgabe.
   guLink: 'Verstehe ich nicht',
+  guWhy: 'Das hast du neulich nicht verstanden. Deshalb kommt es jetzt öfter und leichter.',
   guTitle: 'Einfach erklärt',
   guTech: 'Fachname: {name}',
   guExamples: 'Zum Beispiel',

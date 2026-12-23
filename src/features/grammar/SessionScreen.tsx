@@ -28,6 +28,7 @@ import { programChapters } from '../../domain/c1/chapters';
 import { chapterRunOn } from '../../app/flags';
 import { useClock } from '../../app/clock';
 import { useLive } from '../../data/live';
+import { isUnclear } from '../../domain/grammar/unclear';
 import { grammarModuleOn } from '../../modules/grammar/api';
 import { useWhyReason, useWinOn } from '../tutor/WhyLine';
 import { proofText, sureNote } from '../tutor/whyText';
@@ -101,7 +102,10 @@ export function GrammarSessionScreen() {
     useBand.setState({ noAi: blind });
     return () => useBand.setState({ noAi: false });
   }, [blind]);
-  const reason = useWhyReason(task ?? null, tutorOn && s.status === 'running');
+  const why = useWhyReason(task ?? null, tutorOn && s.status === 'running');
+  // O4: hat Emrah das hier neulich nicht verstanden, ist genau das der Grund (steht im ⓘ „Warum diese Aufgabe?“).
+  const unclear = useLive((x) => !!task?.pat && isUnclear(x.collections.grammar?.get(task.topic), task.pat, s.day));
+  const reason = why && unclear ? () => ({ text: t('guWhy'), code: 'unclear' }) : why;
   const win = useWinOn(task ?? null, tutorOn);
   // Buch-Seite: nach den Seiten-Aufgaben angehängte Fehlersätze bzw. Wiederholung sichtbar zählen (Nachprüfung 09.11.2026 N1).
   const bookExtra = !!s.book?.n && s.status === 'running' && s.pos >= s.book.n ? { n: s.pos - s.book.n + 1, total: s.tasks.length - s.book.n } : null;
