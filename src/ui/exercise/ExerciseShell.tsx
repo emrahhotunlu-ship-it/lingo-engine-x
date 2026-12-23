@@ -24,6 +24,7 @@ import { HintLine } from './HintLine';
 import { shouldAutoAdvance } from './autoAdvance';
 import { choiceKeyRange } from '../../engine/choiceKeys';
 import { useAutoAdvance } from './useAutoAdvance';
+import { useSettled } from './useSettled';
 import { Verdict } from './Verdict';
 import { inTextField, setBandMoreOpen, useBand } from './bandStore';
 
@@ -65,6 +66,8 @@ export type ShellAction = {
   onClick: () => void;
   testId: string;
   disabled?: boolean;
+  /** Gesperrt, aber antippbar (Wörter: „Weiter“ erst nach dem Nachtippen): der Tipp führt zum fehlenden Schritt statt ins Leere. */
+  onLocked?: () => void;
   busy?: boolean;
   busyLabel?: string;
 };
@@ -106,6 +109,11 @@ export type ShellFeedback = {
   right?: ReactNode;
   /** Warum zur Form direkt unter „Deine Antwort / Richtig“ (Wörter: „overcame = Vergangenheit von overcome“), UX-Prüfung W8. */
   why?: ReactNode;
+  /**
+   * Steht `side` (Wortkarte) sichtbar daneben und sagt das Warum nur dasselbe (Bedeutung), ersetzt dies das Warum (z. B. der Satz auf Deutsch; `null` =
+   * nichts). Ohne Seitenspalte bleibt `why` stehen (Design-Befund 3, 23.12.2026: nie dreimal dieselbe Erklärung).
+   */
+  whySide?: ReactNode;
   /** Kopf der Rückmeldung (Wörter: Wort, Vorlesen, Lautschrift, „Zum Wort“): steht direkt unter dem Urteil, vor der Erklärung (Design-Lead). */
   head?: ReactNode;
   /** Fuß der Rückmeldung (Wörter: „Zum Wort“), ganz unten in der Ergebnis-Karte. */
@@ -115,6 +123,11 @@ export type ShellFeedback = {
    * sichtbaren Inhalt – nie ganz unten, wo sie am Handy unter dem Weiter-Balken verschwindet (UX-Prüfung 19.10.2026).
    */
   act?: ReactNode;
+  /**
+   * Im Ergebnis ist noch etwas zu tun (Wörter: Nachtippen). Auf dem sehr kurzen Bildschirm (Duo außen, unter 600 px Höhe) stehen Nachtippen und
+   * „Weiter“ dann direkt unter der Lösung und das Warum danach – sonst lag „Weiter“ unter dem Bildrand (Design-Prüfung 23.12.2026).
+   */
+  mustDo?: boolean;
   /** Zeilen nach dem Warum (Wörter: Wortpartner, „Kommt wieder“): im Band unter dem Warum, am Laptop unter der Erklärung; nie abgeschnitten. */
   tail?: ReactNode;
   /** G8 (UX M3): leise Zeile nach der Handlung und Claude, vor „Mehr“ (Grammatik: „Aufgabe war unfair?“). */
@@ -205,6 +218,7 @@ export function scrollCardToTop(card: HTMLElement | null): void {
 
 /** Übungsarten, deren Zweck in dieser Sitzung schon offen stand (Großpaket T, B6). */
 const PURPOSE_SEEN = new Set<string>();
+const noop = (): void => undefined;
 
 export function ExerciseShell(props: ExerciseShellProps) {
   const { meta, status, task, aid = null, prompt, answer, hint = null, secondary = [], primary, barOverride, feedback = null, side = null, layout = 'auto', keysHint, choiceCount, wrapCard, sideFold = false } = props;
@@ -226,6 +240,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
   const coarse = useMediaQuery('(pointer: coarse)');
   const short = useMediaQuery('(max-height: 759.98px)');
   const tight = short && !split && (coarse || !keys);
+  const tiny = useMediaQuery('(max-height: 599.98px)') && tight;
   const presentation = useContextPresentation();
   // Kern (Vorschau 9pdpf…, 03.11.2026): keine eigene Seitenspalte mehr. Die Rückmeldung ist EINE Karte – oben der Urteilsstreifen,
   // darunter links Satz, Vergleich und Warum, rechts (Monitor) bzw. darunter (Handy) die Wortkarte/Regel (`side`); „Frag Claude“ steht oben.
@@ -337,6 +352,8 @@ export function ExerciseShell(props: ExerciseShellProps) {
         foldOpen: moreOpen || keysOpen,
       })
     : false;
+  // Ein zweites Enter oder ein Doppeltipp darf das Ergebnis nie überspringen (`useSettled`, 400 ms).
+  const settled = useSettled(feedback ? meta.id : null);
   const { running, fire } = useAutoAdvance({ active: auto, onNext: primary.onClick, nextTestId: primary.testId, resetKey: resultKey });
 
   // Übungsebene: ein Gerüst steht (Esc-Schutz und „?“ in `ExerciseKeys`).
@@ -513,13 +530,17 @@ export function ExerciseShell(props: ExerciseShellProps) {
   // Großpaket T (Wahl „A“): ohne Seitenspalte stehen Claudes Erklärung (startet erst beim Aufklappen, weil sie erst dann eingehängt wird) und
   // – wo die Übung es will – die Wortkarte unter „Mehr“. Sofort sichtbar bleiben Urteil, Lösung, Warum, Nachtippen und der Hauptknopf.
   const tutorInMore = !split && !!feedback?.tutor;
+  // Laptop, Wörter: Claudes Erklärung steht unter der Wortkarte in derselben Tafel (rechts), nicht als dritter Kasten links.
+  const tutorInSide = split && sideFold && !!side && !!feedback?.tutor;
   const sideInMore = !split && sideFold && !!feedback && !!side;
   // Ohne Seitenspalte steht eine offene Seite (Grammatik: die Regel) IN der Rückmeldung direkt nach dem Warum – vor Handlungen und „Mehr“
   // (Großpaket T: feste Reihenfolge Urteil → Lösung → Warum → Regel → Handlung → Mehr; vorher stand sie unter „Mehr“).
   const sideInline = !split && !sideFold && !!feedback && !!side;
   const hasMore = !!feedback && (plan.more.length > 0 || examples.length > 0 || !!feedback.after || !!feedback.foot || tutorInMore || sideInMore);
   const blocksSource = feedback?.explanation ? { source: feedback.explanation.source } : {};
-  const whyBefore = feedback?.why ? { before: <div data-slot="why">{feedback.why}</div> } : {};
+  const sideShown = !!feedback && !!side && !sideInMore && !sideInline;
+  const whySwap = sideShown && feedback?.whySide !== undefined;
+  const whyBefore = feedback?.why && !whySwap ? { before: <div data-slot="why">{feedback.why}</div> } : {};
   // Auswahl auf dem kurzen Bildschirm: der Urteilsstreifen nimmt genau den Platz von Status und Aufgabe ein (die nach dem Prüfen zurücktreten),
   // der Zusatztext steht UNTER den Optionen – Wort, Satz und Optionen bleiben, wo sie beim Antippen waren (`keepPromptInPlace`).
   const compactChoice = tight && !!feedback?.choice;
@@ -594,8 +615,10 @@ export function ExerciseShell(props: ExerciseShellProps) {
     <ActionBar stateKey={feedback ? 'next' : 'main'} placement={split ? 'column' : 'fixed'} aside={(feedback ? null : asideSecondary) || undefined}>
       {barOverride ?? (
         <PrimaryAction
-          onClick={feedback ? fire : primary.onClick}
-          disabled={primary.disabled}
+          onClick={primary.disabled ? primary.onLocked ?? noop : !feedback ? primary.onClick : settled ? fire : noop}
+          disabled={!!primary.disabled && !primary.onLocked}
+          locked={!!primary.disabled && !!primary.onLocked}
+          held={!!feedback && !settled}
           busy={primary.busy}
           busyLabel={primary.busyLabel}
           iconAfter={feedback || primary.arrow ? 'arrowRight' : undefined}
@@ -611,8 +634,11 @@ export function ExerciseShell(props: ExerciseShellProps) {
     </ActionBar>
   );
 
-  const barInResult = tight && !!feedback;
+  // Design-Befund 4 (23.12.2026): „Weiter“ steht direkt unter Lösung, Warum und Nachtippen – an derselben Kante wie „Prüfen“ – statt am fernen
+  // Kartenrand: am Laptop in jeder Übung, bei den Wörtern auf jedem Gerät.
+  const barInResult = !!feedback && (tight || split || status.area === 'words');
   // Auswahl, kurzer Bildschirm: bei richtig steht „Weiter“ zuerst (am alten Platz), bei falsch nach der Erklärung (erst lesen, dann weiter).
+  const whyLate = tiny && !!feedback?.mustDo;
   const nextFirst = compactChoice && feedback?.verdict === 'ok';
   // Die Zeile „Du: D · Richtig: A …“ entfällt dort, wenn ein Zusatztext dasselbe sagt (die Optionen tragen ✓ und ✕).
   const choiceLine = compactChoice && feedback?.sub ? null : choiceNode;
@@ -645,13 +671,18 @@ export function ExerciseShell(props: ExerciseShellProps) {
         </div>
       </div>
     ) : null;
-  const tutorNode = feedback?.tutor && !tutorInMore ? <div data-slot="tutor">{feedback.tutor}</div> : null;
+  const tutorNode = feedback?.tutor && !tutorInMore && !tutorInSide ? <div data-slot="tutor">{feedback.tutor}</div> : null;
   // Kern: der Urteilsstreifen oben auf der Karte (Vorschau `Handy-Falsch`, `Monitor-Falsch`) – Zeichen, Urteil, rechts das Menü „…“.
   const stripNode = feedback ? (
     <div key={resultKey} data-slot="verdict" className="lx-kstrip" data-verdict={feedback.verdict}>
       <div className="min-w-0 flex-1">
         {verdictNode}
         {feedback.parts}
+        {feedback.nextIn && (
+          <p className="lx-knext" data-testid="next-in">
+            {feedback.nextIn}
+          </p>
+        )}
         {feedback.stageNote && (
           <p className="lx-t-meta mt-1 text-muted" data-testid="stage-hold">
             {feedback.stageNote}
@@ -667,10 +698,11 @@ export function ExerciseShell(props: ExerciseShellProps) {
         {/* Richtige Auswahl auf dem kurzen Bildschirm: „Weiter“ bleibt genau dort, wo der Knopf vor dem Antippen stand (nichts bewegt sich). */}
         {barInResult && nextFirst && <div data-slot="next">{bar}</div>}
         {/* ux-reviewer W7 Nr. 6: leere Hülle nicht zeichnen (sie kostete einen Abstand ohne Inhalt). */}
-        {(feedback.head || feedback.right || comparisonNode || choiceLine || (compactChoice && feedback.sub)) && (
+        {(feedback.head || feedback.right || (whySwap && feedback.whySide) || comparisonNode || choiceLine || (compactChoice && feedback.sub)) && (
           <div data-block="verdict" className="flex flex-col gap-3">
             {feedback.head && <div data-slot="head">{feedback.head}</div>}
             {feedback.right && <div data-slot="right">{feedback.right}</div>}
+            {whySwap && feedback.whySide}
             {comparisonNode}
             {choiceLine}
             {compactChoice && feedback.sub && (
@@ -680,7 +712,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
             )}
           </div>
         )}
-        {explainNode}
+        {!whyLate && explainNode}
         {feedback.tail && (
           <div className="flex flex-col gap-1.5 empty:hidden" data-slot="tail">
             {feedback.tail}
@@ -688,6 +720,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
         )}
         {/* Kurzer Touch-Bildschirm: „Weiter“ hier – nach dem, was man lesen bzw. tun MUSS, vor allem Zusätzlichen. */}
         {barInResult && !nextFirst && <div data-slot="next">{bar}</div>}
+        {whyLate && explainNode}
         {sideInline && (
           <section className="lx-kside" data-testid="ex-rule" data-inline="" aria-label={t('vuSideRule')}>
             {side}
@@ -781,7 +814,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
         aria-label={feedback ? t('exExplanationLabel') : undefined}
       >
         {stripNode}
-        <div className="lx-kbody" data-side={feedback && side && !sideInMore && !sideInline ? '' : undefined}>
+        <div className="lx-kbody" data-side={sideShown ? '' : undefined}>
           <div className="lx-kleft">
             {(wrapCard ?? ((c: ReactNode) => c))(
               <>
@@ -804,18 +837,14 @@ export function ExerciseShell(props: ExerciseShellProps) {
             {errorNode}
             {result}
           </div>
-          {feedback && side && !sideInMore && !sideInline && (
+          {sideShown && (
             <section className="lx-kside" data-testid="ex-rule" aria-label={t('vuSideRule')}>
               {side}
+              {tutorInSide && <div data-slot="tutor">{feedback.tutor}</div>}
             </section>
           )}
         </div>
       </div>
-      {feedback?.nextIn && (
-        <p className="lx-knext" data-testid="next-in">
-          {feedback.nextIn}
-        </p>
-      )}
     </>
   );
 
@@ -860,7 +889,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
       <div className="lx-split" data-split={split || undefined} data-noside={split ? '' : undefined}>
         <div data-col="main" className="flex min-w-0 flex-col gap-4">
           {main}
-          {split && bar}
+          {split && !barInResult && bar}
           {split && keysLine}
         </div>
       </div>

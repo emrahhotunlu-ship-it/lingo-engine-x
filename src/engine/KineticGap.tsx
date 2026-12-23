@@ -5,6 +5,7 @@ import { useHiddenInput } from './HiddenInput';
 import { useInputProfile } from '../platform/input';
 import { emit } from './fx';
 import { useT } from '../i18n';
+import { keepHyphens } from '../ui/keepHyphens';
 import type { MaskCell } from '../domain/answer/mask';
 
 // Kinetische Lücke (Kap. 4.1, Architektur-Entwurf §6.1/6.3): getippt wird direkt in die Lücke.
@@ -387,7 +388,7 @@ export function KineticGap({ label, maxLength, state, busy = false, marks, mask,
               transition={{ duration: reduce ? 0 : 0.2, ease: 'easeOut' }}
             >
               <span className="sr-only">{t('exGapSolution')}: </span>
-              {rv.solution}
+              {keepHyphens(rv.solution)}
             </motion.span>
           ) : mask ? (
             <MaskedLetters mask={mask} value={value} shown={locked ? (shown ?? null) : null} ids={ids} flying={flyingIds} sel={selRange} marks={marks} reduce={!!reduce} />

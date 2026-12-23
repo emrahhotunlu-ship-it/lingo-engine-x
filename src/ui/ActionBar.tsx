@@ -98,6 +98,10 @@ type PrimaryProps = {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  /** Sieht gesperrt aus und meldet sich so, nimmt den Tipp aber an (führt zum fehlenden Schritt). */
+  locked?: boolean;
+  /** Kurz nach dem Ergebnis: nimmt noch keinen Tipp an (`aria-disabled`), sieht aber schon bereit aus. */
+  held?: boolean;
   busy?: boolean;
   busyLabel?: string;
   icon?: IconName;
@@ -108,20 +112,22 @@ type PrimaryProps = {
 };
 
 /**
- * Polierrunde 2 (ux-reviewer): gesperrt bleibt der Hauptknopf als Hauptknopf erkennbar – Handlungsfarbe, nur blasser. Grau gesperrt wirkte „Prüfen“
- * schwächer als „Überspringen“ daneben. Gesperrte Knöpfe sind von der Kontrastregel ausgenommen (WCAG 1.4.3). Als Stil am Knopf (das CSS-Budget ist voll).
+ * Gesperrt bleibt der Hauptknopf der größte Knopf am selben Platz, aber flach: dieselbe Form nur als feiner Umriss mit lesbarer Schrift, ohne Glanz und
+ * Schatten (Design-Befund 4, 23.12.2026: der blass gefärbte Knopf sah kaputt aus). Als Stil am Knopf, damit er vor jeder Regel gilt.
  */
-const LOCKED = { background: 'var(--act-btn)', color: 'var(--act-btn-fg)', opacity: 0.45 } as const;
+const LOCKED = { background: 'transparent', color: 'var(--fg-3)', boxShadow: 'inset 0 0 0 1px var(--line-2)', opacity: 1 } as const;
 
 /** Der Hauptknopf der Leiste: gefüllt, 56 px hoch, füllt die Breite (neben einem Zusatzknopf den Rest). */
-export function PrimaryAction({ children, onClick, disabled, busy, busyLabel, icon, iconAfter, testId, className, ...data }: PrimaryProps) {
+export function PrimaryAction({ children, onClick, disabled, locked, held, busy, busyLabel, icon, iconAfter, testId, className, ...data }: PrimaryProps) {
   return (
     <Button
       variant="primary"
       size="lg"
       onClick={onClick}
       disabled={disabled}
-      {...(disabled || busy ? { style: LOCKED } : {})}
+      {...(locked || held ? { 'aria-disabled': true } : {})}
+      data-held={held ? '' : undefined}
+      {...(disabled || locked || busy ? { style: LOCKED } : {})}
       busy={busy}
       busyLabel={busyLabel}
       icon={icon}

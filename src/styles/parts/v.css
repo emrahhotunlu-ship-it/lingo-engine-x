@@ -7,7 +7,16 @@
    Bewegung: jede Animation hat unten einen Rückfall für `prefers-reduced-motion` und für Effekte „Aus“ (`[data-fx='off']`). */
 
 /* Zeilenhöhe der Vorschau (body 1.45, style.css:107; die App erbt sonst 1.5 aus Tailwind). Gilt in jedem Baustein. */
-.lx-v-phead, .lx-v-btn, .lx-v-card, .lx-v-row, .lx-v-chip, .lx-v-tile, .lx-v-ringwrap, .lx-v-week, .lx-v-statelist, .lx-v-sheet, .lx-v-reload { line-height: 1.45; }
+.lx-v-phead,
+.lx-v-btn,
+.lx-v-card,
+.lx-v-row,
+.lx-v-chip,
+.lx-v-tile,
+.lx-v-ringwrap,
+.lx-v-week,
+.lx-v-statelist,
+.lx-v-sheet { line-height: 1.45; }
 
 /* Schriftschnitt für große Zahlen und Titel (style.css:119–120). */
 .lx-v-disp { letter-spacing: -0.022em; }
@@ -160,7 +169,6 @@ button.lx-v-ring { cursor: pointer; }
 .lx-v-sheet:focus { outline: none; }
 .lx-v-grab { flex: none; width: 40px; height: 5px; margin: 8px auto 4px; border-radius: 3px; background: var(--surface-3); }
 .lx-v-sheet h2 { margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 650; }
-.lx-v-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lx-v-sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; padding-bottom: 12px; }
 .lx-v-sheet-x { position: absolute; top: 8px; right: 8px; }
 .lx-v-sheet-x:not(:focus-visible) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -177,7 +185,6 @@ button.lx-v-ring { cursor: pointer; }
 }
 .lx-v-sk[data-round] { border-radius: 50%; }
 @keyframes lx-v-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.lx-v-reload { display: flex; flex-direction: column; gap: 12px; }
 
 /* Laptop-Maße der Vorschau (style.css:502–518, `.desk …`; Ring L1 desk.js:87 13em). */
 @media (min-width: 600px) {

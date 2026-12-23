@@ -35,7 +35,8 @@ export function KernHello() {
 function Segs({ fills }: { fills: readonly number[] }) {
   return (
     <div
-      className="lx-kh-segs"
+      // Leere Balken sagen dasselbe wie „0 von 3 erledigt“ und die nummerierten Schritte: sie erscheinen erst mit dem ersten Fortschritt (Design-Befund 6).
+      className={fills.some((f) => f > 0) ? 'lx-kh-segs' : 'lx-kh-segs lx-kh-segs-none'}
       aria-hidden="true"
       data-testid="day-segs"
       data-fills={fills.map((f) => Math.round(Math.max(0, Math.min(1, f)) * 100) / 100).join(',')}
@@ -128,18 +129,24 @@ export function KernDayCard({
                       <span data-testid={real ? 'reason' : undefined} data-why={r.whyKey}>
                         {r.sub}
                       </span>
-                      {r.min ? ` · ${t('kernAbout', { min: r.min })}` : null}
+                      {r.min ? (
+                        <>
+                          {'\u00a0· '}
+                          <span className="whitespace-nowrap">{t('kernAbout', { min: r.min })}</span>
+                        </>
+                      ) : null}
                     </p>
                   ) : !now && r.min ? (
                     <p className="lx-kh-st-s lx-v-num">{t('kernAbout', { min: r.min })}</p>
                   ) : null}
-                  {/* Ehrlicher Zähler (ux-reviewer 03.11.): vor der ersten Karte steht der Stand („0 von 46 erledigt“) unter dem Grund; danach ist er die Unterzeile. */}
+                  {/* Vor der ersten Karte sagt schon „0 von 3 erledigt“, dass nichts begonnen ist: der zweite Zähler („0 von 46“) und sein leerer Balken stehen
+                      nur für Vorleseprogramme da; ab der ersten Karte ist er die Unterzeile mit Balken (Design-Befund 6, 23.12.2026). */}
                   {now && r.progress && r.progress.done === 0 && r.progress.total > 0 && (
-                    <p className="lx-kh-st-s lx-v-num" data-testid={real ? 'today-step-count' : 'start-step-count'}>
+                    <p className="sr-only" data-testid={real ? 'today-step-count' : 'start-step-count'}>
                       {t('tdProgressLabel', { done: 0, total: r.progress.total })}
                     </p>
                   )}
-                  {now && pct !== null && (
+                  {now && pct !== null && pct > 0 && (
                     <div className="lx-kh-bar" aria-hidden="true">
                       <i style={{ width: `${pct}%` }} />
                     </div>

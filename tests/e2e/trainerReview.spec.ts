@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { boot, layoutProblems, screen, type Lang } from './fixtures';
+import { boot, layoutProblems, screen, type Lang, settled } from './fixtures';
 import { expected, forcedPatch, planPatch } from './trainerHelpers';
 import { TYPE_MODE } from './trainerHelpers';
 
@@ -152,6 +152,7 @@ test.describe('Desktop', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'wrong');
     await expect(page.getByTestId('status')).toContainText('lernst du gerade');
+    await settled(page);
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-step]')).toHaveCount(1);
     await expect(page.getByTestId('exercise')).toHaveAttribute('data-card', 'avoid');

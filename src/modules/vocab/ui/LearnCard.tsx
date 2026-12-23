@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Button,
   dictLookup,
@@ -28,6 +28,7 @@ import {
   type ShellFeedback,
   type ShellSecondary,
   toast,
+  keepHyphens,
   TutorButton,
   SentenceDe,
   companionOpenedSince,
@@ -449,16 +450,15 @@ function OtherSenses({ card }: { card: CardModel }) {
 /** Nach einem Fehler einmal richtig nachtippen (Emrah 03.11.2026): „Weiter“ erst danach. Groß-/Kleinschreibung und Leerzeichen zählen nicht. */
 const sameWord = (a: string, b: string): boolean => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
 
-function Retype({ answer, onDone, onEnter }: { answer: string; onDone: (ok: boolean) => void; onEnter: () => void }) {
+function Retype({ answer, field: ref, onDone, onEnter }: { answer: string; field: RefObject<HTMLInputElement | null>; onDone: (ok: boolean) => void; onEnter: () => void }) {
   const { t } = useT();
   const [v, setV] = useState('');
   const ok = sameWord(v, answer);
-  const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     // Großpaket T (Emrah 07.11.2026, Wahl „A“): am Touch-Gerät öffnet sich die Tastatur erst, wenn Emrah ins Feld tippt.
     if (inputProfile() === 'touch') return;
     ref.current?.focus({ preventScroll: true });
-  }, []);
+  }, [ref]);
   useEffect(() => {
     onDone(ok);
   }, [ok, onDone]);
@@ -651,6 +651,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   // Nach einem Fehler einmal richtig nachtippen (Emrah 03.11.2026): „Weiter“ erst danach. Nicht bei „Bedeutung“ (Antwort Deutsch), nicht
   // nach „Das wusste ich“/„Später prüfen“, nicht in Einführung und Probe (dort gibt es keinen Fehler).
   const [retyped, setRetyped] = useState(false);
+  const retypeField = useRef<HTMLInputElement>(null);
   const needRetype = !!band && band.kind === 'answer' && band.band.tone !== 'ok' && !band.choice && !meaningLike && !isFlip;
   const blocked = needRetype && !retyped;
   const onEnter = () => (teaching ? introGo() : isFlip ? flipOpen() : band ? (blocked ? undefined : next()) : check());
@@ -802,7 +803,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
             andere Regel zeigen; die Wortart steht dafür am Label. */}
         {flip.why && !flipMeaningRule ? (
           <p className="lx-t-support" data-testid="vm-why">
-            {whyText(t, flip.why)}
+            {keepHyphens(whyText(t, flip.why))}
           </p>
         ) : null}
         {partnersNode(t, flip.partners)}
@@ -906,7 +907,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
     // Ohne Satz (nosent, Probe, Einführung ohne nutzbaren Satz): die deutsche Bedeutung ist die Frage.
     prompt = (
       <div className="flex flex-col gap-3">
-        <p className="lx-t-title" data-testid="vm-de" lang="de">
+        {/* Design-Befund 2 (23.12.2026): nach dem Prüfen ist die englische Lösung das Größte, die deutsche Vorgabe steht klein darüber. */}
+        <p className={band ? 'lx-t-support m-0 text-muted' : 'lx-t-title'} data-testid="vm-de" lang="de">
           {card.de}
         </p>
         {tipLine}
@@ -945,7 +947,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
     : isFlip
       ? { label: t('vmBtnReveal'), onClick: flipOpen, testId: 'vm-flip-reveal' }
       : band
-        ? { label: t('vmBtnNext'), onClick: next, testId: 'vm-next', arrow: true, disabled: blocked }
+        ? { label: t('vmBtnNext'), onClick: next, testId: 'vm-next', arrow: true, disabled: blocked, ...(blocked ? { onLocked: () => retypeField.current?.focus() } : {}) }
         : { label: t(introEmpty ? 'vmBtnReveal' : 'vmBtnCheck'), onClick: () => check(introEmpty), testId: 'vm-check' };
   const grades = flip ? (
     <GradeButtons
@@ -985,7 +987,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       primary={primary}
       barOverride={grades}
       keysHint={null}
-      feedback={band ? feedbackOf(band, t, dateShort, run, needRetype ? <Retype answer={card.answer} onDone={setRetyped} onEnter={next} /> : null) : null}
+      feedback={band ? feedbackOf(band, t, dateShort, run, needRetype ? <Retype answer={card.answer} field={retypeField} onDone={setRetyped} onEnter={next} /> : null) : null}
       side={band && band.kind !== 'intro' ? <WordSide card={card} partners={band.band.partners} examples={run.moreExamples(card)} /> : null}
       sideFold
     />
@@ -1154,6 +1156,9 @@ function comeBack(t: T, b: Band, dateShort: (ms: number) => string): string {
   return t('kernComeBecause', { when, because });
 }
 
+/** Warum-Sätze, die nur Lösung und Bedeutung wiederholen (kein Lehrersatz, keine Falle, keine Form-Regel). */
+const ECHO_WHY = /^vmWhy(Meaning|Wrong|Dunno|MeanOk|BareOk)(NoPos)?$/;
+
 function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: LearnRun, retype: ReactNode): ShellFeedback {
   const b = v.band;
   // Einführung: ein misslungener Versuch ist kein Fehler, das Band zeigt die Lösung.
@@ -1224,6 +1229,10 @@ function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: L
   // Die Lösung steht nur einmal: zeigt die Lücke sie schon (Lösung, anderes Wort), entfällt die Zeile „Richtig: …“ (Kap. 15, UX-Prüfung V3 Nr. 5).
   // Beim Buchstabenvergleich (Fast richtig) steht nur der Vergleich, ohne „→ Richtig: …“: die Lücke zeigt die Lösung schon (UX-Nachprüfung V3).
   // ux-reviewer W7 Nr. 7: bei richtig zeigt die grüne Lücke die Antwort schon – „Du: … ✓“ wäre die zweite Aussage derselben Sache.
+  // Sagt das Warum nur die Bedeutung (die groß in der Wortkarte daneben steht), entfällt es am Laptop – dort steht nur der Satz auf Deutsch.
+  // Karte ohne Satz: die deutsche Bedeutung steht direkt über der Lösung – dann wiederholt es auf jedem Gerät nur dasselbe (Design-Prüfung 23.12.2026).
+  const echo = b.why.kind === 'rule' && ECHO_WHY.test(b.why.key);
+  const said = echo && v.card.mode === 'nosent';
   const inGap = b.line.kind === 'answer' || b.line.kind === 'swap' || b.line.kind === 'ok';
   // Nur wenn der Satz auf der Karte stand (nicht bei Hören → Bedeutung, Probe, Karte ohne Satz).
   const shownSentence = v.card.sentence && !bareMeaning(v.card) ? fullText(v.card) : null;
@@ -1244,14 +1253,16 @@ function feedbackOf(v: BandView, t: T, dateShort: (ms: number) => string, run: L
     // Live-Kommentar 24.11.2026 („Warum wird an dieser Stelle nicht die deutsche Übersetzung angezeigt oder mindestens angeboten?“): unter dem
     // Warum der gezeigte Satz auf Deutsch – gespeichert sofort, sonst „Auf Deutsch“ auf Tipp (Sätze aus `xEx`/Satzbank und gekürzte Sätze
     // haben meist keine Übersetzung). Die Bedeutung des Wortes bleibt, wo sie ist (Warum, Wortkarte).
-    why: (
+    why: said ? null : (
       <div className="flex flex-col gap-2">
         <p className="lx-t-support" data-testid="vm-why">
-          {whyText(t, b.why)}
+          {keepHyphens(whyText(t, b.why))}
         </p>
         {sentDe}
       </div>
     ),
+    ...(echo ? { whySide: sentDe } : {}),
+    mustDo: !!retype,
     // Feste Reihenfolge: Urteil · Lösung · Warum · Wortpartner · Kommt wieder (volle Breite, nie abgeschnitten).
     tail: (
       <>

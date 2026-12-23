@@ -61,13 +61,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.lx-nav-group,
-.lx-nav-row {
-  display: contents;
-}
 .lx-nav-mark,
-.lx-nav-toggle,
-.lx-nav-subs,
 .lx-nav-tools {
   display: none;
 }
@@ -326,19 +320,6 @@
   .lx-nav-tools {
     gap: 0.125rem;
   }
-  .lx-nav-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-  }
-  .lx-nav-row {
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
-  }
-  .lx-nav-row > .lx-nav-item {
-    flex: 1 1 auto;
-  }
   .lx-nav-item {
     flex-direction: row;
     justify-content: flex-start;
@@ -355,47 +336,6 @@
     clip-path: none;
     pointer-events: auto;
   }
-  .lx-nav-toggle {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: var(--radius-control);
-    color: var(--lx-fg-muted);
-    transition: color var(--lx-dur-fast) ease-out, background-color var(--lx-dur-fast) ease-out;
-  }
-  .lx-nav-toggle > svg {
-    transition: transform 200ms ease-out;
-  }
-  .lx-nav-toggle:hover {
-    color: var(--lx-fg);
-    background: var(--lx-surface);
-  }
-  .lx-nav-toggle[aria-expanded='true'] > svg {
-    transform: rotate(180deg);
-  }
-  .lx-nav-subs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
-    animation: lx-shell-fade-in 200ms ease-out both;
-  }
-  /* Ein aktiver Unterpunkt ist DIE aktive Zeile: „Praxis“ darüber zeigt dann keine Pille und keine Akzentfarbe (nie zwei aktive Zeilen). */
-  .lx-nav-group:has(.lx-nav-sub[aria-current='page']) > .lx-nav-row > .lx-nav-item {
-    font-weight: 500;
-    color: var(--lx-fg);
-  }
-  .lx-nav-group:has(.lx-nav-sub[aria-current='page']) > .lx-nav-row > .lx-nav-item .lx-nav-icon {
-    color: var(--lx-fg);
-  }
-  .lx-nav-group:has(.lx-nav-sub[aria-current='page']) > .lx-nav-row .lx-nav-pill {
-    display: none;
-  }
-  .lx-nav-sub[aria-current='page'] {
-    background: var(--lx-accent-soft);
-  }
   /* Abzeichen in der Seitenleiste am Zeilenende statt auf dem Symbol (verdeckt die Sonne nicht). */
   .lx-nav-item > .lx-nav-icon {
     position: static;
@@ -404,13 +344,6 @@
     top: 50%;
     right: 0.75rem;
     transform: translateY(-50%);
-  }
-  .lx-nav-sub {
-    padding-left: 2.85rem;
-    font-size: 0.875rem;
-  }
-  .lx-nav-sub .lx-nav-icon {
-    display: none;
   }
 }
 
@@ -512,20 +445,13 @@
 .lx-ctx-empty {
   animation: lx-shell-fade-in 240ms ease-out both;
 }
-:root[data-fx='off'] :is(.lx-nav-subs, .lx-ctx-body, .lx-ctx-empty) {
+:root[data-fx='off'] :is(.lx-ctx-body, .lx-ctx-empty) {
   animation: none;
 }
-:root[data-fx='off'] .lx-nav-toggle > svg {
-  transition: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .lx-nav-subs,
   .lx-ctx-body,
-  .lx-ctx-empty {
+.lx-ctx-empty {
     animation: none;
-  }
-  .lx-nav-toggle > svg {
-    transition: none;
   }
 }
 

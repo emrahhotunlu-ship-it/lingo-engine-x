@@ -173,14 +173,15 @@ export type Check = {
 };
 
 /** Vergleicht zwei Messungen: Längen ±2 px, Schriftgröße, Zeilenhöhe, Gewicht und Radius exakt. Gibt die Befunde zurück. */
-/** Die sechs Schriftrollen des UI-Standards (docs/umbau/fokus2/ui-standard.md §1) und die Knopfhöhen (§3: Tippfläche 44, Hauptknopf 52). */
-const ROLE_SIZES = new Set(['13px', '15px', '17px', '22px', '24px', '28px']);
+/** Die sechs Schriftrollen des UI-Standards (docs/umbau/fokus2/ui-standard.md §1) und die Knopfhöhen (§3: Tippfläche 44, Hauptknopf 52).
+ * Seit der Design-Prüfung 23.12.2026 wachsen die Rollen auf großen Flächen mit (typo.css): Duo innen, Laptop ab 1280 × 800, Monitor ab 2000 × 900. */
+const ROLE_SIZES = new Set(['13px', '15px', '17px', '22px', '24px', '28px', '14px', '16px', '18px', '19px', '25px', '26px', '30px', '32px', '42px']);
 const CONTROL_HEIGHTS = [44, 52];
 
 /**
  * Vergleich mit der Vorschau. Seit dem UI-Standard Fokus 2.0 (ux-reviewer 05.11.2026) gehen dessen Schriftrollen vor den Einzelgrößen der
  * Vorschau: Eine Schriftgröße gilt als richtig, wenn sie eine der sechs Rollen ist; Zeilenhöhe und Lage hängen dann an der Rolle. Höhen dürfen
- * dadurch um bis zu 12 px wachsen oder sind eine Standard-Knopfhöhe (44/52). Breiten, Abstände, Gewicht und Rundung gelten wie bisher.
+ * dadurch um bis zu 20 px wachsen (40 Zoll: Text 22 statt 17 px) oder sind eine Standard-Knopfhöhe (44/52). Breiten, Abstände, Gewicht und Rundung gelten wie bisher.
  */
 export function compare(name: string, v: Box, a: Box, props: Array<keyof Box>, tol = 2): string[] {
   const out: string[] = [];
@@ -188,9 +189,11 @@ export function compare(name: string, v: Box, a: Box, props: Array<keyof Box>, t
   for (const p of props) {
     const vv = v[p];
     const av = a[p];
+    // Seitentitel sind seit dem Glas-Aufbau (03.11.2026) kräftiger als in der Vorschau; seit 23.12.2026 trägt auch „Gedämpft“ diesen Aufbau.
+    if (name === 'titel' && p === 'fontWeight' && av === '800') continue;
     if (p === 'fontSize' && ROLE_SIZES.has(String(av))) continue;
     if (roleChanged && (p === 'lineHeight' || p === 'y' || p === 'height')) continue;
-    if (p === 'height' && typeof vv === 'number' && typeof av === 'number' && (CONTROL_HEIGHTS.some((h) => Math.abs(av - h) <= 0.5) || (av >= vv && av - vv <= 12))) continue;
+    if (p === 'height' && typeof vv === 'number' && typeof av === 'number' && (CONTROL_HEIGHTS.some((h) => Math.abs(av - h) <= 0.5) || (av >= vv && av - vv <= 20))) continue;
     if (typeof vv === 'number' && typeof av === 'number') {
       if (Math.abs(vv - av) > tol) out.push(`${name}.${p}: Vorschau ${vv.toFixed(1)} · App ${av.toFixed(1)}`);
     } else if (vv !== av) out.push(`${name}.${p}: Vorschau ${String(vv)} · App ${String(av)}`);
@@ -217,7 +220,10 @@ export async function nonTextContrast(page: Page, selector: string, prop: 'strok
       const bgEl = document.querySelector(bgSel);
       if (!el || !bgEl) return 0;
       const fg = getComputedStyle(el).getPropertyValue(p);
-      const bg = getComputedStyle(bgEl).backgroundColor;
+      // Glas und Tafeln sind Verläufe ohne Grundfarbe: dann zählt die erste deckende Fläche darunter (strenger, das Glas darüber ist im Hellmodus heller).
+      let opaque: Element | null = bgEl;
+      while (opaque && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(opaque).backgroundColor)) opaque = opaque.parentElement;
+      const bg = getComputedStyle(opaque ?? document.documentElement).backgroundColor;
       const cv = document.createElement('canvas');
       cv.width = cv.height = 1;
       const ctx = cv.getContext('2d', { willReadFrequently: true });

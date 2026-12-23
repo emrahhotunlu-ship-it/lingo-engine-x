@@ -355,11 +355,6 @@ export function TodaySkeletonCard() {
             <div className="lx-v-sk lx-vh-sk-meta" />
           </div>
         </div>
-        <div className="lx-kh-segs" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <i />
-          <i />
-          <i />
-        </div>
         <div className="lx-kh-steps">{[true, false, false].map((n, i) => step(n, i))}</div>
       </section>
     </div>

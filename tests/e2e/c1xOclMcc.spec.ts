@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mccOrder } from '../../src/domain/c1x/mix';
 import type { Mcc as MccItem } from '../../src/domain/c1x/types';
-import { bootAt } from './fixtures';
+import { bootAt, settled } from './fixtures';
 import { dump, DAY } from './trainerHelpers';
 import { nextItem, typeInGap } from './learnHelpers';
 
@@ -169,6 +169,7 @@ test.describe('Laptop', () => {
     await expect(item.getByTestId('why-list').locator('li')).toHaveCount(3);
     // Der Tipp auf „Mehr“ hat den Fokus genommen; Enter soll wieder „Weiter“ bedeuten.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await settled(page);
     await page.keyboard.press('Enter');
     const e = await entryOf(page, MCC.id);
     expect(e).toMatchObject({ ok: true, pts: [1, 1], c1k: 'mcc', dev: 'k' });

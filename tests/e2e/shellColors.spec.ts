@@ -75,7 +75,7 @@ async function probe(page: Page, theme: string, accent: string): Promise<Probe> 
 
 for (const accent of ACCENTS) {
   for (const theme of THEMES) {
-    test(`Richtig ist grün, Ausgewählt ist neutral: ${accent} / ${theme}`, async ({ page }) => {
+    test(`Richtig trägt die Richtig-Farbe (Graphit), Ausgewählt ist neutral: ${accent} / ${theme}`, async ({ page }) => {
       await bootAt(page, { name: 'today' }, { theme });
       await screen(page, 'today');
       const p = await probe(page, theme, accent);

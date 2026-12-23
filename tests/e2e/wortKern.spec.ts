@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, screen } from './fixtures';
+import { boot, screen, settled } from './fixtures';
 import { answerOnly, dump } from './trainerHelpers';
 import { ankiPatch } from './wortschatzHelpers';
 
@@ -50,6 +50,7 @@ async function playRound(page: Page, max = 40): Promise<Seen[]> {
     await expect(page.getByTestId('verdict')).toBeVisible();
     s.verdict = (await page.getByTestId('verdict').getAttribute('data-verdict')) ?? '';
     seen.push(s);
+    await settled(page);
     await page.keyboard.press('Enter');
   }
   throw new Error(`Runde endet nicht: ${JSON.stringify(seen)}`);

@@ -21,6 +21,39 @@
   }
 }
 
+/* Große Flächen bekommen größere Schrift statt Leere (Design-Prüfung 23.12.2026): iPhone aufgeklappt, Laptop, 40-Zoll-Monitor. Die sechs Rollen
+   bleiben, nur ihre Werte wachsen – dadurch wachsen Heute, Wort-Karte und alle übrigen Bildschirme gleichmäßig mit. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  :root {
+    --t-main: 30px;
+    --t-title: 25px;
+    --t-task: 19px;
+    --t-text: 18px;
+    --t-hint: 16px;
+    --t-small: 14px;
+  }
+}
+@media (min-width: 1280px) and (min-height: 800px) {
+  :root {
+    --t-main: 32px;
+    --t-title: 26px;
+    --t-task: 19px;
+    --t-text: 18px;
+    --t-hint: 16px;
+    --t-small: 14px;
+  }
+}
+@media (min-width: 2000px) and (min-height: 900px) {
+  :root {
+    --t-main: 42px;
+    --t-title: 32px;
+    --t-task: 24px;
+    --t-text: 22px;
+    --t-hint: 19px;
+    --t-small: 16px;
+  }
+}
+
 /* Statuszeile, Überzeilen, Lautschrift · Wortart */
 html:root body .lx-exercise .lx-kintro-ipa,
 html:root body .lx-exercise .lx-vu-blockline,
@@ -35,6 +68,7 @@ html:root body .lx-exercise .lx-vu-contrast-k {
 html:root body .lx-exercise [data-testid='purpose'],
 html:root body .lx-exercise [data-testid='vm-cue'],
 html:root body .lx-exercise .lx-kintro-tr,
+html:root body .lx-exercise .lx-knext,
 html:root body .lx-gap-given,
 html:root body .lx-exercise .lx-vu-link {
   font-size: var(--t-hint);
@@ -92,8 +126,7 @@ html:root body .lx-exercise .lx-kintro-sec [data-testid='vm-sentence'],
 html:root body .lx-exercise .lx-vu-contrast,
 html:root body .lx-exercise [data-testid='vm-why'],
 html:root body .lx-exercise .lx-kpairs,
-html:root body .lx-exercise .lx-kwordcard > .lx-t-support,
-html:root body .lx-exercise .lx-knext {
+html:root body .lx-exercise .lx-kwordcard > .lx-t-support {
   font-size: var(--t-text);
   line-height: var(--t-lh-text);
 }
@@ -116,7 +149,7 @@ html:root body .lx-exercise :is([data-block='why'], [data-block='remember']) > h
 /* Knöpfe der Leiste: Text-Größe, 52 px hoch (§3) – Handy, Touch und die feste Laptop-Leiste gleich (ux-reviewer 05.11.2026 Nr. 4).
    Ältere Größen in v-uebung/kern (16/19 px, 48/56 px) sind gestrichen; hier steht die eine Regel. */
 html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner > .lx-actionbar-main,
-html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner :is(button:not(.lx-actionbar-main), .lx-kask-about) {
+html:root body :is(.lx-actionbar, .lx-actionbar-column) .lx-actionbar-inner :is(button:not(.lx-actionbar-main)) {
   font-size: var(--t-text);
   font-weight: 600;
   min-height: 52px;

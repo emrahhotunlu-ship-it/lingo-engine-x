@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, screen } from './fixtures';
+import { boot, screen, settled } from './fixtures';
 import { MON, MON_9, WEEK_W39, profileWith, reviewedLog, vgPlan } from './heuteHelpers';
 import { grammarKey, shownPrompt } from './learnHelpers';
 import { expected, forcedPatch, planPatch } from './trainerHelpers';
@@ -73,6 +73,7 @@ test('Wörter-Runde nur per Tastatur: Heute → Abschlusskarte; 1–4, ⏎, T, W
         const idx = await choiceIndex(page, answer);
         await page.keyboard.press(String(idx + 1));
         await expect(page.getByTestId('choice').nth(idx)).toHaveAttribute('aria-pressed', 'true');
+        await settled(page);
         await page.keyboard.press('Enter');
         usedDigit = true;
       }
@@ -101,6 +102,7 @@ test('Wörter-Runde nur per Tastatur: Heute → Abschlusskarte; 1–4, ⏎, T, W
     // Esc im Ergebnis: die Übung bleibt, das Ergebnis auch.
     await escStays(page, 'result');
     const step = await page.locator('[data-step]').getAttribute('data-step');
+    await settled(page);
     await page.keyboard.press('Enter');
     await expect(page.locator(`[data-step="${step}"]`)).toHaveCount(0);
   }
@@ -170,9 +172,11 @@ test('Grammatik-Runde nur per Tastatur: Heute → Abschlusskarte; 1–4 und ⏎,
     }
     const near = item.locator('[data-testid="hint-line"][data-tone="near"]');
     await expect(item.getByTestId('verdict').or(near).first()).toBeVisible();
+    await settled(page);
     if (await near.isVisible()) await page.keyboard.press('Enter');
     await expect(item.getByTestId('verdict')).toBeVisible();
     await escStays(page, 'gr-item');
+    await settled(page);
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('gr-item').getByTestId('result')).toHaveCount(0);
   }

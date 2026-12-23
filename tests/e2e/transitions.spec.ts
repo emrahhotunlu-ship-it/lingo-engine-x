@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, bootAt, screen } from './fixtures';
+import { boot, bootAt, screen, settled } from './fixtures';
 import { forcedPatch, planPatch } from './trainerHelpers';
 
 // Kap. 4.4 Übergänge mit gemeinsamen Elementen: Heldenkarte → erste Übung, Kurszeile → Kopf der
@@ -95,6 +95,8 @@ for (const reduced of [false, true]) {
       await expect(page.getByTestId('gr-item')).toBeVisible();
       await page.getByTestId('dont-know').click();
       await expect(page.getByTestId('next')).toBeVisible();
+      // „Weiter“ nimmt erst rund 400 ms nach dem Ergebnis an (Schutz vor doppeltem Enter); gemessen wird der Wechsel danach.
+      await settled(page);
       const ms = await page.evaluate(
         () =>
           new Promise<number>((resolve) => {

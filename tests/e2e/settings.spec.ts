@@ -58,22 +58,22 @@ test('Sprache und Darstellung werden sofort angewendet und in app/profile gespei
   expect(errors).toEqual([]);
 });
 
-// Relaunch P1 S1-TOK: Akzent Iris (Standard) oder Bernstein, gespeichert in app/profile.theme.a (theme.m und das alte theme.p bleiben) und lokal lx:accent.
-test('Akzentfarbe: Standard Iris, Bernstein wählen, nach Neuladen bleibt die Wahl', async ({ page }) => {
+// Relaunch P1 S1-TOK: Akzent Graphit (Standard, intern iris) oder Kupfer (amber), gespeichert in app/profile.theme.a (theme.m und das alte theme.p bleiben) und lokal lx:accent.
+test('Akzentfarbe: Standard Graphit, Kupfer wählen, nach Neuladen bleibt die Wahl', async ({ page }) => {
   const { errors } = await boot(page, { migrated: true, fake: { persist: true } });
   await openOverview(page);
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'dark');
   await expect(html).toHaveAttribute('data-accent', 'iris');
-  // Glas/Carbon (Emrah 03.11.2026): der Standard-Akzent ist Petrol.
-  expect(await tokenDelta(page, '--act', 'oklch(0.55 0.094 185)')).toBeLessThanOrEqual(1);
+  // Neutrales Material (Emrah 23.12.2026): der Standard-Akzent ist Platin (dunkel) bzw. Graphit (hell).
+  expect(await tokenDelta(page, '--act', 'oklch(0.88 0.002 270)')).toBeLessThanOrEqual(1);
 
   await openSettings(page);
   const group = page.getByRole('dialog', { name: 'Einstellungen' }).getByTestId('set-accent');
-  await expect(group.getByRole('radio', { name: 'Petrol' })).toHaveAttribute('aria-checked', 'true');
-  await group.getByRole('radio', { name: 'Bernstein' }).click();
+  await expect(group.getByRole('radio', { name: 'Graphit' })).toHaveAttribute('aria-checked', 'true');
+  await group.getByRole('radio', { name: 'Kupfer' }).click();
   await expect(html).toHaveAttribute('data-accent', 'amber');
-  expect(await tokenDelta(page, '--act', 'oklch(0.74 0.16 55)')).toBeLessThanOrEqual(1);
+  expect(await tokenDelta(page, '--act', 'oklch(0.74 0.14 42)')).toBeLessThanOrEqual(1);
   await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'amber' });
   expect(await page.evaluate(() => window.localStorage.getItem('lx:accent'))).toBe('amber');
 
@@ -82,7 +82,7 @@ test('Akzentfarbe: Standard Iris, Bernstein wählen, nach Neuladen bleibt die Wa
   await expect(html).toHaveAttribute('data-accent', 'amber');
   await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'amber' });
   await openSettings(page);
-  await expect(page.getByRole('dialog').getByTestId('set-accent').getByRole('radio', { name: 'Bernstein' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('dialog').getByTestId('set-accent').getByRole('radio', { name: 'Kupfer' })).toHaveAttribute('aria-checked', 'true');
   expect(errors).toEqual([]);
 });
 

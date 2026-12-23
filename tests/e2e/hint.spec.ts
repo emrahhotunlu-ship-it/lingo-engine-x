@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { boot, bootAt, screen } from './fixtures';
+import { boot, bootAt, screen, settled } from './fixtures';
 import { answerGrammar, grammarKey, nextItem, openBandMore, shownPrompt, typeInGap } from './learnHelpers';
 import { DAY, dump, expected, planPatch } from './trainerHelpers';
 import { TYPE_MODE } from './trainerHelpers';
@@ -96,6 +96,7 @@ test.describe('Desktop', () => {
     await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'wrong');
     await expect(page.getByTestId('gap-solution')).toContainText(answer);
     await expect(page.getByTestId('next-in')).toHaveText('Wieder in 1 Min.');
+    await settled(page);
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await entriesFor(page, 'overcome')).length).toBe(before + 1);
     expect((await entriesFor(page, 'overcome')).at(-1)).toMatchObject({ ok: false });

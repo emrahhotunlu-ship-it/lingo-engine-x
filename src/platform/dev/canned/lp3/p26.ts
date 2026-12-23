@@ -35,6 +35,17 @@ export function explainAnswerV2Reply(input: string): string {
   // Testantwort tut das auch, sonst sah die Wort-Rückmeldung im Test wie eine zweite Grammatik-Erklärung aus.
   if (line(input, 'Kind') === 'word') {
     const correct = line(input, 'Correct answer');
+    // Bilder für Emrah (23.12.2026): das Beispiel muss das gesuchte Wort enthalten und die Begründung zur getippten Antwort passen.
+    if (/^trade-?off$/i.test(correct ?? '')) {
+      return JSON.stringify({
+        yours: { de: '„balance“ heißt Gleichgewicht; hier schließen sich zwei Ziele aus.', en: '“balance” means both sides are even; here two goals rule each other out.' },
+        why: { de: '„trade-off“ sagst du, wenn du für das eine auf das andere verzichtest.', en: 'You say “trade-off” when getting one thing means giving up another.' },
+        signal: [],
+        confused: null,
+        alsoRight: /zzalso/i.test(flags),
+        example: { en: 'There is always a trade-off between quality and price.', de: 'Man muss immer zwischen Qualität und Preis abwägen.' },
+      });
+    }
     return JSON.stringify({
       yours: { de: `„${given || shown}“ ist hier kein passendes englisches Wort.`, en: `“${given || shown}” is not a fitting English word here.` },
       why: { de: `„${correct}“ ist die feste Wendung für genau diese Bedeutung.`, en: `“${correct}” is the set phrase for exactly this meaning.` },

@@ -44,7 +44,6 @@
 
 /* ------------------------------------------------------------------ Zeilen unter der Liste, leise „Mehr üben“ */
 .lx-vg-rows { display: flex; flex-direction: column; }
-.lx-vg-lookup .lx-v-row-t > span.lx-vg-links { display: flex; flex-wrap: wrap; font-size: 15px; color: inherit; }
 .lx-vg-quiet {
   display: block; align-self: center; min-height: 44px; margin: 4px auto 0; padding: 0 16px; border-radius: var(--r);
   font-size: var(--t-hint); font-weight: 550; color: var(--fg-2);

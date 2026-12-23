@@ -150,12 +150,12 @@ describe.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('Modus 
 
 describe('Grundregeln der Token-Blöcke', () => {
   it('Dunkel steht im blanken :root (Standard ohne gespeicherte Wahl)', () => {
-    expect(BASE.bg).toBe('oklch(0.237 0.011 254)');
+    expect(BASE.bg).toBe('oklch(0.215 0.003 270)');
     expect(css).toMatch(/:root,\s*:root\[data-theme='dark'\]\s*\{\s*color-scheme: dark;/);
   });
 
-  it('Standard-Akzent (intern „iris“) ist das Petrol von Glas/Carbon, ohne eigenen Akzent-Block (Emrah 03.11.2026)', () => {
-    expect(BASE.act).toBe('oklch(0.55 0.094 185)');
+  it('Standard-Akzent (intern „iris“) ist Platin/Graphit, ohne eigenen Akzent-Block (Emrah 23.12.2026)', () => {
+    expect(BASE.act).toBe('oklch(0.88 0.002 270)');
     expect(BASE['swatch-iris']).toBe(BASE.act);
     expect(css.includes(`[data-accent='iris']`)).toBe(false);
   });
@@ -165,7 +165,7 @@ describe('Grundregeln der Token-Blöcke', () => {
   });
 
   it('Akzent-Blöcke setzen nur Handlungsfarben, nie Bedeutungs- oder Grundfarben', () => {
-    for (const b of [AMBER, LIGHT_AMBER]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^act(-fg|-text|-soft|-btn|-btn-fg)?$/);
+    for (const b of [AMBER, LIGHT_AMBER]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^act(-fg|-text|-soft|-btn|-btn-fg|-btn-glanz)?$/);
   });
 
   it('keine Relative-Color-Syntax (from …) in den Tokens', () => {
@@ -173,46 +173,74 @@ describe('Grundregeln der Token-Blöcke', () => {
   });
 });
 
-// Kern zuerst (Emrah, 03.11.2026): Dunkel und Hell tragen die Farben der freigegebenen Vorschau 9pdpfT8E… v13.
-// Dunkel: helles Grün #7CC3A6 mit dunkler Knopfschrift #0F1A15. Hell: tiefes Grün #2F6B58 mit weißer Knopfschrift. Gedämpft unverändert.
-describe('Glas und Carbon (Emrah 03.11.2026, Küchenstudio-Farbwelten)', () => {
-  it('Dunkel = Carbon: Graphit-Grund, Petrol mit weißer Knopfschrift ≥ 4,5:1, Fläche ≥ 3:1 auf dem Grund', () => {
-    const t = tokens('dark', 'iris');
-    expect(t.bg).toBe('oklch(0.237 0.011 254)');
-    expect(t.act).toBe('oklch(0.55 0.094 185)');
-    expect(t['act-fg']).toBe('oklch(1 0 0)');
-    expect(on(t['act-fg'] ?? '', parse(t.act ?? ''))).toBeGreaterThanOrEqual(4.5);
-    expect(on(t.act ?? '', parse(t.bg ?? ''))).toBeGreaterThanOrEqual(3);
+// Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler“, docs/umbau/offensive/geschmack.md): Grau und Graphit ohne Farbstich,
+// Farbe nur mit Bedeutung. Ersetzt Petrol/Stein vom 03.11.2026 und die violette Handlungsfarbe in „Gedämpft“.
+describe('Neutrales Material (Emrah 23.12.2026)', () => {
+  const MEANING = /^(near|near-soft|bad|bad-soft|swatch-amber)$/;
+  it.each(MODES)('%s: nur Bernstein und Rot tragen Farbe, alles andere ist neutral (Chroma ≤ 0,008)', (mode) => {
+    const t = tokens(mode, 'iris');
+    let n = 0;
+    for (const [k, v] of Object.entries(t)) {
+      if (MEANING.test(k)) continue;
+      for (const m of v.matchAll(/oklch\(\s*[\d.]+\s+([\d.]+)/g)) {
+        n++;
+        expect(Number(m[1]), `${mode} ${k}`).toBeLessThanOrEqual(0.008);
+      }
+    }
+    expect(n).toBeGreaterThan(40);
   });
 
-  it('Hell = Glas: heller Steingrund, Petrol mit weißer Knopfschrift ≥ 4,5:1, Glas-Rollen vorhanden', () => {
-    const t = tokens('light', 'iris');
-    expect(t.bg).toBe('oklch(0.854 0.011 244)');
-    expect(t.act).toBe('oklch(0.49 0.08 205)');
-    expect(t['act-fg']).toBe('oklch(1 0 0)');
-    expect(on(t['act-fg'] ?? '', parse(t.act ?? ''))).toBeGreaterThanOrEqual(4.5);
-    for (const k of ['glass', 'glanz', 'glass-rim', 'fleck-1', 'fleck-2', 'fleck-3']) expect(t[k], k).toBeTruthy();
+  it.each(MODES)('%s: klare Stufen Grund → Glas → Tafel (Schrift lesbar auf jeder Stelle des Verlaufs)', (mode) => {
+    const t = tokens(mode, 'iris');
+    const alphas = (v: string): number[] => [...v.matchAll(/oklch\(1 0 0(?: \/ ([\d.]+))?\)/g)].map((m) => (m[1] === undefined ? 1 : Number(m[1])));
+    const glass = alphas(t.glass ?? '');
+    const tafel = alphas(t.tafel ?? '');
+    expect(glass.length).toBeGreaterThanOrEqual(3);
+    expect(tafel.length).toBeGreaterThanOrEqual(2);
+    for (const fleck of ['fleck-1', 'fleck-2', 'fleck-3']) {
+      const ground = parse(t[fleck] ?? '');
+      for (const g of glass) {
+        const sheet = over([255, 255, 255, g], ground);
+        // Glas hebt sich vom Grund ab, die Tafel vom Glas.
+        expect(lum(sheet)).toBeGreaterThan(lum(ground));
+        for (const p of tafel) {
+          const panel = over([255, 255, 255, p], sheet);
+          expect(lum(panel)).toBeGreaterThanOrEqual(lum(sheet));
+          for (const k of ['fg', 'fg-2']) expect(on(t[k] ?? '', panel), `${k} auf Tafel über ${fleck}`).toBeGreaterThanOrEqual(4.5);
+        }
+        for (const k of ['fg', 'fg-2', 'act-text', 'near', 'bad']) expect(on(t[k] ?? '', sheet), `${k} auf Glas über ${fleck}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });
 
-// Hauptknopf (Emrah, 01.11.2026, Frage-Dialog): in allen Modi die Handlungsfarbe mit ihrer Knopfschrift; in Gedämpft also die kräftigere
-// Iris 0,62/0,16 mit dunkler Schrift (Fläche ≥ 3:1 gegen den Grund). Ersetzt die weiße Schrift auf Iris 0,53 vom 31.10.2026.
+// Hauptknopf (Emrah, 01.11.2026, Frage-Dialog): in allen Modi die Handlungsfarbe mit ihrer Knopfschrift. Seit 23.12.2026 liegt darauf ein weich
+// auslaufender Glanz (`--act-btn-glanz`): die Schrift bleibt an jeder Stelle des Verlaufs lesbar.
 describe('Hauptknopf = Handlungsfarbe in allen Modi', () => {
-  it.each(MODES)('Iris (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
+  it.each(MODES)('Standard (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
     const t = tokens(mode, 'iris');
     expect(t['act-btn']).toBe(t.act);
     expect(t['act-btn-fg']).toBe(t['act-fg']);
   });
 
-  it('Gedämpft: kräftige Iris 0,62 mit dunkler Schrift, ≥ 4,5:1', () => {
-    const t = tokens('dim', 'iris');
-    expect(t['act-btn']).toBe('oklch(0.62 0.16 275)');
-    expect(on(t['act-btn-fg'] ?? '', parse(t['act-btn'] ?? ''))).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(MODES)('Bernstein (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
+  it.each(MODES)('Kupfer (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
     const t = tokens(mode, 'amber');
     expect(t['act-btn']).toBe(t.act);
     expect(t['act-btn-fg']).toBe(t['act-fg']);
+  });
+
+  it.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('%s · %s: Schrift ≥ 4,5:1 in der Mitte und unten im Glanz, ≥ 3:1 ganz oben', (mode, accent) => {
+    const t = tokens(mode, accent);
+    const btn = parse(t['act-btn'] ?? '');
+    const stops = [...(t['act-btn-glanz'] ?? '').matchAll(/oklch\(1 0 0 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]));
+    expect(stops.length).toBeGreaterThanOrEqual(2);
+    // Weich auslaufend: von oben nach unten nur abnehmend, unten ohne Rest (keine sichtbare Kante).
+    expect([...stops].sort((a, b) => b - a)).toEqual(stops);
+    expect(stops.at(-1)).toBe(0);
+    const at = (a: number): number => on(t['act-btn-fg'] ?? '', over([255, 255, 255, a], btn));
+    expect(at(stops[0]!)).toBeGreaterThanOrEqual(3);
+    // Die Schrift steht in der Mitte des Knopfs: dort gilt der mittlere Halt (drei Halte) bzw. die Mitte zwischen beiden (zwei Halte).
+    expect(at(stops.length > 2 ? stops[1]! : (stops[0]! + stops[1]!) / 2)).toBeGreaterThanOrEqual(4.5);
+    expect(at(0)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -27,7 +27,8 @@ const ALLOWED_SHARED_UI: RegExp[] = [
   /^src\/ui\/exercise\/SentenceDe$/,
   /^src\/features\/companion\/store$/,
   // Politur P1 (13.11.2026): „Erweitert“ in Einstellungen › Wörter (`Disclosure`).
-  /^src\/ui\/(exercise|ActionBar|Button|Skeleton|Toast|Icon|Segmented|GradeButtons|Switch|Disclosure)$/,
+  // Design-Prüfung 23.12.2026: Wörter mit Bindestrich brechen nie mitten im Wort um (`keepHyphens`).
+  /^src\/ui\/(exercise|ActionBar|Button|Skeleton|Toast|Icon|Segmented|GradeButtons|Switch|Disclosure|keepHyphens)$/,
   /^src\/engine\/(EnglishText|Choices|KineticGap|HiddenInput|MicButton|useHotkeys|usePrefetchSpeech|SpeakButton|wordTap)$/,
   /^src\/domain\/answer\/mask$/,
   // Großpaket B3 (03.11.2026): Reiter Wörter im neuen Aussehen.

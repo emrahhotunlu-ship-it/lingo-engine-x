@@ -166,7 +166,9 @@ for (const theme of ['dark', 'light'] as const) {
         if (result) {
           // ux-reviewer 05.11.2026 Nr. 17: im Ergebnis haftet die Leiste nicht, sondern folgt der Erklärung im Fluss (liegt nie über dem Warum).
           const flow = await bar.evaluate((el) => {
-            const why = el.closest('[data-testid="exercise"]')?.querySelector('[data-testid="result"]')?.getBoundingClientRect();
+            // Design-Befund 4 (23.12.2026): „Weiter“ steht bei den Wörtern IM Ergebnis, direkt nach dem Warum und vor allem Zusätzlichen.
+            const res = el.closest('[data-testid="exercise"]')?.querySelector('[data-testid="result"]');
+            const why = (res?.contains(el) ? (res.querySelector('[data-block="why"]') ?? res.querySelector('[data-slot="verdict"]')) : res)?.getBoundingClientRect();
             return { pos: getComputedStyle(el).position, top: el.getBoundingClientRect().top, whyBottom: why?.bottom ?? 0 };
           });
           expect(flow.pos, `R2 ${name}: Leiste im Ergebnis ohne Haften`).toBe('static');

@@ -1,56 +1,46 @@
-/* Glas (Emrah 03.11.2026, Kommentar „dieses Grün gefällt mir nicht … glassy und dunkel glassy“): die Farbwelten „Glas“ (Hell) und „Carbon“
-   (Dunkel) aus Emrahs Küchenstudio-Projekt (apps/web/src/v8/rahmen/glas.css). Der Grund ist eine ruhige Steinfläche mit drei weichen,
-   unscharfen Flecken; Karten sind mattes, leicht durchscheinendes Glas mit heller Lichtkante; Knöpfe sind Kapseln. Nur Rollen aus
-   index.css (--glass, --glanz, --glass-rim, --fleck-1..3), keine Farbwerte. Gedämpft bleibt wie bisher. Ohne Unschärfe (alte Geräte,
-   „Transparenz reduzieren“) tragen die Karten die deckende Fläche (--surface). */
+/* Glas in allen drei Modi (Emrah 03.11.2026 „glassy“; seit 23.12.2026 neutral grau, auch „Gedämpft“; docs/umbau/offensive/geschmack.md): der Grund ist
+   ein ruhiger grauer Verlauf, Blätter sind mattes Glas mit heller Lichtkante, darauf liegen helle Tafeln. Nur Rollen aus index.css, keine
+   Farbwerte. Ohne Unschärfe (alte Geräte, „Transparenz reduzieren“) tragen die Blätter die deckende Fläche (--surface). */
 
-/* 1. Grund: Stein mit drei Flecken (fest, scrollt nicht mit). */
-html:not([data-theme='dim']) {
+/* Zusammengesetzte Rollen: Lichtkante, Glasblatt (Kante + Schatten), Unschärfe. */
+:root {
+  --licht: inset 0 1px 0 var(--glanz), inset 0 0 0 1px var(--glass-rim);
+  --glas-s: var(--licht), var(--shadow);
+  --blur: blur(24px);
+}
+
+/* 1. Grund: EIN ruhiger Verlauf von oben (hell) nach unten, darüber ein einziges weiches Licht – keine Farbflecken (Design-Befund 9). */
+html[data-theme] {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(700px 520px at 12% 8%, var(--fleck-1) 0%, transparent 70%),
-    radial-gradient(820px 600px at 92% 96%, var(--fleck-2) 0%, transparent 70%),
-    radial-gradient(600px 420px at 70% 10%, var(--fleck-3) 0%, transparent 70%);
+  background-image: radial-gradient(120vw 70vh at 50% -12%, var(--fleck-1), transparent 72%), linear-gradient(172deg, var(--fleck-2), var(--fleck-3));
   background-attachment: fixed;
 }
 
 /* Das alte Lichtfeld (r6a.css `.lx-ambient`, deckend in --lx-bg) lag über Stein und Flecken: im Glas ist es durchsichtig, nur das feine
    Korn (`.lx-ambient-dither`) bleibt. Die Verläufe setzt AmbientLight.tsx als Inline-Stil, daher hier `!important`. */
-html:not([data-theme='dim']) .lx-ambient {
+html[data-theme] .lx-ambient {
   background-color: transparent;
   background-image: none !important;
 }
 
 /* 2. Glasblätter: die großen Karten (Heute, Übung, Rückmeldung, Kacheln, Fortschritt, allgemeine Karten). */
-html:not([data-theme='dim'])
-  :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card, .lx-v-row-card, .lx-vw-card, [data-testid='today-extra-sheet']) {
+html[data-theme]
+  :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card, [data-testid='today-extra-sheet']) {
   border-color: transparent;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow:
-    inset 0 1px 0 var(--glanz),
-    inset 0 0 0 1px var(--glass-rim),
-    var(--shadow);
-}
-
-/* 3. Kapseln: Knöpfe rund wie im Küchenstudio. */
-html:not([data-theme='dim']) :is(.lx-v-btn, .lx-kask, .lx-kask-about, .lx-actionbar-main, .lx-vu-why, [data-slot='secondary'] button) {
-  border-radius: 999px;
-}
-:root:not([data-theme='dim']) .lx-exercise .lx-actionbar-column .lx-actionbar-inner :is(.lx-actionbar-main, .lx-kask-about),
-html:not([data-theme='dim']) .lx-kh-go .lx-v-btn {
-  border-radius: 999px;
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glas-s);
 }
 
 /* 4. Rückfall ohne Unschärfe: deckende Fläche statt Glas. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html:not([data-theme='dim']) :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card, .lx-v-row-card, .lx-vw-card) {
+  html[data-theme] :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card) {
     background: var(--surface);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card, .lx-v-row-card, .lx-vw-card) {
+  html[data-theme] :is(.lx-kh-card, .lx-kh-tile, .lx-kh-stand, .lx-kh-ctx .lx-kh-free, .lx-glass.lx-exercise, .lx-v-card) {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -58,21 +48,21 @@ html:not([data-theme='dim']) .lx-kh-go .lx-v-btn {
 }
 
 /* 5. Leiste (Handy unten, Laptop Schiene links): Glas statt deckendem Grund, damit der Stein mit den Flecken durchscheint. */
-html:not([data-theme='dim']) nav.lx-nav {
+html[data-theme] nav.lx-nav {
   background: var(--glass-soft);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   border-color: var(--glass-rim);
 }
 /* Politur P1 (13.11.2026): Die Leiste UNTEN ist deckender (86 % statt 55 %). Unter ihr rollt Inhalt durch – mit dem dünnen Glas schienen
    Zeilen und Knöpfe durch die Reiter (die Unschärfe allein trug nicht). Die Schiene links (ab 600 px, nichts rollt darunter) bleibt Glas. */
 @media (max-width: 599.98px) {
-  html:not([data-theme='dim']) nav.lx-nav {
+  html[data-theme] nav.lx-nav {
     background: var(--glass-dense);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) nav.lx-nav {
+  html[data-theme] nav.lx-nav {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -80,12 +70,12 @@ html:not([data-theme='dim']) nav.lx-nav {
 }
 
 /* 6. Glas-Aufbau UI/UX (Emrah 03.11.2026 „genau so will ich es“, Vorschau LmMc6qKNttaAyKRWhuFAC5): Überschriften kräftig (800, eng). */
-html:not([data-theme='dim']) .lx-v-phead h1 {
+html[data-theme] .lx-v-phead h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 /* Freiwillig rechts: helle Zeilen im Glasblatt (Vorschau: weiße Zeilen), kein Glas im Glas. */
-html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
+html[data-theme] .lx-kh-ctx .lx-kh-tile {
   border-color: transparent;
   background: var(--surface);
   -webkit-backdrop-filter: none;
@@ -96,63 +86,57 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
 /* 7. Schwebende Schiene und Kopfleiste (ab 600 px): die Schiene steht 14 px vom Rand als Glasleiste (Rundung 24), der Reiter-Kopf ist eine
    Glasleiste (64 px, Rundung 20) mit dem Titel links und Kapsel-Knöpfen rechts. Zwischen den Teilen 12 px Luft wie in der Vorschau. */
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) .lx-frame[data-nav] {
+  html[data-theme] .lx-frame[data-nav] {
     --lx-side-w: calc(92px + 14px);
   }
-  html:not([data-theme='dim']) nav.lx-nav.dz-tabbar {
+  html[data-theme] nav.lx-nav.dz-tabbar {
     top: 14px;
     height: calc(100dvh - 28px);
     margin: 14px 0 14px 14px;
     padding: 14px 10px;
     border: 0;
     border-radius: 24px;
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    box-shadow: var(--glas-s);
   }
-  html:not([data-theme='dim']) .lx-nav-item {
+  html[data-theme] .lx-nav-item {
     border-radius: 16px;
   }
   /* Aktiver Reiter: helle Glaspille mit dunkler Schrift (Vorschau `g-nav-aktiv`). */
-  html:not([data-theme='dim']) .lx-nav-pill-item {
+  html[data-theme] .lx-nav-pill-item {
     border-radius: 16px;
     background: var(--surface);
     box-shadow:
       inset 0 1px 0 var(--glanz),
       var(--shadow-sm);
   }
-  html:not([data-theme='dim']) .lx-nav-item[aria-current='page'],
-  html:not([data-theme='dim']) .lx-nav-item[aria-current='page'] .lx-nav-icon {
+  html[data-theme] .lx-nav-item[aria-current='page'],
+  html[data-theme] .lx-nav-item[aria-current='page'] .lx-nav-icon {
     color: var(--fg);
   }
-  html:not([data-theme='dim']) .lx-vh-head.lx-v-phead.lx-v-gx {
+  html[data-theme] .lx-vh-head.lx-v-phead.lx-v-gx {
     min-height: 64px;
     margin: 14px 0 12px;
     padding: 0 12px 0 24px;
     border-radius: 20px;
     background: var(--glass-soft);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glas-s);
   }
-  html:not([data-theme='dim']) .lx-vh-head.lx-v-phead h1 {
+  html[data-theme] .lx-vh-head.lx-v-phead h1 {
     font-size: var(--t-title);
     line-height: 1.3;
     letter-spacing: -0.01em;
   }
-  html:not([data-theme='dim']) .lx-vh-head .lx-v-phead-right {
+  html[data-theme] .lx-vh-head .lx-v-phead-right {
     gap: 8px;
   }
-  html:not([data-theme='dim']) .lx-vh-head .lx-v-iconbtn {
+  html[data-theme] .lx-vh-head .lx-v-iconbtn {
     margin-right: 0;
     border-radius: 999px;
   }
   /* Kontextspalte: ohne Trennlinie, oben bündig mit der Kopfleiste. */
-  html:not([data-theme='dim']) .lx-ctx {
+  html[data-theme] .lx-ctx {
     padding-top: 14px;
     padding-bottom: 14px;
     border-left: 0;
@@ -162,15 +146,15 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
    Symbol mit Beschriftung darunter (72 px), unten Claude · Übersetzer · Einstellungen als runde Symbolknöpfe (Name als Tooltip und für
    Vorleser). Die breite Seitenleiste ab 1.280 px gibt es nur noch im Modus „Gedämpft“. */
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) .lx-frame[data-nav] {
+  html[data-theme] .lx-frame[data-nav] {
     --lx-side-w: calc(92px + 14px);
   }
-  html:not([data-theme='dim']) nav.lx-nav.dz-tabbar {
+  html[data-theme] nav.lx-nav.dz-tabbar {
     align-items: center;
     gap: 6px;
     padding: 14px 0;
   }
-  html:not([data-theme='dim']) .lx-nav-mark {
+  html[data-theme] .lx-nav-mark {
     display: flex;
     flex: none;
     align-items: center;
@@ -184,7 +168,7 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     font-size: 0;
     box-shadow: 0 4px 14px var(--act-soft);
   }
-  html:not([data-theme='dim']) .lx-nav-mark::before {
+  html[data-theme] .lx-nav-mark::before {
     content: attr(data-short);
     font-size: 16px;
     line-height: 1;
@@ -192,11 +176,11 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     letter-spacing: 0;
     color: var(--act-fg);
   }
-  html:not([data-theme='dim']) :is(.lx-nav-tabs, .lx-nav-tools) {
+  html[data-theme] :is(.lx-nav-tabs, .lx-nav-tools) {
     align-items: center;
     gap: 4px;
   }
-  html:not([data-theme='dim']) .lx-nav-tabs .lx-nav-item {
+  html[data-theme] .lx-nav-tabs .lx-nav-item {
     flex-direction: column;
     justify-content: center;
     gap: 4px;
@@ -207,7 +191,7 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     line-height: 16px;
     font-weight: 600;
   }
-  html:not([data-theme='dim']) .lx-nav-tabs .lx-nav-label {
+  html[data-theme] .lx-nav-tabs .lx-nav-label {
     position: static;
     max-width: 100%;
     overflow: hidden;
@@ -215,7 +199,7 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     white-space: nowrap;
     clip-path: none;
   }
-  html:not([data-theme='dim']) .lx-nav-tools .lx-nav-item {
+  html[data-theme] .lx-nav-tools .lx-nav-item {
     flex-direction: column;
     justify-content: center;
     width: 44px;
@@ -223,7 +207,7 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     padding: 0;
     border-radius: 999px;
   }
-  html:not([data-theme='dim']) .lx-nav-tools .lx-nav-label {
+  html[data-theme] .lx-nav-tools .lx-nav-label {
     position: absolute;
     top: 0;
     left: 0;
@@ -233,38 +217,36 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
     white-space: nowrap;
     pointer-events: none;
   }
-  html:not([data-theme='dim']) .lx-nav-item > .lx-nav-icon {
+  html[data-theme] .lx-nav-item > .lx-nav-icon {
     position: relative;
   }
-  html:not([data-theme='dim']) .lx-nav-item .lx-nav-badge {
+  html[data-theme] .lx-nav-item .lx-nav-badge {
     top: -0.375rem;
     right: -0.75rem;
     transform: none;
   }
-  html:not([data-theme='dim']) .lx-nav-item:hover:not([aria-current='page']) {
+  html[data-theme] .lx-nav-item:hover:not([aria-current='page']) {
     background: var(--kapsel);
   }
 }
 /* Monitor: „Fragen“ als Glaskapsel (Vorschau `g-kapsel`, 40 px hoch). */
 @media (min-width: 1024px) {
-  html:not([data-theme='dim']) .lx-vh-head.lx-v-phead.lx-v-gx {
+  html[data-theme] .lx-vh-head.lx-v-phead.lx-v-gx {
     padding-top: 0;
   }
-  html:not([data-theme='dim']) .lx-vh-ask.lx-v-iconbtn {
+  html[data-theme] .lx-vh-ask.lx-v-iconbtn {
     /* Tippfläche ≥ 44 px (UI-Standard §3; ux-reviewer 05.11.2026 Nr. 10). */
     min-height: 44px;
     padding: 0 16px;
     border-radius: 999px;
     background: var(--glass-soft);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim);
+    box-shadow: var(--licht);
     font-size: var(--t-hint);
     font-weight: 600;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) .lx-vh-head.lx-v-phead.lx-v-gx {
+  html[data-theme] .lx-vh-head.lx-v-phead.lx-v-gx {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -293,21 +275,21 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
   }
 }
 @media (min-width: 1280px) {
-  html:not([data-theme='dim']) .lx-frame,
-  html:not([data-theme='dim']) .lx-frame[data-ctx] {
+  html[data-theme] .lx-frame,
+  html[data-theme] .lx-frame[data-ctx] {
     --lx-stage-max: 72rem;
     --lx-dmain-pad: 12px;
     --lx-ctx-gap: 12px;
     --lx-ctx-w: max(380px, min(22vw, 30rem)); /* wächst am großen Monitor mit (UX 04.11. Befund 3: Claude-Kopf ragte bei 2560 aus dem Bild) */
     --lx-bar-right: calc(var(--lx-ctx-w) + 14px + var(--lx-ctx-gap));
   }
-  html:not([data-theme='dim']) .lx-frame .lx-dmain {
+  html[data-theme] .lx-frame .lx-dmain {
     padding-right: 14px;
   }
-  html:not([data-theme='dim']) .lx-ctx {
+  html[data-theme] .lx-ctx {
     padding-left: 0;
   }
-  html:not([data-theme='dim']) .lx-kh-ctx {
+  html[data-theme] .lx-kh-ctx {
     padding-top: 0;
     gap: 12px;
   }
@@ -315,53 +297,48 @@ html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
 
 /* 9. Übung (Vorschau `Monitor-Uebung`): die Übungsleiste ist eine Glasleiste (✕, „Wörter · 12 von 38 erledigt“, Balken, Kapseln rechts),
    „Frag Claude“ und „Wozu?“ sind Glaskapseln, der Satz steht am Monitor groß. Scrollt die Karte unter die Leiste, zeichnet das Glas sie weich. */
-html:not([data-theme='dim']) .lx-exbar.lx-kbar[data-kern] {
+html[data-theme] .lx-exbar.lx-kbar[data-kern] {
   background: var(--glass-soft);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
-html:not([data-theme='dim']) .lx-kask {
+html[data-theme] .lx-kask {
   border-color: transparent;
   background: var(--glass-soft);
-  box-shadow:
-    inset 0 1px 0 var(--glanz),
-    inset 0 0 0 1px var(--glass-rim);
+  box-shadow: var(--licht);
   font-weight: 600;
 }
-html:not([data-theme='dim']) .lx-kask:hover {
+html[data-theme] .lx-kask:hover {
   border-color: transparent;
   background: var(--surface);
 }
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) .lx-exbar.lx-kbar[data-kern] {
+  html[data-theme] .lx-exbar.lx-kbar[data-kern] {
     top: 14px;
     margin-top: -18px;
     padding: 10px 16px 14px 12px;
     border-radius: 20px;
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    box-shadow: var(--glas-s);
   }
-  html:not([data-theme='dim']) .lx-exbar.lx-kbar[data-kern] .lx-kbar-row > button:first-child {
+  html[data-theme] .lx-exbar.lx-kbar[data-kern] .lx-kbar-row > button:first-child {
     margin-left: 0;
     border-radius: 999px;
   }
-  html:not([data-theme='dim']) .lx-kbar-title {
+  html[data-theme] .lx-kbar-title {
     font-weight: 700;
   }
 }
 @media (min-width: 1024px) {
-  html:not([data-theme='dim']) .lx-exercise[data-kern] .lx-t-prompt[data-slot='prompt'] {
+  html[data-theme] .lx-exercise[data-kern] .lx-t-prompt[data-slot='prompt'] {
     line-height: 1.35;
     letter-spacing: -0.01em;
   }
-  html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern] {
+  html[data-theme] .lx-glass.lx-exercise[data-kern] {
     border-radius: 22px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) .lx-exbar.lx-kbar[data-kern] {
+  html[data-theme] .lx-exbar.lx-kbar[data-kern] {
     background: var(--bg);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -371,19 +348,19 @@ html:not([data-theme='dim']) .lx-kask:hover {
 /* 10. Glas wie im Küchenstudio (Emrah 03.11.2026: „sieht lange nicht so glassy aus wie meine andere App“): Blätter, Schiene und Kopfleiste
    sind zu 52 % weiß (--glass; Carbon: Graphit 55 %), damit Stein und Flecken durchscheinen; die Angaben rechts sind dichter (--glass-dense,
    wie `--glas-angaben`); helle Innenkarten (laufender Schritt, Zeilen, aktive Pille) sind --glass-hi; Kapseln --kapsel mit Lichtkante. */
-html:not([data-theme='dim']) :is(.lx-kh-stand, .lx-kh-ctx .lx-kh-free) {
+html[data-theme] :is(.lx-kh-stand, .lx-kh-ctx .lx-kh-free) {
   background: var(--glass-dense);
 }
-html:not([data-theme='dim']) .lx-kh-st[data-st='now'],
-html:not([data-theme='dim']) .lx-kh-ctx .lx-kh-tile {
+html[data-theme] .lx-kh-st[data-st='now'],
+html[data-theme] .lx-kh-ctx .lx-kh-tile {
   background: var(--glass-hi);
 }
-html:not([data-theme='dim']) .lx-kask,
-html:not([data-theme='dim']) .lx-vh-ask.lx-v-iconbtn {
+html[data-theme] .lx-kask,
+html[data-theme] .lx-vh-ask.lx-v-iconbtn {
   background: var(--kapsel);
 }
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) .lx-nav-pill-item {
+  html[data-theme] .lx-nav-pill-item {
     background: var(--glass-hi);
   }
 }
@@ -392,44 +369,35 @@ html:not([data-theme='dim']) .lx-vh-ask.lx-v-iconbtn {
 
 /* 11. Die Übungskarte ist ein Glasblatt (kern.css setzt sie mit `:root …[data-kern]` deckend; hier eine Stufe stärker). Nach dem Prüfen
    am Handy/Tablet tragen Rückmeldung und Wortkarte (`.lx-kleft`, `.lx-kside`) das Glas, die Übung selbst ist dann nur der Rahmen. */
-html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
+html[data-theme] .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
   border-color: transparent;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow:
-    inset 0 1px 0 var(--glanz),
-    inset 0 0 0 1px var(--glass-rim),
-    var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glas-s);
 }
 @media (min-width: 1024px) {
-  html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern][data-kres] {
+  html[data-theme] .lx-glass.lx-exercise[data-kern][data-kres] {
     border-color: transparent;
     background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glas-s);
   }
 }
 @media (max-width: 1023.98px) {
   /* Großpaket T: das Glas trägt die EINE Rückmeldekarte (nicht mehr linke Spalte und Wortkarte einzeln). */
-  html:not([data-theme='dim']) .lx-exercise[data-kres] .lx-kcard.lx-result {
+  html[data-theme] .lx-exercise[data-kres] .lx-kcard.lx-result {
     border-color: transparent;
     background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glas-s);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern],
-  html:not([data-theme='dim']) .lx-exercise[data-kres] .lx-kcard.lx-result {
+  html[data-theme] .lx-glass.lx-exercise[data-kern],
+  html[data-theme] .lx-exercise[data-kres] .lx-kcard.lx-result {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -438,12 +406,10 @@ html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
 /* Nebenknöpfe der Übung („Tipp“, „Weiß ich nicht“): helle Kapsel wie `[data-variante="neben"]` im Küchenstudio (--glass-hi mit Lichtkante).
    Polierrunde 2 (ux-reviewer, Hellmodus): ebenso alle leisen Knöpfe IN der Karte („Looking back, if we …“, „Beispiel mit meinem Wort“, „Claude fragen“) –
    vorher lagen sie im Hellmodus farbgleich auf der Karte und sahen aus wie Text. */
-html:not([data-theme='dim']) .lx-exercise .lx-btn-quiet {
+html[data-theme] .lx-exercise .lx-btn-quiet {
   border-color: transparent;
   background: var(--glass-hi);
-  box-shadow:
-    inset 0 1px 0 var(--glanz),
-    inset 0 0 0 1px var(--glass-rim),
+  box-shadow: var(--licht),
     var(--shadow-sm);
 }
 
@@ -451,20 +417,17 @@ html:not([data-theme='dim']) .lx-exercise .lx-btn-quiet {
    Glasblatt unter der Kopfleiste, Karten und Tabellen darauf sind deckend hell (--glass-hi, „Platte“), nie Glas auf Glas. Heute hat sein
    eigenes Raster (Tageskarte + Spalte), Übungen ihre Glaskarte. Die Kontextspalte rechts ist ein dichtes Glasblatt (--glass-dense) bis unten. */
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
     min-height: calc(100dvh - 14px - 64px - 12px - 14px);
     margin-bottom: 14px;
     border-radius: 22px;
     background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glas-s);
   }
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])
-    :is(.lx-card, .lx-v-card, .lx-glass, .lx-v-row-card, .lx-vw-card, .lx-kh-tile) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])
+    :is(.lx-card, .lx-v-card, .lx-glass, .lx-kh-tile) {
     border-color: transparent;
     background: var(--glass-hi);
     -webkit-backdrop-filter: none;
@@ -473,36 +436,39 @@ html:not([data-theme='dim']) .lx-exercise .lx-btn-quiet {
       inset 0 1px 0 var(--glanz),
       var(--shadow-sm);
   }
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > :not(.mx-auto) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > :not(.mx-auto) {
     padding: 16px 20px;
   }
-  html:not([data-theme='dim']) .lx-ctx > :not(.lx-kh-ctx) {
+  html[data-theme] .lx-ctx > :not(.lx-kh-ctx) {
     box-sizing: border-box;
     min-height: calc(100dvh - 28px);
     padding: 24px;
     border-radius: 22px;
     background: var(--glass-dense);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    box-shadow: var(--glas-s);
+  }
+}
+/* Innendisplay und Tablet: Tafeln liegen mit Rand IM Glasblatt, oben derselbe Abstand (vorher randvoll mit leerem Streifen darüber, „Fortschritt“). */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > .mx-auto {
+    padding: 20px;
   }
 }
 /* Monitor: der Inhalt nutzt die Breite des Blatts (statt einer schmalen Spalte in der Mitte). */
 @media (min-width: 1024px) {
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > .mx-auto {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > .mx-auto {
     max-width: none;
     padding-inline: 32px;
   }
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > :not(.mx-auto) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) > :not(.mx-auto) {
     padding: 24px 32px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']),
-  html:not([data-theme='dim']) .lx-ctx > :not(.lx-kh-ctx) {
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']),
+  html[data-theme] .lx-ctx > :not(.lx-kh-ctx) {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -511,60 +477,30 @@ html:not([data-theme='dim']) .lx-exercise .lx-btn-quiet {
 
 /* 13. Blätter, Claude-Fenster und Pop-ups: dichtes Glas (Küchenstudio `--glas-dicht`), Lichtkante, weicher Schatten. Claude dockt am Monitor
    als schwebendes Glasblatt in die rechte Spalte (14 px Rand oben/unten/rechts wie die übrigen Blätter). */
-html:not([data-theme='dim']) [role='dialog'][aria-modal='true'][class*='bg-surface-solid'],
-html:not([data-theme='dim']) [data-testid='companion'] {
+html[data-theme] [role='dialog'][aria-modal='true'][class*='bg-surface-solid'],
+html[data-theme] [data-testid='companion'] {
   border-color: transparent;
   background: var(--glass-dense);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow:
-    inset 0 1px 0 var(--glanz),
-    inset 0 0 0 1px var(--glass-rim),
-    var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glas-s);
 }
 @media (min-width: 1024px) {
-  html:not([data-theme='dim'])[data-lx-dock='claude'] [data-testid='companion'][data-mode='float']:not([data-minimized]) {
+  html[data-theme][data-lx-dock='claude'] [data-testid='companion'][data-mode='float']:not([data-minimized]) {
     top: 14px !important;
     width: calc(var(--lx-dock-w) - 14px) !important;
     height: calc(100dvh - 28px) !important;
     border: 0 !important;
     border-radius: 22px !important;
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow) !important;
+    box-shadow: var(--glas-s) !important;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) [role='dialog'][aria-modal='true'][class*='bg-surface-solid'],
-  html:not([data-theme='dim']) [data-testid='companion'] {
+  html[data-theme] [role='dialog'][aria-modal='true'][class*='bg-surface-solid'],
+  html[data-theme] [data-testid='companion'] {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-}
-
-/* 14. Monitor nach dem Prüfen (Kern-Rest „Weiter ohne Scrollen“): bei langer Rückmeldung bleibt die Knopfzeile unten im Bild stehen – als
-   Glaskapsel über dem Text (wie die Maskenfußzeile im Küchenstudio). `overflow: clip` statt `hidden`, damit `sticky` greift. Nur mit Maus/Trackpad:
-   auf Touch-Geräten folgt die Leiste im Ergebnis der Erklärung (ux-reviewer 05.11.2026 Nr. 17, Regel am Dateiende). */
-@media (min-width: 1024px) and (pointer: fine) {
-  html:not([data-theme='dim']) .lx-glass.lx-exercise[data-kern][data-kres] {
-    overflow: clip;
-  }
-  html:not([data-theme='dim']) .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] > .lx-actionbar-column {
-    position: sticky;
-    bottom: 14px;
-    z-index: 5;
-    margin: 0 28px 20px 0;
-    padding: 8px;
-    border-radius: 24px;
-    background: var(--glass-dense);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 var(--glanz),
-      inset 0 0 0 1px var(--glass-rim),
-      var(--shadow-sm);
   }
 }
 
@@ -572,48 +508,48 @@ html:not([data-theme='dim']) [data-testid='companion'] {
    `position: fixed` darin – die am Handy unten angedockte Bausteinleiste rutschte dadurch mitten in die Übungskarte und verdeckte die gelegten
    Wörter. Bei Blättern, die feste Teile enthalten können (Übungskarte, Seitenblatt), liegt das Glas deshalb auf `::before` hinter dem Inhalt.
    Die doppelte Klasse hebt die Regel bewusst über die Glasregeln oben (`…[data-kern]:not([data-kres])`). */
-html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise,
-html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
+html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise,
+html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
   position: relative;
   isolation: isolate;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise:not([data-kres]),
-html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
+html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise:not([data-kres]),
+html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
   background: transparent;
 }
-html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise:not([data-kres])::before,
-html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])::before {
+html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise:not([data-kres])::before,
+html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   background: var(--glass);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
-  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   pointer-events: none;
 }
 @media (min-width: 1024px) {
-  html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise[data-kres] {
+  html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise[data-kres] {
     background: transparent;
   }
-  html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise[data-kres]::before {
+  html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise[data-kres]::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
     background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    backdrop-filter: blur(28px) saturate(1.5);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
     pointer-events: none;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html:not([data-theme='dim']) .lx-glass.lx-exercise.lx-exercise.lx-exercise::before,
-  html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])::before {
+  html[data-theme] .lx-glass.lx-exercise.lx-exercise.lx-exercise::before,
+  html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading'])::before {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -622,36 +558,33 @@ html:not([data-theme='dim']) main.lx-main-nav > [data-screen]:not([data-screen='
 
 /* §16 Spuren (ux-reviewer 04.11.2026, Befund 1): leere Teile von Balken, Reglern und Ringen standen auf --surface-3/--line-2
    und verschwanden auf Glas/Carbon (≈ 1:1). Eine eigene, durchscheinende Spur mit Kontrast zur Fläche. */
-html:not([data-theme='dim']) {
+html[data-theme] {
   --lx-track: var(--glass-track);
   --color-track: var(--glass-track);
 }
-html:not([data-theme='dim']) :is(.lx-vg-bar i, .lx-vh-bar, [data-testid='level-scale'] .bg-track, .lx-v-grab) {
+html[data-theme] :is(.lx-vg-bar i, [data-testid='level-scale'] .bg-track, .lx-v-grab) {
   background: var(--glass-track);
 }
-html:not([data-theme='dim']) .lx-vg-bar i[data-d] { background: var(--act); }
-html:not([data-theme='dim']) .lx-v-ring-trk { stroke: var(--glass-track); }
-html:not([data-theme='dim']) :is(.bg-surface-strong, .bg-surface)[role='img'] { background: var(--glass-track); }
+html[data-theme] .lx-vg-bar i[data-d] { background: var(--act); }
+html[data-theme] .lx-v-ring-trk { stroke: var(--glass-track); }
+html[data-theme] :is(.bg-surface-strong, .bg-surface)[role='img'] { background: var(--glass-track); }
 
 /* §17 Nachtippen und Warum auf Glas (ux-reviewer 04.11.2026, Befund 12): Das Nachtipp-Feld stand grau (--bg = Stein) in einem
    zweiten Rahmen und wirkte gesperrt; der Warum-Kasten hatte in Hell keine sichtbare Fläche. */
-html:not([data-theme='dim']) .lx-kretype:not([data-ok]) {
+html[data-theme] .lx-kretype:not([data-ok]) {
   padding: 0;
   border: 0;
   background: transparent;
 }
-html:not([data-theme='dim']) .lx-kretype input {
+html[data-theme] .lx-kretype input {
   border-color: var(--line-2);
   background: var(--glass-hi);
-}
-:root[data-theme='light'] .lx-exercise[data-kres] .lx-kleft [data-block='why'] {
-  background: color-mix(in oklch, var(--act) 7%, var(--glass-hi));
 }
 
 /* §18 Unterseiten ohne Kopfleiste (z. B. „So funktioniert's“, ux-reviewer 04.11.2026 Befund 6): das Blatt schwebt wie die Reiter
    mit 14 px Abstand oben statt am Bildrand zu kleben. */
 @media (min-width: 600px) {
-  html:not([data-theme='dim']) .lx-stage:not(:has(> .lx-vh-head)) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
+  html[data-theme] .lx-stage:not(:has(> .lx-vh-head)) main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) {
     min-height: calc(100dvh - 28px);
     margin-top: 14px;
   }
@@ -660,8 +593,8 @@ html:not([data-theme='dim']) .lx-kretype input {
 /* §19 Sehr breiter Monitor (ab 2.000 px, ux-reviewer 04.11.2026 Befund 6): der Rahmen ist zentriert (shell.css); die Bühne nutzt die Breite
    zwischen Schiene und Spalte statt einer schmalen Mitte. */
 @media (min-width: 2000px) {
-  html:not([data-theme='dim']) .lx-frame,
-  html:not([data-theme='dim']) .lx-frame[data-ctx] {
+  html[data-theme] .lx-frame,
+  html[data-theme] .lx-frame[data-ctx] {
     --lx-stage-max: none;
   }
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { boot, bootAt, screen } from './fixtures';
+import { boot, bootAt, screen, settled } from './fixtures';
 import { nextItem } from './learnHelpers';
 import { DAY, dump, forcedPatch, planPatch, TYPE_MODE } from './trainerHelpers';
 
@@ -36,6 +36,7 @@ test('getippt: hist trägt fk/ms/in, das Protokoll fk/in', async ({ page }) => {
   await page.keyboard.type('to struggle', { delay: 30 });
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('verdict')).toHaveAttribute('data-verdict', 'ok');
+  await settled(page);
   await page.keyboard.press('Enter');
   const { hist, log } = await saved(page, 'struggle');
   expect(hist).toMatchObject({ m: 'type', in: 't' });
@@ -67,6 +68,7 @@ test('ohne Taste eingesetzt (Diktat), dann getippt: in = d, mx = 1', async ({ pa
   await expect(page.getByTestId('gap')).toContainText('struggle');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('verdict')).toBeVisible();
+  await settled(page);
   await page.keyboard.press('Enter');
   const { hist, log } = await saved(page, 'struggle');
   expect(hist.in).toBe('d');
@@ -85,6 +87,7 @@ test('Auswahl: in = c, fk bis zum Antippen', async ({ page }) => {
   await page.getByTestId('choice').first().click();
   await page.getByTestId('check').click();
   await expect(page.getByTestId('verdict')).toBeVisible();
+  await settled(page);
   await page.keyboard.press('Enter');
   const { hist, log } = await saved(page, 'deserve');
   expect(hist.in).toBe('c');

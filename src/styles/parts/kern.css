@@ -219,15 +219,6 @@
   background: var(--near);
   color: var(--surface);
 }
-.lx-kchip {
-  flex: none;
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: var(--act-soft);
-  color: var(--fg);
-  font-size: 15px;
-  font-weight: 600;
-}
 @media (prefers-reduced-motion: reduce) {
   .lx-kstrip {
     animation: none;
@@ -256,12 +247,8 @@
   background: var(--surface-2);
 }
 .lx-knext {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
+  margin: 2px 0 0;
   color: var(--fg-2);
-  /* ux-reviewer W7 Nr. 10: linksbündig wie alles andere in der Rückmeldung (mittig wirkte es verrutscht). */
-  text-align: start;
 }
 
 /* Handy und Tablet: Rückmeldekarte und Wortkarte sind zwei Karten (die Übung selbst ist dann nur noch der Rahmen). */
@@ -293,16 +280,6 @@
   }
   /* Unten: „Frag Claude dazu“ 1 : 2 „Weiter“, beide 56 px. */
   /* Wie die Vorschau: Breite nach Inhalt, der Rest 1 : 2 verteilt (`flex-grow` auf `auto`). */
-  :root .lx-actionbar .lx-kask-about {
-    flex: 1 0 auto;
-    min-width: 0;
-    border: 1px solid var(--line-2);
-    background: var(--surface);
-    color: var(--fg);
-    padding: 0 14px;
-    white-space: nowrap;
-    border-radius: 16px;
-  }
   html:has(.lx-exercise[data-kres]) .lx-actionbar .lx-actionbar-inner > .lx-actionbar-main {
     flex: 2 1 auto;
     border-radius: 16px;
@@ -354,44 +331,12 @@
     font-size: 28px;
     line-height: 1.5;
   }
-  /* Fußzeile: „Kommt …“ links, die Knöpfe rechts – eine Zeile unten in der Karte. */
-  :root .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 14px;
-    row-gap: 0;
-    align-items: center;
-  }
-  :root .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] > * {
-    grid-column: 1 / -1;
-  }
-  :root .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] > .lx-knext {
-    grid-column: 1;
-    padding: 0 0 28px 36px;
-    text-align: left;
-  }
-  :root .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] > .lx-actionbar-column {
-    grid-column: 2;
-    position: static;
-    margin: 0;
-    padding: 0 36px 28px 0;
-    border: 0;
-    background: none;
-  }
-  :root .lx-exercise[data-kres] .lx-split[data-split] > [data-col='main'] > .lx-keys-line {
+  :root .lx-exercise[data-kres] .lx-keys-line {
     display: none;
   }
   :root .lx-exercise[data-kres] .lx-actionbar-column .lx-actionbar-inner {
     flex-wrap: nowrap;
     gap: 14px;
-  }
-  :root .lx-exercise[data-kres] .lx-actionbar-column .lx-kask-about {
-    border: 1px solid var(--line-2);
-    background: var(--surface);
-    color: var(--fg);
-    white-space: nowrap;
-    padding: 0 24px;
-    border-radius: 16px;
   }
   /* Größe und Höhe aus typo.css (UI-Standard §1/§3: Text 17 px, Hauptknopf 52 px). */
   :root .lx-exercise[data-kres] .lx-actionbar-column .lx-actionbar-inner > .lx-actionbar-main {
