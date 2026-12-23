@@ -175,6 +175,40 @@ describe('Der Wille des Nutzers', () => {
     expect(readings).toHaveLength(1);
   });
 
+  it('dort wieder eingeschaltet: der nächste eigene Tipp spricht ohne Neuladen; noch ausgeschaltet bleibt es still', async () => {
+    const nav = { userAgent: 'Chrome', maxTouchPoints: 0, platform: 'MacIntel', userActivation: { isActive: true } };
+    vi.stubGlobal('navigator', nav);
+    const p = run(['a.']);
+    readings[0]!.reject({ code: 'not_granted', message: 'x' });
+    await p;
+    // Tipp, aber noch aus: eine Nachfrage, keine andere Stimme.
+    const q = run(['b.']);
+    expect(readings).toHaveLength(2);
+    readings[1]!.reject({ code: 'not_granted', message: 'x' });
+    await expect(q).resolves.toEqual({ end: 'stopped' });
+    // Von allein (kein frischer Tipp): keine Nachfrage.
+    nav.userActivation.isActive = false;
+    await expect(run(['c.'])).resolves.toEqual({ end: 'stopped' });
+    expect(readings).toHaveLength(2);
+    // Eingeschaltet und Tipp: spricht, und ab da wieder ganz normal.
+    nav.userActivation.isActive = true;
+    const r = run(['d.']);
+    start(0);
+    readings[2]!.resolve();
+    await expect(r).resolves.toEqual({ end: 'done' });
+    expect(useClaudeVoice.getState().status).toBe('on');
+  });
+
+  it('ausgeschaltet und beim Nachfragen kein Ton: still, keine andere Stimme', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Chrome', maxTouchPoints: 0, platform: 'MacIntel', userActivation: { isActive: true } });
+    const p = run(['a.']);
+    readings[0]!.reject({ code: 'not_granted', message: 'x' });
+    await p;
+    const q = run(['b.']);
+    await vi.advanceTimersByTimeAsync(START_MS + 10);
+    await expect(q).resolves.toEqual({ end: 'stopped' });
+  });
+
   it('inzwischen ersetzte Ausgabe meldet nichts mehr und fällt nicht zurück', async () => {
     let on = true;
     const p = run(['a.'], 0, () => on);

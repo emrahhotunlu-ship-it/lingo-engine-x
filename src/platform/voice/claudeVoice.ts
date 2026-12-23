@@ -13,7 +13,8 @@ import type { Tts } from '../types';
 //  - Nie doppelt: vor jedem Wechsel zu Kokoro wird die Claude-Stimme angehalten und ihr Ende abgewartet; Späteres zählt nicht mehr (`alive`).
 //  - Nie Stille: kein erster Ton nach START_MS, Kontingent erschöpft, Störung → derselbe Satz kommt sofort von Kokoro.
 //  - Der Wille des Nutzers gilt: hält er über Escape bzw. den Stopp-Knopf der Plattform an, spricht niemand anders weiter. Hat er das Vorlesen im
-//    Berechtigungsmenü ausgeschaltet (`not_granted`), bleibt es still („do not say the text another way“).
+//    Berechtigungsmenü ausgeschaltet (`not_granted`), bleibt es still („do not say the text another way“). Schaltet er es dort wieder ein, erfährt
+//    die Seite das nicht: Deshalb fragt genau der nächste eigene Tipp noch einmal nach, von allein nie.
 
 /** `off` = hier nicht verfügbar oder ausgeschaltet · `on` = erster Weg · `denied` = im Berechtigungsmenü der Seite ausgeschaltet. */
 export type ClaudeVoiceStatus = 'pending' | 'off' | 'on' | 'denied';
@@ -129,9 +130,12 @@ function judge(err: unknown): 'stopped' | 'fallback' {
   }
 }
 
+/** Kommt diese Ausgabe aus einem frischen Tipp oder Tastendruck? */
+const pressed = (): boolean => (navigator as { userActivation?: { isActive: boolean } }).userActivation?.isActive === true;
+
 /** Spricht die Stücke als eine Ausgabe. Löst immer auf, wirft nie. */
 export async function speakClaude(run: ClaudeRun): Promise<ClaudeOutcome> {
-  if (useClaudeVoice.getState().status === 'denied') return { end: 'stopped' };
+  if (useClaudeVoice.getState().status === 'denied' && !pressed()) return { end: 'stopped' };
   const t = ns;
   const lines = run.chunks.slice(run.from);
   if (!t || lines.length > MAX_LINES) return { end: 'fallback', next: run.from };
@@ -151,6 +155,8 @@ export async function speakClaude(run: ClaudeRun): Promise<ClaudeOutcome> {
       if (!Number.isInteger(i) || i <= said) return;
       if (said < run.from) run.onWait(false);
       clearTimeout(timer);
+      // Es spricht wieder: im Berechtigungsmenü wurde das Vorlesen inzwischen eingeschaltet.
+      if (useClaudeVoice.getState().status === 'denied') useClaudeVoice.setState({ status: 'on' });
       said = i;
       run.onChunk(i);
     });
@@ -168,12 +174,14 @@ export async function speakClaude(run: ClaudeRun): Promise<ClaudeOutcome> {
     // Kein Ton gekommen: erst sicher anhalten, dann die eigene Stimme – nie beide.
     reading.catch(() => undefined);
     await halt(t);
-    if (!run.alive()) return { end: 'stopped' };
+    // War das Vorlesen zuletzt ausgeschaltet und nichts belegt das Gegenteil: still bleiben statt mit anderer Stimme zu sprechen.
+    if (!run.alive() || useClaudeVoice.getState().status === 'denied') return { end: 'stopped' };
     judge({ code: 'late', message: `kein Ton nach ${START_MS} ms` });
     return { end: 'fallback', next: run.from };
   } catch (err) {
     if (!run.alive()) return { end: 'stopped' };
-    if (judge(err) === 'stopped') return { end: 'stopped' };
+    const muted = useClaudeVoice.getState().status === 'denied';
+    if (judge(err) === 'stopped' || muted) return { end: 'stopped' };
     await halt(t);
     return run.alive() ? { end: 'fallback', next: said + 1 } : { end: 'stopped' };
   } finally {
