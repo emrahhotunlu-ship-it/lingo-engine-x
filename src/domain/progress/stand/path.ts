@@ -1,5 +1,6 @@
 import { levelRank, type AssessRead, type Confidence, type Level } from '../../assessment/types';
 import { nextAssessDay } from '../../assessment/due';
+import { daysBetween } from '../../date';
 import type { OwnSentence, WritingStats } from './sentences';
 import { nextSafe, type WordUnit } from './words';
 
@@ -11,8 +12,10 @@ export type LevelStatement = {
   level: Level | null;
   /** Seit diesem Tag gilt sie ohne Unterbrechung. */
   since: string | null;
-  /** Mindestens zwei Einschätzungen nacheinander gleich. */
+  /** Mindestens zwei Einschätzungen nacheinander gleich, mit `CONFIRM_DAYS` Abstand. */
   stable: boolean;
+  /** Es gibt erst eine einzige Einschätzung. */
+  first: boolean;
   /** Die neueste Einschätzung sagt etwas anderes, ist aber noch nicht bestätigt. */
   pending: Level | null;
   /** Wie gut belegt: die schwächere der beiden Seiten Wörter und Grammatik. */
@@ -24,11 +27,14 @@ export type LevelStatement = {
   gaps: string[];
 };
 
+/** So viele Tage liegen zwischen zwei Einschätzungen, damit die zweite die erste bestätigt: Zwei Läufe kurz nacheinander sehen dieselben Antworten. */
+export const CONFIRM_DAYS = 10;
+
 const CONF: readonly Confidence[] = ['thin', 'fair', 'good'];
 
 export function levelStatement(a: AssessRead | null, lang: 'de' | 'en', today: string): LevelStatement {
   const next = nextAssessDay(today, a);
-  const empty: LevelStatement = { level: null, since: null, stable: false, pending: null, confidence: 'thin', day: null, next, gaps: [] };
+  const empty: LevelStatement = { level: null, since: null, stable: false, first: false, pending: null, confidence: 'thin', day: null, next, gaps: [] };
   if (!a) return empty;
   const byDay = new Map<string, Level>();
   for (const h of a.hist) if (h.cefr && levelRank(h.cefr) >= 0) byDay.set(h.d, h.cefr);
@@ -37,28 +43,34 @@ export function levelStatement(a: AssessRead | null, lang: 'de' | 'en', today: s
   if (!rows.length) return { ...empty, day: a.d };
   let level = rows[0]![1];
   let since = rows[0]![0];
-  let runs = 1;
+  let from = since;
+  let stable = false;
   let pending = null as { l: Level; d: string } | null;
   for (const [d, l] of rows.slice(1)) {
     if (l === level) {
       // Nach einem Ausreißer beginnt die Zählung neu: „stabil“ heißt zweimal nacheinander gleich.
-      runs = pending ? 1 : runs + 1;
+      if (pending) {
+        from = d;
+        stable = false;
+      } else stable ||= daysBetween(from, d) >= CONFIRM_DAYS;
       pending = null;
     } else if (pending?.l === l) {
+      if (daysBetween(pending.d, d) < CONFIRM_DAYS) continue;
       level = l;
       since = pending.d;
-      runs = 2;
+      from = pending.d;
+      stable = true;
       pending = null;
     } else pending = { l, d };
   }
   const dims = a.data.dims.filter((d) => d.id === 'grammar' || d.id === 'vocabulary');
   const confidence = dims.length ? CONF[Math.min(...dims.map((d) => CONF.indexOf(d.confidence)))]! : 'thin';
-  return { level, since, stable: runs >= 2, pending: pending?.l ?? null, confidence, day: a.d, next, gaps: a.lang === lang ? a.data.c1gap.slice(0, 2) : [] };
+  return { level, since, stable, first: rows.length === 1, pending: pending?.l ?? null, confidence, day: a.d, next, gaps: a.lang === lang ? a.data.c1gap.slice(0, 2) : [] };
 }
 
 export type BlockState = 'done' | 'growing' | 'open' | 'few';
 export type PathBlock =
-  | { id: 'grammar'; state: BlockState; safe: number; total: number; next: string | null; /** Thema des nächsten Musters: der Knopf startet genau diese Übung. */ topic: string | null; proof: OwnSentence | null }
+  | { id: 'grammar'; state: BlockState; safe: number; total: number; next: string | null; /** Thema und Muster des nächsten Schritts: der Knopf übt genau dieses Muster. */ topic: string | null; pat: string | null; proof: OwnSentence | null }
   | { id: 'phrases'; state: BlockState; safe: number; total: number; next: string | null; /** Wortseite der nächsten Wendung. */ path: string | null; proof: OwnSentence | null }
   | { id: 'writing'; state: BlockState; clean: number; n: number; proof: OwnSentence | null };
 
@@ -75,7 +87,7 @@ export const WRITING_GROW_MIN = 3;
 export const WRITING_GROW = 0.1;
 
 export function pathBlocks(i: {
-  grammar: { safe: number; total: number; newSafe: number; practiced: boolean; next: string | null; topic: string | null };
+  grammar: { safe: number; total: number; newSafe: number; practiced: boolean; next: string | null; topic: string | null; pat: string | null };
   units: readonly WordUnit[];
   phraseDelta: number | null;
   sentences: readonly OwnSentence[];
@@ -108,6 +120,7 @@ export function pathBlocks(i: {
       total: g.total,
       next: g.next,
       topic: g.topic,
+      pat: g.pat,
       proof: pGram,
     },
     {

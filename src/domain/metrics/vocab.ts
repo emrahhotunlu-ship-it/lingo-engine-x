@@ -22,11 +22,7 @@ export const GROWTH_MIN_DAYS = 21;
 export const GROWTH_WINDOW_DAYS = 28;
 /** Orientierungsziel für die Prognose (03-lernmodell K1: 1.500 aktiv feste Einträge). */
 export const FEST_GOAL = 1500;
-/**
- * Erster Lerntag mit der strengeren Fest-Regel (Paket ST: Stufe 5, 21 Tage, im neuen Satz gekonnt). Tagesbilder (`history[].va`/`vu`) davor
- * wurden nach der alten Regel gezählt: Ein Unterschied zwischen alt und neu ist kein Rückgang. Zuwachs und Wochenzahl vergleichen deshalb nur
- * Werte ab diesem Tag (kein neues Speicherfeld nötig). Die Erklärzeile zur neuen Zählung steht `FEST_NOTE_DAYS` Tage lang.
- */
+// Erster Lerntag der strengeren Fest-Regel von Paket ST; die Erklärzeile dazu stand `FEST_NOTE_DAYS` Tage lang.
 // Paket O6 (23.12.2026): gezählt wird „sicher“ nach der Stufe der Wörter-App (`cardStatus.ts`, `lexTier`). Die neue Zählung steht in eigenen Feldern
 // (`history[].sa` Wörter, `su` Wörter und Wendungen). Die alten (`va`, `vu`) werden nicht mehr geschrieben und nie verglichen: So entsteht am
 // Umstellungstag kein erfundener Zuwachs, und ein Rückweg auf die alte App sieht keine fremden Werte.

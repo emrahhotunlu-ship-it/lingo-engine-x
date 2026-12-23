@@ -60,7 +60,7 @@ describe('eigene Sätze', () => {
   it('ein Satz nach angesehenem Hilfe-Beispiel ist kein eigener Beleg', () => {
     const h = [{ items: [b('h', '2026-12-15', true, 'We will have replaced the old system by December.', { h: 1 })] }];
     expect(ownSentences(h)).toEqual([]);
-    expect(writingStats(h, '2026-12-01', '2026-12-31')).toEqual({ n: 1, clean: 0, texts: 0 });
+    expect(writingStats(h, '2026-12-01', '2026-12-31')).toEqual({ n: 0, clean: 0, texts: 0 });
   });
   it('Gegenprobe erkennt falsche regelmäßige Formen, lässt richtige Sätze durch', () => {
     for (const s of ['He has rised it.', 'i am here', 'a important unit', 'the the plan']) expect(looksOff(s), s).toBe(true);
@@ -124,6 +124,12 @@ describe('Niveau-Aussage und fester Rhythmus', () => {
     const two = levelStatement(assess([['2026-10-01', 'B2'], ['2026-11-01', 'B2+'], ['2026-11-15', 'B2+']]), 'de', '2026-11-16');
     expect(two).toMatchObject({ level: 'B2+', since: '2026-11-01', pending: null });
   });
+  it('stabil braucht Abstand; nach einem Ausreißer heißt es nicht wieder „erste Einschätzung“', () => {
+    expect(levelStatement(assess([['2026-10-01', 'B2'], ['2026-10-02', 'B2']]), 'de', '2026-10-03')).toMatchObject({ stable: false, first: false });
+    expect(levelStatement(assess([['2026-10-01', 'B2'], ['2026-10-02', 'B2'], ['2026-10-15', 'B2']]), 'de', '2026-10-16').stable).toBe(true);
+    expect(levelStatement(assess([['2026-10-01', 'B2'], ['2026-10-15', 'B2+'], ['2026-10-16', 'B2+']]), 'de', '2026-10-17')).toMatchObject({ level: 'B2', pending: 'B2+' });
+    expect(levelStatement(assess([['2026-10-01', 'B2'], ['2026-10-15', 'B2'], ['2026-11-01', 'B2+'], ['2026-11-15', 'B2']]), 'de', '2026-11-16')).toMatchObject({ level: 'B2', stable: false, first: false });
+  });
   it('fremde Sprache: Stufe ja, Texte nein; ohne Einschätzung keine Stufe', () => {
     expect(levelStatement(assess([['2026-10-01', 'B2']]), 'en', '2026-10-02')).toMatchObject({ level: 'B2', stable: false, gaps: [] });
     expect(levelStatement(null, 'de', '2026-10-02').level).toBeNull();
@@ -131,7 +137,7 @@ describe('Niveau-Aussage und fester Rhythmus', () => {
 });
 
 describe('Bausteine und Rückblick', () => {
-  const base = { grammar: { safe: 21, total: 231, newSafe: 3, practiced: true, next: 'used to', topic: 'used-to' }, units: Array.from({ length: 6 }, (_, k) => unit(`p${k}`, k ? 4 : 5, { phrase: true, due: k })), phraseDelta: 1, sentences: [], writing: { n: 20, clean: 2, texts: 0 }, writingBefore: { n: 10, clean: 0, texts: 0 } };
+  const base = { grammar: { safe: 21, total: 231, newSafe: 3, practiced: true, next: 'used to', topic: 'used-to', pat: 'ut.used-to' }, units: Array.from({ length: 6 }, (_, k) => unit(`p${k}`, k ? 4 : 5, { phrase: true, due: k })), phraseDelta: 1, sentences: [], writing: { n: 20, clean: 2, texts: 0 }, writingBefore: { n: 10, clean: 0, texts: 0 } };
   it('zwei fehlerfreie Texte sind noch kein Wachstum', () => {
     const [g, p, w] = pathBlocks(base);
     expect([g!.state, p!.state, w!.state]).toEqual(['growing', 'growing', 'open']);

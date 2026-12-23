@@ -17,7 +17,7 @@ import type { WordStand } from './useWordStand';
 // Paket O6 „Weg zu C1“: eine Niveau-Aussage mit Sicherheit und Datum, dazu drei Bausteine (Stand, nächster Schritt, eigener Satz als Beleg). Keine
 // Prozentzahl. Das ausführliche Blatt mit allen Kriterien bleibt einen Tipp entfernt.
 
-// „Als Nächstes: X“ öffnet genau X: die Übung zum Thema, die Wortseite der Wendung, Anwenden.
+// „Als Nächstes: X“ öffnet genau X: die Übung nur zu diesem Muster, die Wortseite der Wendung, Anwenden.
 
 function Block({ b }: { b: PathBlock }) {
   const { t } = useT();
@@ -26,7 +26,7 @@ function Block({ b }: { b: PathBlock }) {
   const start = () => {
     if (b.id === 'writing') go({ name: 'apply' });
     else if (b.id === 'phrases') go(b.path ? { name: 'vword', path: b.path } : { name: 'vocab' });
-    else if (b.topic) startAction(`grammar:${b.topic}`, api);
+    else if (b.topic) startAction(`grammar:${b.topic}`, api, b.pat ?? undefined);
     else go({ name: 'learn' });
   };
   const value = b.id === 'writing' ? (b.n === 0 ? t('moSVal_writingNone') : t('moSVal_writing', { a: b.clean, b: b.n })) : t(`moSVal_${b.id}`, { a: b.safe, b: b.total });
@@ -64,7 +64,7 @@ export function PathCard({ stand }: { stand: WordStand }) {
         </h2>
         <div className="flex flex-col gap-1.5">
           <p className="m-0 text-xl font-semibold tracking-tight" data-testid="stand-level">
-            {!l.level ? t('moSLevelNone') : l.stable && l.since ? t('moSLevelStable', { level: l.level, date: dateShort(dayKeyNoon(l.since)) }) : t('moSLevelOnce', { level: l.level })}
+            {!l.level ? t('moSLevelNone') : l.stable && l.since ? t('moSLevelStable', { level: l.level, date: dateShort(dayKeyNoon(l.since)) }) : t(l.first ? 'moSLevelOnce' : 'moSLevelOpen', { level: l.level })}
           </p>
           {l.day && l.level && (
             <p className="m-0 text-sm text-muted" data-testid="stand-stamp">

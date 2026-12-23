@@ -180,7 +180,7 @@ export const profileSchema = z.looseObject({
   lxSeq: numMap,
   // `lx`: Tagesbild dieser App (Phase 6, Plan §7.4), Definition in domain/progress/history.ts.
   history: z
-    .array(z.looseObject({ d: str, o: num, vo: num, gr: num, co: num, re: num, li: num, wr: num, fl: num, vs: num, lx: num, va: num, vu: num, dc: num }))
+    .array(z.looseObject({ d: str, o: num, vo: num, gr: num, co: num, re: num, li: num, wr: num, fl: num, vs: num, lx: num, va: num, vu: num, sa: num, su: num, dc: num }))
     .nullish(),
   feed: z.array(z.looseObject({ act: str, t: num, d: z.looseObject({}).nullish() })).nullish(),
   listen: looseArr,

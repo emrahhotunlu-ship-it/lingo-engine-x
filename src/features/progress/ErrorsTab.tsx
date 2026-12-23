@@ -16,6 +16,9 @@ import { actionRoute, startAction } from './actionRoute';
 // Reiter offen ist (Plan E19). Neubau: Reparatur-Sätze (Zeile) und Deutsch-Fallen (Karte) stehen
 // oben in diesem Reiter statt über allen Reitern von „Dein Stand“.
 
+/** Ältere Einträge tragen ohne eigene Antwort den Platzhalter „none“: der ist nie Emrahs Fehler. */
+const given = (e: RadarRow['examples'][number]): string | null => (e.g && !/^(none|n\/a|[-–—?])$/i.test(e.g.trim()) ? e.g : null);
+
 /** Ein Wortpaar ohne Satz („for → on“) sagt nichts: gezeigt wird ein Beispiel nur mit Satz oder als ganze Wortgruppe. */
 const tells = (e: RadarRow['examples'][number]): boolean => !!e.q || (e.a ?? '').trim().split(/\s+/).length >= 3;
 
@@ -92,9 +95,9 @@ export function ErrorRadar() {
                             {e.q}
                           </span>
                         )}
-                        {e.g && (
+                        {given(e) && (
                           <span className="text-danger-text line-through decoration-1" lang="en">
-                            {e.g}
+                            {given(e)}
                           </span>
                         )}
                         {e.a && <EnglishText text={e.a} area="lookup" source="radar" as="span" className="text-accent-text" />}

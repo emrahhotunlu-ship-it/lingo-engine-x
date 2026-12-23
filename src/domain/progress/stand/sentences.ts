@@ -82,9 +82,11 @@ export function writingStats(docs: Iterable<Doc | null | undefined>, from: strin
       if (!isObj(raw) || !['bridge', 'clinic', 'c1mail', 'reply', 'summary'].includes(str(raw.k))) continue;
       const day = str(raw.d);
       if (day < from || day > to || typeof raw.ok !== 'boolean') continue;
+      // Mit angesehenem Hilfe-Beispiel ist es kein Beleg, aber auch kein Fehler: weder im Zähler noch im Nenner.
+      if (helped(isObj(raw.fb) ? raw.fb : {})) continue;
       s.n++;
       if (!['bridge', 'clinic'].includes(str(raw.k))) s.texts++;
-      if (raw.ok && !helped(isObj(raw.fb) ? raw.fb : {})) s.clean++;
+      if (raw.ok) s.clean++;
     }
   }
   return s;

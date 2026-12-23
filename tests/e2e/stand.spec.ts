@@ -76,6 +76,18 @@ test.describe('Handy', () => {
     await expect.poll(async () => (await dumpDb(page))['app/profile']?.wz).toBe(4);
   });
 
+  test('„Als Nächstes“ führt je Baustein zum genannten Ziel', async ({ page }) => {
+    await open(page);
+    const next = (id: string) => page.locator(`[data-testid="path-block"][data-id="${id}"]`).getByTestId('path-next');
+    for (const [id, target] of [['grammar', 'grammarSession'], ['phrases', 'vword'], ['writing', 'apply']] as const) {
+      if ((await next(id).count()) === 0) continue;
+      await next(id).click();
+      await screen(page, target);
+      await page.goto('about:blank');
+      await open(page);
+    }
+  });
+
   test('Heute und Mein Stand nennen dieselbe Zahl', async ({ page }) => {
     await open(page);
     await page.getByTestId('tab-today').click();

@@ -70,7 +70,7 @@ export function usePath(stand: WordStand): { level: LevelStatement; blocks: Path
     const k1 = k1Measure({ c1: readC1(c1), chapters, grammar, entries: null, today });
     const d = safeDelta(units.filter((u) => u.phrase), history, addDays(today, -28));
     return pathBlocks({
-      grammar: { safe: k1.safe, total: k1.total, newSafe: k1.newSafe56, practiced: chapters.chapters.some((c) => c.introduced > 0), next: next ? (patternById(next)?.name[lang] ?? null) : null, topic: next ? (patternById(next)?.topic ?? null) : null },
+      grammar: { safe: k1.safe, total: k1.total, newSafe: k1.newSafe56, practiced: chapters.chapters.some((c) => c.introduced > 0), next: next ? (patternById(next)?.name[lang] ?? null) : null, topic: next ? (patternById(next)?.topic ?? null) : null, pat: next },
       units,
       phraseDelta: d?.delta ?? null,
       sentences,
