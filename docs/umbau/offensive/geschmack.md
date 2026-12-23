@@ -23,3 +23,7 @@ Glas, Tiefe, Glanz, weiche Verläufe über den ganzen Schirm · Angaben in weich
 
 ## 23.12.2026, abends: Richtung angenommen
 Bilder „Jetzt/Neu“ von Heute und Wort-Karte (Grau, Weiß, Schwarz mit Tiefe): **„B: Ja, mit etwas Farbe“.** Also: Aufbau und Material so lassen, dazu eine zurückhaltende Farbe für Hauptknopf und Fortschritt. Zwei Farbvorschläge folgen als Bild. Ausgeschlossen bleiben Lila, Flieder, Rosa, Blau, Petrol, Grün, Gold.
+
+## 23.12.2026, 18:10 UTC: Farbe
+Zu Kupfer und Kastanie (Bilder) eigene Antwort: **„So ein Flieder aber nur schwach transparent mit farbverlauf“.** Neueste Aussage: Flieder ist erlaubt, aber nur leise, durchscheinend und als weicher Verlauf über die ganze Fläche; weiterhin nie „extrem flieder/lila/pink“ oder feminin. Kupfer, Kastanie und Weinrot sind raus. „Noch nicht richtig“ bleibt orange.
+**Gewählt (18:50 UTC): Stärke 2** – leiser Flieder-Verlauf im Hintergrund, dazu Hauptknopf, Balken und Fortschritts-Linie, die leise in Flieder auslaufen (Bilder: Artefakt `PmZpsPsmnN6Y7Lyv2NdX89`). Farbigkeit im Mittel 48–55 % von `gelobt-kontakte`. Das ist der abgesegnete Maßstab für alle Seiten; „Graphit“ bleibt als Einstellung.
