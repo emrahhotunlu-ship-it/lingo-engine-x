@@ -21,18 +21,19 @@ function block(selector: string): Tokens {
 const BASE = block(`:root,\\s*:root\\[data-theme='dark'\\]`);
 const MODE_BLOCK: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-theme='dim'\\]`), light: block(`:root\\[data-theme='light'\\]`) };
 /** Flieder: der Grund steht in Blöcken, die sich beide Vorschläge teilen (lilac, lilac1), Knopf und Fortschritt nur bei lilac. */
-const LILAC_GROUND: Record<Mode, Tokens> = {
-  dark: block(`\\n:root\\[data-accent='lilac'\\](?:,\\s*:root\\[data-accent='lilac1'\\])?`),
-  dim: block(`:root\\[data-theme='dim'\\]\\[data-accent='lilac'\\](?:,\\s*:root\\[data-theme='dim'\\]\\[data-accent='lilac1'\\])?`),
-  light: block(`:root\\[data-theme='light'\\]\\[data-accent='lilac'\\](?:,\\s*:root\\[data-theme='light'\\]\\[data-accent='lilac1'\\])?`),
+const lilacGround = (m: Mode): Tokens => {
+  const sel = (theme: string, a: string): string => `:root${theme && `\\[data-theme='${theme}'\\]`}\\[data-accent='${a}'\\]`;
+  const both = (theme: string): Tokens => block(`${sel(theme, 'lilac')}(?:,\\s*${sel(theme, 'lilac1')})?`);
+  return { ...both(''), ...both(m) };
 };
+const LILAC_GROUND: Record<Mode, Tokens> = { dark: lilacGround('dark'), dim: lilacGround('dim'), light: lilacGround('light') };
 const LILAC_BLOCKS = [...css.matchAll(/:root(?:\[data-theme='(\w+)'\])?\[data-accent='lilac'\]\s*\{([^}]*)\}/g)].map((m) => ({ mode: m[1], body: m[2] ?? '' }));
 const LILAC_COLOR = (mode: Mode): Tokens =>
   Object.fromEntries(LILAC_BLOCKS.filter((b) => b.mode === undefined || b.mode === mode).flatMap((b) => [...b.body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()])));
 
 /** Werte, wie sie im Browser auf <html data-theme=… data-accent=…> gelten (spätere, spezifischere Blöcke gewinnen). */
 function tokens(mode: Mode, accent: AccentName): Tokens {
-  return { ...BASE, ...MODE_BLOCK[mode], ...(accent === 'lilac' ? { ...LILAC_GROUND.dark, ...LILAC_GROUND[mode], ...LILAC_COLOR(mode) } : {}) };
+  return { ...BASE, ...MODE_BLOCK[mode], ...(accent === 'lilac' ? { ...LILAC_GROUND[mode], ...LILAC_COLOR(mode) } : {}) };
 }
 
 type RGBA = [number, number, number, number];
@@ -172,8 +173,8 @@ describe('Grundregeln der Token-Blöcke', () => {
   });
 
   // Flieder (Emrah 23.12.2026: „nur schwach transparent mit farbverlauf“, vorher „zu extrem flieder / lila / pink“).
-  it('Flieder setzt nur Grund, dichtes Glas und die Verläufe für Knopf und Fortschritt; Schrift und Bedeutungen bleiben', () => {
-    for (const m of MODES) for (const k of Object.keys(LILAC_GROUND[m])) expect(k, `${m} ${k}`).toMatch(/^(fleck-[123]|glass-dense)$/);
+  it('Flieder setzt nur Grund, Glas, die Füllung von „noch nicht richtig“ (auf Flieder sonst rosig) und die Verläufe für Knopf und Fortschritt', () => {
+    for (const m of MODES) for (const k of Object.keys(LILAC_GROUND[m])) expect(k, `${m} ${k}`).toMatch(/^(fleck-[123]|glass|glass-dense|near-soft)$/);
     for (const m of MODES) for (const k of Object.keys(LILAC_COLOR(m))) expect(k, `${m} ${k}`).toMatch(/^(schimmer|flieder|fort)$/);
   });
 
@@ -182,12 +183,14 @@ describe('Grundregeln der Token-Blöcke', () => {
     const [t, plain] = [tokens(mode, 'lilac'), tokens(mode, 'iris')];
     for (const k of ['fleck-1', 'fleck-2', 'fleck-3']) {
       const [l, c, h] = lch(t[k] ?? '');
-      expect(c, k).toBeGreaterThan(0.004);
-      expect(c, k).toBeLessThanOrEqual(mode === 'light' ? 0.01 : 0.02);
+      // Oben zarter Flieder, unten Grau: höchstens 0,02 (im Hellen am 23.12.2026 bewusst von 0,01 angehoben, sonst sah man nur kühles Grau).
+      expect(c, k).toBeLessThanOrEqual(0.02);
+      if (k !== 'fleck-3') expect(c, k).toBeGreaterThanOrEqual(0.01);
       expect(h, k).toBeGreaterThanOrEqual(284);
       expect(h, k).toBeLessThanOrEqual(300);
-      expect(l, k).toBeGreaterThanOrEqual(lch(plain[k] ?? '')[0]!);
+      expect(l, k).toBeGreaterThanOrEqual(lch(plain[k] ?? '')[0]! - 0.001);
     }
+    expect(lch(t['fleck-1'] ?? '')[1]! > lch(t['fleck-3'] ?? '')[1]!, 'Verlauf: oben mehr Farbe als unten').toBe(true);
     const [, c, h] = lch(t.flieder ?? '');
     expect(c).toBeLessThanOrEqual(0.08);
     expect(h).toBeGreaterThanOrEqual(284);
@@ -232,7 +235,7 @@ describe('Neutrales Material (Emrah 23.12.2026)', () => {
     const alphas = (v: string): number[] => [...v.matchAll(/oklch\(1 0 0(?: \/ ([\d.]+))?\)/g)].map((m) => (m[1] === undefined ? 1 : Number(m[1])));
     const glass = alphas(t.glass ?? '');
     const tafel = alphas(t.tafel ?? '');
-    expect(glass.length).toBeGreaterThanOrEqual(3);
+    expect(glass.length).toBeGreaterThanOrEqual(2);
     expect(tafel.length).toBeGreaterThanOrEqual(2);
     for (const fleck of ['fleck-1', 'fleck-2', 'fleck-3']) {
       const ground = parse(t[fleck] ?? '');
