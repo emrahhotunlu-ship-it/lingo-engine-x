@@ -60,7 +60,12 @@ for (const theme of THEMES) {
       await expect(page.getByTestId('teacher-feedback')).toBeVisible();
       await page.getByTestId('tf-input').fill('Teacher: "depend of" -> depend on. New word: would rather.');
       await page.getByTestId('tf-go').click();
-      await expect(page.getByTestId('tf-words')).toBeVisible();
+      // Seit O5 (23.12.2026): erst die Stunden-Karte, die Listen stehen in zugeklappten Abschnitten – beide für die Prüfung öffnen.
+      await expect(page.getByTestId('ls-card')).toBeVisible();
+      for (const [section, list] of [['ls-open-corrections', 'tf-corrections'], ['ls-open-words', 'tf-words']] as const) {
+        await page.getByTestId(section).click();
+        await expect(page.getByTestId(list)).toBeVisible();
+      }
       expect(await axe(page, 'main')).toEqual([]);
       expect(await layoutProblems(page)).toEqual([]);
       await page.screenshot({ path: info.outputPath(`teacher-feedback-${theme}-${width}.png`), fullPage: true });

@@ -1,6 +1,6 @@
 import { openApplyFolds, openLearnPage, openTab } from './fixtures';
 import { readFileSync } from 'node:fs';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
 import { splitWords } from '../../src/domain/answer/align';
 import { errorSpan } from '../../src/domain/grammar/span';
 import { legacyTaskKey } from '../../src/domain/grammar/key';
@@ -152,6 +152,7 @@ export async function answerGrammar(
     await check.click();
   } else {
     await typeInGap(page, text);
+    await settled(check);
     await check.click();
   }
   // Falsch getippt: erst ein Hinweis, dann der zweite Versuch (hier unverändert → Ergebnis).
@@ -161,6 +162,25 @@ export async function answerGrammar(
   }
   await expect(item.getByTestId('verdict')).toBeVisible();
   return { type, answer };
+}
+
+/**
+ * Warten, bis der Knopf nicht mehr wandert: Nach dem Tippen bricht der Satz mit der gefüllten Lücke unter Last erst etwas später um. Rutscht „Prüfen“
+ * dabei zwischen Drücken und Loslassen weg, geht der Klick ins Leere (Playwrights eigene Stabilitätsprüfung sieht den späten Sprung nicht).
+ */
+async function settled(el: Locator): Promise<void> {
+  let prev = '';
+  await expect
+    .poll(
+      async () => {
+        const now = JSON.stringify(await el.boundingBox());
+        const same = now === prev;
+        prev = now;
+        return same;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
 }
 
 /** In die Lücke tippen: das verborgene Eingabefeld liegt über der Lücke, sobald sie gebunden ist. */

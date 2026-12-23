@@ -99,6 +99,9 @@ export function FlipCard({ exercise, again = false, onDone, behind = 0 }: { exer
     };
   }, []);
 
+  // Der Start aus „Heute“ fokussiert am Laptop vorab das Lückenfeld; die Aufdeck-Karte hat keine Lücke, dort liefen Leertaste und Enter ins Leere.
+  useEffect(() => api.blur(), [api]);
+
   const front = e.sentence?.sentence ?? null;
   const reveal = () => {
     if (shown) return;
@@ -135,18 +138,23 @@ export function FlipCard({ exercise, again = false, onDone, behind = 0 }: { exer
     },
     api.isInput,
   );
-  // Leertaste deckt auf (Anki); nicht in Eingabefeldern und nicht, wenn ein Knopf den Fokus hat.
+  // Leertaste deckt auf (Anki); nicht in Eingabefeldern und nicht, wenn ein Knopf den Fokus hat. Ein Hörer über alle Zeichnungen hinweg: ein mitten
+  // im Tastendruck neu angehängter Hörer bekäme die Taste nicht mehr.
+  const revealRef = useRef(reveal);
+  useEffect(() => {
+    revealRef.current = reveal;
+  });
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== ' ' || ev.defaultPrevented || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const el = ev.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'BUTTON' || el.isContentEditable)) return;
       ev.preventDefault();
-      if (!shown) reveal();
+      revealRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, []);
   // Wischen (nur Finger, nach dem Aufdecken): links = Nochmal, rechts = Vorschlag.
   const gradeRef = useRef(grade);
   const suggestRef = useRef<Grade | null>(null);

@@ -8,7 +8,7 @@ import { boot, screen } from './fixtures';
 type Dump = Record<string, Record<string, unknown>>;
 const SEED = JSON.parse(readFileSync(new URL('../../seed/sample-data.json', import.meta.url), 'utf8')) as Dump;
 const dump = (page: Page) => page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { db: { dump(): Dump } } }).__LINGO_FAKE__.db.dump());
-type Plan = { d: string; ids: string[]; why: unknown[][]; duty: string[] };
+type Plan = { d: string; ids: string[]; why: unknown[][]; duty: string[]; u?: { v: number } };
 const planOf = async (page: Page): Promise<Plan> => (await dump(page))['app/profile']?.plan as Plan;
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -17,7 +17,8 @@ test('jede offene Pflichtzeile nennt ihren Grund; neu geladen ergibt der gespeic
   const { errors } = await boot(page, { migrated: true, fake: { capabilities: { sample: false } } });
   await screen(page, 'today');
   await expect(page.getByTestId('today-status')).toHaveAttribute('data-status', 'open');
-  await expect.poll(async () => (await planOf(page))?.d).toBe('2026-09-20');
+  // Die Testdaten bringen schon einen (alten) Plan für denselben Tag mit: erst lesen, wenn die App ihren eigenen (mit `u`) geschrieben hat.
+  await expect.poll(async () => planOf(page)).toMatchObject({ d: '2026-09-20', u: { v: 1 } });
   const first = await planOf(page);
   const open = page.locator('[data-testid="duty"][data-state="open"]');
   expect(await open.count()).toBeGreaterThan(0);
