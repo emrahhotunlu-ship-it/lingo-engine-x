@@ -1256,3 +1256,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 
 ## 23.12.2026 – Offensive „Richtig gut“ gestartet
 - Auftrag und Befunde aus echten Daten: `docs/umbau/offensive/plan.md`. Welle 1: O1 Wörter (Tempo, Fairness), O2 Geschwindigkeit und Stimme, O5 Preply – je eigener Chat und Branch `claude/offensive-*`. Welle 2: O3 Design, O4 Grammatik/Anwenden, O6 Mein Stand und Motivation.
+- **O1, O2, O5 zusammengeführt** (`6326927f`, Grenzen `4c75b8d1`): Unit 8.235/8.235 grün, Typen und Lint grün, Größe im Budget. Voller Klicktest erst vor dem Test-Link. Design: drei Muster und ein fliederfarbener Entwurf verworfen; jetzt Politur der echten App in neutralem Material (`claude/offensive-look`, zuerst Heute und Wort-Karte). Welle 2: O4 und O6 gestartet.
