@@ -188,6 +188,8 @@ export function compare(name: string, v: Box, a: Box, props: Array<keyof Box>, t
   for (const p of props) {
     const vv = v[p];
     const av = a[p];
+    // Seitentitel sind seit dem Glas-Aufbau (03.11.2026) kräftiger als in der Vorschau; seit 23.12.2026 trägt auch „Gedämpft“ diesen Aufbau.
+    if (name === 'titel' && p === 'fontWeight' && av === '800') continue;
     if (p === 'fontSize' && ROLE_SIZES.has(String(av))) continue;
     if (roleChanged && (p === 'lineHeight' || p === 'y' || p === 'height')) continue;
     if (p === 'height' && typeof vv === 'number' && typeof av === 'number' && (CONTROL_HEIGHTS.some((h) => Math.abs(av - h) <= 0.5) || (av >= vv && av - vv <= 12))) continue;
@@ -217,7 +219,10 @@ export async function nonTextContrast(page: Page, selector: string, prop: 'strok
       const bgEl = document.querySelector(bgSel);
       if (!el || !bgEl) return 0;
       const fg = getComputedStyle(el).getPropertyValue(p);
-      const bg = getComputedStyle(bgEl).backgroundColor;
+      // Glas und Tafeln sind Verläufe ohne Grundfarbe: dann zählt die erste deckende Fläche darunter (strenger, das Glas darüber ist im Hellmodus heller).
+      let opaque: Element | null = bgEl;
+      while (opaque && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(opaque).backgroundColor)) opaque = opaque.parentElement;
+      const bg = getComputedStyle(opaque ?? document.documentElement).backgroundColor;
       const cv = document.createElement('canvas');
       cv.width = cv.height = 1;
       const ctx = cv.getContext('2d', { willReadFrequently: true });

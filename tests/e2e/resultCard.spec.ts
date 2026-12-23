@@ -135,15 +135,15 @@ test('Abschluss eines Schritts: Knopf „Weiter: …“ nennt den nächsten Schr
   await expect(page.locator('[data-screen="today"]')).toHaveCount(0);
 });
 
-// Die Zwischenkarte bleibt als Auffangweg (alter Fortsetz-Stand, Adress-Anker): Ring und Häkchen weiter in Smaragd.
-test('Zwischenkarte (Auffangweg): Ring und Häkchen in Smaragd, Knopf „Weiter: …“ nennt den nächsten Schritt', async ({ page }) => {
+// Die Zwischenkarte bleibt als Auffangweg (alter Fortsetz-Stand, Adress-Anker): Ring und Häkchen in der Richtig-Farbe (seit 23.12.2026 neutral: Graphit bzw. Platin).
+test('Zwischenkarte (Auffangweg): Ring und Häkchen in der Richtig-Farbe, Knopf „Weiter: …“ nennt den nächsten Schritt', async ({ page }) => {
   // Bewegung an (die Tests laufen sonst mit Stufe „Aus“): Ring 250 ms, danach das Häkchen.
   await bootAt(page, { name: 'unitCard', step: 'next' }, { migrated: true, now: MON_9, localStorage: { 'lx:fx': 'full' }, fake: { capabilities: { sample: false }, patch: { ...WEEK_W39, ...profileWith(MON, vgPlan(), ['u-focus']), ...reviewedLog(MON) } } });
   await expect(page.getByTestId('unit-between')).toBeVisible();
   const mark = page.getByTestId('done-mark');
   await expect(mark).toBeVisible();
   await expect(page.getByTestId('unit-next')).toContainText(/^Weiter: .+/);
-  // Smaragd ist das Token --lx-ok (P1 S1-TOK); Lightning CSS schreibt oklch als lab(), daher Pixelvergleich (±1) statt Farbtext.
+  // Die Richtig-Farbe ist das Token --lx-ok (P1 S1-TOK); Lightning CSS schreibt oklch als lab(), daher Pixelvergleich (±1) statt Farbtext.
   const ring = await mark.locator('.lx-done-ring').evaluate((el) => {
     const cs = getComputedStyle(el);
     const px = (color: string): number[] => {
@@ -165,7 +165,9 @@ test('Zwischenkarte (Auffangweg): Ring und Häkchen in Smaragd, Knopf „Weiter:
     return { delta: a.length && b.length ? Math.max(...a.map((v, i) => Math.abs(v - (b[i] ?? 0)))) : 255, rgb: a, dur: cs.animationDuration };
   });
   expect(ring.delta).toBeLessThanOrEqual(1);
-  // Smaragd: Grün überwiegt Rot und Blau.
-  expect(ring.rgb[1] ?? 0).toBeGreaterThan(Math.max(ring.rgb[0] ?? 255, ring.rgb[2] ?? 255));
+  // Neutral ohne Farbstich (Emrah 23.12.2026): Rot, Grün und Blau liegen fast gleichauf.
+  const rgb = ring.rgb.slice(0, 3);
+  expect(rgb).toHaveLength(3);
+  expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThanOrEqual(6);
   expect(ring.dur).toBe('0.25s');
 });

@@ -36,6 +36,12 @@ html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-vari
 html[data-theme] :is(.lx-kspeak, .lx-btn-quiet, .lx-btn.lx-glass) {
   border-radius: 12px;
 }
+/* Beschriftete Knöpfe tragen überall denselben Radius; rund bleiben nur reine Symbolknöpfe. */
+@media (min-width: 768px) {
+  html[data-theme] :is(.lx-kask, .lx-vh-head .lx-vh-ask.lx-v-iconbtn) {
+    border-radius: var(--r);
+  }
+}
 
 /* ------------------------------------------------------------------ Tafeln auf dem Glas */
 html[data-theme] :is(.lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
@@ -44,6 +50,13 @@ html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [da
   box-shadow: var(--tafel-s);
 }
 
+/* Der Kartenstapel schneidet an den Seiten ab (nächste Karte gleitet herein): Rand für den Schatten, sonst endet er in einer sichtbaren Kante. */
+@media (min-width: 1200px) {
+  .lx-stack {
+    margin-inline: -36px;
+    padding-inline: 36px;
+  }
+}
 /* Kontextspalte: enger Schatten, sonst schneidet die rollende Spalte ihn an den Seiten sichtbar ab. */
 html[data-theme] :is(.lx-kh-ctx > section, .lx-ctx > :not(.lx-kh-ctx)) {
   box-shadow: var(--licht), var(--shadow-sm);
