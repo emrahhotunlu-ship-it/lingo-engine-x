@@ -141,6 +141,8 @@ test('Mitschrift: fragt, wer Emrah ist, zeigt nur belegte Aussagen und speichert
   await expect(page.getByTestId('ls-share')).toContainText('63 %');
   await expect(page.getByTestId('ls-talk')).toContainText('since three years');
   await expect(page.getByTestId('teacher-feedback')).not.toContainText('I never said this');
+  // Gespeichert wird im Hintergrund, die Karte steht schon vorher da.
+  await expect.poll(async () => (await lessons(page)).length).toBe(1);
   const l = (await lessons(page))[0]!;
   expect(l.raw).toBe('');
   expect(JSON.stringify(l)).not.toContain('Good point');
