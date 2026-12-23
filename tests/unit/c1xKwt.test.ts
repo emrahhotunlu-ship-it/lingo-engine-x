@@ -82,12 +82,12 @@ describe('kwt: Wertung über alle Aufgaben', () => {
 });
 
 describe('kwt: Eingabeform und Bausteine', () => {
-  it('Laptop tippt, Handy baut bis p 0,7 mit Bausteinen, darüber Teil A Bausteine + Teil B getippt', () => {
+  it('Laptop tippt, Handy baut bis p 0,7 mit Bausteinen, darüber wird getippt (nie Bausteine und Tippfeld gleichzeitig, O4)', () => {
     expect(kwtMode('desk', 0.2)).toBe('desk');
     expect(kwtMode('desk', 0.95)).toBe('desk');
     expect(kwtMode('touch', 0.5)).toBe('tiles');
     expect(kwtMode('touch', 0.7)).toBe('tiles');
-    expect(kwtMode('touch', 0.71)).toBe('part');
+    expect(kwtMode('touch', 0.71)).toBe('desk');
   });
 
   it('Bausteine: Lösung + Schlüsselwort + Ablenker, stabile Reihenfolge, jede Variante legbar', () => {

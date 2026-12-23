@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ExerciseShell, GrammarItem, learnRecorder, saveLadder, saveUnclear, useLive, useT, wasUnclear } from '../sharedUi';
 import { afterUnclear, answerRight, clearExamples, exampleSpans, ladderTask, techName, termExplainer } from '../shared';
-import type { BridgeTarget, LadderEvent, LadderState, patternById } from '../shared';
+import type { BridgeTarget, GrammarAnswer, LadderEvent, LadderState, patternById } from '../shared';
 import { Marked } from './Marked';
 
 type Pattern = NonNullable<ReturnType<typeof patternById>>;
@@ -67,10 +67,12 @@ type StepProps = {
   avoid: readonly string[];
   day: string;
   onStep: (ev: LadderEvent, task: { key: string; ok: boolean } | null) => void;
+  /** Geprüft, aber ohne „Weiter“ verlassen: gebucht wird trotzdem, beim nächsten Öffnen kommt die nächste Karte. */
+  onLeave: (ev: LadderEvent, task: { key: string; ok: boolean }) => void;
 };
 
 /** Stufe 2 oder 3 als Grammatik-Aufgabe. */
-export function StepCard({ target, pat, lad, n, avoid, day, onStep }: StepProps) {
+export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: StepProps) {
   const { t, lang } = useT();
   const grammar = useLive((s) => s.collections.grammar?.get(target.topic));
   // Einmal je Karte gewählt: die Aufgabe wechselt nicht, wenn die Antwort gespeichert wird.
@@ -82,6 +84,13 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep }: StepProps)
     [pat.id, stage, n, day],
   );
   if (!task) return null;
+  const book = (a0: GrammarAnswer, then: (ev: LadderEvent, task: { key: string; ok: boolean }) => void): void => {
+    const lost = wasUnclear(a0.task);
+    const a = lost ? afterUnclear(a0) : a0;
+    if (!a.void) void learnRecorder.grammar(a);
+    const right = answerRight(a) && a.firstWrong === undefined;
+    then(a.void ? 'helped' : lost ? 'unclear' : right ? (a.help.level === 0 && !a.sup && !a.alt ? 'clean' : 'helped') : 'wrong', { key: task.key, ok: right });
+  };
   return (
     <div data-testid="bx-step" data-stage={stage} data-pat={pat.id}>
       <GrammarItem
@@ -93,14 +102,10 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep }: StepProps)
         badge={t('axLkStage', { n: stage })}
         badgeTone="hint"
         lead={pat.say?.[lang] ?? pat.name[lang]}
-        onDone={(a0) => {
-          const lost = wasUnclear(a0.task);
-          const a = lost ? afterUnclear(a0) : a0;
-          if (!a.void) void learnRecorder.grammar(a);
-          const right = answerRight(a) && a.firstWrong === undefined;
-          const ev: LadderEvent = a.void ? 'helped' : lost ? 'unclear' : right ? (a.help.level === 0 && !a.alt ? 'clean' : 'helped') : 'wrong';
-          onStep(ev, { key: task.key, ok: right });
+        onLeave={(a, mode) => {
+          if (mode === 'go') book(a, onLeave);
         }}
+        onDone={(a) => book(a, onStep)}
       />
     </div>
   );

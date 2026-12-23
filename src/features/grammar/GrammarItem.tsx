@@ -883,6 +883,7 @@ function LegacyGrammarItem({
           ...(fb.aside && fb.verdict !== 'correct' && !fb.override && !fb.dontKnow ? { aside: true as const } : {}),
           ...(retry && firstWrong.current !== null && !(alt && sameAsFirst) ? { firstWrong: firstWrong.current } : {}),
           tj,
+          ...(maskShown ? { sup: true as const } : {}),
           ...(fb.fit ? { fit: fb.fit } : {}),
           ...pickAttempt(fb),
         };

@@ -64,27 +64,18 @@ test.describe('Handy', () => {
     expect(errors).toEqual([]);
   });
 
-  test('p > 0,7: Teil A aus Bausteinen, Teil B höchstens 3 Wörter getippt', async ({ page }) => {
+  test('p > 0,7: ganze Antwort tippen – nie Bausteine und Tippfeld gleichzeitig (O4)', async ({ page }) => {
     const { errors } = await start(page, 0.95, RECENT);
     const item = page.getByTestId('gr-item');
-    await expect(item.getByTestId('c1x-kwt')).toHaveAttribute('data-kwt-mode', 'part');
-    // Teil B („to be“) steht nicht im Vorrat.
-    await expect(page.locator('[data-testid="tile-pool"] [data-testid="tile"][data-tile="to"]')).toHaveCount(0);
-    await tile(page, 'is').click();
-    await tile(page, 'SAID').click();
+    await expect(item.getByTestId('c1x-kwt')).toHaveAttribute('data-kwt-mode', 'desk');
+    await expect(page.getByTestId('tile')).toHaveCount(0);
     await page.getByTestId('gap-input').focus();
-    await page.keyboard.type('to be then now', { delay: 10 });
-    // Vier Wörter in Teil B: nicht prüfbar. Q0: es gibt genau EINEN Wortzähler (den der Aufgabenzeile), keinen eigenen für Teil B.
-    await expect(item.getByTestId('word-counter-b')).toHaveCount(0);
-    await expect(page.getByTestId('check')).toBeDisabled();
-    for (let i = 0; i < ' then now'.length; i++) await page.keyboard.press('Backspace');
-    await expect(page.getByTestId('check')).toBeEnabled();
+    await page.keyboard.type('is said to be', { delay: 10 });
     await page.getByTestId('check').click();
     await expect(item.getByTestId('verdict')).toHaveAttribute('data-verdict', 'ok');
     await nextItem(page);
     await expect.poll(async () => (await logOf(page)).some((e) => e.cid === 'kwt-9001')).toBe(true);
-    const e = (await logOf(page)).find((x) => x.cid === 'kwt-9001') as Doc;
-    expect(e).toMatchObject({ ok: true, pts: [2, 2], c1k: 'kwt', free: true });
+    expect((await logOf(page)).find((x) => x.cid === 'kwt-9001')).toMatchObject({ ok: true, c1k: 'kwt', free: true });
     expect(errors).toEqual([]);
   });
 });

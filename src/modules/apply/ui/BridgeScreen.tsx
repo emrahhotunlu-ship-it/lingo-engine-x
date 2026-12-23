@@ -70,7 +70,7 @@ type Done = { ok: boolean } | { id: string };
 type Goal = { sit: string; say: string };
 type Target = BridgeTarget & { goal?: Goal };
 /** `steps` = Karten zum laufenden Muster (Stufen 1 bis 3), `lad` = seine Stufe, `used` = schon gestellte Aufgaben. `pos` = Zahl der Sätze: Schlussseite. */
-type Step = { lad: LadderState; steps: number; used: string[] };
+type Step = { lad: LadderState; steps: number; used: string[]; /** Abgegebener eigener Satz (`ai/checks.ts`), bevor „Weiter“ kam. */ sent?: string };
 type Stored = { targets: Target[]; pos: number; results: Done[]; step?: Step | null };
 type Unit = 1 | 2 | 3 | 4 | 5;
 
@@ -104,6 +104,8 @@ function readStored(key: string): Stored | null {
   if (!ok) return null;
   const st = v.step as Partial<Step> | null | undefined;
   const step = st && st.lad && [1, 2, 3, 4].includes(st.lad.s) && typeof st.steps === 'number' && Array.isArray(st.used) ? (st as Step) : null;
+  // Nach dem Abgeben oder nach dem Ergebnis verlassen: weiter mit dem nächsten Satz, nie derselbe noch einmal; das Ergebnis steht am Ende (O4 Punkt 8).
+  if (step?.sent && v.pos < v.targets.length) return { targets: v.targets as Target[], pos: v.pos + 1, results: [...(v.results as Done[]), { id: step.sent }], step: null };
   return { targets: v.targets as Target[], pos: v.pos, results: v.results as Done[], step };
 }
 
@@ -311,6 +313,13 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
     blur();
   };
 
+  /** Karte der Stufe 2 oder 3 nach dem Prüfen verlassen: buchen und den Stand für das Fortsetzen festhalten (die Runde selbst wird gerade abgebaut). */
+  const onStepLeave = (ev: LadderEvent, task: { key: string; ok: boolean }): void => {
+    if (!cur) return;
+    bookLadder(cur, ev, day);
+    local.set(saveKey, JSON.stringify({ targets, pos, results: [...results, { ok: task.ok }], step: { lad: ladderStep(step.lad, ev, day), steps: step.steps + 1, used: [...step.used, task.key] } }));
+  };
+
   if (over || !cur || !pat) {
     const ok = results.filter((r) => ('id' in r ? ((o) => !!o && bridgeVerdict(o) === 'ok')(checks.filter((c) => c.id === r.id).map(outOf)[0]) : r.ok)).length;
     return (
@@ -363,7 +372,7 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
     return (
       <>
         {top}
-        <StepCard key={`${pos}|${step.steps}`} target={cur} pat={pat} lad={step.lad} n={step.steps} avoid={step.used} day={day} onStep={onStep} />
+        <StepCard key={`${pos}|${step.steps}`} target={cur} pat={pat} lad={step.lad} n={step.steps} avoid={step.used} day={day} onStep={onStep} onLeave={onStepLeave} />
       </>
     );
   return (
@@ -378,6 +387,7 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
         unit={unit}
         goalBusy={isBusy(goals.phase)}
         onLadder={(ev) => bookLadder(cur, ev, day)}
+        onSent={(id) => setStep((x) => ({ ...x, sent: id }))}
         onUnclear={() => onStep('unclear', null)}
         onNext={advance}
       />
@@ -394,12 +404,13 @@ type OwnProps = {
   unit: Unit | null;
   goalBusy: boolean;
   onLadder: (ev: LadderEvent) => void;
+  onSent: (id: string) => void;
   onUnclear: () => void;
   onNext: (add: Done | null) => void;
 };
 
 /** Stufe 4: der eigene Satz. */
-function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onUnclear, onNext }: OwnProps) {
+function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, onNext }: OwnProps) {
   const { t, lang } = useT();
   const help = useAsk(applyBridgeHelp);
   const ai = useAiAvailable();
@@ -492,7 +503,9 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onUnclear, onNext }:
       starterUsed: starterUsed(given, starterHead),
       lad,
     };
-    setSent({ id: submitCheck(BRIDGE_CHECK, bridgeAskVars(cur, pat, given, lang, tutorCtx(useLive.getState().docs['app/profile']), shown), meta), given });
+    const id = submitCheck(BRIDGE_CHECK, bridgeAskVars(cur, pat, given, lang, tutorCtx(useLive.getState().docs['app/profile']), shown), meta);
+    setSent({ id, given });
+    onSent(id);
   };
 
   // „Hilfe – Beispiel mit meinem Wort“: genau ein Aufruf auf Antippen (Stufe quick); ein Fehler zeigt „Erneut versuchen“, nie automatisch wiederholt.

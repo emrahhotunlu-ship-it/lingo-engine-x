@@ -50,10 +50,10 @@ describe('Umformung: ein Wortzähler, Teile nur bei langen Lösungen', () => {
     expect(kwtModeFor(item, 'touch', 0.95)).toBe('desk');
     expect(kwtLayout(item, 'touch', 0.95)).toEqual({ mode: 'desk', task: [2, 3], counters: [[2, 3]], parts: false });
   });
-  it('lange Lösung: Teil A/B bleibt, trotzdem genau ein Zähler (Bereich der Aufgabenzeile)', () => {
+  it('lange Lösung: am Handy ganz getippt (nie Bausteine und Tippfeld gleichzeitig, O4), genau ein Zähler (Bereich der Aufgabenzeile)', () => {
     const item = kwt([['is said', 'to be']], [3, 6]);
     const lay = kwtLayout(item, 'touch', 0.95);
-    expect(lay.mode).toBe('part');
+    expect(lay.mode).toBe('desk');
     expect(lay.counters).toEqual([[3, 6]]);
   });
 });
