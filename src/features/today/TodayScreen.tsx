@@ -48,6 +48,7 @@ import { useMediaQuery } from '../../platform/input';
 import { TodayWeekStrip, WeekList, useStreakWeek } from './TodayWeek';
 import { KernDayCard, KernHello, KernStand, type KernRow } from './KernDay';
 import { RestDayNote } from './RestDayNote';
+import { DayNote } from './DayNote';
 
 // „Heute“ (Kern e, Emrah 03.11.2026, Vorschau 9pdpfT8Es8nrdE3vnVeqqx `Main`/`Monitor-Heute`): die rote Linie.
 // Kopf „Heute“ (Rahmen, `TodayHead`), darunter Datum und „Dein Tag“ und EINE Pflicht-Karte (`KernDayCard`): „Pflicht: x von n erledigt“, ein Balken
@@ -294,24 +295,29 @@ function RestartCard({ view, rows, sum, gap, overdue }: { view: Pick<TodayView, 
   );
 }
 
+const weeklyKey = (today: string): string => `${KEY_PREFIX}weeklyband:${isoWeek(today)}`;
+const weeklyDue = (today: string, profile: unknown): boolean => dowOf(today) === 1 && Number(obj(profile).answers ?? 0) >= 40 && local.get(weeklyKey(today)) !== '1';
+
+/** Der EINE Zusatz (`DayNote`) mit dem Wochenrückblick als Möglichkeit. */
+function NoteSlot({ today, calm }: { today: string; calm: boolean }) {
+  const profile = useLive((s) => s.docs['app/profile']);
+  const weekly = calm && weeklyDue(today, profile) ? <WeeklyBand today={today} /> : null;
+  return <DayNote weekly={weekly} />;
+}
+
 /**
  * Wochenrückblick (Gesamtkonzept 3.5f): montags einmal je Woche eine Zeile bei „Diese Woche“ (Handy unter dem Wochenstreifen, Laptop in der
  * Kontextspalte), führt zur Seite „Wochenrückblick“. Gemerkt nur in diesem Browser (nichts wird geschrieben).
  */
-export function WeeklyBand({ today }: { today: string }) {
+function WeeklyBand({ today }: { today: string }) {
   const { t } = useT();
   const go = useNav((s) => s.go);
-  const profile = useLive((s) => s.docs['app/profile']);
-  const key = `${KEY_PREFIX}weeklyband:${isoWeek(today)}`;
-  const [seen, setSeen] = useState(() => local.get(key) === '1');
-  if (seen || dowOf(today) !== 1 || Number(obj(profile).answers ?? 0) < 40) return null;
   const open = () => {
-    local.set(key, '1');
-    setSeen(true);
+    local.set(weeklyKey(today), '1');
     go({ name: 'weekly' });
   };
   return (
-    <div className="lx-vh-weekly" data-testid="weekly-band">
+    <div className="lx-gruppe" data-testid="weekly-band">
       <VRow icon="chart" title={t('vhWeekRecap')} sub={t('nbHeuteRecapBand')} onClick={open} data-testid="weekly-band-open" />
     </div>
   );
@@ -461,7 +467,6 @@ export function TodayScreen() {
         )}
       </>
     ) : null;
-  const weekly = ok && comeback === 'none' && restartDay === null ? <WeeklyBand today={today} /> : null;
 
   return (
     <motion.div className="lx-vh" initial={boot ? false : 'hidden'} animate="show" variants={{ show: { transition: { staggerChildren: 0.03 } } }}>
@@ -512,6 +517,13 @@ export function TodayScreen() {
           <ExtraRow today={today} done={done} />
         </motion.div>
       )}
+      {/* Großpaket G7 (M11): der Wochenrückblick steht am Handy nicht mehr zwischen Hauptknopf und „Freiwillig“, sondern ruhig darunter. */}
+      {/* O3b: höchstens EIN Zusatz (spätes Ergebnis, Stunde, Rückblick oder eigener Satz). */}
+      {ok && !ctxWide && !welcome && (
+        <motion.div variants={item} className="mt-5 empty:hidden">
+          <NoteSlot today={today} calm={comeback === 'none' && restartDay === null} />
+        </motion.div>
+      )}
       {/* Kern e (Vorschau `Main`): unter „Freiwillig“ die ruhige Zeile „Dein Stand“ (am Monitor ab 1.280 px rechts als Karte). */}
       {ok && !ctxWide && (
         <motion.div variants={item}>
@@ -523,8 +535,6 @@ export function TodayScreen() {
           <GoalLink />
         </motion.div>
       )}
-      {/* Großpaket G7 (M11): der Wochenrückblick steht am Handy nicht mehr zwischen Hauptknopf und „Freiwillig“, sondern ruhig darunter. */}
-      {ok && !ctxWide && weekly && <motion.div variants={item}>{weekly}</motion.div>}
       {/* „Mein Arbeitsalltag“ & Co.: am Handy unter den Extras mit Abstand, ab 1.280 px in der Kontextspalte bei „Wenn du mehr willst“. */}
       {ok && done && !ctxWide && (
         <div className="lx-vh-slot">
@@ -568,7 +578,7 @@ export function TodayContext() {
     <div className="lx-vh-ctx lx-kh-ctx" data-testid="today-context">
       {/* Kern e (Vorschau `Monitor-Heute`): rechts „Dein Stand“ und „Freiwillig – nur wenn du Zeit hast“; die Woche nur nach der Pflicht. */}
       <KernStand sw={sw} variant="list" foot={!done} />
-      {comebackBand(gap) === 'none' && restartDay === null && <WeeklyBand today={today} />}
+      <NoteSlot today={today} calm={comebackBand(gap) === 'none' && restartDay === null} />
       {done && (
         <section aria-labelledby="td-ctx-week">
           <h3 id="td-ctx-week" className="lx-kh-lbl">

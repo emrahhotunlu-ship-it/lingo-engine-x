@@ -25,27 +25,40 @@ import { StatsTab } from './StatsTab';
 type Doc = Record<string, unknown>;
 const EMPTY = new Map<string, Doc>();
 
-/** Cards und Fest-Zahl: eine Quelle für Kopf und Segment. */
-export function useVocabMetrics() {
-  const now = useClock((s) => s.now);
+/**
+ * Sichere Wörter und Wörter im Lernen, dieselben Zahlen wie `useVocabMetrics`, aber ohne die Karten zu bauen: Mit der Wörter-App zählt der Lernstand
+ * allein. Heute rechnete sonst vor dem Start-Knopf alle Karten (rund 0,4 s auf langsamen Geräten; O3b).
+ */
+export function useSafeWords(): { fest: number; onWay: number } {
   const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
   const chunk = useLive((s) => s.collections.chunk) ?? EMPTY;
   const moduleOn = useLive((s) => vocabModuleOn(s.docs['app/profile']));
   const invalid = useLive((s) => s.invalid);
+  // Ohne Wörter-App hängt „fest“ an der Uhr; mit ihr nicht (kein Neurechnen je Minute).
+  const now = useClock((s) => (moduleOn ? 0 : s.now));
+  return useMemo(() => {
+    if (moduleOn)
+      return {
+        fest: countTiers(wordUnits(vocab, chunk)).safe,
+        onWay: learningCount([
+          ['vocab', vocab],
+          ['chunk', chunk],
+        ]),
+      };
+    const cards = buildTrainCards(vocab, now, invalidIdsOf(invalid, 'vocab'));
+    return { fest: festCount(cards, now), onWay: onTheWay(cards, now) };
+  }, [moduleOn, vocab, chunk, invalid, now]);
+}
+
+/** Cards und Fest-Zahl: eine Quelle für Kopf und Segment. */
+export function useVocabMetrics() {
+  const now = useClock((s) => s.now);
+  const vocab = useLive((s) => s.collections.vocab) ?? EMPTY;
+  const invalid = useLive((s) => s.invalid);
   const cards = useMemo(() => buildTrainCards(vocab, now, invalidIdsOf(invalid, 'vocab')), [vocab, now, invalid]);
   // Paket O6: mit der Wörter-App zählt „sicher“ (Wörter und Wendungen, dieselbe Regel wie „Mein Stand“); ohne sie bleibt die alte Fest-Zahl.
-  const fest = useMemo(() => (moduleOn ? countTiers(wordUnits(vocab, chunk)).safe : festCount(cards, now)), [moduleOn, vocab, chunk, cards, now]);
-  // Mit der Wörter-App zählt „im Lernen“ dieselben Wörter wie der Reiter Wörter (ux-reviewer 05.11.2026 Nr. 14: Heute 124, Wörter 127).
-  const onWay = useMemo(
-    () =>
-      moduleOn
-        ? learningCount([
-            ['vocab', vocab],
-            ['chunk', chunk],
-          ])
-        : onTheWay(cards, now),
-    [moduleOn, vocab, chunk, cards, now],
-  );
+  // „Im Lernen“ zählt dieselben Wörter wie der Reiter Wörter (ux-reviewer 05.11.2026 Nr. 14: Heute 124, Wörter 127).
+  const { fest, onWay } = useSafeWords();
   return { cards, fest, onWay, now };
 }
 

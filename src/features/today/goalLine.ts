@@ -1,8 +1,9 @@
-import { nextGoal, type WeekGoal } from '../../domain/metrics';
+import { nextGoal } from '../../domain/metrics';
+import type { LearnWeek } from '../../domain/progress/stand/learnWeek';
 import type { MessageKey } from '../../i18n';
 
 // Zeilen der Abschlusskarte (Lernplattform 3.0 P27, Motivation §4.1, §4.5, §4.8, §4.10). Rein: nur Zahlen und Schlüssel, die Texte setzt die Oberfläche.
-// Eine Quelle je Zahl: das Ziel kommt aus dem eingefrorenen `u.nx` (Kennung) und `nextGoal` (Zahlen live), die Woche aus `weekGoal`.
+// Eine Quelle je Zahl: das Ziel kommt aus dem eingefrorenen `u.nx` (Kennung) und `nextGoal` (Zahlen live), die Woche aus `learnWeek` (Wochenziel in Lerntagen, dieselbe Rechnung wie Fortschritt; O3b).
 
 export type TextRef = { key: 'moGoalFest' | 'moGoalFestWeeks' | 'moGoalCheck'; params: Record<string, number> };
 
@@ -27,19 +28,22 @@ export function goalLine(i: { nx: string | undefined; festUnits: number; vocabFe
 export type WeekText = { key: 'moWeekProgress' | 'moWeekReached' | 'moWeekReached7' | 'moWeekOver'; params: Record<string, number> };
 
 /**
- * Wochenzeile „Woche 4 von 6“ aus dem Wochenziel. Ohne Pflichttag in der Woche kommt `null` (nie „Woche 0 von 6“); 6 oder 7 Tage heißen
- * „Woche 6 von 6 ✓“; ist 6 nicht mehr erreichbar, steht die Zahl der Lerntage und „Montag beginnt neu“, nie ein Wort wie „verfehlt“.
+ * Wochenzeile „4 von 5 Lerntagen“ aus Emrahs Wochenziel. Ohne Lerntag in der Woche kommt `null` (nie „0 von 5“); erreicht trägt ✓; ist das Ziel
+ * nicht mehr erreichbar, steht die Zahl der Lerntage und „Montag beginnt neu“, nie ein Wort wie „verfehlt“.
  */
-export function weekText(g: Pick<WeekGoal, 'done' | 'reached' | 'possible'>): WeekText | null {
-  if (g.done < 1) return null;
-  if (g.reached) return g.done >= 7 ? { key: 'moWeekReached7', params: {} } : { key: 'moWeekReached', params: {} };
-  return g.possible ? { key: 'moWeekProgress', params: { n: g.done } } : { key: 'moWeekOver', params: { n: g.done } };
+export type WeekAim = Pick<LearnWeek, 'done' | 'goal' | 'reached' | 'possible'>;
+
+export function weekText(g: WeekAim): WeekText | null {
+  if (g.done < 1 || g.goal < 1) return null;
+  const params = { n: g.done, goal: g.goal };
+  if (g.done >= 7) return { key: 'moWeekReached7', params: {} };
+  return { key: g.reached ? 'moWeekReached' : g.possible ? 'moWeekProgress' : 'moWeekOver', params };
 }
 
 export type FootParts = { streak: number | null; week: WeekText | null };
 
-/** Kartenfuß: „12 Tage in Folge · 4 von 6 Tagen diese Woche“. Die Serie steht nur ab 1 („Serie 0“ gibt es nie); ohne beides gibt es keine Zeile. */
-export function footParts(i: { streak: number | null; goal: Pick<WeekGoal, 'done' | 'reached' | 'possible'> }): FootParts | null {
+/** Kartenfuß: „12 Tage in Folge · 4 von 5 Lerntagen diese Woche“. Die Serie steht nur ab 1 („Serie 0“ gibt es nie); ohne beides gibt es keine Zeile. */
+export function footParts(i: { streak: number | null; goal: WeekAim }): FootParts | null {
   const streak = i.streak !== null && i.streak >= 1 ? i.streak : null;
   const week = weekText(i.goal);
   return streak === null && week === null ? null : { streak, week };

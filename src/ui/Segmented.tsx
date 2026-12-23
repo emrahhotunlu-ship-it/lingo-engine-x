@@ -49,7 +49,7 @@ export function Segmented<T extends string>({ label, value, options, onChange, c
       aria-label={label}
       onKeyDown={onKey}
       data-testid={testId}
-      className={`grid w-full gap-1 rounded-[var(--radius-control)] bg-track p-1 ${columns ? COLS[columns] : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+      className={`grid w-full gap-1 rounded-[var(--radius-control)] bg-surface p-1 ${columns ? COLS[columns] : options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
     >
       {options.map((o, i) => {
         const active = o.value === value;

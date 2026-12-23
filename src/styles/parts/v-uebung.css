@@ -14,8 +14,7 @@ html:is([data-lx-area], :has([data-testid='intro-flow'])) .lx-exbar {
   padding-top: 6px;
 }
 /* Die Übung steht flach auf dem Grund (Vorschau `ex-body gx`): kein Polster der früheren Karte über der Blockzeile, Rand wie die Seite. */
-.lx-glass.lx-exercise[data-area],
-.lx-glass.lx-exercise[data-testid='intro-flow'] {
+.lx-glass.lx-exercise[data-area] {
   margin-top: -16px;
   padding-top: 0;
   /* Rand 20 px wie die Vorschau (`.gx`): 16 px Seite + 1 px Rahmen + 3 px. */
@@ -98,8 +97,9 @@ html[data-lx-blockflash] .lx-vu-blockline {
   min-height: 32px;
   padding: 0 10px;
   border-radius: 10px;
-  background: var(--surface-2);
-  color: var(--fg-2);
+  background: var(--knopf);
+  box-shadow: var(--knopf-s);
+  color: var(--fg);
   font-size: 13px;
   line-height: 18px;
   font-weight: 600;
@@ -385,9 +385,6 @@ html[data-lx-area] .lx-actionbar-inner :is(.lx-actionbar-main, [data-slot='secon
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px;
-  border-radius: var(--r);
-  background: var(--surface);
 }
 .lx-vu-lbl {
   margin: 0;
@@ -566,10 +563,6 @@ html[data-lx-area] .lx-actionbar-inner :is(.lx-actionbar-main, [data-slot='secon
 .lx-result[data-flow] [data-testid='verdict'] {
   font-size: 1.25rem;
   line-height: 1.3;
-}
-.lx-result :is([data-block='remember']) {
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--act);
 }
 /* Angedockter Begleiter: die Übung ohne eigene Spalte, die Bühne bleibt mittig und breit. */
 @media (min-width: 1024px) {

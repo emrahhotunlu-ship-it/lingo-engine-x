@@ -195,7 +195,7 @@ export function BookScreen() {
                 ? t('bkExamReady')
                 : t('bkExamOpen');
         return (
-          <section key={c.id} className="flex flex-col gap-2" data-testid={`book-ch-${c.id}`} data-open={open.has(c.id) ? '1' : '0'}>
+          <section key={c.id} className="lx-gruppe" data-testid={`book-ch-${c.id}`} data-open={open.has(c.id) ? '1' : '0'}>
             <h2 className="m-0">
               <button type="button" className="lx-v-row w-full" aria-expanded={open.has(c.id)} onClick={() => toggle(c.id)} data-testid={`book-ch-toggle-${c.id}`}>
                 <span className="lx-v-row-t">
@@ -216,7 +216,7 @@ export function BookScreen() {
               </button>
             </h2>
             {open.has(c.id) && (
-              <div className="lx-vg-rows">
+              <div className="border-t border-line">
                 {c.topics.map((tp) => (
                   <VRow
                     key={tp}

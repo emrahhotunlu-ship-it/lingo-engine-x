@@ -28,7 +28,6 @@ const LIST_MAX = 5;
 
 export function LessonPage() {
   const { t, lang } = useT();
-  const back = useNav((s) => s.back);
   const uiLang = useSettings((s) => s.lang);
   const ai = useAiAvailable();
   const { all, cur, status } = useLessons();
@@ -74,9 +73,9 @@ export function LessonPage() {
   const fallback = !ai ? parseFallbackLines(raw) : [];
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 py-6 sm:py-10" data-testid="teacher-feedback">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 pt-2 pb-6" data-testid="teacher-feedback">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('tfTitle')}</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{t('tfTitle')}</h1>
         {!lesson && <p className="text-sm text-muted">{t('tfIntro')}</p>}
       </header>
 
@@ -163,11 +162,6 @@ export function LessonPage() {
         </>
       )}
 
-      <div>
-        <Button variant="ghost" onClick={back} data-testid="tf-back">
-          {t('close')}
-        </Button>
-      </div>
     </div>
   );
 }

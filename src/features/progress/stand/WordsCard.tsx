@@ -59,7 +59,7 @@ export function WordsCard({ stand }: { stand: WordStand }) {
         <button type="button" className="flex min-h-11 w-full items-center justify-between gap-3 border-t border-line pt-3 text-left" onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid="stand-open-words">
           <span className="flex min-w-0 flex-col">
             <span className="font-medium">{t('moSOpenWords')}</span>
-            {counts.almost > 0 && <span className="lx-tnum text-sm text-muted">{t('moSAlmostLine', { n: counts.almost })}</span>}
+            {counts.almost > 0 && <span className="lx-tnum text-sm text-muted">{t(counts.almost === 1 ? 'moSAlmostLine_one' : 'moSAlmostLine_other', { n: counts.almost })}</span>}
           </span>
           <Icon name="chevronRight" size={18} className="flex-none text-subtle" />
         </button>

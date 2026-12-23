@@ -165,10 +165,10 @@ export function ProgressScreen() {
             <WordsSegment />
           )}
           {tab === 'grammar' && (
-            <>
+            <div className="flex flex-col gap-4">
               <GrammarSegment />
               <Slot name="progress.grammar" />
-            </>
+            </div>
           )}
           {tab === 'review' && (
             <div className="flex flex-col gap-6">

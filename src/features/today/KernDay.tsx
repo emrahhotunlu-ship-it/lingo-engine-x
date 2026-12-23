@@ -4,7 +4,8 @@ import { useLive } from '../../data/live';
 import { useT } from '../../i18n';
 import { Icon } from '../../ui/Icon';
 import { usePending } from '../progress/persist';
-import { useVocabMetrics } from '../progress/WordsSegment';
+import { useSafeWords } from '../progress/WordsSegment';
+import { LearnDots } from '../progress/stand/LearnDots';
 import { dateLabelOf } from './dateLabel';
 import type { DayRow } from './DayCard';
 import type { StreakWeek } from './TodayWeek';
@@ -174,7 +175,7 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object'
 /** `foot`: Serien-Fußzeile für Vorleseprogramme hier zeigen (nach der Pflicht trägt sie der Wochenstreifen bzw. die Wochenliste). */
 export function KernStand({ sw, variant, foot: withFoot = true }: { sw: StreakWeek; variant: 'row' | 'list'; foot?: boolean }) {
   const { t, tn, num } = useT();
-  const { fest, onWay } = useVocabMetrics();
+  const { fest, onWay } = useSafeWords();
   // Keine nackte Null (UX-Audit U1): solange noch kein Wort fest ist, steht die Zahl der Wörter im Lernen da.
   const words = fest === 0 && onWay > 0 ? { n: onWay, label: t('kernOnWay') } : { n: fest, label: t('kernFest') };
   const profile = useLive((s) => s.docs['app/profile']);
@@ -190,6 +191,14 @@ export function KernStand({ sw, variant, foot: withFoot = true }: { sw: StreakWe
         {sw.foot}
       </span>
     ) : null;
+  // Wochenreihe (O3b): sieben Punkte und das Wochenziel; nach der Pflicht zeigt sie der Wochenstreifen bzw. die Wochenliste.
+  const aim = withFoot ? sw.aim : null;
+  const row = aim && (
+    <div className="col-span-3 flex flex-col gap-3" data-testid="today-aim" data-done={aim.done} data-goal={aim.goal}>
+      <LearnDots days={aim.days} />
+      {aim.goal > 0 && <span className="lx-tnum text-center text-sm text-muted">{t(aim.done > aim.goal ? 'moSWeekMore' : 'moSWeekCount', { n: aim.done, goal: aim.goal })}</span>}
+    </div>
+  );
   if (variant === 'list') {
     return (
       <section className="lx-kh-stand" data-variant="list" aria-labelledby="kh-stand" data-testid="today-stand">
@@ -197,6 +206,7 @@ export function KernStand({ sw, variant, foot: withFoot = true }: { sw: StreakWe
         <h2 id="kh-stand" className="lx-kh-lbl">
           {t('gmStandHead')}
         </h2>
+        {row}
         <p className="lx-kh-stand-row">
           <span>{t('kernStreak')}</span>
           <b className="lx-v-num" data-testid="stand-streak" data-n={streak}>
@@ -221,6 +231,7 @@ export function KernStand({ sw, variant, foot: withFoot = true }: { sw: StreakWe
   return (
     <section className="lx-kh-stand" data-variant="row" aria-label={t('gmStandHead')} data-testid="today-stand">
       {foot}
+      {row}
       <p>
         {/* K12 (Nachprüfung 05.11.2026): keine nackte „0 Tage in Folge“ vor dem ersten Lerntag – die Serie beginnt heute. */}
         <b className="lx-v-num" data-testid="stand-streak" data-n={streak}>

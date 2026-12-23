@@ -11,6 +11,7 @@ import { wordGate } from '../../domain/lesson/verify';
 import { EnglishText } from '../../engine/EnglishText';
 import { useT, type MessageKey } from '../../i18n';
 import { Button } from '../../ui/Button';
+import { VRow } from '../../ui/v';
 import { Card } from '../../ui/Card';
 import { Disclosure } from '../../ui/Disclosure';
 import { toast } from '../../ui/Toast';
@@ -132,19 +133,19 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
       {lesson.talk && <TalkCard lesson={lesson} cmp={cmp} />}
 
       {topics.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" data-testid="ls-topics">
+        <div className="flex flex-col gap-2" data-testid="ls-topics">
           <span className="text-sm text-muted">{t('stnTopics')}</span>
-          {topics.map((x) => (
-            <Button key={x.id} variant="quiet" iconAfter="arrowRight" onClick={() => go({ name: 'grammarSession', mode: 'topic', topic: x.id })}>
-              {lang === 'en' ? (x.name_en ?? x.name) : x.name}
-            </Button>
-          ))}
+          <div className="lx-gruppe">
+            {topics.map((x) => (
+              <VRow key={x.id} icon="layers" title={lang === 'en' ? (x.name_en ?? x.name) : x.name} onClick={() => go({ name: 'grammarSession', mode: 'topic', topic: x.id })} />
+            ))}
+          </div>
         </div>
       )}
 
       {lesson.corrections.length > 0 && (
         <Disclosure label={t('stnListCorrections', { n: lesson.corrections.length })} testId="ls-open-corrections">
-          <ul className="flex flex-col gap-3 pt-2" data-testid="tf-corrections">
+          <ul className="lx-gruppe flex flex-col gap-3" style={{ paddingBlock: 12 }} data-testid="tf-corrections">
             {lesson.corrections.map((c, i) => (
               <li key={i}>
                 <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -167,7 +168,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
 
       {lesson.words.length > 0 && (
         <Disclosure label={t('stnListWords', { n: lesson.words.length })} testId="ls-open-words">
-          <ul className="flex flex-col gap-3 pt-2" data-testid="tf-words">
+          <ul className="lx-gruppe flex flex-col gap-3" style={{ paddingBlock: 12 }} data-testid="tf-words">
             {lesson.words.map((w, i) => {
               const gate = wordGate(w);
               const have = known.has(wordKey(w.en));
@@ -192,10 +193,8 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
         </Disclosure>
       )}
 
-      <div>
-        <Button variant="secondary" icon="plus" onClick={onNew} data-testid="ls-new">
-          {t('stnNew')}
-        </Button>
+      <div className="lx-gruppe">
+        <VRow icon="plus" title={t('stnNew')} onClick={onNew} data-testid="ls-new" />
       </div>
     </>
   );

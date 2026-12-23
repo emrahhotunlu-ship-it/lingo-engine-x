@@ -39,4 +39,9 @@ export const vhEn: Record<keyof typeof vhDe, string> = {
   vhFree: 'Optional',
   vhFreeNote: 'counts as extra',
   vhGoalChange: 'Change daily goal ({min} min)',
+  // Der eine Zusatz auf Heute (O3b).
+  dnLate: 'Your sentence is checked',
+  dnLessonOpen: 'Practice from your lesson',
+  dnLessonAsk: 'Had a lesson today?',
+  dnOwn: 'You wrote this yourself',
 };

@@ -214,10 +214,12 @@ function VplacePage() {
 /** Wort-Seite: „Dieses Wort üben“ startet eine Runde nur mit diesem Lexem, „Claude fragen“ öffnet den Begleiter mit der Frage. */
 /** Übersicht Wörter (Großpaket B3): eigene Seite statt unter dem Reiter; „Alle Wörter“ führt zurück zur Liste im Reiter. */
 function VstatsPage() {
+  const { t } = useT();
   const go = useNav((s) => s.go);
   return (
     <Suspense fallback={<Skeleton className="mx-auto mt-6 h-64 w-full max-w-xl" />}>
-      <div className="mx-auto w-full max-w-xl px-4 pt-2 sm:px-0">
+      <div className="mx-auto w-full max-w-xl pt-2">
+        <h1 className="lx-tabtitle mb-1">{t('vmWhStats')}</h1>
         <Overview onOpenList={() => go({ name: 'vocab' })} onPlace={() => go({ name: 'vplace' })} />
       </div>
     </Suspense>
@@ -304,7 +306,7 @@ export const wortschatz = defineArea({
     // N35 Hörschleife (Extra-Runde): schreibt nichts, zählt nicht als Wiederholung.
     listenLoop: { kind: 'exercise', component: ListenLoop, title: 'nbWsLoopTitle' },
     // Lehrer-Feedback einfügen (28.09.2026, ersetzt die Preply-Brücke).
-    teacherFeedback: { kind: 'page', component: TeacherFeedbackScreen, title: 'tfTitle' },
+    teacherFeedback: { kind: 'page', chrome: 'shell', component: TeacherFeedbackScreen, title: 'tfTitle' },
     // Neue Wörter-App (Großpaket A, V3): Lernrunde des Moduls; Einstieg von Heute kommt mit Schritt 4.
     vlearn: { kind: 'exercise', component: VlearnPage, title: 'vmScreenTitle', params: vlearnParams },
     vword: { kind: 'page', chrome: 'shell', component: VwordPage, title: 'vmWpTitle', params: vwordParams },

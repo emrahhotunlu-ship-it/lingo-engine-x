@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
+import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, FootRow, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useSettled, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
 import { dismissCheck, KeyboardRoom, readPartial, recordFlag, retryCheck, submitCheck, useCapabilities, useChecks, useTouchTyping } from '../sharedStep';
 import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, LADDER_CARDS, ladderOf, ladderStep, ladderTask, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, LadderEvent, LadderState, PatVerdict, PatWhy, WordWhy } from '../shared';
@@ -102,7 +102,7 @@ function Fold({ label, testId, children, open: given, onToggle }: { label: strin
   };
   return (
     <div className="flex flex-col gap-2" data-open={String(open)}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} data-testid={testId} className="lx-ax-text inline-flex min-h-11 items-center gap-2 self-start rounded-lg font-semibold text-muted transition-colors hover:text-fg">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={toggle} data-testid={testId} className="lx-leise">
         <Icon name={open ? 'chevronDown' : 'chevronRight'} size={18} />
         {label}
       </button>
@@ -713,9 +713,6 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
   // Hilfe unter dem Feld: Bauweise, Satzanfang, „Beispiel mit meinem Wort“ (Claude). Daneben „Verstehe ich nicht“. Alles bleibt freiwillig.
   const helpArea = !sent && !typing && (
     <div className="lx-t-support flex flex-col gap-1" data-testid="bx-hilfe-area">
-      <button type="button" className="lx-vu-link self-start text-muted" style={{ margin: 0 }} onClick={unclear} data-testid="bx-unclear">
-        {t('axBUnclear')}
-      </button>
       <Fold label={t('axBHilfe')} testId="bx-hilfe" open={hilfeOpen} onToggle={setHilfeOpen}>
         <div className="flex flex-col gap-3" data-testid="bx-hilfe-panel">
           <p className="m-0 text-muted" lang={lang} data-testid="bx-form">
@@ -794,6 +791,8 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
   // Politur P1: der letzte Knopf eines Tagesschritts nennt das Ziel („Weiter: Grammatik“ / „Fertig für heute“), wie jeder Abschluss.
   const goOn = last ? ((unit ? stepNextLabel(t) : null) ?? t('axDone')) : t('rxNext');
   const failed = item?.state === 'failed';
+  // Aus „Prüfen“ wird derselbe Knopf „Weiter, ohne zu warten“ bzw. „Trotzdem prüfen“: ein Doppeltipp darf ihn nicht treffen (400 ms).
+  const calm = useSettled(sent ? (res ? null : sent.id) : warn ? `warn:${warn}` : null);
   return (
     <div data-testid="bx-item" data-pos={no.n - 1}>
       <ExerciseShell
@@ -803,7 +802,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
         prompt={prompt}
         answer={
           <div className="flex flex-col gap-3">
-            <SentenceInput mode="free" value={text} onChange={type} onSubmit={() => (sent ? next() : check())} disabled={!!sent} placeholder={t('axBInput')} testId="bx-input" />
+            <SentenceInput mode="free" value={text} onChange={type} onSubmit={() => (calm ? (sent ? next() : check()) : undefined)} disabled={!!sent} placeholder={t('axBInput')} testId="bx-input" />
             {busy && (
               <div className="flex flex-col gap-3" data-testid="bx-wait">
                 <AiRunPanel phase="thinking" error={null} skeleton={false} label={t('axBChecking')} note={t('axBWaitNote')} />
@@ -814,6 +813,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
             {helpArea}
           </div>
         }
+        foot={!sent && !typing && !text.trim() ? <FootRow label={t('axBUnclear')} onClick={unclear} testId="bx-unclear" /> : null}
         hint={!sent && limited ? { text: t('axLimit'), tone: 'near' } : !sent && warn ? { text: warn === 'cut' ? t('axBUnfinished') : t('axBWordMissing', { word: cur.word.word }), tone: 'near' } : null}
         state={!sent && (warn || limited) ? 'retry' : undefined}
         secondary={sent ? [] : [{ id: 'skip', label: t('rxSkip'), onClick: next, testId: 'bx-skip' }]}
@@ -821,8 +821,8 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: O
           res
             ? { label: goOn, onClick: next, testId: 'bx-next' }
             : sent
-              ? { label: failed ? goOn : t('axBWaitNext'), onClick: next, testId: 'bx-next-wait', arrow: true }
-              : { label: warn ? t('axBCheckAnyway') : t('rxCheck'), onClick: check, testId: 'bx-check', disabled: !text.trim() }
+              ? { label: failed ? goOn : t('axBWaitNext'), onClick: () => (calm ? next() : undefined), testId: 'bx-next-wait', arrow: true }
+              : { label: warn ? t('axBCheckAnyway') : t('rxCheck'), onClick: () => (calm ? check() : undefined), testId: 'bx-check', disabled: !text.trim() }
         }
         feedback={fb}
       />

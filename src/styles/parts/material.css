@@ -7,6 +7,13 @@
   background-image: var(--act-btn-glanz);
   box-shadow: var(--voll-s);
 }
+/* Gesperrt: dieselbe Form nur als Umriss, nie als graue Fläche (Prüfen, Übersetzen, Senden). */
+html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri'], .lx-ask-send):disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg-3);
+  opacity: 1;
+}
 html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
   border-radius: 14px;
   letter-spacing: -0.005em;
@@ -24,8 +31,7 @@ html[data-theme] .lx-nav-mark,
 }
 
 /* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */
-html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, button.lx-v-chip:not([aria-pressed='true']), .lx-ask-chip),
-html[data-theme] .lx-exercise .lx-btn-quiet {
+html[data-theme] :is(.lx-kask, .lx-kspeak, .lx-btn.lx-glass, .lx-v-btn[data-variant='sec'], .lx-vh-ask.lx-v-iconbtn, button.lx-v-chip:not([aria-pressed='true']), button.lx-chip:not([aria-pressed='true']), .lx-ask-chip, .lx-btn-quiet) {
   border-color: transparent;
   background: var(--knopf);
   box-shadow: var(--knopf-s);
@@ -44,12 +50,19 @@ html[data-theme] :is(.lx-kspeak, .lx-btn-quiet, .lx-btn.lx-glass) {
 }
 
 /* ------------------------------------------------------------------ Tafeln auf dem Glas */
-html[data-theme] :is(.lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
+html[data-theme] :is(.lx-exercise[data-kern]:not([data-kres]) .lx-card, .lx-kh-st[data-st='now'], .lx-kh-ctx .lx-kh-tile, .lx-nav-pill-item),
 html[data-theme] main.lx-main-nav > [data-screen]:not([data-screen='today'], [data-screen='loading']) :is(.lx-card, .lx-v-card, .lx-glass:not(.lx-btn), .lx-kh-tile) {
   background: var(--tafel);
   box-shadow: var(--tafel-s);
 }
 
+/* Zeilen stehen nie lose auf dem Grund: zusammengehörige Zeilen teilen sich eine Tafel (O3b). */
+html[data-theme] :is(.lx-gruppe, .lx-vg-rows, .lx-vw-words) {
+  padding: 2px 16px;
+  border-radius: var(--r);
+  background: var(--tafel);
+  box-shadow: var(--tafel-s);
+}
 /* Der Kartenstapel schneidet an den Seiten ab (nächste Karte gleitet herein): Rand für den Schatten, sonst endet er in einer sichtbaren Kante. */
 .lx-stack {
   margin-inline: -16px;
@@ -159,8 +172,10 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   margin-top: 0;
 }
 .lx-kh-free .lx-vh-more-all {
+  margin-top: 10px;
   justify-content: flex-start;
 }
+.lx-leise,
 :is(.lx-kh-foot, .lx-kh-free) .lx-vh-link {
   min-height: 44px;
   padding: 0 14px;
@@ -168,6 +183,16 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   background: var(--knopf);
   box-shadow: var(--knopf-s);
   color: var(--fg);
+}
+/* Leiser Knopf für Nebenhandlungen auf jeder Seite (statt eines losen Textlinks). */
+.lx-leise {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  font-size: var(--t-hint);
+  font-weight: 600;
+  text-align: left;
 }
 
 /* ------------------------------------------------------------------ Übung */
@@ -211,19 +236,20 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
     flex: 1 1 auto;
     min-height: 48px;
   }
+  /* „Überspringen“ allein steht klein neben „Prüfen“, nie breiter als der Hauptknopf. */
+  html:root body .lx-actionbar-column [data-slot='secondary'] [data-secondary='skip']:only-child {
+    flex: 0 0 auto;
+  }
+  html:root body .lx-actionbar-column .lx-actionbar-inner:has([data-secondary='skip']:only-child) > .lx-actionbar-main {
+    flex: 1 1 0;
+    width: auto;
+  }
 }
 /* Wörter im Satz trennen nie am Bindestrich („trade-/off“). */
 .lx-exercise .lx-word {
   white-space: nowrap;
 }
-/* Große Flächen füllen (Design-Prüfung 23.12.2026): die Übungskarte ist auf Handy und Innendisplay ein ganzes Blatt bis unten (die Tastatur legt sich
-   über den leeren Teil, die Knöpfe bleiben direkt unter der Antwort); am großen Schirm wachsen Karte, Ränder und Knöpfe mit der Schrift. */
-@media (max-width: 1023.98px) and (min-height: 760px) {
-  .lx-exercise[data-kern]:not([data-kres]),
-  .lx-exercise[data-kres] .lx-kcard.lx-result {
-    min-height: calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  }
-}
+/* Die Übungskarte ist immer so hoch wie ihr Inhalt (O3b); am großen Schirm wachsen Karte, Ränder und Knöpfe mit der Schrift. */
 /* Schiene links: „Grammatik“ und „Fortschritt“ stehen auch in der größeren Schrift ganz da. */
 @media (min-width: 600px) {
   html[data-theme] .lx-nav-tabs .lx-nav-item {
@@ -375,10 +401,6 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   border-radius: 8px 8px 3px 3px;
   font-weight: 700;
 }
-:root .lx-exercise[data-kern][data-kres] .lx-kleft [data-block='why'] {
-  padding: 0;
-  background: none;
-}
 /* Kurzer Bildschirm (Außendisplay): schmales Zeichen, das Warum folgt ohne eigene Überschrift – so steht auch „Weiter“ noch im Bild. */
 @media (max-height: 759.98px) and (max-width: 767.98px) {
   .lx-kstrip {
@@ -423,6 +445,26 @@ html[data-theme] .lx-exercise[data-kres] .lx-kbody[data-side] > .lx-kside {
     background: none;
     box-shadow: none;
   }
+}
+/* Wortkarte: Vorlesen als rundes Symbol neben dem Wort (die Beschriftung steht im `aria-label`), so bleibt „to put up with“ in einer Zeile. */
+html[data-theme] .lx-kwordcard .lx-kspeak {
+  flex: none;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-radius: 999px;
+}
+.lx-kwordcard .lx-kspeak > span {
+  display: none;
+}
+/* Wortkarte offen unter „Weiter“ (Handy, richtig): nur eine Linie darüber; was oben schon steht, nicht noch einmal. */
+.lx-exercise[data-kres] .lx-kbody .lx-kside[data-inline] {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.lx-kside[data-inline] .lx-kintro-label,
+[data-ex='vm:nosent'] .lx-kside[data-inline] .lx-kintro-de {
+  display: none;
 }
 /* Einsprüche („Das wusste ich eigentlich“, „Meine Antwort passt auch“): zwei gleich breite Hälften. */
 @media (max-width: 1023.98px) {

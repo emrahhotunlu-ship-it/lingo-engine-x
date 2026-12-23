@@ -2,10 +2,10 @@
 // (geprüft von `tests/unit/motivationText.test.ts`).
 
 export const moP22De = {
-  moWeekProgress: '{n} von 6 Tagen diese Woche',
-  moWeekReached: '6 von 6 Tagen diese Woche ✓',
+  moWeekProgress: '{n} von {goal} Lerntagen diese Woche',
+  moWeekReached: '{n} von {goal} Lerntagen diese Woche ✓',
   moWeekReached7: 'Alle 7 Tage diese Woche ✓',
-  moWeekOver: 'Diese Woche: {n} von 6 Tagen · Montag beginnt neu',
+  moWeekOver: 'Diese Woche: {n} von {goal} Lerntagen · Montag beginnt neu',
   moStreakWeek: '{streak} · {week}',
   moRestFree: 'Ruhetag diese Woche frei',
   moRestUsed: 'Ruhetag genutzt ({day})',

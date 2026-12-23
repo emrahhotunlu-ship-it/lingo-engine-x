@@ -406,12 +406,6 @@ html[data-theme] .lx-glass.lx-exercise[data-kern]:not([data-kres]) {
 /* Nebenknöpfe der Übung („Tipp“, „Weiß ich nicht“): helle Kapsel wie `[data-variante="neben"]` im Küchenstudio (--glass-hi mit Lichtkante).
    Polierrunde 2 (ux-reviewer, Hellmodus): ebenso alle leisen Knöpfe IN der Karte („Looking back, if we …“, „Beispiel mit meinem Wort“, „Claude fragen“) –
    vorher lagen sie im Hellmodus farbgleich auf der Karte und sahen aus wie Text. */
-html[data-theme] .lx-exercise .lx-btn-quiet {
-  border-color: transparent;
-  background: var(--glass-hi);
-  box-shadow: var(--licht),
-    var(--shadow-sm);
-}
 
 /* 12. (Ladezustand „loading“ = Heute-Skelett: wie Heute ohne Blatt, sonst springt die Karte beim Start, perf U2.) Reiter und Unterseiten (Wörter, Grammatik, Fortschritt, Listen, Einstellungs-Seiten) wie das Küchenstudio: der Inhalt liegt auf EINEM
    Glasblatt unter der Kopfleiste, Karten und Tabellen darauf sind deckend hell (--glass-hi, „Platte“), nie Glas auf Glas. Heute hat sein
@@ -601,6 +595,10 @@ html[data-theme] .lx-kretype input {
 
 /* Touch-Geräte: die Knopfleiste in der Karte haftet beim Scrollen unten im Bild (sticky). Damit nichts durchscheint, trägt sie eine eigene
    dichte Glasfläche wie die Kapsel am Monitor (kern.css); ohne Glas eine deckende Fläche. */
+/* O3b: am Tablet so breit wie Feld und Lösung, nicht 15 px eingerückt. */
+html[data-actionbar-inline] .lx-actionbar-column .lx-actionbar-inner {
+  max-width: none;
+}
 html[data-actionbar-inline] .lx-actionbar-column {
   /* Großpaket T (Emrah 07.11.2026 „Weiß ich nicht berührt den Rahmen“): die Knopfzeile ist KEIN eigener Kasten in der Karte mehr – keine Fläche,
      kein Schatten, nicht haftend. Die Tastatur öffnet nur auf Tipp, die Eingabetaste prüft und schließt sie; danach steht alles im Bild. */

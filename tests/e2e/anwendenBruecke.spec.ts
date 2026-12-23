@@ -124,7 +124,8 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await expect(input).toHaveValue('Looking back, if we ');
     await input.fill('Looking back, if we had called them earlier, we would have won the order.');
     await expect(page.getByTestId('bx-word')).toHaveAttribute('data-in', 'false');
-    await page.getByTestId('bx-check').click();
+    // Doppeltipp (O3b): der zweite Tipp trifft nicht „Trotzdem prüfen“ – keine Anfrage, der Hinweis bleibt stehen.
+    await page.getByTestId('bx-check').dblclick();
     await expect(page.locator('[data-slot="hint"]')).toContainText('„achieve“ steht noch nicht in deinem Satz');
     await expect(page.getByTestId('bx-check')).toHaveText('Trotzdem prüfen');
     expect(await calls(page)).toEqual([]);

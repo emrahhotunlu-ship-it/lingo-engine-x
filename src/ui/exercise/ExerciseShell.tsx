@@ -169,6 +169,8 @@ export type ExerciseShellProps = {
   barOverride?: ReactNode;
   feedback?: ShellFeedback | null;
   side?: ReactNode | null;
+  /** Letzte Zeile der Karte vor und nach dem Prüfen (`FootRow`, z. B. „Verstehe ich nicht“). */
+  foot?: ReactNode;
   /**
    * Großpaket T (Emrah 07.11.2026, Wahl „A“: Rückmeldung kurz + Aufklappen): Ohne Seitenspalte (Handy, Tablet) steht `side` (Wörter: die
    * Wortkarte) nicht offen, sondern unter „Mehr zum Wort“. Grammatik lässt die Regel offen (sie IST dort das Warum).
@@ -221,7 +223,7 @@ const PURPOSE_SEEN = new Set<string>();
 const noop = (): void => undefined;
 
 export function ExerciseShell(props: ExerciseShellProps) {
-  const { meta, status, task, aid = null, prompt, answer, hint = null, secondary = [], primary, barOverride, feedback = null, side = null, layout = 'auto', keysHint, choiceCount, wrapCard, sideFold = false } = props;
+  const { meta, status, task, aid = null, prompt, answer, hint = null, secondary = [], primary, barOverride, feedback = null, side = null, layout = 'auto', keysHint, choiceCount, wrapCard, sideFold = false, foot = null } = props;
   const { t } = useT();
   const ai = useAiAvailable();
   useCompanionSee(props.see ?? null);
@@ -241,6 +243,8 @@ export function ExerciseShell(props: ExerciseShellProps) {
   const short = useMediaQuery('(max-height: 759.98px)');
   const tight = short && !split && (coarse || !keys);
   const tiny = useMediaQuery('(max-height: 599.98px)') && tight;
+  // O3b: ist Platz (ab 760 px Höhe) und die Antwort richtig, steht „Mehr zum Wort“ offen da statt einer halbleeren Karte.
+  const roomy = !short && sideFold && feedback?.verdict === 'ok';
   const presentation = useContextPresentation();
   // Kern (Vorschau 9pdpf…, 03.11.2026): keine eigene Seitenspalte mehr. Die Rückmeldung ist EINE Karte – oben der Urteilsstreifen,
   // darunter links Satz, Vergleich und Warum, rechts (Monitor) bzw. darunter (Handy) die Wortkarte/Regel (`side`); „Frag Claude“ steht oben.
@@ -532,14 +536,14 @@ export function ExerciseShell(props: ExerciseShellProps) {
   const tutorInMore = !split && !!feedback?.tutor;
   // Laptop, Wörter: Claudes Erklärung steht unter der Wortkarte in derselben Tafel (rechts), nicht als dritter Kasten links.
   const tutorInSide = split && sideFold && !!side && !!feedback?.tutor;
-  const sideInMore = !split && sideFold && !!feedback && !!side;
+  const sideInMore = !split && sideFold && !!feedback && !!side && !roomy;
   // Ohne Seitenspalte steht eine offene Seite (Grammatik: die Regel) IN der Rückmeldung direkt nach dem Warum – vor Handlungen und „Mehr“
   // (Großpaket T: feste Reihenfolge Urteil → Lösung → Warum → Regel → Handlung → Mehr; vorher stand sie unter „Mehr“).
-  const sideInline = !split && !sideFold && !!feedback && !!side;
+  const sideInline = !split && (!sideFold || roomy) && !!feedback && !!side;
   const hasMore = !!feedback && (plan.more.length > 0 || examples.length > 0 || !!feedback.after || !!feedback.foot || tutorInMore || sideInMore);
   const blocksSource = feedback?.explanation ? { source: feedback.explanation.source } : {};
   const sideShown = !!feedback && !!side && !sideInMore && !sideInline;
-  const whySwap = sideShown && feedback?.whySide !== undefined;
+  const whySwap = (sideShown || (roomy && sideInline)) && feedback?.whySide !== undefined;
   const whyBefore = feedback?.why && !whySwap ? { before: <div data-slot="why">{feedback.why}</div> } : {};
   // Auswahl auf dem kurzen Bildschirm: der Urteilsstreifen nimmt genau den Platz von Status und Aufgabe ein (die nach dem Prüfen zurücktreten),
   // der Zusatztext steht UNTER den Optionen – Wort, Satz und Optionen bleiben, wo sie beim Antippen waren (`keepPromptInPlace`).
@@ -635,8 +639,8 @@ export function ExerciseShell(props: ExerciseShellProps) {
   );
 
   // Design-Befund 4 (23.12.2026): „Weiter“ steht direkt unter Lösung, Warum und Nachtippen – an derselben Kante wie „Prüfen“ – statt am fernen
-  // Kartenrand: am Laptop in jeder Übung, bei den Wörtern auf jedem Gerät.
-  const barInResult = !!feedback && (tight || split || status.area === 'words');
+  // Kartenrand: in jeder Übung auf jedem Gerät (O3b: am Handy stand der Knopf der Grammatik noch außerhalb der Karte).
+  const barInResult = !!feedback;
   // Auswahl, kurzer Bildschirm: bei richtig steht „Weiter“ zuerst (am alten Platz), bei falsch nach der Erklärung (erst lesen, dann weiter).
   const whyLate = tiny && !!feedback?.mustDo;
   const nextFirst = compactChoice && feedback?.verdict === 'ok';
@@ -654,17 +658,15 @@ export function ExerciseShell(props: ExerciseShellProps) {
       <div data-slot="more" className="lx-vu-dmore">
         <button
           type="button"
-          className="lx-t-support -mx-1 flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-inline)] px-1 font-semibold text-muted hover:text-fg"
+          className="lx-t-support flex min-h-11 w-full items-center justify-between gap-2 rounded-[var(--radius-inline)] font-semibold text-muted hover:text-fg"
           aria-expanded={moreOpen}
           aria-controls={moreId}
           data-testid="explanation-more"
           onClick={() => setBandMoreOpen(!moreOpen)}
         >
           {/* learning-scientist 07.11.2026: die Beschriftung sagt, dass Claudes Erklärung zur eigenen Antwort dahinter liegt. */}
-          <span>{moreOpen ? t('exLess') : t(status.area === 'words' ? (tutorInMore ? 'exMoreWordTutor' : 'exMoreWord') : tutorInMore ? 'exMoreTutor' : 'exMore')}</span>
-          <span aria-hidden="true" className="inline-block transition-transform" style={{ transform: moreOpen ? 'rotate(90deg)' : undefined }}>
-            ▸
-          </span>
+          <span>{moreOpen ? t('exLess') : t(status.area === 'words' && !roomy ? (tutorInMore ? 'exMoreWordTutor' : 'exMoreWord') : tutorInMore ? 'exMoreTutor' : 'exMore')}</span>
+          <Icon name="chevronRight" size={18} className="flex-none transition-transform" style={{ transform: moreOpen ? 'rotate(90deg)' : undefined }} />
         </button>
         <div id={moreId} hidden={!moreOpen} data-testid="more-body">
           {moreOpen ? foldContent : null}
@@ -738,6 +740,7 @@ export function ExerciseShell(props: ExerciseShellProps) {
         )}
         {feedback.late && <div data-slot="late">{feedback.late}</div>}
         {moreNode}
+        {foot}
       </>
     );
   }
@@ -890,11 +893,13 @@ export function ExerciseShell(props: ExerciseShellProps) {
         <div data-col="main" className="flex min-w-0 flex-col gap-4">
           {main}
           {split && !barInResult && bar}
+          {split && !feedback && foot}
           {split && keysLine}
         </div>
       </div>
       {!split && keysLine}
       {!split && !barInResult && bar}
+      {!split && !feedback && foot}
     </article>
   );
 }

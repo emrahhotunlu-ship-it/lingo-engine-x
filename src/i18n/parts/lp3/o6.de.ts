@@ -9,7 +9,8 @@ export const moO6De = {
   moSSame: 'gleich viele wie vor 7 Tagen',
   moSSwap: '{g} dazu, {l} zum Auffrischen in den letzten 7 Tagen',
   moSNoTrend: 'Die Veränderung steht hier nach der ersten Woche.',
-  moSAlmostLine: '{n} weitere sind fast sicher',
+  moSAlmostLine_one: '1 weiteres ist fast sicher',
+  moSAlmostLine_other: '{n} weitere sind fast sicher',
   moSForgot: 'Zuletzt nicht gewusst: {words}. Kommt bald wieder dran.',
   moSZero: 'Noch kein Wort ist sicher. {n} lernst du gerade.',
   moSOpenWords: 'Alle Wörter ansehen',
@@ -37,6 +38,7 @@ export const moO6De = {
   // Wochenziel
   moSWeek: 'Diese Woche',
   moSWeekCount: '{n} von {goal} Lerntagen',
+  moSWeekMore: '{n} Lerntage · Ziel {goal}',
   moSWeekReached: 'Wochenziel geschafft.',
   moSWeekNext: 'Jeder weitere Tag zählt. Am Montag beginnt eine neue Woche.',
   moSWeekPause: 'Diese Woche ist Pause.',

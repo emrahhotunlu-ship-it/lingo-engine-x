@@ -84,10 +84,9 @@ export function GrammarScreen() {
         </Tabs>
       </motion.div>
       <motion.div variants={item}>
-        <button type="button" onClick={() => go({ name: 'patterns' })} data-testid="open-patterns" className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-muted transition-colors hover:text-fg">
+        <button type="button" onClick={() => go({ name: 'patterns' })} data-testid="open-patterns" className="lx-leise">
           <Icon name="book" size={18} className="flex-none" />
-          <span className="flex-1">{t('ptTitle')}</span>
-          <Icon name="arrowRight" size={16} className="flex-none text-subtle" />
+          {t('ptTitle')}
         </button>
       </motion.div>
       <TopicSheet topic={open} onClose={close} />

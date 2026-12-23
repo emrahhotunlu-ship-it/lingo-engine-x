@@ -47,7 +47,7 @@ function useItemBody(area: WordTapArea) {
           <span className="flex flex-col items-start gap-2">
             {patternHead(it.name, it.formula) && <span className="font-semibold text-fg">{patternHead(it.name, it.formula)}</span>}
             {it.formula && (
-              <span className="inline-block rounded-full bg-hint-soft px-3 py-1 text-hint-text" lang="en" data-testid="pattern-formula-chip">
+              <span className="inline-block rounded-[0.625rem] bg-hint-soft px-3 py-1 text-hint-text" lang="en" data-testid="pattern-formula-chip">
                 {it.formula}
               </span>
             )}

@@ -773,7 +773,7 @@ h3 {
   .lx-skeleton {
     position: relative;
     overflow: hidden;
-    background: var(--lx-track);
+    background: var(--lx-surface);
     border-radius: 0.75rem;
   }
 
@@ -974,9 +974,9 @@ h3 {
   }
   .lx-chip[aria-pressed='true'],
   .lx-chip[data-on] {
-    background: var(--lx-surface-solid);
-    color: var(--lx-fg);
-    border-color: var(--lx-fg-subtle);
+    background: var(--act-soft);
+    color: var(--act-text);
+    border-color: transparent;
   }
   .lx-chip[data-used] {
     color: var(--lx-ok-text);
@@ -1127,11 +1127,8 @@ h3 {
     display: none;
   }
 }
-/* Split-Layout am Laptop: Leiste unter der linken Spalte, am unteren Rand haftend. */
+/* Split-Layout am Laptop: Leiste unter der linken Spalte, am Inhalt (nie schwebend). */
 .lx-actionbar-column {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 5;
   padding-top: 0.5rem;
 }
 /* Paket FK: Passen die Zusatzknöpfe („Weiß ich nicht“, „Kann ich nicht nachvollziehen“) nicht neben den Hauptknopf, rutschen sie in eine eigene Zeile,

@@ -83,7 +83,7 @@ export function TopicPath({ current, onOpen }: { current: string | null; onOpen:
           <h2 id="gpath-next" className="lx-vg-lbl lx-vg-pathlbl">
             {t('gmPathNext')}
           </h2>
-          <ul className="lx-vg-chs" data-testid="gpath-next">
+          <ul className="lx-vg-chs lx-gruppe" data-testid="gpath-next">
             {next.map((r) => (
               <TopicRow key={r.id} r={r} onOpen={onOpen} points={points(r.id)} />
             ))}
@@ -93,7 +93,7 @@ export function TopicPath({ current, onOpen }: { current: string | null; onOpen:
       {safe.length > 0 && (
         <div className="pt-2" data-testid="gpath-safe">
           <Disclosure label={t('gmPathSafe', { n: safe.length })} testId="gpath-safe-toggle">
-            <ul className="lx-vg-chs pt-2">
+            <ul className="lx-vg-chs lx-gruppe">
               {safe.map((r) => (
                 <TopicRow key={r.id} r={r} onOpen={onOpen} points={points(r.id)} />
               ))}
@@ -101,7 +101,7 @@ export function TopicPath({ current, onOpen }: { current: string | null; onOpen:
           </Disclosure>
         </div>
       )}
-      <button type="button" className="lx-vg-quiet" onClick={() => go({ name: 'journey' })} data-testid="gpath-all">
+      <button type="button" className="lx-leise" onClick={() => go({ name: 'journey' })} data-testid="gpath-all">
         {t('gmPathAll', { n: nChapters })}
       </button>
     </section>

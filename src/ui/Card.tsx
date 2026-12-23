@@ -3,16 +3,15 @@ import type { HTMLAttributes, ReactNode } from 'react';
 export type Channel = 'cards' | 'grammar' | 'read' | 'listen' | 'write' | 'speak' | 'business' | 'discover';
 
 type Props = HTMLAttributes<HTMLElement> & {
-  /** Kanalfarbe als feine Kante links (Kap. 8: Farbe auf Kanten und Symbolen, nicht als Fläche). */
+  /** Kanal der Karte; seit dem neutralen Material (O3b) ohne farbige Kante, die Karten sehen überall gleich aus. */
   channel?: Channel;
   as?: 'section' | 'div' | 'article';
   children: ReactNode;
 };
 
-export function Card({ channel, as: Tag = 'section', className, children, style, ...rest }: Props) {
-  const edge = channel ? { boxShadow: `inset 3px 0 0 0 var(--lx-ch-${channel}), var(--lx-shadow)` } : undefined;
+export function Card({ channel, as: Tag = 'section', className, children, ...rest }: Props) {
   return (
-    <Tag className={`lx-glass rounded-[var(--radius-card)] p-5 sm:p-6 ${className ?? ''}`} style={{ ...edge, ...style }} {...rest}>
+    <Tag className={`lx-glass rounded-[var(--radius-card)] p-5 sm:p-6 ${className ?? ''}`} data-channel={channel} {...rest}>
       {children}
     </Tag>
   );
