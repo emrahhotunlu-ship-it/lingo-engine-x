@@ -14,6 +14,10 @@ export const PatternSchema = z.object({
   id: PatternId,
   /** „wish + Past Perfect · Bedauern über früher“ */
   name: Bi,
+  /** Fachname („Past Perfect · …“): beim Laden gesetzt, sobald `plain.json` einen Alltagsnamen hat (dann steht dieser in `name`). */
+  tech: Bi.optional(),
+  /** Aussage der Aufgabe vom Sinn her („Sag, was schon passiert war, bevor …“), beim Laden aus `plain.json`. */
+  say: Bi.optional(),
   /** Formel; Fachwörter zweisprachig (Sprachtreue, Kap. 10). */
   form: Bi,
   /** Wofür, 1–2 Sätze. */

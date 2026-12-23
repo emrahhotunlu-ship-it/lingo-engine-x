@@ -1714,7 +1714,21 @@
      }
     ]
    },
-   "topic": "c1-diplomacy"
+   "topic": "c1-diplomacy",
+   "errAlt": [
+    {
+     "err": [
+      0,
+      0
+     ],
+     "answer": "Is",
+     "accepted": [],
+     "why": {
+      "de": "Auch richtig: Is it possible to …? Höflicher klingt: Would it be possible to …?",
+      "en": "Also correct: Is it possible to …? More polite: Would it be possible to …?"
+     }
+    }
+   ]
   },
   {
    "id": "dp-po-f2",
@@ -1793,7 +1807,13 @@
     "would be a stretch",
     "could be quite a stretch",
     "might be quite a stretch",
-    "would be quite a stretch"
+    "would be quite a stretch",
+    "is a stretch",
+    "is quite a stretch",
+    "seems like a stretch",
+    "feels like a stretch",
+    "looks like a stretch",
+    "would be a big stretch"
    ],
    "words": [
     3,
@@ -1818,16 +1838,6 @@
       ],
       "de": "Will legt den Einwand fest. Could lässt ihn offen.",
       "en": "Will fixes the objection. Could leaves it open."
-     },
-     {
-      "not": [
-       "could",
-       "might",
-       "may",
-       "would"
-      ],
-      "de": "Gesucht ist ein Modalverb mit Abstand: could be a stretch.",
-      "en": "A modal with distance is needed: could be a stretch."
      }
     ]
    },
@@ -2337,7 +2347,10 @@
    "answer": "In contrast,",
    "fixed": "Sales grew in Spain. In contrast, they fell in Italy.",
    "accepted": [
-    "By contrast,"
+    "By contrast,",
+    "However,",
+    "Conversely,",
+    "On the other hand,"
    ],
    "why": {
     "ok": {
@@ -2625,11 +2638,15 @@
    "accepted": [
     "Going back to",
     "Getting back to",
-    "Circling back to"
+    "Circling back to",
+    "To come back to",
+    "To get back to",
+    "To go back to",
+    "To circle back to"
    ],
    "words": [
     3,
-    3
+    4
    ],
    "why": {
     "ok": {
@@ -6432,16 +6449,16 @@
    "type": "meaning",
    "pat": "cp.ing",
    "a": "Welcoming the guests, Sara handed out badges.",
-   "b": "Welcomed by Sara, the guests received their badges.",
+   "b": "Welcomed by the guests, Sara handed out badges.",
    "q": {
-    "de": "Welcher Satz sagt: Die Gäste wurden von Sara begrüßt?",
-    "en": "Which sentence says the guests were welcomed by Sara?"
+    "de": "Welcher Satz sagt: Sara wurde begrüßt?",
+    "en": "Which sentence says that Sara was welcomed?"
    },
    "answer": "b",
    "why": {
     "ok": {
-     "de": "Richtig: Satz b. Welcomed by = Die Gäste werden begrüßt.",
-     "en": "Right: sentence b. Welcomed by = the guests receive the welcome."
+     "de": "Richtig: Satz b. Welcomed by the guests = Sara wird von den Gästen begrüßt.",
+     "en": "Correct: sentence b. Welcomed by the guests = the guests welcomed Sara."
     },
     "wrong": [
      {
@@ -7021,7 +7038,8 @@
    "frame": "Nobody can ___ Monday morning.",
    "answer": "access the portal until",
    "accepted": [
-    "access the portal till"
+    "access the portal till",
+    "access the portal before"
    ],
    "words": [
     4,
@@ -8244,7 +8262,8 @@
    "frame": "The new system was ___ the old one.",
    "answer": "not as slow as",
    "accepted": [
-    "less slow than"
+    "less slow than",
+    "not so slow as"
    ],
    "words": [
     3,
@@ -8398,7 +8417,23 @@
      }
     ]
    },
-   "topic": "comparison"
+   "topic": "comparison",
+   "errAlt": [
+    {
+     "err": [
+      3,
+      4
+     ],
+     "answer": "higher",
+     "accepted": [
+      "any higher"
+     ],
+     "why": {
+      "de": "Auch richtig: higher than = höher als. Mit as heißt es: isn't as high as ours (nicht so hoch wie).",
+      "en": "Also correct: higher than. With as it is: isn't as high as ours."
+     }
+    }
+   ]
   },
   {
    "id": "cmp-as-m1",
@@ -10147,16 +10182,21 @@
    "pat": "ca.unless",
    "from": "We can't close the deal if we don't get legal approval.",
    "key": "UNLESS",
-   "frame": "We can't close the deal ___ approval.",
-   "answer": "unless we get legal",
+   "frame": "We can't close the deal ___ legal approval.",
+   "answer": "unless we get",
    "accepted": [
-    "unless we receive legal",
-    "unless we obtain legal",
-    "unless we have legal",
-    "unless we secure legal"
+    "unless we receive",
+    "unless we obtain",
+    "unless we have",
+    "unless we secure",
+    "unless there is",
+    "unless there's",
+    "unless we have received",
+    "unless we've received",
+    "unless we've got"
    ],
    "words": [
-    4,
+    3,
     4
    ],
    "why": {
@@ -10619,7 +10659,23 @@
      }
     ]
    },
-   "topic": "cond-alt"
+   "topic": "cond-alt",
+   "errAlt": [
+    {
+     "err": [
+      4,
+      5
+     ],
+     "answer": "if we don't",
+     "accepted": [
+      "if we do not"
+     ],
+     "why": {
+      "de": "Auch richtig: if we don't confirm. Kürzer sagt unless dasselbe: unless we confirm.",
+      "en": "Also correct: if we don't confirm. Unless says the same in fewer words: unless we confirm."
+     }
+    }
+   ]
   },
   {
    "id": "ca-oth-f2",
@@ -11522,7 +11578,11 @@
     "if the supplier has delivered",
     "if our supplier delivers",
     "if they deliver",
-    "if they have delivered"
+    "if they have delivered",
+    "only if the supplier delivers",
+    "only if our supplier delivers",
+    "if the supplier can deliver",
+    "if our supplier can deliver"
    ],
    "words": [
     3,
@@ -14599,7 +14659,25 @@
      }
     ]
    },
-   "topic": "emph-plus"
+   "topic": "emph-plus",
+   "errAlt": [
+    {
+     "err": [
+      1,
+      1
+     ],
+     "answer": "",
+     "accepted": [
+      "really",
+      "clearly",
+      "certainly"
+     ],
+     "why": {
+      "de": "Auch richtig: Ohne does heißt es She knows. Mit does klingt es stärker: She does know …",
+      "en": "Also correct: without does it is She knows. With does it sounds stronger: She does know …"
+     }
+    }
+   ]
   },
   {
    "id": "ep-f2",
@@ -15067,7 +15145,8 @@
    "accepted": [
     "I will take",
     "I'm going to take",
-    "I am going to take"
+    "I am going to take",
+    "I can take"
    ],
    "why": {
     "ok": {
@@ -15496,7 +15575,9 @@
     "was initially going to",
     "was hoping to",
     "was due to",
-    "was scheduled to"
+    "was scheduled to",
+    "was intending to",
+    "was supposed to"
    ],
    "words": [
     3,
@@ -17611,7 +17692,13 @@
     "will already have carried out",
     "'ll already have carried out",
     "will already have done",
-    "'ll already have done"
+    "'ll already have done",
+    "will already be finished with",
+    "'ll already be finished with",
+    "will already have wrapped up",
+    "'ll already have wrapped up",
+    "will have already wrapped up",
+    "'ll have already wrapped up"
    ],
    "words": [
     4,
@@ -19188,7 +19275,11 @@
    "key": "ONLY",
    "frame": "___ the client signs will we start.",
    "answer": "Only when",
-   "accepted": [],
+   "accepted": [
+    "Only once",
+    "Only after",
+    "Only if"
+   ],
    "words": [
     2,
     2
@@ -20213,7 +20304,15 @@
     "the team, nevertheless,",
     "the team, nonetheless,",
     "the team, though,",
-    "still, the team"
+    "still, the team",
+    "yet the team",
+    "despite this, the team",
+    "despite that, the team",
+    "all the same, the team",
+    "regardless, the team",
+    "the team still",
+    "the team nevertheless",
+    "the team nonetheless"
    ],
    "words": [
     3,
@@ -20562,7 +20661,10 @@
    "answer": "While",
    "fixed": "While the old system was slow, the new one is fast.",
    "accepted": [
-    "Whereas"
+    "Whereas",
+    "Although",
+    "Though",
+    "Even though"
    ],
    "why": {
     "ok": {
@@ -21063,11 +21165,13 @@
     "essential for managers to attend",
     "essential for them to attend",
     "essential for all to attend",
-    "essential every manager should attend"
+    "essential every manager should attend",
+    "essential for every manager to attend",
+    "essential that every manager should attend"
    ],
    "words": [
     3,
-    5
+    6
    ],
    "why": {
     "ok": {
@@ -21703,7 +21807,21 @@
      }
     ]
    },
-   "topic": "mandative"
+   "topic": "mandative",
+   "errAlt": [
+    {
+     "err": [
+      3,
+      3
+     ],
+     "answer": "",
+     "accepted": [],
+     "why": {
+      "de": "Auch richtig: Ohne that geht request + Person + to. Mit that heißt es: that the vendor not change.",
+      "en": "Also correct: without that you can use request + person + to. With that it is: that the vendor not change."
+     }
+    }
+   ]
   },
   {
    "id": "mnd-n-f3",
@@ -22059,7 +22177,9 @@
     "wouldn't have lost",
     "'d have won",
     "would have gotten",
-    "would have taken"
+    "would have taken",
+    "could have won",
+    "might have won"
    ],
    "words": [
     3,
@@ -22105,7 +22225,9 @@
    "frame": "If our manager were less cautious, he ___ the pilot.",
    "answer": "would have approved",
    "accepted": [
-    "'d have approved"
+    "'d have approved",
+    "might have approved",
+    "could have approved"
    ],
    "words": [
     3,
@@ -24628,7 +24750,8 @@
    "fixed": "He may be in a meeting right now, so let's try him later.",
    "accepted": [
     "might be",
-    "could be"
+    "could be",
+    "is maybe"
    ],
    "why": {
     "ok": {
@@ -25368,11 +25491,14 @@
    "answer": "could well",
    "accepted": [
     "may well",
-    "might well"
+    "might well",
+    "could very well",
+    "may very well",
+    "might very well"
    ],
    "words": [
     2,
-    2
+    3
    ],
    "why": {
     "ok": {
@@ -26351,7 +26477,8 @@
    "answer": "",
    "fixed": "That was the best presentation I have seen.",
    "accepted": [
-    "that"
+    "that",
+    "which"
    ],
    "why": {
     "ok": {
@@ -27061,7 +27188,8 @@
    "answer": "are",
    "fixed": "Our invoices are paid within thirty days.",
    "accepted": [
-    "get"
+    "get",
+    "will be"
    ],
    "why": {
     "ok": {
@@ -29216,26 +29344,20 @@
    "pat": "pp.earlier",
    "from": "The client signed the contract before I got the email.",
    "key": "SIGNED",
-   "frame": "___ the contract by the time I got the email.",
-   "answer": "The client had signed",
+   "frame": "The client ___ the contract by the time I got the email.",
+   "answer": "had signed",
    "accepted": [
-    "The client had already signed",
-    "The client had just signed",
-    "Our client had signed",
-    "Our client had already signed",
-    "They had signed",
-    "They had already signed",
-    "They'd signed",
-    "They'd already signed"
+    "had already signed",
+    "had just signed"
    ],
    "words": [
     2,
-    5
+    3
    ],
    "why": {
     "ok": {
-     "de": "Richtig: The client had signed. Das Unterschreiben lag vor dem Erhalt der Mail, „by the time“ + Vergangenheit.",
-     "en": "Right: The client had signed. The signing happened before I got the email, “by the time” + past."
+     "de": "Richtig: had signed. Erst kam die Unterschrift, danach die E-Mail. Für das Frühere steht had + 3. Form.",
+     "en": "Correct: had signed. The signing came first, the email later. The earlier event takes had + past participle."
     },
     "wrong": [
      {
@@ -30558,7 +30680,11 @@
     "has still not replied",
     "still hasn't responded",
     "still has not responded",
-    "has still not responded"
+    "has still not responded",
+    "still has to respond",
+    "still has to reply",
+    "still needs to respond",
+    "still needs to reply"
    ],
    "words": [
     3,
@@ -32820,10 +32946,15 @@
    "key": "ANSWER",
    "frame": "Thank you for your ___ my question.",
    "answer": "answer to",
-   "accepted": [],
+   "accepted": [
+    "quick answer to",
+    "fast answer to",
+    "prompt answer to",
+    "speedy answer to"
+   ],
    "words": [
     2,
-    2
+    3
    ],
    "why": {
     "ok": {
@@ -36063,7 +36194,11 @@
    "accepted": [
     "haven't gotten",
     "have not been getting",
-    "have not gotten"
+    "have not gotten",
+    "didn't get",
+    "did not get",
+    "haven't got",
+    "have not got"
    ],
    "why": {
     "ok": {
@@ -36184,25 +36319,19 @@
    "pat": "pc.state-verbs",
    "from": "I bought this laptop in 2021, and I still own it.",
    "key": "HAD",
-   "frame": "I ___ 2021.",
-   "answer": "have had this laptop since",
+   "frame": "I ___ this laptop since 2021.",
+   "answer": "have had",
    "accepted": [
-    "'ve had this laptop since",
-    "have had it since",
-    "'ve had it since",
-    "have had my laptop since",
-    "'ve had my laptop since",
-    "have had the laptop since",
-    "'ve had the laptop since"
+    "'ve had"
    ],
    "words": [
-    4,
-    5
+    2,
+    2
    ],
    "why": {
     "ok": {
-     "de": "Richtig: have had this laptop since. have bedeutet hier „besitzen“ (Zustand): Perfect, aber nie have been having.",
-     "en": "Right: have had this laptop since. Have means “own” here (state): perfect, but never have been having."
+     "de": "Richtig: have had. Du hast den Laptop seit 2021 und besitzt ihn noch. have heißt hier „besitzen“ und bleibt darum ohne -ing.",
+     "en": "Correct: have had. You got the laptop in 2021 and still own it. Here have means “own”, so it stays without -ing."
     },
     "wrong": [
      {
@@ -41429,7 +41558,9 @@
    "accepted": [
     "advised me against sending",
     "advised against sending",
-    "advised that I not send"
+    "advised that I not send",
+    "advised me to not send",
+    "advised that I shouldn't send"
    ],
    "words": [
     3,
@@ -47019,7 +47150,21 @@
      }
     ]
    },
-   "topic": "word-order"
+   "topic": "word-order",
+   "errAlt": [
+    {
+     "err": [
+      2,
+      3
+     ],
+     "answer": "clearly presented",
+     "accepted": [],
+     "why": {
+      "de": "Auch richtig: clearly steht vor dem Verb, und presented the results bleibt zusammen.",
+      "en": "Also correct: clearly goes before the verb, and presented the results stays together."
+     }
+    }
+   ]
   },
   {
    "id": "wo-vo-f2",
