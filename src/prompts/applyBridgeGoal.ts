@@ -27,7 +27,9 @@ export function goalOk(g: BridgeGoal, item: BridgeGoalItem, lang: UiLang): boole
   const both = `${g.sit} ${g.say}`;
   if (!g.sit.trim() || !g.say.trim() || words(g.sit) > GOAL_SIT_WORDS + 6 || words(g.say) > GOAL_SAY_WORDS + 6) return false;
   if (isWrongLang(both, lang) || termsIn(both, lang).length > 0) return false;
-  return lang === 'en' || item.word.length < 4 || !flat(both).includes(` ${item.word.toLowerCase()} `);
+  // „to strip“ → „strip“: auch die Grundform allein darf nicht schon dastehen.
+  const bare = item.word.trim().toLowerCase().replace(/^(?:to|an?|the) /, '');
+  return lang === 'en' || bare.length < 4 || !flat(both).includes(` ${bare} `);
 }
 
 export const applyBridgeGoal: PromptTemplate<BridgeGoalVars, BridgeGoalOut> = {
@@ -45,9 +47,11 @@ export const applyBridgeGoal: PromptTemplate<BridgeGoalVars, BridgeGoalOut> = {
       'Reply with only one JSON object in this format:',
       '{"goals":[{"id":"…","sit":"…","say":"…"}]}',
       'Rules:',
-      '- One goal per item, same id.',
+      '- One goal per item, same id. If no natural sentence needs both the word and the form, leave this item out.',
       `- sit: who he talks or writes to and what is going on, one short sentence, at most ${GOAL_SIT_WORDS} words, concrete and believable.`,
       `- say: starts with "Sag" or "Schreib" (German) or "Say" or "Write" (English) and gives the full message in his own language, at most ${GOAL_SAY_WORDS} words, so that he only has to find the English. The meaning must naturally call for the word in the given meaning and for the given form; a simpler form would lose part of the message.`,
+      '- If the form depends on time, say must contain the clue (seit März, bis Freitag, gestern, bevor …).',
+      '- Good: Sag, dass ihr die Auswahl bis Freitag auf zwei Anbieter eingegrenzt haben werdet. Bad (too vague): Sag etwas über die Auswahl.',
       '- German: natural everyday German, informal du, never a word-for-word translation of an English sentence.',
       '- Never write the English word, the English solution or part of it. Never mention grammar, tenses or forms.',
       '- Do not reuse the topic of the example. No straight double quote character inside text values.',

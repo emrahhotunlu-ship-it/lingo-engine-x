@@ -4,8 +4,8 @@ import { answerGrammar, grammarKey, nextItem, shownPrompt, skipMiniLesson } from
 
 // Satzkorrektur (Emrah 01.12.2026, Option A): Bei einer falschen Satz-Antwort steht sofort „Du / Richtig“ mit markierter Abweichung und – wenn
 // der Zielfehler richtig verbessert ist – die Zeile „Den Fehler (… → …) hast du richtig verbessert. Abweichung woanders: …“. Claude prüft die
-// Antwort (mistake-why@2, Satzform) von selbst, sobald die KI-Zustimmung in dieser Ansicht steht; vorher über „Claude fragen, warum“.
-// Ein Ja („zzok“ in der Testlaufzeit, canned/mistakeWhy.ts) bucht die Antwort über den Weg „Auch richtig“ (fitAlt by ai, pv mistake-why@2).
+// Antwort (mistake-why@3, Satzform) von selbst, sobald die KI-Zustimmung in dieser Ansicht steht; vorher über „Claude fragen, warum“.
+// Ein Ja („zzok“ in der Testlaufzeit, canned/mistakeWhy.ts) bucht die Antwort über den Weg „Auch richtig“ (fitAlt by ai, pv mistake-why@3).
 
 const solve = grammarKey();
 type Fake = { sampleCalls: Array<{ id: string | null; tier: string }>; db: { dump(): Record<string, Record<string, unknown>> } };
@@ -84,7 +84,7 @@ test('Satzkorrektur ohne Zustimmung: Zielfehler verbessert, Abweichung woanders 
 // Sicher im Thema (p > 0,7): die Runde wünscht sich Satzkorrekturen (`wantTypes`), davor Schlüsselwort-Lücken.
 const SURE = { id: 'c1-participle', p: 0.85, n: 20, c: 17, last: Date.parse('2026-09-18T10:00:00+02:00'), hist: [{ d: '2026-09-10', p: 0.8 }], recent: [1, 1, 1], seen: [], seenText: [], errors: [] };
 
-test('Satzkorrektur mit Zustimmung: Claude prüft von selbst, ein Ja zählt als „Auch richtig“ (fitAlt by ai, mistake-why@2)', async ({ page }) => {
+test('Satzkorrektur mit Zustimmung: Claude prüft von selbst, ein Ja zählt als „Auch richtig“ (fitAlt by ai, mistake-why@3)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const { errors } = await bootAt(page, { name: 'grammarSession', mode: 'topic', topic: 'c1-participle' }, { grammarNew: true, fake: { patch: { 'grammar/c1-participle': SURE } } });
   await skipMiniLesson(page);
@@ -125,6 +125,6 @@ test('Satzkorrektur mit Zustimmung: Claude prüft von selbst, ein Ja zählt als 
   expect(Number((await dump(page))['grammar/c1-participle']?.c)).toBe(c0 + 1);
   const fa = JSON.stringify((await dump(page))['grammar/c1-participle']?.fitAlt);
   expect(fa).toContain('"by":"ai"');
-  expect(fa).toContain('mistake-why@2');
+  expect(fa).toContain('mistake-why@3');
   expect(errors).toEqual([]);
 });

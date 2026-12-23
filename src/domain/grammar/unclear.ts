@@ -41,9 +41,12 @@ export function unclearPatch(cur: Doc | null | undefined, pat: string, day: stri
   return { nu: { [pat]: { n: Math.min(UNCLEAR_MAX, (e?.n ?? 0) + 1), d: day } } };
 }
 
+/** Leichtere Aufgabe direkt nach der Erklärung: richtig zählt nur mit Hilfe (kein Aufstieg, kein Tag „ohne Hilfe“). */
+export const afterEasier = (a: GrammarAnswer): GrammarAnswer => (a.help.level > 0 ? a : { ...a, help: { ...a.help, level: 1 } });
+
 /** Antwort nach „Verstehe ich nicht“: nie „ohne Hilfe“, nie ein Fehler. */
 export function afterUnclear(a: GrammarAnswer): GrammarAnswer {
   const out: GrammarAnswer = { ...a, help: { ...a.help, level: 2 } };
   if (a.verdict === 'correct') return { ...out, grade: Math.min(2, a.grade) as GrammarAnswer['grade'] };
-  return a.alt ? out : { ...out, aside: true };
+  return a.alt ? out : { ...out, aside: true, lost: true };
 }

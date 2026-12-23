@@ -1,4 +1,5 @@
-import { defineCheck, logWarn, useCheckText, useChecks, type CheckItem } from '../sharedUi';
+import { logWarn } from '../sharedUi';
+import { defineCheck, saveLadder, useCheckText, useChecks, type CheckItem } from '../sharedStep';
 import { applyBridge } from '../shared';
 import type { BridgeOut, BridgeTarget, BridgeVars, LadderState } from '../shared';
 import { saveBridge, type BridgeSaved } from './bridgeSave';
@@ -48,6 +49,11 @@ defineCheck<BridgeVars, BridgeOut>({
     saved.set(id, s);
     waiting.get(id)?.(s);
     waiting.delete(id);
+    // Nicht gespeichert (kein Schreibweg, Fehler): nicht als gebucht merken, beim nächsten Start wird nachgebucht (jeder Schreibweg ist wiederholbar).
+    if (!s.out) throw new Error('Ergebnis nicht gespeichert');
+    // Stufe des Musters: richtig ohne Hilfe, falsch oder gar nicht benutzt; „unsicher“ bewegt nichts. Hier, damit es auch nach „Weiter“ zählt.
+    const v = data.pat.v;
+    await saveLadder(m.target.topic, m.target.pat, v === 'ok' ? (m.help || m.starterUsed ? 'helped' : 'clean') : v === 'unsure' ? 'helped' : 'wrong', m.day);
   },
 });
 

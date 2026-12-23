@@ -95,5 +95,6 @@ export const gmDe = {
   guEasier: 'Leichtere Aufgabe dazu',
   guEasierNext: 'Danach eine leichtere Aufgabe',
   guBack: 'Zurück zur Aufgabe',
+  guNoteAfter: 'Die App übt das hier ab jetzt öfter und leichter mit dir.',
   guNote: 'Diese Aufgabe zählt jetzt nicht als Fehler. Die App übt das hier öfter und leichter mit dir.',
 } as const;

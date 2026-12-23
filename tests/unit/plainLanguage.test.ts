@@ -58,5 +58,10 @@ describe('Alltagssprache', () => {
     expect(explainTerms('Hier steht das Past Perfect (had signed).', 'de')).toBe('Hier steht das Past Perfect (had signed).');
     expect(explainTerms('Das „Passiv“ passt.', 'de')).toBe('Das „Passiv“ (is done, was signed) passt.');
     expect(explainTerms('Nice subject line', 'de')).toBe('Nice subject line');
+    // In einer Klammer: Doppelpunkt statt Klammer in der Klammer (Prüfbefund english-teacher).
+    expect(explainTerms('Ein Fahrplan gibt sie vor (Present Simple).', 'de')).toBe('Ein Fahrplan gibt sie vor (Present Simple: do, signs).');
+    expect(explainTerms('Das Partizip Präsens von grow.', 'de')).toBe('Das Partizip Präsens (using, knowing) von grow.');
+    expect(explainTerms('Vor der Lücke steht report als Bezugswort.', 'de')).toContain('das Wort davor');
+    expect(explainTerms('The bare infinitive follows.', 'en')).toBe('The bare infinitive (do, sign) follows.');
   });
 });

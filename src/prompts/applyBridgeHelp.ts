@@ -128,7 +128,7 @@ export const applyBridgeHelp: PromptTemplate<BridgeHelpVars, BridgeHelpOut> = {
       '- If the pattern is a participle clause, its implied subject must be the subject of the main clause. Do not use fixed prepositional participles (based on, given, according to, considering) as the pattern.',
       '- Put the target word inside or right next to the pattern words whenever natural.',
       '- de: a natural German translation of the sentence; keep the participle structure if German allows it.',
-      '- why: one short sentence in the explanation language that says where the pattern is in the sentence and what it does there; quote the pattern words and say who does the action (e.g. the schedule was revised – it did not revise anything).',
+      '- why: one short sentence in the explanation language that says where the pattern is in the sentence and what it does there; quote the pattern words; for participles say who does the action (e.g. the schedule was revised – it did not revise anything).',
       PLAIN_RULE,
       `- at: the shortest exact stretch that carries the pattern (max ${AT_MAX_WORDS} words, e.g. the participle phrase before the comma), copied character by character.`,
       '- Never use the straight double quote character inside text values.',

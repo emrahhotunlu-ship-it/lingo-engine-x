@@ -15243,7 +15243,7 @@
    ],
    "why": {
     "ok": {
-     "de": "Das Partizip gehört zum Subjekt nach dem Komma: „the annual report“. Der Bericht wurde geprüft: Checked.",
+     "de": "Der erste Teil gehört zu dem, was nach dem Komma steht: „the annual report“. Der Bericht wurde geprüft: Checked.",
      "en": "The participle belongs to the subject after the comma: “the annual report”. The report was checked: Checked."
     },
     "wrong": [

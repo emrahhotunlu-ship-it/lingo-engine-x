@@ -1,40 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import {
-  AiMark,
-  AiRunPanel,
-  Button,
-  dismissCheck,
-  ExerciseShell,
-  ExerciseTop,
-  Icon,
-  isBusy,
-  KEY_PREFIX,
-  local,
-  readPartial,
-  recordFlag,
-  retryCheck,
-  saveBridgeStat,
-  SentenceInput,
-  SessionEnd,
-  Skeleton,
-  stepNextLabel,
-  submitCheck,
-  takeTutorCall,
-  unitDone,
-  useAiAvailable,
-  useAsk,
-  useCapabilities,
-  useChecks,
-  useClock,
-  useLive,
-  useNav,
-  useT,
-  useTouchTyping,
-  type IconName,
-  type MessageKey,
-  type ScreenProps,
-  type ShellFeedback,
-} from '../sharedUi';
+import { AiMark, AiRunPanel, Button, ExerciseShell, ExerciseTop, Icon, isBusy, KEY_PREFIX, local, saveBridgeStat, SentenceInput, SessionEnd, Skeleton, stepNextLabel, takeTutorCall, unitDone, useAiAvailable, useAsk, useClock, useLive, useNav, useT, type IconName, type MessageKey, type ScreenProps, type ShellFeedback } from '../sharedUi';
+import { dismissCheck, KeyboardRoom, readPartial, recordFlag, retryCheck, submitCheck, useCapabilities, useChecks, useTouchTyping } from '../sharedStep';
 import { alignWords, applyBridgeGoal, applyBridgeHelp, BRIDGE_N, bridgeNeedsFix, bridgeWordInText, LADDER_CARDS, ladderOf, ladderStep, ladderTask, patternById, spanOf, termExplainer, tutorCtx } from '../shared';
 import type { BridgeHelpOut, BridgeOut, BridgeTarget, LadderEvent, LadderState, PatVerdict, PatWhy, WordWhy } from '../shared';
 import { bridgeExample } from '../domain/bridgeExample';
@@ -42,7 +8,7 @@ import { bridgeAskVars, bridgeHelpVars, bridgeVerdict, frameTask, hasFix, patMar
 import { BRIDGE_CHECK, onSaved, outOf, useBridgeCheck, usePartialText, type BridgeMeta } from './bridgeCheck';
 import { useBridgeTargets } from './bridgeData';
 import type { BridgeSaved } from './bridgeSave';
-import { bookLadder, LookCard, StepCard } from './BridgeSteps';
+import { bookLadder, LookCard, StepCard, type StepResult } from './BridgeSteps';
 import { LateResults } from './LateResults';
 import { Marked } from './Marked';
 import { startOrderRound } from './route';
@@ -303,21 +269,22 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
     if (!list.some((r) => 'id' in r)) finishUnit(list);
   };
 
-  const onStep = (ev: LadderEvent, task: { key: string; ok: boolean } | null): void => {
+  /** Stufe weiterschalten (gespeichert ist sie schon: `StepCard`, `bridgeCheck.ts` bzw. hier für „angesehen“ und „Verstehe ich nicht“). */
+  const onStep = (ev: LadderEvent, task: StepResult | null): void => {
     if (!cur) return;
     worked.current = true;
     const lad = ladderStep(step.lad, ev, day);
-    bookLadder(cur, ev, day);
-    if (task) setResults((l) => [...l, { ok: task.ok }]);
+    if (!task) bookLadder(cur, ev, day);
+    const ok = task?.ok ?? null;
+    if (ok !== null) setResults((l) => [...l, { ok }]);
     setStep({ lad, steps: step.steps + (task ? 1 : 0), used: task ? [...step.used, task.key] : step.used });
     blur();
   };
 
   /** Karte der Stufe 2 oder 3 nach dem Prüfen verlassen: buchen und den Stand für das Fortsetzen festhalten (die Runde selbst wird gerade abgebaut). */
-  const onStepLeave = (ev: LadderEvent, task: { key: string; ok: boolean }): void => {
+  const onStepLeave = (ev: LadderEvent, task: StepResult): void => {
     if (!cur) return;
-    bookLadder(cur, ev, day);
-    local.set(saveKey, JSON.stringify({ targets, pos, results: [...results, { ok: task.ok }], step: { lad: ladderStep(step.lad, ev, day), steps: step.steps + 1, used: [...step.used, task.key] } }));
+    local.set(saveKey, JSON.stringify({ targets, pos, results: task.ok === null ? results : [...results, { ok: task.ok }], step: { lad: ladderStep(step.lad, ev, day), steps: step.steps + 1, used: [...step.used, task.key] } }));
   };
 
   if (over || !cur || !pat) {
@@ -386,7 +353,6 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
         no={{ n: pos + 1, total: targets.length }}
         unit={unit}
         goalBusy={isBusy(goals.phase)}
-        onLadder={(ev) => bookLadder(cur, ev, day)}
         onSent={(id) => setStep((x) => ({ ...x, sent: id }))}
         onUnclear={() => onStep('unclear', null)}
         onNext={advance}
@@ -403,14 +369,13 @@ type OwnProps = {
   no: { n: number; total: number };
   unit: Unit | null;
   goalBusy: boolean;
-  onLadder: (ev: LadderEvent) => void;
   onSent: (id: string) => void;
   onUnclear: () => void;
   onNext: (add: Done | null) => void;
 };
 
 /** Stufe 4: der eigene Satz. */
-function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, onNext }: OwnProps) {
+function Own({ cur, pat, lad, no, unit, goalBusy, onSent, onUnclear, onNext }: OwnProps) {
   const { t, lang } = useT();
   const help = useAsk(applyBridgeHelp);
   const ai = useAiAvailable();
@@ -429,7 +394,6 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, o
   const [revealed, setRevealed] = useState(false);
   const [hilfeOpen, setHilfeOpen] = useState(false);
   const shownAt = useRef(0);
-  const counted = useRef(false);
   useEffect(() => {
     shownAt.current = performance.now();
   }, []);
@@ -453,15 +417,6 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, o
   const res: Res | null = outNow && sent ? { out: outNow, given: sent.given } : null;
   const sentId = sent?.id ?? null;
   useEffect(() => (sentId ? onSaved(sentId, setSaved) : undefined), [sentId]);
-  // Stufe fortschreiben, sobald das Urteil da ist (genau einmal): Muster richtig ohne Hilfe, falsch oder gar nicht benutzt; „unsicher“ bewegt nichts.
-  const helped = !!helpOut;
-  const patV = outNow?.pat.v ?? null;
-  useEffect(() => {
-    if (!patV || counted.current) return;
-    counted.current = true;
-    onLadder(patV === 'ok' ? (helped ? 'helped' : 'clean') : patV === 'unsure' ? 'helped' : 'wrong');
-  }, [patV, helped, onLadder]);
-
   // Bildschirmtastatur offen: Situation, Beispiel und Hilfe klappen ein, Aussage, Wort, Feld und „Prüfen“ bleiben.
   const typing = useTouchTyping();
   const helpBusy = isBusy(help.phase);
@@ -758,7 +713,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, o
   // Hilfe unter dem Feld: Bauweise, Satzanfang, „Beispiel mit meinem Wort“ (Claude). Daneben „Verstehe ich nicht“. Alles bleibt freiwillig.
   const helpArea = !sent && !typing && (
     <div className="lx-t-support flex flex-col gap-1" data-testid="bx-hilfe-area">
-      <button type="button" className="lx-vu-link self-start text-muted" onClick={unclear} data-testid="bx-unclear">
+      <button type="button" className="lx-vu-link self-start text-muted" style={{ margin: 0 }} onClick={unclear} data-testid="bx-unclear">
         {t('axBUnclear')}
       </button>
       <Fold label={t('axBHilfe')} testId="bx-hilfe" open={hilfeOpen} onToggle={setHilfeOpen}>
@@ -871,6 +826,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, onLadder, onSent, onUnclear, o
         }
         feedback={fb}
       />
+      {typing && <KeyboardRoom />}
     </div>
   );
 }

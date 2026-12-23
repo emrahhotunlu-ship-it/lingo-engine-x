@@ -6841,7 +6841,7 @@
    ],
    "why": {
     "ok": {
-     "de": "Der Fehler: Dein Telefon geht nicht zur Arbeit. Das Partizip braucht ein passendes Subjekt.",
+     "de": "Der Fehler: Dein Telefon geht nicht zur Arbeit. Nach dem Komma muss stehen, wer es tut.",
      "en": "The error: your phone does not walk to work. The participle needs a matching subject."
     },
     "wrong": [
@@ -6885,7 +6885,7 @@
    ],
    "why": {
     "ok": {
-     "de": "Der Fehler: Die Zahlen lesen den Bericht nicht. Das Partizip braucht ein passendes Subjekt.",
+     "de": "Der Fehler: Die Zahlen lesen den Bericht nicht. Nach dem Komma muss stehen, wer es tut.",
      "en": "The error: the figures do not read the report. The participle needs a matching subject."
     },
     "wrong": [
@@ -29386,7 +29386,8 @@
      }
     ]
    },
-   "topic": "past-perfect"
+   "topic": "past-perfect",
+   "practiceOnly": true
   },
   {
    "id": "pp-ear-f1",
@@ -36361,7 +36362,8 @@
      }
     ]
    },
-   "topic": "pres-perf-cont"
+   "topic": "pres-perf-cont",
+   "practiceOnly": true
   },
   {
    "id": "pc-sv-f1",

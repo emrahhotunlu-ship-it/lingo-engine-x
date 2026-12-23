@@ -59,6 +59,8 @@ function patchFor(cur: Doc, a: GrammarAnswer): { patch: Doc; overflow?: NewRepai
     patch.n = num(cur.n, 0) + 1;
     patch.last = t;
     patch.seenText = [...arr(cur.seenText), a.task.prompt].slice(-SEEN_TEXT_MAX);
+    const pats = introducedOnly(cur, a);
+    if (pats) patch.pats = pats;
     return finishPatch(cur, a, ok, patch);
   }
   if (!claude && a.alt !== true) {
@@ -165,6 +167,8 @@ function finishPatch(cur: Doc, a: GrammarAnswer, ok: boolean, patch: Doc): { pat
   let overflow: NewRepair | undefined;
   if (a.task.errorT === null && (a.task.type === 'meaning' || (a.task.type === 'find' && a.task.x?.kind === 'find' && a.task.x.err === null))) {
     // Ein Bedeutungspaar und ein fehlerfreier Satz haben keine „falsch → richtig“-Fassung: kein Fehlersatz.
+  } else if (a.lost) {
+    // „Verstehe ich nicht“ (O4): kein Fehlversuch, auch nicht für einen wiederkommenden Fehlersatz (er bleibt fällig).
   } else if (a.task.errorT !== null) {
     const next = reviewError(errors, a.task.errorT, { ok, given: a.dontKnow ? '' : a.given, grade: a.grade, t, variant: a.task.src !== 'review' });
     if (next) patch.errors = next;
@@ -196,6 +200,19 @@ function errorAnswer(t: GrammarAnswer['task']): string {
  * Muster mit dem Tag des ersten `hist`-Eintrags anlegen (§3.2, Datenregel 9), sonst verschwänden geübte Regeln aus den Runden. Höchstens 12 Einträge.
  * `null`, wenn die Aufgabe kein Muster hat.
  */
+/**
+ * Nicht gewertete Antwort (`aside`) in einem Thema ohne Musterzähler: nur den Einführungstag des Musters festhalten. Sonst sähe `n = 1` ohne `pats` wie
+ * Altbestand aus, alle Muster gälten als eingeführt und ihre Regelkarten kämen nie (Prüfbefund learning-scientist 23.12.2026).
+ */
+function introducedOnly(cur: Doc, a: GrammarAnswer): Record<string, PatEntry> | null {
+  const id = a.task.pat;
+  const have = patsOf(cur);
+  if (!id || have[id]?.i !== undefined || (!Object.keys(have).length && num(cur.n, 0) > 0)) return null;
+  const out: Record<string, PatEntry> = { ...have };
+  for (const x of a.task.fo === 1 ? groupOf(a.task.topic, id) : [id]) if (out[x]?.i === undefined) out[x] = { ...(out[x] ?? { n: 0, c: 0, h: 0, r: 0, k: 0, dd: [] }), i: a.day };
+  return out;
+}
+
 function patsPatch(cur: Doc, a: GrammarAnswer, ok: boolean): Record<string, PatEntry> | null {
   const id = a.task.pat;
   if (!id) return null;

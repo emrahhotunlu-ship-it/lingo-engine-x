@@ -21,5 +21,5 @@ export function easierTask(task: GrammarTask, o: { seen?: ReadonlySet<string>; a
   // Bedeutungspaare nur, wenn es keine Auswahl oder Lücke gibt: sie fragen nach der Regel, nicht nach dem Satz.
   const score = (t: GrammarTask): number => (o.seen?.has(t.key) ? 10 : 0) + (want - RANK[t.type]) + (t.type === 'meaning' ? 2 : 0);
   const best = [...cands].sort((a, b) => score(a) - score(b) || hash32(`${task.key}|${a.key}`) - hash32(`${task.key}|${b.key}`))[0];
-  return best ? { ...best, errorT: null, ...(task.fo ? { fo: task.fo } : {}), ...(task.warm ? { warm: task.warm } : {}) } : null;
+  return best ? { ...best, errorT: null, soft: true as const, ...(task.fo ? { fo: task.fo } : {}), ...(task.warm ? { warm: task.warm } : {}) } : null;
 }

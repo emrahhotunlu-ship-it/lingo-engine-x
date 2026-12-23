@@ -252,6 +252,10 @@
           "Polierrunde 2": {
             "bytes": 400,
             "freigabe": "Hauptsitzung 12.12.2026: Polierrunde 2 (Emrahs F2 = A, Eigener Satz mit Hilfe 07.12.) – kurze Karte, Hilfe aufklappbar, Warte-Regel; gemessen +290 B gzip"
+          },
+          "Offensive O4": {
+            "bytes": 1800,
+            "freigabe": "Auftrag O4 vom 23.12.2026 (Größengrenzen der Offensive freigegeben, 4c75b8d): Stufen je Muster, Aufgabe vom Sinn her, Weiterlernen während der Prüfung; gemessen +1.327 B gzip"
           }
         },
         "paket": "Großpaket P „Politur“ P4: Brücken-Sätze (Schritt 3 Anwenden)",

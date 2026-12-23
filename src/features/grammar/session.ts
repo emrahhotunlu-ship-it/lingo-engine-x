@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { unitDone } from '../../app/unit/done';
 import { easierTask } from '../../domain/grammar/easier';
-import { afterUnclear } from '../../domain/grammar/unclear';
-import { wasUnclear } from './unclear';
 import type { UnitBlockNo } from '../../app/unit/types';
 import { useClock } from '../../app/clock';
 import { useSettings } from '../../app/settings';
@@ -640,9 +638,7 @@ type Enriched = { a: GrammarAnswer; intro: State['intro']; tasks: GrammarTask[];
 /** M0: c1x-Arten, deren Antworten aus einer Praxis-Runde `ext` tragen (kwt/err buchen nur Grammatik, wf nur Wörter). */
 const EXT_KINDS: ReadonlySet<C1Kind> = new Set<C1Kind>(['kwt', 'err', 'wf']);
 
-function enrichGrammar(s: State, given: GrammarAnswer, repeating: boolean): Enriched {
-  // „Verstehe ich nicht“ (O4): nie „ohne Hilfe“, nie ein Fehler – für beide Aufgaben-Oberflächen an EINER Stelle.
-  const a0 = wasUnclear(given.task) ? afterUnclear(given) : given;
+function enrichGrammar(s: State, a0: GrammarAnswer, repeating: boolean): Enriched {
   const kind = a0.task.c1?.kind;
   let a = s.ext && kind && EXT_KINDS.has(kind) ? { ...a0, ext: s.ext } : a0;
   let intro = s.intro;
@@ -719,7 +715,8 @@ export function commitGrammar(a0: GrammarAnswer): 'typed' | 'choice' | null {
     clean: cleanAnswer(a),
     ...(a.xt ? { xt: true as const } : {}),
   };
-  const results = repeating || voided ? s.results : [...s.results, row];
+  // „Verstehe ich nicht“ und falsch (`lost`): gespeichert, aber keine Ergebniszeile („zählt nicht als Fehler“).
+  const results = repeating || voided || a.lost ? s.results : [...s.results, row];
   const patLog = repeating || voided || !a.task.pat || a.alt || a.aside ? s.patLog : [...s.patLog, { pat: a.task.pat, ok: row.ok, help: row.help ?? false, t: a.t }];
   const pos = s.pos + 1;
   let repeatAt = s.repeatAt;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { patternPracticed } from '../../../src/domain/apply/bridge';
-import { exampleSpans, patternById, topicsWithPatterns, patternsOf } from '../../../src/domain/grammar/patterns';
+import { exampleSpans, patternById, topicsWithPatterns, patternsOf, techName } from '../../../src/domain/grammar/patterns';
 import { bridgeExample, exampleMark, splitMarks } from '../../../src/modules/apply/domain/bridgeExample';
 import { bridgeAskVars, bridgeHelpVars, bridgeOutItem, countsFreeUse, helpCopied, helpOverlap, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import type { BridgeTarget } from '../../../src/domain/apply/bridge';
@@ -19,7 +19,7 @@ if (!cpPP) throw new Error('cp.pp fehlt');
 
 const vars = (o: Partial<BridgeHelpVars> = {}): BridgeHelpVars => ({
   word: { word: 'postpone', meaning: 'verschieben', kind: 'w' },
-  pat: { id: 'cp.pp', name: cpPP.name.en, form: cpPP.form.en, use: cpPP.use.en, example: cpPP.ex[0]?.en ?? '' },
+  pat: { id: 'cp.pp', name: techName(cpPP, 'en'), form: cpPP.form.en, use: cpPP.use.en, example: cpPP.ex[0]?.en ?? '' },
   situation: 'A prospect asks how secure your cloud is. It is hosted in Germany and certified.',
   starter: 'Short answer: very secure. …',
   uiLang: 'de',
@@ -27,13 +27,13 @@ const vars = (o: Partial<BridgeHelpVars> = {}): BridgeHelpVars => ({
 });
 const reply = (v: BridgeHelpVars): unknown => JSON.parse(applyBridgeHelpReply(applyBridgeHelp.build(v)));
 
-describe('apply-bridge-help@1', () => {
+describe('apply-bridge-help@2', () => {
   it('Vorlage: Kopfzeile, Stufe quick, 24 h zwischengespeichert, registriert; Prompt enthält Wort mit Bedeutung und Muster mit Formel, Zweck und Beispiel', () => {
     const p = applyBridgeHelp.build(vars());
-    expect(p.split('\n')[0]).toBe('[apply-bridge-help@1]');
+    expect(p.split('\n')[0]).toBe('[apply-bridge-help@2]');
     expect(applyBridgeHelp.tier).toBe('quick');
     expect(applyBridgeHelp.cache).toEqual({ gcTime: 86_400_000 });
-    expect(TEMPLATES.some((t) => t.id === 'apply-bridge-help' && t.version === 1)).toBe(true);
+    expect(TEMPLATES.some((t) => t.id === 'apply-bridge-help' && t.version === 2)).toBe(true);
     expect(p).toContain('Target word: postpone (word; meaning: verschieben)');
     expect(p).toContain('Target pattern: cp.pp: past participle · passive meaning | form: past participle alone, something is done to the subject');
     expect(p).toContain('| use: Stands for a passive without a helper verb');
@@ -220,7 +220,7 @@ describe('Eigener Satz: apply-bridge und apply-bridge-help bekommen Bedeutung un
         // Leerzeichen zählen nicht (die Vorlagen fassen doppelte zusammen).
         const ws = (x: string): string => x.replace(/\s+/g, ' ');
         for (const [name, built] of [['apply-bridge', ws(ask)], ['apply-bridge-help', ws(help)]] as const) {
-          expect(built, `${name} ${p.id}: Name`).toContain(ws(p.name.en).slice(0, 60));
+          expect(built, `${name} ${p.id}: Name`).toContain(ws(techName(p, 'en')).slice(0, 60));
           expect(built, `${name} ${p.id}: Formel`).toContain(ws(p.form.en).slice(0, 60));
           expect(built, `${name} ${p.id}: Bedeutung`).toContain('Glücksfall');
           expect(built, `${name} ${p.id}: Wort`).toContain('stroke');

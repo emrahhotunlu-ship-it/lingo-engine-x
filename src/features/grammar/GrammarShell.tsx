@@ -13,7 +13,8 @@ import { SentenceDe } from '../../ui/exercise/SentenceDe';
 import { Sheet } from '../../ui/Sheet';
 import { easierFor, takeEasier } from './session';
 import { topicName, topicTech } from './topicUi';
-import { markTaskUnclear } from './unclear';
+import { markTaskUnclear, wasUnclear } from './unclear';
+import { KeyboardRoom } from './KeyboardRoom';
 import { useTouchTyping } from './useTouchTyping';
 
 // Hülle aller Grammatik-Aufgaben um das Übungsgerüst (Offensive O4, 23.12.2026). Zwei Dinge an EINER Stelle für beide Oberflächen
@@ -62,10 +63,11 @@ export function GrammarShell({ gtask, pattern, noHelp = false, lead, ...shell }:
     <button
       type="button"
       className="lx-vu-link self-start text-muted"
+      style={{ margin: 0 }}
       data-testid="gu-open"
       onClick={() => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        markTaskUnclear(gtask, pattern?.id ?? gtask.pat ?? null);
+        markTaskUnclear(gtask, pattern?.id ?? gtask.pat ?? null, !!fb);
         setOpen(true);
       }}
     >
@@ -104,6 +106,7 @@ export function GrammarShell({ gtask, pattern, noHelp = false, lead, ...shell }:
             : null
         }
       />
+      {typing && <KeyboardRoom />}
       <UnclearSheet open={open} onClose={() => setOpen(false)} task={gtask} pattern={pattern} checked={!!fb} />
     </>
   );
@@ -192,7 +195,7 @@ function UnclearBody({ onClose, task, pattern, checked }: { onClose: () => void;
       )}
       {checked && task.type !== 'meaning' && <SentenceDe en={fullSentence(task)} de={null} />}
       <p className="lx-t-support m-0 text-muted" data-testid="gu-note">
-        {t('guNote')}
+        {t(wasUnclear(task) ? 'guNote' : 'guNoteAfter')}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {easier && (

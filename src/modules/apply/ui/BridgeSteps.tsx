@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
-import { ExerciseShell, GrammarItem, learnRecorder, saveLadder, saveUnclear, useLive, useT, wasUnclear } from '../sharedUi';
-import { afterUnclear, answerRight, clearExamples, exampleSpans, ladderTask, techName, termExplainer } from '../shared';
+import { useMemo, useRef, useState } from 'react';
+import { ExerciseShell, useLive, useT } from '../sharedUi';
+import { GrammarItem, learnRecorder, saveLadder, saveUnclear, wasUnclear } from '../sharedStep';
+import { answerRight, clearExamples, exampleSpans, ladderTask, techName, termExplainer } from '../shared';
 import type { BridgeTarget, GrammarAnswer, LadderEvent, LadderState, patternById } from '../shared';
 import { Marked } from './Marked';
 
@@ -58,6 +59,9 @@ export function LookCard({ pat, onDone }: { pat: Pattern; onDone: () => void }) 
   );
 }
 
+/** `ok: null` = nicht gewertet (gemeldet oder „Verstehe ich nicht“ und falsch). */
+export type StepResult = { key: string; ok: boolean | null };
+
 type StepProps = {
   target: BridgeTarget;
   pat: Pattern;
@@ -66,9 +70,9 @@ type StepProps = {
   n: number;
   avoid: readonly string[];
   day: string;
-  onStep: (ev: LadderEvent, task: { key: string; ok: boolean } | null) => void;
+  onStep: (ev: LadderEvent, task: StepResult | null) => void;
   /** Geprüft, aber ohne „Weiter“ verlassen: gebucht wird trotzdem, beim nächsten Öffnen kommt die nächste Karte. */
-  onLeave: (ev: LadderEvent, task: { key: string; ok: boolean }) => void;
+  onLeave: (ev: LadderEvent, task: StepResult) => void;
 };
 
 /** Stufe 2 oder 3 als Grammatik-Aufgabe. */
@@ -77,6 +81,7 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
   const grammar = useLive((s) => s.collections.grammar?.get(target.topic));
   // Einmal je Karte gewählt: die Aufgabe wechselt nicht, wenn die Antwort gespeichert wird.
   const [seen] = useState(() => new Set(Array.isArray(grammar?.seen) ? (grammar.seen as unknown[]).map(String) : []));
+  const saved = useRef<number | null>(null);
   const stage = lad.s === 3 ? 3 : 2;
   const task = useMemo(
     () => ladderTask(pat.id, stage, { day, seen, avoid: new Set(avoid), first: lad.k === 0 && stage === 3 }),
@@ -84,12 +89,16 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
     [pat.id, stage, n, day],
   );
   if (!task) return null;
-  const book = (a0: GrammarAnswer, then: (ev: LadderEvent, task: { key: string; ok: boolean }) => void): void => {
-    const lost = wasUnclear(a0.task);
-    const a = lost ? afterUnclear(a0) : a0;
-    if (!a.void) void learnRecorder.grammar(a);
+  /** Rechnet Ergebnis und Stufen-Schritt aus; gespeichert wird je Antwort genau einmal (Verbergen, Verlassen und „Weiter“ tragen denselben Zeitstempel). */
+  const settle = (a: GrammarAnswer, then: (ev: LadderEvent, task: StepResult) => void): void => {
     const right = answerRight(a) && a.firstWrong === undefined;
-    then(a.void ? 'helped' : lost ? 'unclear' : right ? (a.help.level === 0 && !a.sup && !a.alt ? 'clean' : 'helped') : 'wrong', { key: task.key, ok: right });
+    const ev: LadderEvent = a.void ? 'helped' : wasUnclear(a.task) ? 'unclear' : right ? (a.help.level === 0 && !a.sup && !a.alt ? 'clean' : 'helped') : 'wrong';
+    if (saved.current !== a.t) {
+      saved.current = a.t;
+      if (!a.void) void learnRecorder.grammar(a);
+      bookLadder(target, ev, day);
+    }
+    then(ev, { key: task.key, ok: a.lost || a.void ? null : right });
   };
   return (
     <div data-testid="bx-step" data-stage={stage} data-pat={pat.id}>
@@ -102,10 +111,8 @@ export function StepCard({ target, pat, lad, n, avoid, day, onStep, onLeave }: S
         badge={t('axLkStage', { n: stage })}
         badgeTone="hint"
         lead={pat.say?.[lang] ?? pat.name[lang]}
-        onLeave={(a, mode) => {
-          if (mode === 'go') book(a, onLeave);
-        }}
-        onDone={(a) => book(a, onStep)}
+        onLeave={(a) => settle(a, onLeave)}
+        onDone={(a) => settle(a, onStep)}
       />
     </div>
   );

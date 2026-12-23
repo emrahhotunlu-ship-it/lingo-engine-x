@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Button, dismissCheck, Icon, retryCheck, useChecks, useT, type IconName } from '../sharedUi';
+import { Button, Icon, useT, type IconName } from '../sharedUi';
+import { dismissCheck, retryCheck, useChecks } from '../sharedStep';
 import { patternById, termExplainer } from '../shared';
 import { bridgeVerdict, hasFix } from '../domain/bridgeResult';
 import { BRIDGE_CHECK, metaOf, outOf } from './bridgeCheck';

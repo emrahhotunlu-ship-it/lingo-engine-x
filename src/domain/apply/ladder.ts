@@ -75,7 +75,9 @@ export function ladderPatch(cur: Doc | null | undefined, pat: string, ev: Ladder
   if (cur.ap !== undefined && cur.ap !== null && !isObj(cur.ap)) return null;
   const ap = isObj(cur.ap) ? cur.ap : {};
   if (pat in ap ? !readLadder(ap[pat]) : Object.keys(ap).length >= LADDER_KEYS) return null;
-  return { ap: { [pat]: ladderStep(ladderOf(cur, pat, day), ev, day) } };
+  // „Verstehe ich nicht“ rechnet von der gespeicherten Stufe: der gerade geschriebene Vermerk `nu` setzte sie sonst zusätzlich zurück.
+  const from = (ev === 'unclear' ? readLadder(ap[pat]) : null) ?? ladderOf(ev === 'unclear' ? { ...cur, nu: null } : cur, pat, day);
+  return { ap: { [pat]: ladderStep(from, ev, day) } };
 }
 
 const oneGap = (p: string): boolean => (p.match(/_{3,}/g)?.length ?? 0) === 1;

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ladderOf, ladderPatch, ladderStep, ladderTask, type LadderState } from '../../../src/domain/apply/ladder';
 import { patternById, patternsOf, topicsWithPatterns } from '../../../src/domain/grammar/patterns';
 import { easierTask } from '../../../src/domain/grammar/easier';
-import { afterUnclear, isUnclear, unclearPatch } from '../../../src/domain/grammar/unclear';
+import { grammarWrite } from '../../../src/domain/grammar/write';
+import { afterEasier, afterUnclear, isUnclear, unclearPatch } from '../../../src/domain/grammar/unclear';
 import { allSeedTasks } from '../../../src/domain/grammar/tasks';
 import type { GrammarAnswer } from '../../../src/domain/learn/types';
 
@@ -37,6 +38,11 @@ describe('Anwenden: Stufen statt Sprung', () => {
     expect(ladderStep(st(2), 'unclear', D).s).toBe(1);
     expect(ladderOf({ ap: { 'cp.pp': { s: 4, k: 0, w: 0, d: '2026-12-20' } }, nu: { 'cp.pp': { n: 1, d: '2026-12-22' } } }, 'cp.pp', D).s).toBe(1);
     expect(ladderOf({ ap: { 'cp.pp': { s: 3, k: 0, w: 0, d: D } }, nu: { 'cp.pp': { n: 1, d: '2026-12-22' } } }, 'cp.pp', D).s).toBe(3);
+  });
+
+  it('„Verstehe ich nicht“ rechnet von der gespeicherten Stufe, auch wenn der Vermerk schon geschrieben ist', () => {
+    const cur = { ap: { 'cp.pp': { s: 4, k: 0, w: 0, d: '2026-12-22' } }, nu: { 'cp.pp': { n: 1, d: D } } };
+    expect(ladderPatch(cur, 'cp.pp', 'unclear', D)!.ap['cp.pp']!.s).toBe(2);
   });
 
   it('Speicherform nur ergänzend: ein Feld, nie in Unerwartetes, nie ohne Dokument', () => {
@@ -79,13 +85,32 @@ describe('„Verstehe ich nicht“', () => {
     const a = { kind: 'g', help: { level: 0 }, grade: 4, verdict: 'correct' } as unknown as GrammarAnswer;
     expect(afterUnclear(a)).toMatchObject({ help: { level: 2 }, grade: 2 });
     expect(afterUnclear(a).aside).toBeUndefined();
-    expect(afterUnclear({ ...a, verdict: 'wrong', grade: 1 })).toMatchObject({ aside: true, help: { level: 2 } });
+    expect(afterUnclear({ ...a, verdict: 'wrong', grade: 1 })).toMatchObject({ aside: true, lost: true, help: { level: 2 } });
+    // Leichtere Aufgabe direkt danach: richtig nur mit Hilfe (kein Aufstieg).
+    expect(afterEasier(a).help.level).toBe(1);
+  });
+
+  it('Buchung: kein BKT-Schritt, kein Fehlersatz, fälliger Fehlersatz bleibt, Einführung bleibt offen', () => {
+    const task = allSeedTasks().find((t) => t.topic === 'c1-participle' && t.type === 'gap' && t.pat)!;
+    const a = afterUnclear({ kind: 'g', t: 1_790_000_000_000, day: D, lang: 'de', ctx: 'duty', task: { ...task, fo: 1 }, given: 'zzz', dontKnow: false, verdict: 'wrong', grade: 1, ms: 5000, help: { level: 0 }, judged: 'local' });
+    const w = grammarWrite(undefined, a);
+    if (w.kind !== 'create') throw new Error(w.kind);
+    expect(w.doc.errors ?? []).toEqual([]);
+    // Nur Muster des Einführungsschritts gelten als eingeführt, keins als geübt (vorher: alle).
+    const pats = w.doc.pats as Record<string, { n: number; i?: string }>;
+    expect(pats[task.pat!]).toMatchObject({ n: 0, i: D });
+    expect(Object.keys(pats).length).toBeLessThanOrEqual(2);
+    const err = { t: 5, q: task.prompt, ans: task.answer, given: 'x', box: 1, due: 6, pat: task.pat };
+    const cur = { ...w.doc, last: 7, errors: [err] };
+    const w2 = grammarWrite(cur, { ...a, t: a.t + 1, task: { ...task, errorT: 5, src: 'review' } });
+    if (w2.kind !== 'update') throw new Error(w2.kind);
+    expect(w2.patch.errors).toBeUndefined();
   });
 
   it('Merker je Muster und Lerntag einmal, 21 Tage wirksam', () => {
     const p = unclearPatch({}, 'cp.pp', D);
     expect(p).toEqual({ nu: { 'cp.pp': { n: 1, d: D } } });
-    expect(unclearPatch(p!, 'cp.pp', D)).toBeNull();
+    expect(unclearPatch(p, 'cp.pp', D)).toBeNull();
     expect(isUnclear(p, 'cp.pp', '2027-01-10')).toBe(true);
     expect(isUnclear(p, 'cp.pp', '2027-01-20')).toBe(false);
   });

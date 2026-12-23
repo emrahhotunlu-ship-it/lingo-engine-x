@@ -25,6 +25,11 @@ describe('Tippfehler in Hilfswörtern', () => {
     ['had finished', 'had finish'],
   ])('%s ← %s: echte falsche Form bleibt falsch', (a, g) => expect(verdict(a, g)).toBe('wrong'));
 
+  it('ein anderes echtes Wort ist kein Vertipper (was statt has, Prüfbefund learning-scientist)', () => {
+    expect(wordTypo('was', 'has')).toBe(false);
+    expect(verdict('has been signed', 'was been signed')).not.toBe('near');
+  });
+
   it('deutsches „hat“ gilt nicht als Vertipper', () => {
     expect(wordTypo('hat', 'had')).toBe(false);
     expect(verdict('had written', 'hat written')).not.toBe('near');

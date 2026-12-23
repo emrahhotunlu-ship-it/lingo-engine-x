@@ -94,5 +94,6 @@ export const gmEn = {
   guEasier: 'An easier task on this',
   guEasierNext: 'An easier task after this one',
   guBack: 'Back to the task',
+  guNoteAfter: 'From now on the app will practice this with you more often and more gently.',
   guNote: 'This task no longer counts as a mistake. The app will practice this with you more often and more gently.',
 } as const;

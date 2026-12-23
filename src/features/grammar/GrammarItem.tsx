@@ -25,6 +25,7 @@ import { formHint } from '../../domain/grammar/rules';
 import { RuleSide, RuleSteps, hasRule } from './RuleSide';
 import { GrammarShell, LeadLine } from './GrammarShell';
 import { topicName } from './topicUi';
+import { rateUnclear } from './unclear';
 import { grammarRetryHint, type GrammarRetryHint } from '../../domain/grammar/retryHint';
 import { scaffolded, splitTransform, wholeSentence, type InputProfile } from '../../domain/grammar/tasks';
 import { learnGrade } from '../../domain/learn/grade';
@@ -222,8 +223,10 @@ export function wholeSentences(text: string): string {
   return at > 0 ? t.slice(0, at) : text;
 }
 
-export function GrammarItem(props: GrammarItemProps) {
-  const { task } = props;
+export function GrammarItem(given: GrammarItemProps) {
+  const { task, onDone, onLeave } = given;
+  // „Verstehe ich nicht“ (O4): die Wertung gilt überall gleich, wo eine Grammatik-Aufgabe steht (Runde, Lektion, Fehlersätze, Anwenden).
+  const props: GrammarItemProps = { ...given, onDone: (a) => onDone(rateUnclear(a)), ...(onLeave ? { onLeave: (a: GrammarAnswer, mode: 'stay' | 'go') => onLeave(rateUnclear(a), mode) } : {}) };
   // Fokus-Thema, Stufe „Umformen“: die erste Umformung kommt mit Bausteinen (`ease`), auf jedem Gerät.
   return isC1Task(task) ? <C1Item {...props} task={task} tiles={task.ease === 'tiles'} /> : <LegacyGrammarItem {...props} />;
 }

@@ -70,15 +70,3 @@ export { useTodayPattern } from '../../features/apply/todayPattern';
 export { saveBridgeStat, saveFreeUse } from '../../features/apply/bridgeStore';
 export { loadBridgeWords, reportBridgeUse } from '../vocab/api';
 export type { BridgeLex, BridgeUseResult } from '../vocab/api';
-
-// Offensive O4 (23.12.2026): Grammatik-Aufgabe als Stufe 2 und 3, „Verstehe ich nicht“, Prüfen ohne Warten (O2 `checks`)
-export { GrammarItem } from '../../features/grammar/GrammarItem';
-export { saveUnclear, wasUnclear } from '../../features/grammar/unclear';
-export { learnRecorder } from '../../features/progress/persist';
-export { recordFlag } from '../../features/tutor/flagLog';
-export { saveLadder } from '../../features/apply/bridgeStore';
-export { useCapabilities } from '../../platform/capabilities';
-export { defineCheck, dismissCheck, retryCheck, submitCheck, useChecks, useCheckText } from '../../ai/checks';
-export type { CheckItem } from '../../ai/checks';
-export { readPartial } from '../../ai/partial';
-export { useTouchTyping } from '../../features/grammar/useTouchTyping';
