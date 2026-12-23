@@ -23,6 +23,11 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 #dirs button{flex:1;padding:0 4px;border-radius:0;white-space:nowrap}
 #dirs button:first-child{border-radius:8px 0 0 8px}#dirs button:last-child{border-radius:0 8px 8px 0}
 #top [aria-pressed=true]{background:#fff;color:#17181a;font-weight:650}
+#zoom{position:absolute;left:50%;bottom:14px;translate:-50% 0;height:48px;border:0;border-radius:24px;padding:0 22px;background:#fff;color:#17181a;font-weight:650;z-index:2;white-space:nowrap}
+#mid{flex:1;position:relative;display:flex;min-height:0}
+@media(max-width:599px){#top{flex-wrap:nowrap}#dirs{flex:0 0 136px}#dirs span{display:none}#top select{flex:1 1 60px;padding:0 24px 0 9px;background-position:right 8px center}#top button.sq{width:44px;padding:0;flex:none}.sq span{display:none}}
+@media(min-width:600px){.sq svg{display:none}}
+.sq svg{width:22px;height:22px;display:block;margin:auto}
 #room{flex:1;overflow:auto;position:relative;display:grid;place-items:center}
 #fit{position:relative;overflow:hidden;flex:none}
 #fit.dev{border-radius:10px}
@@ -41,26 +46,29 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .num{font-variant-numeric:tabular-nums}
 .sent{text-wrap:pretty;hyphens:manual}
 .gap{white-space:nowrap}
-.gap input{width:7.5ch;max-width:100%;border:0;border-bottom:3px solid var(--act);border-radius:0;background:none;padding:0 .1em;font:inherit;color:var(--act-t);outline:0;height:1.35em;line-height:1.2}
+.gap input{width:7.5ch;max-width:100%;border:0;border-bottom:3px solid var(--act-t);border-radius:0;background:none;padding:0 .1em;font:inherit;color:var(--act-t);outline:0;height:1.35em;line-height:1.2}
 .gap input:focus{background:var(--act-s)}
 .gap ins{text-decoration:none}
 .bar{display:grid;grid-template-columns:2fr 3fr;gap:10px}
 .app .bar button{min-height:56px;text-align:center;font-weight:650;padding:4px 10px;line-height:1.2}
 .link{min-height:44px;text-decoration:underline!important;text-underline-offset:4px}
+.app .hint{align-self:flex-start;min-height:44px;font-weight:650;color:var(--act-t)}.app p.hint{padding-top:10px}
+.form{font-weight:700;font-size:1.15em}
 .more{display:none}.open .more{display:block}
 .tl{display:grid;grid-template-columns:repeat(3,1fr);position:relative;text-align:center;font-size:14px;line-height:1.25}
 .tl::before{content:"";position:absolute;left:16%;right:16%;top:9px;height:3px;background:currentColor;opacity:.35}
 .tl i{display:block;width:20px;height:20px;border-radius:50%;margin:0 auto 8px;border:3px solid currentColor;background:var(--dot,var(--bg));position:relative}
 .tl .on i{background:var(--hot)}.tl .on{font-weight:700}
-@container (min-width:1024px){.more{display:block}.app .bar .tog{visibility:hidden}}
 .pop{animation:pop .2s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){.app *{animation:none!important;transition:none!important}}
 
+@container (min-width:600px) and (max-width:1023px){.app{font-size:18px}}
+@container (min-width:1700px){.app{font-size:19px}.d2 nav button,.d3 nav button{font-size:15px}.d1 .res,.d3.ex .t{font-size:21px!important}.d2 .side{font-size:19px!important}}
 /* ================= 1 KLARTEXT: der Satz ist der Bildschirm ================= */
-.d1{font-family:Schib,system-ui,sans-serif;--bg:#fff;--ink:#11142b;--mut:#565a75;--act:#2438d8;--act-t:#2438d8;--act-s:#e6e9ff;--on:#fff;--idle:#eceef5;--ok:#bff0cd;--ok-ink:#07301a;--no:#ffd0c2;--no-ink:#48130a;--hot:#2438d8;
+.d1{font-family:Schib,system-ui,sans-serif;--bg:#fff;--ink:#11142b;--mut:#565a75;--act:#2438d8;--act-t:#2438d8;--act-s:#e6e9ff;--on:#fff;--idle:#eceef5;--ok:#bff0cd;--ok-ink:#07301a;--no:#ffe0d0;--no-ink:#4a1a0b;--tr:#aab1e6;--hot:#2438d8;
  display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"t" "f" "n"}
-.d1.dark{--bg:#15172c;--ink:#f3f4ff;--mut:#b3b7d6;--act:#3a4cf0;--act-t:#aab4ff;--act-s:#2a2e5e;--idle:#23264a;--ok:#11552f;--ok-ink:#eafff1;--no:#7c2716;--no-ink:#fff0ec;--hot:#aab4ff}
+.d1.dark{--bg:#15172c;--ink:#f3f4ff;--mut:#b3b7d6;--act:#3a4cf0;--act-t:#aab4ff;--act-s:#2a2e5e;--idle:#23264a;--ok:#174a2f;--ok-ink:#eafff1;--no:#57291f;--no-ink:#ffe9e0;--tr:#5a61a8;--hot:#aab4ff}
 .d1 .t{grid-area:t;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
 .d1 .f{grid-area:f;padding:18px 20px 16px;background:var(--idle)}
 .d1 nav{grid-area:n;display:flex;justify-content:space-between;padding:0 12px;border-top:1px solid var(--idle)}
@@ -68,7 +76,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d1 nav [aria-current]{color:var(--ink);box-shadow:inset 0 -4px var(--act)}
 .d1 .m{color:var(--mut)}
 .d1 .big{font-size:clamp(27px,8.4cqw,46px);line-height:1.22;font-weight:600;letter-spacing:-.02em;text-wrap:pretty}
-.d1 .big u{text-decoration:none;background:linear-gradient(var(--act),var(--act)) 0 100%/var(--p,0%) 4px no-repeat,linear-gradient(var(--idle),var(--idle)) 0 100%/100% 4px no-repeat;padding-bottom:3px}
+.d1 .big u{text-decoration:none;background:linear-gradient(var(--act),var(--act)) 0 100%/var(--p,0%) 4px no-repeat,linear-gradient(var(--tr),var(--tr)) 0 100%/100% 4px no-repeat;padding-bottom:3px}
 .d1 .go{background:var(--act);color:var(--on);padding:22px 20px;display:flex;flex-direction:column;gap:4px;justify-content:flex-end;min-height:124px}
 .d1 .go b{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
 .d1 .head{display:flex;justify-content:space-between;align-items:center;margin:-8px 0 0}
@@ -82,18 +90,21 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d1 .f.ok .bar button:last-child{background:var(--ok-ink);color:var(--ok)}.d1 .f.no .bar button:last-child{background:var(--no-ink);color:var(--no)}
 .d1 .f:is(.ok,.no) .res{margin-bottom:14px;max-height:46cqh;overflow:auto}
 .d1 .res h2{font-size:15px;font-weight:650}
+.d1 .vr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-10px 0 -8px}
 .d1 .res .ans{font-size:34px;line-height:1.15;font-weight:750;letter-spacing:-.02em;margin-bottom:6px}
 .d1 .more{margin-top:12px}.d1 .more p+p,.d1 .more ul,.d1 .more .tl{margin-top:10px}
 .d1 .more .tl{--dot:var(--ok)}.d1 .no .tl{--dot:var(--no)}
-.d1 .cols{display:flex;align-items:flex-end;gap:4px;height:130px;margin:6px 0 0}
+.d1 .cols{display:flex;align-items:flex-end;gap:3px;height:64px;margin:6px 0 0}
 .d1 .cols i{flex:1;background:var(--act);opacity:.55}.d1 .cols i:last-child{opacity:1}
-.d1 h3{font-size:21px;font-weight:650;line-height:1.25;margin-top:14px}
+.d1 h3{font-size:21px;font-weight:650;line-height:1.25;margin:22px 0 10px}
+.d1 .huge{font-size:128px;line-height:.86;font-weight:750;letter-spacing:-.055em;margin:6px 0 12px -5px;display:block}
+.d1 .wkh{display:none}
 .d1 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .d1 .days span{padding:8px 0;background:var(--idle)}.d1 .days .y{background:var(--act);color:var(--on)}
 .d1 .days b{display:block;font-size:17px}
 .d1 li{padding:9px 0;border-top:1px solid var(--idle)}
 .d1 .way{display:grid;grid-template-columns:repeat(4,1fr)}.d1 .way span{border-top:6px solid var(--idle);padding-top:6px;font-weight:600}.d1 .way .y{border-color:var(--act)}
-@container (min-width:600px){.d1 .t{padding:36px 40px}.d1 .f{padding:28px 40px}.d1 nav{padding:0 32px;justify-content:flex-start;gap:20px}.d1 .go{min-height:240px;padding:32px 40px}.d1 .go b{font-size:38px}.d1 .res .ans{font-size:48px}.d1 .big{font-size:54px}.d1 .cols{height:200px}}
+@container (min-width:600px){.d1 .t{padding:36px 40px}.d1 .f{padding:28px 40px}.d1 nav{padding:0 32px;justify-content:flex-start;gap:20px}.d1 .go{min-height:240px;padding:32px 40px}.d1 .go b{font-size:38px}.d1 .res .ans{font-size:48px}.d1 .big{font-size:54px}.d1 .cols{height:100px}.d1 .huge{font-size:220px;margin-left:-10px}.d1 .big.s{font-size:38px}}
 @container (min-width:1024px){
  .d1{grid-template:auto minmax(0,1fr)/minmax(0,1.55fr) minmax(380px,1fr);grid-template-areas:"n f" "t f"}
  .d1.ex{grid-template-rows:0 minmax(0,1fr)}
@@ -101,30 +112,30 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
  .d1 .t{padding:40px 56px;justify-content:center}.d1 .t.scroll{justify-content:flex-start}.d1.ex .sent{margin-top:20cqh}.d1:not(.ex):not(.st) .t{padding-top:9cqh}
  .d1 .f{padding:48px;display:flex;flex-direction:column;justify-content:flex-end}
  .d1 .f .res{max-height:none!important;flex:1;margin:0 0 24px;overflow:auto}
- .d1 .f .cue2{font-size:19px;margin-bottom:32px}.d1 .cue2 p{font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-top:8px;text-wrap:balance}
- .d1.st .wk{flex:1;display:flex;flex-direction:column}.d1.st .cue2{margin:auto 0 0!important}.d1.st .cue2 p{font-size:30px}.d1.st .days span{padding:16px 0}.d1.st .cols{height:40cqh}
+ .d1 .f .cue2{font-size:19px;margin:calc(20cqh - 34px) 0 auto}.d1 .cue2 p{font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-top:8px;text-wrap:balance}
+ .d1.st .wk{flex:1;display:flex;flex-direction:column}.d1.st .cue2{margin:auto 0 0!important}.d1.st .cue2 p{font-size:30px}.d1.st .days span{padding:16px 0}.d1 .cols{height:120px}.d1 .huge{font-size:250px}
+ .d1 .wkh{display:block;margin-bottom:auto;font-size:19px}.d1 .wkh .days{margin-top:14px}.d1 .go .days span{background:#ffffff1f}.d1 .go .days .y{background:#fff;color:#1c2cad}.d1 .go .days b{font-size:17px!important}
  .d1 .head{position:absolute;top:28px;left:56px;width:calc(60.8% - 112px)}
  .d1 .big,.d1 .sent{font-size:56px}.d1 .res .ans{font-size:60px}.d1 .res{font-size:19px}
  .d1 .go{font-size:20px}.d1 .go b{font-size:52px}
  .d1 .stand{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px;align-items:start}.d1 .stand>:first-child{grid-column:1/-1}}
-@container (min-width:1700px){.d1 .t{padding:56px 88px}.d1 .big,.d1 .sent{font-size:76px;line-height:1.25}.d1 .head{left:88px;width:calc(60.8% - 176px)}.d1 nav{padding-left:80px}.d1 .f{padding:64px}.d1 .big.s{font-size:58px}}
+@container (min-width:1700px){.d1 .t{padding:56px 88px}.d1 .big,.d1 .sent{font-size:76px;line-height:1.25}.d1 .head{left:88px;width:calc(60.8% - 176px)}.d1 nav{padding-left:80px}.d1 .f{padding:64px}.d1 .big.s{font-size:46px}.d1 .huge{font-size:300px}}
 @container (max-width:1023px){.d1 .cue2{display:none}}
 @container (min-width:600px) and (max-width:1023px){.d1.ex .cue{font-size:20px;margin-top:7cqh}.d1 .sent{font-size:52px}.d1 .res{font-size:19px}}
 @container (max-width:599px){.d1.st{display:block;overflow:auto}.d1.st .t{overflow:visible}.d1.st nav{position:sticky;bottom:0;background:var(--bg)}.d1.done .cue,.d2.done .task>.m,.d2.done .task>.de{display:none}}
 @container (min-width:1024px){.d1 .t .cue{display:none}}
 
 /* ================= 2 ZWEI SEITEN: aufgeklappt wie ein Heft ================= */
-.d2{font-family:Jak,system-ui,sans-serif;--bg:#d9e0e6;--ink:#14222b;--mut:#4a5c68;--act:#0b626b;--act-t:#0b626b;--act-s:#d3ecec;--on:#fff;--pg:#ffffffc9;--pg2:#ffffff8c;--ln:#14222b1f;--ok:#0c6b41;--ok-s:#d8f2e2;--no:#a52a20;--no-s:#fbe0db;--hot:#0b626b;
- background:linear-gradient(160deg,#eae6df,#cfdbe2 45%,#b4d2d3);display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:10px;padding:10px 10px 0}
-.d2.dark{--bg:#1c2830;--ink:#eef5f7;--mut:#afc0c9;--act:#0f7f88;--act-t:#76d5da;--act-s:#16464d;--pg:#ffffff17;--pg2:#ffffff0e;--ln:#ffffff24;--ok:#8be3b0;--ok-s:#15462f;--no:#ffb0a4;--no-s:#58241d;--hot:#76d5da;background:linear-gradient(160deg,#2b2f36,#1a2831 45%,#12353a)}
+.d2{font-family:Jak,system-ui,sans-serif;--bg:#0c454d;--ink:#10252a;--mut:#47595e;--act:#0b626b;--act-t:#0a5861;--act-s:#d6eceb;--on:#fff;--pg:#f8fbfa;--pg2:#e6eeed;--nv:#c4dfe0;--ln:#14222b1f;--ok:#0c6b41;--ok-s:#d8f2e2;--no:#a52a20;--no-s:#fbe0db;--hot:#0b626b;
+ display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:10px;padding:10px 10px 0}
+.d2.dark{--bg:#061518;--ink:#eef5f7;--mut:#a9c0c4;--act:#0f7f88;--act-t:#76d5da;--act-s:#16464d;--pg:#15333a;--pg2:#20444c;--nv:#a9c0c4;--ln:#ffffff24;--ok:#8be3b0;--ok-s:#15462f;--no:#ffb0a4;--no-s:#58241d;--hot:#76d5da}
 .d2.ex{padding-bottom:10px}
 .d2 .pgs{display:grid;gap:10px;min-height:0;grid-template:minmax(0,1fr)/minmax(0,1fr);position:relative}
-.d2 .pg{background:var(--pg);border-radius:18px;box-shadow:inset 0 1px #fff6,0 10px 30px -18px #0a1a2580;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
-.d2.dark .pg{box-shadow:inset 0 1px #fff2}
+.d2 .pg{background:var(--pg);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .d2 .two,.d2 .three{display:none}
 .d2 nav{display:flex;justify-content:space-around;padding-bottom:4px}
-.d2 nav button{height:56px;min-width:68px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}
-.d2 nav [aria-current]{color:var(--act-t)}
+.d2 nav button{height:56px;min-width:68px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--nv)}
+.d2 nav [aria-current]{color:#fff;box-shadow:inset 0 -4px #5fd0d2}
 .d2 nav svg{width:24px;height:24px}
 .d2 h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.2}.d2 h2{font-size:17px;font-weight:700}
 .d2 .m{color:var(--mut)}
@@ -140,17 +151,16 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d2 .prog{flex:1;height:6px;border-radius:3px;background:var(--ln);overflow:hidden}.d2 .prog i{display:block;height:100%;background:var(--act-t)}
 .d2 .sent{font-size:24px;line-height:1.5;font-weight:600;letter-spacing:-.01em}
 .d2 .gap ins{color:var(--ok)}
-.d2 .side{background:none;box-shadow:none;padding:0 16px 16px;overflow:visible;flex:none}
+.d2 .task{border-radius:18px 18px 0 0}.d2.ex .pgs{gap:0}.d2 .side{border-radius:0 0 18px 18px;padding:0 16px 16px;overflow:visible;flex:none}
 .d2.ex .pgs{grid-template-rows:minmax(0,1fr) auto}
-.d2 .side.res{background:var(--sheet);border-radius:22px;padding:16px;margin-top:-34px;position:relative;max-height:62cqh;overflow:auto;box-shadow:0 -8px 34px -14px #0a1a2599}
-.d2{--sheet:#fff}.d2.dark{--sheet:#2a3b45}
+.d2 .side.res{background:var(--sheet);border-radius:22px 22px 18px 18px;padding:16px;margin-top:-34px;position:relative;max-height:62cqh;overflow:auto;box-shadow:0 -8px 34px -14px #0a1a2599}
+.d2{--sheet:#fff;--fold:#0c454d26}.d2.dark{--sheet:#1f454d;--fold:#06151899}
 .d2 .side.res .bar{position:sticky;bottom:-16px;margin-bottom:-16px;background:var(--sheet);padding:8px 0 16px}
 .d2 .v{display:inline-block;align-self:flex-start;font-weight:700;border-radius:20px;padding:4px 14px;background:var(--ok-s);color:var(--ok)}.d2 .res.no .v{background:var(--no-s);color:var(--no)}
 .d2 .vr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin:-6px 0 -4px}.d2 .v{align-self:center!important}
 .d2 .ans{font-size:30px;line-height:1.15;font-weight:750;letter-spacing:-.02em}
 .d2 .more p+p,.d2 .more ul,.d2 .more .tl,.d2 .more h2{margin-top:12px}
 .d2 .more li,.d2 .rows li{padding:8px 0;border-top:1px solid var(--ln)}
-.d2 .hint{align-self:flex-start;min-height:44px;font-weight:650;color:var(--act-t)}
 .d2 .bars{display:flex;align-items:flex-end;gap:5px;height:96px;flex:none}.d2 .bars i{flex:1;border-radius:4px 4px 0 0;background:var(--act-t);opacity:.45}.d2 .bars i:last-child{opacity:1}
 .d2 .ring{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;flex:none;font-size:14px}.d2 .ring i{display:block;height:58px;border-radius:8px;background:var(--ln);position:relative;overflow:hidden;margin-bottom:4px}.d2 .ring i::after{content:"";position:absolute;inset:auto 0 0;height:var(--h);background:var(--act-t)}
 .d2 .way{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:none}.d2 .way span{border-radius:8px;background:var(--ln);padding:8px 4px;text-align:center;font-weight:650}.d2 .way .y{background:var(--act);color:var(--on)}
@@ -159,31 +169,32 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d2 .stand .pg{overflow:visible;flex:none}.d2 .stand{overflow:auto;display:flex;flex-direction:column;gap:10px;border-radius:18px}
 @container (min-width:600px){
  .d2{padding:14px 14px 0;gap:14px}.d2.ex{padding-bottom:14px}
- .d2 .pgs,.d2.ex .pgs{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:22px}
- .d2 .two{display:flex}.d2 .pg,.d2 .side,.d2 .side.res{background:var(--pg);border-radius:18px;padding:22px;margin:0;max-height:none;overflow:auto;box-shadow:inset 0 1px #fff6,0 10px 30px -18px #0a1a2580}
+ .d2 .pgs,.d2.ex .pgs{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));gap:3px!important}
+ .d2 .two{display:flex}.d2 .pg,.d2 .side,.d2 .side.res{background:var(--pg);border-radius:4px;padding:22px;margin:0;max-height:none;overflow:auto;box-shadow:none}
+ .d2 .pgs>:first-child{border-radius:20px 4px 4px 20px}.d2 .pgs>:nth-child(2){border-radius:4px 20px 20px 4px;background:linear-gradient(90deg,var(--fold),transparent 26px) var(--pg)}
+ .d2 .plan{flex:none;height:min(50cqh,440px)}
  .d2 .side .bar,.d2 .side.res .bar{position:static;background:none;padding:0;margin-bottom:0;grid-template-columns:1fr 1.3fr}
- .d2 .more{display:block}.app.d2 .bar .tog{visibility:hidden}.d2 .task>.de,.d2 .task>.hint{display:none}.d2 .task{gap:7cqh}.d2 .task>.sent+.m{margin-top:-4cqh}
+ .d2 .task>.de,.d2 .task>.hint{display:none}.d2 .task{gap:7cqh}.d2 .task>.sent+.m{margin-top:-4cqh}
  .d2 .de2{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-wrap:balance}.d2 .pre{gap:14px;padding-top:15cqh}
  .d2 .bars{flex:1 1 150px!important;max-height:44cqh}.d2 .stand .ring{flex:0 1 auto}
  .d2 .sent{font-size:31px}
  .d2 .stand{display:grid;overflow:visible}.d2 .stand .pg{overflow:auto}
- .d2 .cta1{display:none}.d2 h1{font-size:28px}.d2 .bars{height:150px}
+ .d2 .cta1{display:none}.d2 h1{font-size:38px;margin-bottom:10px}.d2 .bars{height:150px}
  .d2 .ring i{height:110px}}
 @container (min-width:1024px){
  .d2,.d2.ex{grid-template:minmax(0,1fr)/92px minmax(0,1fr);padding:16px 20px 16px 8px}
  .d2.ex{grid-template-columns:minmax(0,1fr);padding-left:20px}
  .d2 nav{order:-1;flex-direction:column;justify-content:flex-start;gap:8px;padding-top:8px}
- .d2 .pg,.d2 .side,.d2 .side.res{padding:36px}.d2 h1{font-size:36px}.d2 .sent{font-size:46px}.d2 .de2{font-size:44px}.d2 .ans{font-size:46px}.d2 .side{font-size:18px}
+ .d2 .pg,.d2 .side,.d2 .side.res{padding:36px}.d2 h1{font-size:46px}.d2 .pgs,.d2.ex .pgs{grid-template-rows:minmax(0,min(100%,720px))!important;align-content:center}.d2 .sent{font-size:46px}.d2 .de2{font-size:44px}.d2 .ans{font-size:46px}.d2 .side{font-size:18px}
  .d2 .plan b{font-size:22px}.d2 .bars{height:200px}}
 @container (min-width:1700px){
- .d2 .pgs{grid-template-columns:repeat(3,minmax(0,1fr))}.d2.ex .pgs{grid-template-columns:minmax(0,.62fr) minmax(0,1.5fr) minmax(0,1.2fr)}
- .d2 .three{display:flex}.d2 .sent{font-size:60px}.d2.ex .three{order:-1}}
+ .d2 .pgs{grid-template-columns:repeat(3,minmax(0,1fr))}.d2.ex .pgs{grid-template-columns:minmax(0,.55fr) minmax(0,1.5fr) minmax(0,1.2fr)}
+ .d2 .three{display:flex}.d2 .sent{font-size:60px}.d2 .pgs>:nth-child(2){border-radius:4px}.d2 .pgs>:nth-child(3){border-radius:4px 20px 20px 4px}.d2.ex .three{order:-1;border-radius:20px 4px 4px 20px!important}.d2.ex .pgs>:first-child{border-radius:4px}.d2.ex .side{border-radius:4px 20px 20px 4px!important}.d2.ex .q{padding:0 8px}}
 
 /* ================= 3 WORTBLUME: jedes Wort ein Samen ================= */
-.d3{font-family:Red,system-ui,sans-serif;font-weight:500;--bg:#eaf3dc;--ink:#12301d;--mut:#3f5c48;--act:#b3205f;--act-t:#a01a53;--act-s:#f9dfe9;--on:#fff;--deep:#17452a;--dink:#f1f9e6;--dmut:#b9d3b8;--sun:#ffd23c;--leaf:#7dbb55;--new:#a9cfa9;--ln:#12301d26;--hot:#ffd23c;
+.d3{font-family:Red,system-ui,sans-serif;font-weight:500;--bg:#f1f5e7;--ink:#12301d;--mut:#3f5c48;--act:#17452a;--act-t:#17452a;--act-s:#dbeaca;--on:#fff;--bad:#9c2f22;--deep:#17452a;--dink:#f1f9e6;--dmut:#b9d3b8;--sun:#ffd23c;--leaf:#7dbb55;--new:#a9cfa9;--ln:#12301d26;--hot:#ffd23c;
  display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"p" "t" "n"}
-.d3.dark{--bg:#10251a;--ink:#edf7e4;--mut:#b0c9b2;--act:#d53a7c;--act-t:#ff9cc3;--act-s:#4d2036;--deep:#0a1910;--ln:#edf7e42b}
-.d3.dark .bar button:last-child,.d3.dark .cta{background:#c22c6c}
+.d3.dark{--bg:#10251a;--ink:#edf7e4;--mut:#b0c9b2;--act:#ffd23c;--act-t:#ffd23c;--act-s:#3c421f;--on:#12301d;--bad:#ffb3a3;--deep:#0a1910;--ln:#edf7e42b}
 .d3 .p{grid-area:p;background:var(--deep);color:var(--dink);position:relative;overflow:hidden;--dot:var(--deep)}
 .d3 .t{grid-area:t;padding:16px 20px 0;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .d3 nav{grid-area:n;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid var(--ln)}
@@ -192,7 +203,7 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d3 .p svg.fl{display:block;width:100%;height:100%}
 .d3 .hero{height:36cqh}
 .d3 .hero .cap{position:absolute;left:20px;top:14px;line-height:1.15}.d3 .cap b{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
-.d3 .hero svg.fl{position:absolute;right:-24cqw;top:-12cqh;width:96cqw;height:auto;}
+.d3 .hero svg.fl{position:absolute;right:-34cqw;top:-12cqh;width:96cqw;height:auto;}
 .d3 h1{font-size:25px;font-weight:750;line-height:1.2;letter-spacing:-.015em;text-wrap:pretty}
 .d3 .m{color:var(--mut)}.d3 .p .m{color:var(--dmut)}
 .d3 .cta,.d3 .bar button:last-child{background:var(--act);color:var(--on);border-radius:30px}
@@ -201,14 +212,15 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .d3 .bar button:first-child{border-radius:30px;box-shadow:inset 0 0 0 2px var(--ln)}
 .d3 .steps li{display:flex;gap:12px;padding:5px 0}.d3 .steps b{font-weight:750;min-width:92px}
 .d3 .seeds{display:flex;gap:4px;align-items:center;height:20px;padding:0 5px;flex:1;overflow:hidden}
-.d3 .seeds i{flex:1 1 0;max-width:12px;aspect-ratio:1;border-radius:50%;background:#ffffff38;min-width:3px}.d3 .seeds .ok{background:var(--sun)}.d3 .seeds .no{background:var(--dink)}.d3 .seeds .now{box-shadow:0 0 0 3px var(--dink)}
+.d3 .seeds i{flex:1 1 0;max-width:12px;aspect-ratio:1;border-radius:50%;background:#ffffff38;min-width:3px}.d3 .seeds .ok{background:var(--sun)}.d3 .seeds .no{background:none;box-shadow:inset 0 0 0 2px #ffc3b5}.d3 .seeds .now{box-shadow:0 0 0 3px var(--dink)}
 .d3 .top{display:flex;gap:12px;align-items:center;padding:4px 20px}.d3 .top button{height:44px;font-weight:700}
 .d3 .sent{font-size:26px;line-height:1.4;font-weight:650;letter-spacing:-.01em}
 .d3 .gap ins{background:var(--sun);color:#12301d;border-radius:8px;padding:0 .2em}
 .d3 .pic{padding:12px 20px 18px}
 .d3 .bloom{padding:14px 20px 18px;display:grid;gap:2px}
-.d3 .bloom .v{font-weight:700;color:var(--sun)}.d3 .bloom.no .v{color:#ffc2d8}
+.d3 .bloom .v{font-weight:700;color:var(--sun)}.d3 .bloom.no .v{color:#ffc3b5}
 .d3 .bloom .ans{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.d3 .wrong .gap ins{background:none;color:inherit;box-shadow:inset 0 0 0 3px var(--bad)}
 .d3 .twigs{display:none}
 .d3 .more p+p,.d3 .more ul{margin-top:10px}.d3 .more li{padding:8px 0;border-top:1px solid var(--ln)}
 .d3 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.d3 .key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px}
@@ -237,23 +249,28 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
  .d3 .twigs{display:block;position:absolute;inset:0}
  .d3 .twigs svg{position:absolute;inset:0;width:100%;height:100%}
  .d3 .twigs div{position:absolute;translate:-50% -50%;text-align:center;line-height:1.25;width:34%}
- .d3 .twigs .c{width:auto;background:var(--sun);color:#12301d;border-radius:50%;aspect-ratio:1;padding:26px;display:grid;place-content:center;font-size:30px;font-weight:800;letter-spacing:-.02em;min-width:220px}
- .d3 .twigs .c small{font-size:16px;font-weight:600;letter-spacing:0;max-width:170px}
- .d3 .bud{flex:1;position:relative}.d3 .bud div{position:absolute;left:50%;top:52%;translate:-50% -50%;width:290px;aspect-ratio:1;border-radius:50%;border:3px dashed var(--leaf);display:grid;place-content:center;padding:26px;text-align:center;font-size:27px;font-weight:750;line-height:1.2}
- .d3 .more .tl{display:none}.d3 .twigs b{font-size:23px;font-weight:750;display:block}.d3 .twigs span{color:var(--dmut)}
+ .d3 .twigs .c{background:var(--sun);color:#12301d;border-radius:50%;aspect-ratio:1;padding:20px;display:grid;place-content:center;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;width:min(250px,48%)}
+ .d3 .bloom.no .twigs .c{background:var(--deep);color:var(--dink);border:4px dashed #ffc3b5}.d3 .twigs div{text-wrap:balance}.d3 .budded .de{display:none}
+ .d3 .wrong .res-h{color:var(--bad)}
+ .d3 .twigs .c small{font-size:16px;font-weight:600;letter-spacing:0;line-height:1.25;margin-top:6px}
+ .d3 .bud{flex:1;position:relative}.d3 .bud div{position:absolute;left:50%;top:52%;translate:-50% -50%;width:min(56cqh,30cqw);aspect-ratio:1;border-radius:50%;border:3px dashed var(--leaf);display:grid;place-content:center;padding:26px;text-align:center;font-size:40px;font-weight:750;line-height:1.15;letter-spacing:-.02em}
+ .d3 .more :is(.tl,.form,ul){display:none}.d3 .twigs b{font-size:23px;font-weight:750;display:block}.d3 .twigs span{color:var(--dmut)}
  .d3.st{grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"p t" "p n"}.d3.st .wrap{display:contents}
  .d3 .grow{align-content:center}.d3 .grow .fl{max-width:none;max-height:62cqh}
  .d3 .res-h{font-weight:750;font-size:22px}.d3.ex .t{font-size:18px}}
-@container (min-width:1700px){.d3 .t{padding:64px 88px 0}.d3.ex .t{padding-top:8cqh}.d3 .sent{font-size:58px}.d3 h1{font-size:56px}.d3 .steps{font-size:23px}.d3 .stand .t{gap:16px}.d3 .twigs .c{font-size:40px;min-width:280px}.d3 .twigs b{font-size:28px}.d3 nav{padding-left:76px}.d3 .pic .tl{font-size:22px}}
+@container (min-width:1700px){.d3 .t{padding:64px 88px 0}.d3.ex .t{padding-top:8cqh}.d3 .sent{font-size:58px}.d3 h1{font-size:56px}.d3 .steps{font-size:23px}.d3 .stand .t{gap:16px}.d3 .twigs .c{font-size:42px;width:340px}.d3 .bud div{font-size:52px}.d3 .twigs b{font-size:28px}.d3 nav{padding-left:76px}.d3 .pic .tl{font-size:22px}}
+/* sehr niedrige Bildschirme (Leiste, Tastatur) */
+@container (max-width:599px) and (max-height:500px){.d3 .hero{height:22cqh}.d3 .hero .cap{top:8px}.d3 .t{padding-top:10px;gap:6px}.d3 .steps li{padding:1px 0}.d3 .cta{min-height:52px;margin-bottom:10px}
+ .d3.ex .bar{padding:6px 0 10px}.d1 .t{padding-top:12px;gap:8px}.d1 .go{min-height:92px;padding:14px 20px}.d1 .f:is(.ok,.no) .res{max-height:37cqh}.d1 .res .ans{font-size:28px}.d1 .big{font-size:27px}.d1 .sent{font-size:24px;line-height:1.3}
+ .d1 .f{padding:12px 20px}.d2 .task{gap:6px;padding-top:14px}.d2 .sent{font-size:22px;line-height:1.4}.d2 .side.res{max-height:55cqh;padding-top:10px;gap:6px}.d2 .ans{font-size:26px}}
 </style></head><body>
 <div id="top">
  <div id="dirs" role="group" aria-label="Richtung"></div>
  <select id="dev" aria-label="Gerät"></select>
- <button id="zoom" hidden>Vergrößern</button>
- <button id="theme">Dunkel</button>
- <button id="why">Idee</button>
+ <button id="theme" class="sq"></button>
+ <button id="why" class="sq" aria-label="Idee der Richtungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg><span>Idee</span></button>
 </div>
-<main id="room"><div id="fit"><div id="stage"></div></div></main>
+<main id="mid"><div id="room"><div id="fit"><div id="stage"></div></div></div><button id="zoom" hidden>Vergrößern</button></main>
 <dialog id="info"></dialog>
 <script>
 {
@@ -266,28 +283,31 @@ const WORDS=[
  {de:'vorläufig, noch nicht endgültig',a:'tentative',pre:'We have a ',post:' date for the launch, but nothing is confirmed yet.',tr:'Wir haben einen vorläufigen Termin für den Start, aber noch ist nichts bestätigt.',alt:['provisional','preliminary'],why:'„tentative“ sagt: Das ist ein Vorschlag, der sich noch ändern kann.',col:[['a tentative date','ein vorläufiger Termin'],['a tentative agreement','eine vorläufige Einigung'],['tentatively scheduled','vorläufig eingeplant']],ex:'I put a tentative meeting in your calendar.',back:'am Montag'}];
 const GRAM=[
  {de:'Bis zum Prüftermin ist der Umzug der Daten fertig.',hint:'finish',a:'will have finished',pre:'By the time the audit starts, we ',post:' the migration.',tr:'Wenn die Prüfung beginnt, sind wir mit dem Umzug der Daten fertig.',alt:["'ll have finished",'will have completed'],why:'Bis zu einem Zeitpunkt in der Zukunft ist etwas fertig. Dafür nimmst du „will have“ und „finished“.',col:[['By Friday, I will have sent it.','Bis Freitag habe ich es geschickt.'],['By then, she will have left.','Bis dahin ist sie gegangen.']],ex:'Nach „by the time“ steht die Gegenwart: the audit starts, nicht will start.',tl:['jetzt','Umzug fertig','Prüfung beginnt'],on:1,back:'morgen',key:'will have + finished'},
- {de:'Wir haben damals zu spät unterschrieben und zwei Wochen verloren.',hint:'sign',a:'had signed',pre:'If we ',post:' the contract earlier, we would have saved two weeks.',tr:'Wenn wir den Vertrag früher unterschrieben hätten, hätten wir zwei Wochen gespart.',alt:["'d signed"],why:'Du stellst dir die Vergangenheit anders vor. Nach „if“ steht dann „had“ und „signed“.',col:[['If I had known, I would have called.','Hätte ich es gewusst, hätte ich angerufen.'],['If they had asked, we would have helped.','Hätten sie gefragt, hätten wir geholfen.']],ex:'„would have“ steht nur im anderen Satzteil, nie direkt nach „if“.',tl:['früher unterschreiben','zwei Wochen gespart','heute'],on:0,back:'morgen',key:'if + had + signed'},
- {de:'Sie schlägt vor, das Meeting auf Donnerstag zu legen.',hint:'move',a:'moving',pre:'She suggested ',post:' the meeting to Thursday.',tr:'Sie hat vorgeschlagen, das Meeting auf Donnerstag zu verschieben.',alt:[],why:'Nach „suggest“ steht das nächste Verb mit „-ing“, nie mit „to“.',col:[['I suggest waiting until Monday.','Ich schlage vor, bis Montag zu warten.'],['He suggested hiring a freelancer.','Er schlug vor, jemanden Freies zu holen.']],ex:'Genauso: recommend, avoid, consider.',tl:['ihr Vorschlag','Meeting verschieben','Donnerstag'],on:1,back:'am Mittwoch',key:'suggest + moving'}];
+ {de:'Wir haben damals zu spät unterschrieben und zwei Wochen verloren.',hint:'sign',a:'had signed',pre:'If we ',post:' the contract earlier, we would have saved two weeks.',tr:'Wenn wir den Vertrag früher unterschrieben hätten, hätten wir zwei Wochen gespart.',alt:["'d signed"],why:'Du stellst dir die Vergangenheit anders vor. Nach „if“ steht dann „had“ und „signed“.',col:[['If I had known, I would have called.','Hätte ich es gewusst, hätte ich angerufen.'],['If they had asked, we would have helped.','Hätten sie gefragt, hätten wir geholfen.']],ex:'„would have“ steht nur im anderen Satzteil, nie direkt nach „if“.',back:'morgen',key:'if + had + signed'},
+ {de:'Sie schlägt vor, das Meeting auf Donnerstag zu legen.',hint:'move',a:'moving',pre:'She suggested ',post:' the meeting to Thursday.',tr:'Sie hat vorgeschlagen, das Meeting auf Donnerstag zu verschieben.',alt:[],why:'Nach „suggest“ steht das nächste Verb mit „-ing“, nie mit „to“.',col:[['I suggest waiting until Monday.','Ich schlage vor, bis Montag zu warten.'],['He suggested hiring a freelancer.','Er schlug vor, jemanden Freies zu holen.']],ex:'Genauso: recommend, avoid, consider.',back:'am Mittwoch',key:'suggest + moving'}];
 const FEST=[248,259,271,284,296,311,325,340,357,374,391,412],ALLE=[905,940,978,1013,1049,1084,1120,1153,1187,1220,1252,1284],NEU=276;
 const WEEK=[['Mo',27],['Di',25],['Mi',31],['Do',0],['Fr',26],['Sa',0],['So',0]];
 const GAPS=['„Wenn wir früher … hätten“ sicher sagen','Höflich widersprechen im Kundengespräch','Feste Wortpaare aus dem Vertrieb'];
 const DIRS=[
  ['Klartext','Der Satz ist der Bildschirm. Keine Kästen, sehr große Schrift und unten (am breiten Bildschirm rechts) ein Farbfeld. Dort liegt immer der Knopf, und nach dem Prüfen zeigt die Farbe das Ergebnis.','Am schnellsten zu erfassen, auch am Außendisplay. Auf 40 Zoll wird die Schrift groß statt der Rand.','Zeigt am wenigsten auf einmal. Wer gern viele Angaben sieht, muss öfter „Mehr“ antippen.'],
- ['Zwei Seiten','Die Weiterentwicklung von heute, mit ruhigerem Glas. Aufgeklappt liegt links der englische Satz, rechts die deutsche Bedeutung und danach die Antwort, getrennt an der Faltkante. Auf 40 Zoll kommt links die Liste der Runde dazu.','Nutzt Duo innen und 40 Zoll am besten: Die Aufgabe bleibt stehen, die Erklärung hat eine eigene Seite.','Bleibt dem heutigen Aussehen am nächsten, überrascht also am wenigsten.'],
+ ['Zwei Seiten','Ein aufgeklapptes Heft statt Glas, das Petrol von heute bleibt. Aufgeklappt liegt links der englische Satz, rechts die deutsche Bedeutung und danach die Antwort, getrennt an der Faltkante. Auf 40 Zoll kommt links die Liste der Runde dazu.','Nutzt Duo innen und 40 Zoll am besten: Die Aufgabe bleibt stehen, die Erklärung hat eine eigene Seite.','Hat das ruhigste, aber auch das unauffälligste Gesicht der drei.'],
  ['Wortblume','Jedes Wort ist ein Samen in einer Blume. Sie wächst mit dem Wortschatz, auf Heute siehst du sie sofort. Unter „Mein Stand“ schiebst du durch zwölf Wochen.','Macht Fortschritt sichtbar wie keine andere Richtung und bleibt im Kopf.','Das Bild braucht Platz, am Außendisplay bleibt weniger für den Text. Mehr Aufwand beim Bauen.']];
-const DEV={self:['Dieses Gerät'],out:['Duo außen',375,533],inn:['Duo innen',669,951],lap:['Laptop',1440,900],big:['40 Zoll',2560,1080]};
+const DEV={self:['Mein Gerät'],out:['Duo außen',375,533],inn:['Duo innen',669,951],lap:['Laptop',1440,900],big:['40 Zoll',2560,1080]};
 
 /* ---------- Zustand ---------- */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
-let S={dir:0,dev:'self',dark:matchMedia('(prefers-color-scheme:dark)').matches,scr:'heute',i:{w:0,g:0},log:{w:[],g:[]},val:'',res:null,open:false,hint:false,wk:11,zoom:false};
+let S={dir:0,dev:'self',dark:matchMedia('(prefers-color-scheme:dark)').matches,scr:'heute',i:{w:0,g:0},log:{w:[],g:[]},val:'',res:null,open:null,hint:false,wk:11,zoom:false};
 try{const o=JSON.parse(sessionStorage.getItem('muster')||'{}');if(DEV[o.dev]&&DIRS[o.dir])S={...S,...o}}catch(e){console.warn('Merken nicht möglich',e)}
+const wide=()=>st.offsetWidth>=(S.dir===1?600:1024),isOpen=()=>S.open??wide();
+const st=$('stage');let wasWide=null;
 const save=()=>{try{sessionStorage.setItem('muster',JSON.stringify(S))}catch(e){console.warn('Merken nicht möglich',e)}};
 const kind=()=>S.scr==='gram'?'g':'w',list=()=>kind()==='g'?GRAM:WORDS,cur=()=>list()[S.i[kind()]],total=()=>kind()==='g'?6:28;
 
 /* ---------- Bewertung ---------- */
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/^to /,'').replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
 const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
-function judge(v,c){const n=norm(v);if(!n)return'skip';if(n===c.a)return'ok';if(c.alt.includes(n))return'alt';return kind()==='w'&&c.a.length>5&&dist(n,c.a)===1?'typo':'no'}
+const form=(n,a)=>[a+'s',a+'d',a+'ed'].includes(n)||n+'s'===a||n+'d'===a;
+function judge(v,c){const n=norm(v);if(!n)return'skip';if(n===c.a)return'ok';if(c.alt.includes(n))return'alt';return kind()==='w'&&c.a.length>5&&dist(n,c.a)===1&&!form(n,c.a)?'typo':'no'}
 const HEAD={ok:'Richtig',alt:'Auch richtig',typo:'Richtig, nur vertippt',no:'Noch nicht',skip:'Merk dir',own:'Zählt als richtig'};
 const good=()=>!['no','skip'].includes(S.res);
 
@@ -296,11 +316,12 @@ const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const NAV=[['heute','Heute',I('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>')],['wort','Wörter',I('<path d="M4 5h11v14H4zM15 8h5v11h-5M7 9h5M7 13h5"/>')],['gram','Grammatik',I('<path d="M4 7h9M4 12h16M4 17h6M17 5v4"/>')],['stand','Mein Stand',I('<path d="M4 20V13M10 20V9M16 20V5M21 20H3"/>')]];
 const nav=ic=>`<nav aria-label="Bereiche">${NAV.map(n=>`<button data-go="${n[0]}"${S.scr===n[0]?' aria-current="page"':''}>${ic?n[2]:''}<span>${n[1]}</span></button>`).join('')}</nav>`;
 const sent=c=>{const wrong=S.res==='no';const g=S.res?`<ins>${esc(['alt','own'].includes(S.res)&&S.val?S.val:c.a)}</ins>`:`<input id="gap" aria-label="Deine Antwort" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" value="${esc(S.val)}">`;const m=c.post.match(/^[.,!?]?/)[0];return`<p class="sent" lang="en">${c.pre}<span class="gap">${g}${m}</span>${c.post.slice(m.length)}</p>`};
-const yours=()=>S.res==='no'?`<p>Du hast „${esc(S.val)}“ geschrieben.</p>`:S.res==='alt'?`<p>Gesucht war „${cur().a}“. Dein Wort passt hier auch.</p>`:S.res==='typo'?`<p>Achte auf die Schreibweise: ${cur().a}.</p>`:'';
-const bar=()=>S.res?`<div class="bar"><button class="tog" data-act="open" aria-expanded="${S.open}">${S.open?'Weniger':'Mehr dazu'}</button><button id="main" data-act="main"><span>Weiter</span></button></div>`:`<div class="bar"><button data-act="skip">Weiß ich nicht</button><button id="main" data-act="main"><span>Prüfen</span></button></div>`;
-const tl=c=>c.tl?`<div class="tl">${c.tl.map((t,k)=>`<div class="${k===c.on?'on':''}"><i></i>${t}</div>`).join('')}</div>`:'';
+const yours=()=>S.res==='no'?`<p>Du hast „${esc(S.val)}“ geschrieben.${form(norm(S.val),cur().a)?' Das Wort stimmt, die Form noch nicht.':''}</p>`:S.res==='alt'?`<p>Gesucht war „${cur().a}“. Dein Wort passt hier auch.</p>`:S.res==='typo'?`<p>Achte auf die Schreibweise: ${cur().a}.</p>`:'';
+const bar=()=>S.res?`<div class="bar"><button class="tog" data-act="open" aria-expanded="${isOpen()}">${isOpen()?'Weniger':'Mehr dazu'}</button><button id="main" data-act="main"><span>Weiter</span></button></div>`:`<div class="bar"><button data-act="skip">Weiß ich nicht</button><button id="main" data-act="main"><span>Prüfen</span></button></div>`;
+const tl=c=>c.tl?`<div class="tl">${c.tl.map((t,k)=>`<div class="${k===c.on?'on':''}"><i></i>${t}</div>`).join('')}</div>`:c.key?`<p class="form" lang="en">${c.key}</p>`:'';
 const cols=c=>`<ul>${c.col.map(p=>`<li><b lang="en">${p[0]}</b><br>${p[1]}</li>`).join('')}</ul>`;
 const appeal=()=>S.res==='no'?`<button class="link" data-act="own">War doch richtig</button>`:'';
+const hint=()=>S.res?'':S.hint?`<p class="hint">Beginnt mit „${cur().a.includes(' ')?cur().a.split(' ')[0]:cur().a.slice(0,2)}“</p>`:`<button class="hint" data-act="hint">Anfang zeigen</button>`;
 const task=()=>kind()==='g'?`Setze das Verb „${cur().hint}“ in der passenden Form ein.`:'Welches englische Wort fehlt?';
 const pos=()=>`${S.i[kind()]+1} von ${total()}`;
 const back='<button data-go="heute">Beenden</button>';
@@ -310,27 +331,27 @@ const end=()=>`<p class="m">Im Muster sind es ${list().length} Aufgaben. In der 
 /* ---------- 1 Klartext ---------- */
 function d1(){
  const c=cur();
- if(S.scr==='heute')return`<section class="t scroll"><p class="m">Samstag, 19. Dezember</p><h1 class="big">Heute übst du <u style="--p:${S.log.w.length/28*100}%">28&nbsp;Wörter</u>, löst <u style="--p:${S.log.g.length/6*100}%">6&nbsp;Grammatik&#8209;Aufgaben</u> und schreibst <u>2&nbsp;eigene&nbsp;Sätze</u>.</h1><p class="m">Zusammen 25 Minuten. Dann ist dein Wochenziel geschafft.</p></section><button class="f go" data-go="wort"><b>${S.log.w.length?'Mit den Wörtern weitermachen':'Mit den Wörtern anfangen'}</b><span>24 kennst du schon, 4 sind neu. 17 Minuten.</span></button>${nav()}`;
- if(S.scr==='stand')return`<section class="t scroll"><div class="stand"><h1 class="big s">412 Wörter sitzen fest. Das sind 21 mehr als letzte Woche.</h1>
- <div><div class="cols" role="img" aria-label="Feste Wörter in zwölf Wochen: von 248 auf 412">${FEST.map(f=>`<i style="height:${f/4.12}%"></i>`).join('')}</div><p class="m">Vor zwölf Wochen waren es 248.</p></div>
+ if(S.scr==='heute')return`<section class="t scroll"><p class="m">Samstag, 19. Dezember</p><h1 class="big">Heute übst du <u style="--p:${S.log.w.length/28*100}%">28&nbsp;Wörter</u>, löst <u style="--p:${S.log.g.length/6*100}%">6&nbsp;Grammatik&#8209;Aufgaben</u> und schreibst <u>2&nbsp;eigene&nbsp;Sätze</u>.</h1><p class="m">Zusammen 25 Minuten. Dann ist dein Wochenziel geschafft.</p></section><button class="f go" data-go="wort"><span class="wkh">Diese Woche 109 von 125 Minuten<span class="days num">${WEEK.map(d=>`<span class="${d[1]?'y':''}">${d[0]}<b>${d[1]||'–'}</b></span>`).join('')}</span></span><b>${S.log.w.length?'Mit den Wörtern weitermachen':'Mit den Wörtern anfangen'}</b><span>24 kennst du schon, 4 sind neu. 17 Minuten.</span></button>${nav()}`;
+ if(S.scr==='stand')return`<section class="t scroll"><div class="stand"><h1 class="big s"><span class="huge num">412</span>Wörter sitzen fest, 21 mehr als letzte Woche.</h1>
+ <div><div class="cols" role="img" aria-label="Feste Wörter in zwölf Wochen: von 248 auf 412">${FEST.map(f=>`<i style="height:${f/4.12}%"></i>`).join('')}</div><p class="m">Vor elf Wochen waren es 248.</p></div>
  <div><h3>Du bist bei einem starken B2. Für C1 fehlen noch drei Dinge:</h3><ul>${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul></div></div></section>
- <section class="f"><div class="wk"><h3 style="margin-top:0">Diese Woche: 109 von 125 Minuten</h3><div class="days num" style="margin-top:10px">${WEEK.map(d=>`<span class="${d[1]?'y':''}">${d[0]}<b>${d[1]||'–'}</b></span>`).join('')}</div><div class="cue2" style="margin-top:20px"><p>Neu fest: leverage, streamline, stakeholder.</p><p style="font-weight:450;font-size:20px;letter-spacing:0;line-height:1.4;margin-top:16px">Schwer war „mitigate“, dreimal mit „migrate“ verwechselt. Es kommt nächste Woche öfter dran.</p></div></div></section>${nav()}`;
- return`<section class="t scroll ${S.res&&!good()?'no-r':''}"><div class="head"><span class="m num">${pos()}</span>${back}</div><p class="m cue">${task()}<br><b>${c.de}</b></p>${sent(c)}</section>
- <section class="f ${S.res?(good()?'ok':'no'):''} ${S.open?'open':''}">${S.res?`<div class="res pop" role="status"><h2>${HEAD[S.res]}</h2><p class="ans" lang="en">${c.a}</p>${yours()}<p>${c.why}</p><div class="more">${tl(c)}${cols(c)}<p>${c.tr}</p><p>Kommt ${c.back} wieder.</p></div>${appeal()}</div>`:`<div class="cue2">${task()}<p>${c.de}</p></div>`}${bar()}</section>`}
+ <section class="f"><div class="wk"><h3 style="margin-top:0">Diese Woche: 109 von 125 Minuten</h3><div class="days num" style="margin-top:10px">${WEEK.map(d=>`<span class="${d[1]?'y':''}">${d[0]}<b>${d[1]||'–'}</b></span>`).join('')}</div><div class="cue2" style="margin-top:20px"><p>Neu fest, zum Beispiel: leverage, streamline, stakeholder.</p><p style="font-weight:450;font-size:20px;letter-spacing:0;line-height:1.4;margin-top:16px">Schwer war „mitigate“, dreimal mit „migrate“ verwechselt. Es kommt nächste Woche öfter dran.</p></div></div></section>${nav()}`;
+ return`<section class="t scroll ${S.res&&!good()?'no-r':''}"><div class="head"><span class="m num">${pos()}</span>${back}</div><p class="m cue">${task()}<br><b>${c.de}</b></p>${sent(c)}${hint()}</section>
+ <section class="f ${S.res?(good()?'ok':'no'):''} ${isOpen()?'open':''}">${S.res?`<div class="res pop" role="status"><div class="vr"><h2>${HEAD[S.res]}</h2>${appeal()}</div><p class="ans" lang="en">${c.a}</p>${yours()}<p>${c.why}</p><div class="more">${tl(c)}${cols(c)}<p>${c.tr}</p><p>Kommt ${c.back} wieder.</p></div></div>`:`<div class="cue2">${task()}<p>${c.de}</p></div>`}${bar()}</section>`}
 
 /* ---------- 2 Zwei Seiten ---------- */
-const plan=()=>`<ol class="plan"><li><b>Wörter</b><b class="num">17 min</b><p>24 wiederholen, 4 neue</p></li><li><b>Grammatik</b><b class="num">5 min</b><p>Was bis dahin fertig ist</p></li><li><b>Anwenden</b><b class="num">3 min</b><p>2 eigene Sätze</p></li></ol>`;
+const plan=()=>`<ol class="plan"><li><b>Wörter</b><b class="num">17 min</b><p>24 wiederholen, 4 neue</p></li><li><b>Grammatik</b><b class="num">5 min</b><p>6 Aufgaben: Zukunft und „if“-Sätze</p></li><li><b>Anwenden</b><b class="num">3 min</b><p>2 eigene Sätze</p></li></ol>`;
 const ring=()=>`<div class="ring num">${WEEK.map(d=>`<div><i style="--h:${d[1]/31*100}%"></i>${d[0]}</div>`).join('')}</div>`;
 const go2=x=>`<button class="cta ${x}" data-go="wort">Wörter ${S.log.w.length?'weiter üben':'starten'}</button>`;
 function d2(){
- const c=cur(),grow=`<h2>412 Wörter sitzen fest</h2><div class="bars" role="img" aria-label="Feste Wörter in zwölf Wochen: von 248 auf 412">${FEST.map(f=>`<i style="height:${f/4.12}%"></i>`).join('')}</div><p class="m">21 mehr als letzte Woche, 164 mehr als vor zwölf Wochen</p>`;
+ const c=cur(),grow=`<h2>412 Wörter sitzen fest</h2><div class="bars" role="img" aria-label="Feste Wörter in zwölf Wochen: von 248 auf 412">${FEST.map(f=>`<i style="height:${f/4.12}%"></i>`).join('')}</div><p class="m">21 mehr als letzte Woche, 164 mehr als vor elf Wochen</p>`;
  if(S.scr==='heute')return`<div class="pgs"><section class="pg"><div><p class="m">Samstag, 19. Dezember</p><h1>Heute 25 Minuten</h1></div>${plan()}${go2('cta1')}</section>
- <section class="pg two"><h2>Diese Woche</h2>${ring()}<p>109 von 125 Minuten. Mit heute hast du dein Wochenziel geschafft.</p><h2 style="margin-top:12px">Heute neu</h2><p lang="en">tentative, to streamline, bottleneck, on short notice</p><span style="flex:1"></span>${go2('')}</section>
+ <section class="pg two"><h2>Diese Woche</h2>${ring()}<p>109 von 125 Minuten. Mit heute hast du dein Wochenziel geschafft.</p><h2 style="margin-top:12px">Heute neu</h2><p lang="en">tentative, to escalate, bottleneck, on short notice</p><span style="flex:1"></span>${go2('')}</section>
  <section class="pg three">${grow}<h2 style="margin-top:18px">Dein Weg</h2>${way()}<p>Für C1 fehlen noch drei Dinge:</p><ul class="rows">${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul></section></div>${nav(1)}`;
- if(S.scr==='stand')return`<div class="pgs stand"><section class="pg">${grow}<ul class="rows"><li>596 auf dem Weg</li><li>276 neu dabei</li></ul></section><section class="pg"><h2>Du bist bei einem starken B2</h2>${way()}<p>Für C1 fehlen noch drei Dinge:</p><ul class="rows">${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul><div class="wk2"><h2 style="margin-top:6px">Diese Woche: 109 von 125 Minuten</h2></div>${ring()}</section><section class="pg three"><h2>Rückblick auf die Woche</h2><p>An vier Tagen gelernt, 96 Karten beantwortet, 81 davon richtig.</p><ul class="rows"><li><b>Neu fest</b><br>leverage, streamline, stakeholder</li><li><b>Schwer</b><br>„mitigate“, dreimal mit „migrate“ verwechselt</li><li><b>Nächste Woche</b><br>„mitigate“ öfter, dazu 18 neue Wörter</li></ul></section></div>${nav(1)}`;
+ if(S.scr==='stand')return`<div class="pgs stand"><section class="pg">${grow}<ul class="rows"><li>596 auf dem Weg</li><li>276 neu dabei</li></ul></section><section class="pg"><h2>Du bist bei einem starken B2</h2>${way()}<p>Für C1 fehlen noch drei Dinge:</p><ul class="rows">${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul><div class="wk2"><h2 style="margin-top:6px">Diese Woche: 109 von 125 Minuten</h2></div>${ring()}</section><section class="pg three"><h2>Rückblick auf die Woche</h2><p>An vier Tagen gelernt, 96 Karten beantwortet, 81 davon richtig.</p><ul class="rows"><li><b>Neu fest</b><br>21 Wörter, zum Beispiel leverage, streamline, stakeholder</li><li><b>Schwer</b><br>„mitigate“, dreimal mit „migrate“ verwechselt</li><li><b>Nächste Woche</b><br>„mitigate“ öfter, dazu 18 neue Wörter</li></ul></section></div>${nav(1)}`;
  const L=S.log[kind()];
- return`<div class="pgs"><section class="pg task"><div class="head"><span class="num">${pos()}</span><div class="prog"><i style="width:${(S.i[kind()]+(S.res?1:0))/total()*100}%"></i></div>${back}</div><p class="m">${task()}</p><p class="de"><b>${c.de}</b></p>${sent(c)}${S.res?`<p class="m">${c.tr}</p>`:S.hint?`<p class="hint">Beginnt mit „${kind()==='g'?c.a.split(' ')[0]:c.a.slice(0,2)}“</p>`:`<button class="hint" data-act="hint">Anfang zeigen</button>`}</section>
- <section class="pg side ${S.res?'res pop '+(good()?'ok':'no'):''} ${S.open?'open':''}">${S.res?`<div class="vr"><h2 class="v" role="status">${HEAD[S.res]}</h2>${appeal()}</div><p class="ans" lang="en">${c.a}</p>${yours()}<p>${c.why}</p><div class="more">${tl(c)}<h2>${kind()==='g'?'Genauso':'Wird oft so benutzt'}</h2>${cols(c)}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">Kommt ${c.back} wieder.</p></div>`:`<div class="two pre" style="flex-direction:column"><p class="m">${kind()==='g'?'Gemeint ist':'Gesucht ist'}</p><p class="de2">${c.de}</p>${S.hint?`<p class="hint">Beginnt mit „${kind()==='g'?c.a.split(' ')[0]:c.a.slice(0,2)}“</p>`:`<button class="hint" data-act="hint">Anfang zeigen</button>`}</div>`}${bar()}</section>
+ return`<div class="pgs"><section class="pg task"><div class="head"><span class="num">${pos()}</span><div class="prog"><i style="width:${(S.i[kind()]+(S.res?1:0))/total()*100}%"></i></div>${back}</div><p class="m">${task()}</p><p class="de"><b>${c.de}</b></p>${sent(c)}${S.res?`<p class="m">${c.tr}</p>`:hint()}</section>
+ <section class="pg side ${S.res?'res pop '+(good()?'ok':'no'):''} ${isOpen()?'open':''}">${S.res?`<div class="vr"><h2 class="v" role="status">${HEAD[S.res]}</h2>${appeal()}</div><p class="ans" lang="en">${c.a}</p>${yours()}<p>${c.why}</p><div class="more">${tl(c)}<h2>${kind()==='g'?'Genauso':'Wird oft so benutzt'}</h2>${cols(c)}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">Kommt ${c.back} wieder.</p></div>`:`<div class="two pre" style="flex-direction:column"><p class="m">${kind()==='g'?'Gemeint ist':'Gesucht ist'}</p><p class="de2">${c.de}</p>${hint()}</div>`}${bar()}</section>
  <section class="pg three"><h2>Diese Runde</h2>${list().map((x,k)=>`<div class="q ${k===S.i[kind()]?'now':''} ${L[k]||''}"><i></i><span>${L[k]?x.a:x.de.split(',')[0]}</span></div>`).join('')}<p class="m">und ${total()-list().length} weitere</p></section></div>`}
 
 /* ---------- 3 Wortblume ---------- */
@@ -342,47 +363,46 @@ function twigs(c){const P=c.col.length===3?[[24,20],[76,24],[52,86]]:[[30,18],[6
 function d3(){
  const c=cur();
  if(S.scr==='heute')return`<section class="p hero">${flower(11)}<div class="cap"><b class="num">412</b>Wörter fest<br><span class="m">21 mehr als<br>letzte Woche</span></div></section><section class="t"><h1>25 Minuten, dann ist dein Wochenziel geschafft</h1><ul class="steps"><li><b>17 min</b>28 Wörter, 4 davon neu</li><li><b>5 min</b>6 Grammatik-Aufgaben</li><li><b>3 min</b>2 eigene Sätze</li></ul><button class="cta" data-go="wort">Wörter ${S.log.w.length?'weiter üben':'starten'}</button></section>${nav(1)}`;
- if(S.scr==='stand')return`<div class="wrap"><section class="p grow"><div id="grow">${growIn(S.wk)}</div><input type="range" id="wk" min="0" max="11" value="${S.wk}" aria-label="Woche wählen"><div class="key"><span style="--c:var(--sun)">fest</span><span style="--c:var(--leaf)">auf dem Weg</span><span style="--c:var(--new)">neu</span><span style="--c:transparent;margin-left:-18px">Kreis: grobes Ziel für C1</span></div></section><section class="t stand" style="overflow:auto"><h1>Du bist bei einem starken B2</h1><div class="way">${['B2','B2+','C1','C1+'].map((x,k)=>`<span class="${k<2?'y':''}"><i></i>${x}</span>`).join('')}</div><p>Für C1 fehlen noch drei Dinge:</p><ul>${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul><h2>Diese Woche: 109 von 125 Minuten</h2><div class="days num">${WEEK.map(d=>`<span><i style="--s:${d[1]?d[1]*1.15:6}px"></i>${d[0]}</span>`).join('')}</div><p>Neu fest: leverage, streamline, stakeholder. Schwer war „mitigate“, es kommt nächste Woche öfter dran.</p></section></div>${nav(1)}`;
+ if(S.scr==='stand')return`<div class="wrap"><section class="p grow"><div id="grow">${growIn(S.wk)}</div><input type="range" id="wk" min="0" max="11" value="${S.wk}" aria-label="Woche wählen"><div class="key"><span style="--c:var(--sun)">fest</span><span style="--c:var(--leaf)">auf dem Weg</span><span style="--c:var(--new)">neu</span><span style="--c:transparent;margin-left:-18px">Kreis: grobes Ziel für C1</span></div></section><section class="t stand" style="overflow:auto"><h1>Du bist bei einem starken B2</h1><div class="way">${['B2','B2+','C1','C1+'].map((x,k)=>`<span class="${k<2?'y':''}"><i></i>${x}</span>`).join('')}</div><p>Für C1 fehlen noch drei Dinge:</p><ul>${GAPS.map(g=>`<li>${g}</li>`).join('')}</ul><h2>Diese Woche: 109 von 125 Minuten</h2><div class="days num">${WEEK.map(d=>`<span><i style="--s:${d[1]?d[1]*1.15:6}px"></i>${d[0]}</span>`).join('')}</div><p>Neu fest, zum Beispiel: leverage, streamline, stakeholder. Schwer war „mitigate“, es kommt nächste Woche öfter dran.</p></section></div>${nav(1)}`;
  return`<section class="p"><div class="top"><span class="num">${pos()}</span>${seeds()}${back}</div>${S.res?`<div class="bloom pop ${good()?'ok':'no'}" role="status"><p class="v">${HEAD[S.res]}</p><p class="ans" lang="en">${c.a}</p><p class="m">${c.de}</p>${twigs(c)}</div>`:c.tl?`<div class="pic">${tl(c)}</div>`:`<div class="bud"><div>${c.de}</div></div>`}</section>
- <section class="t ${S.open?'open':''}">${S.res?`<p class="res-h">${HEAD[S.res]}</p>`:`<p class="m">${task()}</p><p><b>${c.de}</b></p>`}${sent(c)}${S.res?`${yours()}<p>${c.why}</p><div class="more">${tl(c)}${S.open?cols(c):''}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">${c.tr}</p><p class="m">Kommt ${c.back} wieder.</p></div>${appeal()}`:''}${bar()}</section>`}
+ <section class="t ${isOpen()?'open':''} ${S.res&&!good()?'wrong':''} ${!S.res&&!c.tl?'budded':''}">${S.res?`<p class="res-h">${HEAD[S.res]}</p>`:`<p class="m">${task()}</p><p class="${c.tl?'':'de'}"><b>${c.de}</b></p>`}${sent(c)}${hint()}${S.res?`${yours()}<p>${c.why}</p><div class="more">${tl(c)}${S.open?cols(c):''}<p ${kind()==='g'?'':'lang="en"'}>${c.ex}</p><p class="m">${c.tr}</p><p class="m">Kommt ${c.back} wieder.</p></div>${appeal()}`:''}${bar()}</section>`}
 
 /* ---------- Zeichnen ---------- */
-const st=$('stage');
 function done(){const k=kind(),L=S.log[k];return`<div class="fin" style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center"><p style="font-size:34px;font-weight:700;line-height:1.15">${L.filter(x=>x==='ok').length} von ${list().length} richtig</p>${end()}<button data-act="after" style="min-height:56px;padding:0 28px;border-radius:${[4,14,30][S.dir]}px;background:var(--act);color:var(--on);font-weight:700">${k==='w'?'Weiter mit Grammatik':'Zu meinem Stand'}</button><button class="link" data-act="redo">Noch einmal von vorn</button></div>`}
 function draw(){
  const ex=S.scr==='wort'||S.scr==='gram',fin=ex&&!cur();
  st.innerHTML=`<div class="app d${S.dir+1} ${S.dark?'dark':''} ${ex?'ex':''} ${S.scr==='stand'?'st':''} ${ex&&S.res?'done':''}">${fin?done():[d1,d2,d3][S.dir]()}</div>`;
  for(const b of $('dirs').children)b.setAttribute('aria-pressed',b.dataset.d==S.dir);
- $('theme').textContent=S.dark?'Hell':'Dunkel';save()}
+ $('theme').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span>${S.dark?'Hell':'Dunkel'}</span>`;$('theme').setAttribute('aria-label',S.dark?'Hell anzeigen':'Dunkel anzeigen');save()}
 function fit(){
  const r=$('room'),W=r.clientWidth,H=r.clientHeight,d=DEV[S.dev];let w=d[1]||W,h=d[2]||H,k=w>=1900?1.35:1,s=1;
  if(d[1]){const pad=W>700?24:0;s=Math.min(1,(W-pad)/w,(H-pad)/h);$('zoom').hidden=s>.55;if(S.zoom&&s<=.55)s=Math.min(1,Math.max(.62,(H-pad)/h))}else $('zoom').hidden=true;
  $('zoom').textContent=S.zoom?'Ganz zeigen':'Vergrößern';
  $('fit').className=d[1]?'dev':'';$('fit').style.cssText=`width:${Math.floor(w*s)}px;height:${Math.floor(h*s)}px`;
- st.style.cssText=`width:${w/k}px;height:${h/k}px;transform:scale(${s*k})`}
-function go(x){S.scr=x;Object.assign(S,{val:'',res:null,open:false,hint:false});if(x!=='heute'&&x!=='stand'&&!cur())S.i[kind()]=0,S.log[kind()]=[];draw();focus()}
+ st.style.cssText=`width:${w/k}px;height:${h/k}px;transform:scale(${s*k})`;if(wasWide!==wide()){wasWide=wide();draw()}}
+function go(x){S.scr=x;Object.assign(S,{val:'',res:null,open:null,hint:false});if(x!=='heute'&&x!=='stand'&&!cur())S.i[kind()]=0,S.log[kind()]=[];draw();focus()}
 const focus=()=>{if(matchMedia('(pointer:fine)').matches)(S.res?$('main'):$('gap'))?.focus({preventScroll:true})};
 function mark(r){S.res=r;S.log[kind()][S.i[kind()]]=good()?'ok':'no'}
 function act(a){
- if(a==='main'){if(S.res){S.i[kind()]++;Object.assign(S,{val:'',res:null,open:false,hint:false})}else{if(!norm(S.val)){$('gap').focus();return}$('gap').blur();mark(judge(S.val,cur()))}}
+ if(a==='main'){if(S.res){S.i[kind()]++;Object.assign(S,{val:'',res:null,open:null,hint:false})}else{if(!norm(S.val)){$('gap').focus();return}$('gap').blur();mark(judge(S.val,cur()))}}
  if(a==='skip'){S.val='';mark('skip')}
  if(a==='own')mark('own');
- if(a==='open')S.open=!S.open;
+ if(a==='open')S.open=!isOpen();
  if(a==='hint')S.hint=true;
  if(a==='redo')return S.i[kind()]=0,S.log[kind()]=[],go(S.scr);
  if(a==='after')return go(kind()==='w'?'gram':'stand');
  draw();if(a!=='open'&&a!=='hint')focus()}
-st.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(b)b.dataset.go?go(b.dataset.go):act(b.dataset.act)});
+st.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-act]');if(b)b.dataset.go?go(b.dataset.go):act(b.dataset.act);else if(e.target.closest('.sent'))$('gap')?.focus()});
 st.addEventListener('input',e=>{if(e.target.id==='gap'){S.val=e.target.value;e.target.style.width=Math.max(7.5,S.val.length+1)+'ch';save()}if(e.target.id==='wk'){S.wk=+e.target.value;$('grow').innerHTML=growIn(S.wk);save()}});
 st.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gap'){e.preventDefault();act('main')}});
-$('dirs').innerHTML=DIRS.map((d,k)=>`<button data-d="${k}">${k+1} ${d[0]}</button>`).join('');
-$('dirs').onclick=e=>{const b=e.target.closest('button');if(b){S.dir=+b.dataset.d;draw()}};
+$('dirs').innerHTML=DIRS.map((d,k)=>`<button data-d="${k}" aria-label="${k+1} ${d[0]}">${k+1}<span> ${d[0]}</span></button>`).join('');
+$('dirs').onclick=e=>{const b=e.target.closest('button');if(b){S.dir=+b.dataset.d;wasWide=wide();draw()}};
 $('dev').innerHTML=Object.entries(DEV).map(([k,d])=>`<option value="${k}">${d[0]}</option>`).join('');$('dev').value=S.dev;
 $('dev').onchange=e=>{S.dev=e.target.value;S.zoom=false;fit();save()};
 $('zoom').onclick=()=>{S.zoom=!S.zoom;fit();$('room').scrollTo(0,0)};
 $('theme').onclick=()=>{S.dark=!S.dark;draw()};
-$('why').onclick=()=>{$('info').innerHTML=`${DIRS.map((d,k)=>`<h2>${k+1} ${d[0]}</h2><p>${d[1]}</p><p><b>Stark:</b> ${d[2]}</p><p><b>Schwach:</b> ${d[3]}</p>`).join('')}<p style="margin-top:18px">Zum Ausprobieren: Tippe bei „Wörter“ in die Lücke, einmal richtig, einmal falsch. Alle Daten sind erfunden.</p><button>Schließen</button>`;$('info').showModal();$('info').querySelector('button').onclick=()=>$('info').close()};
+$('why').onclick=()=>{$('info').innerHTML=`<h2 tabindex="-1" autofocus style="outline:0;margin-bottom:12px">Drei Richtungen zur Wahl</h2>${DIRS.map((d,k)=>`<h2>${k+1} ${d[0]}</h2><p>${d[1]}</p><p><b>Stark:</b> ${d[2]}</p><p><b>Schwach:</b> ${d[3]}</p>`).join('')}<p style="margin-top:18px">Zum Ausprobieren: Tippe bei „Wörter“ in die Lücke, einmal richtig, einmal falsch. Alle Daten sind erfunden.</p><button>Schließen</button>`;$('info').showModal();$('info').scrollTop=0;$('info').querySelector('button').onclick=()=>$('info').close()};
 const ro=new ResizeObserver(fit);ro.observe($('room'));
-draw();fit();
+fit();
 }
 </script></body></html>
