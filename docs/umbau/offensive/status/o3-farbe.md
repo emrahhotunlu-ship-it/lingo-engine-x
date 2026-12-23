@@ -1,10 +1,17 @@
 # O3 Leiser Flieder (23.12.2026)
 
-Emrah: „So ein Flieder aber nur schwach transparent mit farbverlauf“. Weiter gilt: nicht „zu extrem flieder / lila / pink“, nicht „zu feminin“. Kupfer, Kastanie und Weinrot sind verworfen und aus dem Code entfernt. Branch `claude/offensive-farbe` (von `claude/offensive-look`). Ohne Farbe (`iris`, Graphit) ist unverändert und bleibt Standard.
+Emrah: „So ein Flieder aber nur schwach transparent mit farbverlauf“. Weiter gilt: nicht „zu extrem flieder / lila / pink“, nicht „zu feminin“. Kupfer, Kastanie und Weinrot sind verworfen und aus dem Code entfernt. Branch `claude/offensive-farbe` (von `claude/offensive-look`). „Graphit“ zeigt weiter die Fassung ohne Farbe.
 
-## Zwei Vorschläge (nur einer bleibt)
-- **1 Nur Hintergrund** (`data-accent="lilac1"`, nur für die Bilder): Verlauf von zartem Flieder oben nach Grau unten. Im Hellen ist das Glas oben dünner (0,70 → 0,86 Weiß), dort scheint er leicht durch; ganz dünnes Glas wirkte unten schmutzig und ist verworfen. Knopf und Fortschritt bleiben neutral.
-- **2 Auch Knopf und Fortschritt** (`data-accent="lilac"`, in den Einstellungen als „Flieder“ wählbar): dazu ein durchscheinender Verlauf im Hauptknopf und im laufenden Schritt, Balken, Kurve und Lerntage von Graphit bzw. Platin nach Flieder, Symbol des aktiven Reiters mit leisem Schimmer.
+## Gewählt: „2: Auch Knopf“ (Emrah, 23.12.2026), jetzt Standard
+Verlauf von zartem Flieder oben nach Grau unten (im Hellen ist das Glas oben dünner, dort scheint er leicht durch), dazu ein durchscheinender Verlauf im Hauptknopf und im laufenden Schritt, Balken, Kurve und Lerntage von Graphit bzw. Platin nach Flieder, Ring und Symbol des aktiven Reiters mit leisem Schimmer. Vorschlag 1 („Nur Hintergrund“) ist entfernt.
+
+**Gespeicherte Werte** (`app/profile.theme.a`, lokal `lx:accent`; `accentOf` in `src/app/settings.ts`):
+| gespeichert | angezeigt |
+|---|---|
+| nichts, `iris` (früherer Standard), `amber` (alte zweite Farbe), `lilac`, Unbekanntes | Flieder |
+| `graphite` (neuer Wert, nur durch ausdrückliche Wahl in Einstellungen › Akzentfarbe) | Graphit, ohne Farbe |
+
+Beim Öffnen wird nichts geschrieben, der alte Wert bleibt stehen (`accent.test.ts`, zwei Klicktests in `settings.spec.ts`). Auf dem Rückweg zu v133 kennt die alte App `graphite` nicht und zeigt ihren Standard.
 
 ## Werte (OKLCH)
 | | Hell | Gedämpft | Dunkel |
@@ -29,8 +36,16 @@ Die Vorgabe der Prüfung für Mitte und unten (0,015 / 0,005) ergab bis 97 % auf
 - Schrift nie in Flieder. Logo und Häkchen bei „richtig“ bleiben Graphit bzw. Platin, „noch nicht richtig“ bleibt Bernstein.
 - `contrast.test.ts` hält die Grenzen fest: Grund höchstens Chroma 0,020 (hell am 23.12.2026 bewusst von 0,010 angehoben), oben mehr Farbe als unten, Farbton 284–300, nicht dunkler als der graue Grund.
 - „Noch nicht richtig“ im Dunkeln: Füllung etwas gelblicher (`--near-soft` 0.83 0.11 82), sonst mischt sie sich mit Flieder zu Rosig-Braun.
-- CSS-Größe: 43.800 von 43.800 B, also genau an der Grenze.
+- Deckende Flächen (`--surface`, `-2`, `-3`) haben in Dunkel und Gedämpft für beide Akzente einen kaum messbaren Hauch (Chroma 0,007 statt 0,003): Ihr reines Grau wirkte neben Flieder grünlich (Einstufung, Wortschatztest, Bausteine, Zeichenplatten).
+- CSS-Größe auf diesem Zweig: 43.800 von 43.800 B.
 
-## Nach Emrahs Wahl
-- Bei 2: `lilac1` aus `index.css` löschen (rund 20 B frei). Bei 1: `--schimmer`, `--flieder`, `--fort` und ihre Verwendungen löschen, `lilac` behält nur den Grund.
-- Soll Flieder Standard werden: Vorgabe in `src/app/settings.ts` und `index.html` umstellen.
+## Zusammenführen mit `claude/offensive-feinschliff` (Probe am 23.12.2026 mit Stand `8484f004`)
+- **Einziger Konflikt: `src/features/progress/stand/WordCurve.tsx`.** Auflösung: die Datei von **diesem** Zweig ganz nehmen (`git checkout --ours` bzw. `--theirs`, je nachdem, wohin zusammengeführt wird). Sie enthält schon beide Änderungen: Fläche unter der Kurve in `--act` (vom Feinschliff), Linie mit dem Verlauf `url(#…l)` von `--act` nach `--flieder` und Endpunkt in `var(--flieder, var(--act))` (von hier). Bei „Graphit“ fällt beides auf `--act` zurück, genau wie im Feinschliff.
+- **CSS-Größe der Zusammenführung: 43.683 von 43.800 B.** Es ist keine Freigabe nötig, 117 B bleiben frei.
+- Kontrast-, Farb- und Größentests sind in der Probe grün, `screens.spec.ts` 111/111.
+
+## Rundgang in der Zusammenführung (hell und dunkel; iPhone und Laptop je 24 Ansichten, dazu die Wort-Karte; Duo innen und 40 Zoll je 8)
+Der Flieder kommt überall an: Hintergrund, Hauptknöpfe, Balken, Lerntage, aktiver Reiter. Nichts wirkt rosa, nichts ist doppelt. Feste Farbwerte stehen nur in `WordSky.tsx` (Ersatzwerte der Leinwand, greifen nicht). Auf diesem Zweig behoben: grünliche Flächen und der Ring „Fertig für heute“, der grau geblieben war.
+Kleinigkeiten auf dem anderen Zweig, nicht angefasst:
+- `src/modules/vocab/ui/WordPage.tsx:363` `StageBar` („Stand · Stufe 4 von 7“): bleibt grau, weil drei Grautöne die Stufe zeigen. In Ordnung; wer Flieder will, färbt nur das letzte gefüllte Feld mit `var(--fort)`.
+- `src/features/nbdrill/NbDrillScreen.tsx:106`: der Hinweis „Finde 2 passende Verben“ steht als `badge` in Bernstein, obwohl nichts falsch ist. Bernstein heißt „noch nicht richtig“; der Standard der Plakette ist `near`, hier fehlt `badgeTone: 'neutral'`.

@@ -188,18 +188,19 @@ test('M7: Wochenstreifen (7 Tagesringe, dieselbe Regel wie die Serie) und Niveau
 test('M21 + M22: Akzent statt Farbthema (theme.p bleibt stehen), umschaltbar; beruflicher Kontext wird in app/profile.ctx gespeichert', async ({ page }) => {
   const { errors } = await boot(page, { migrated: true });
   await openOverview(page);
-  // Seed: theme {m: dark, p: ocean} – das alte Farbthema wird nicht mehr angeboten (Relaunch P1), der Akzent ist Iris.
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'iris');
+  // Seed: theme {m: dark, p: ocean} – das alte Farbthema wird nicht mehr angeboten (Relaunch P1), der Akzent ist Flieder.
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'lilac');
+  expect(await tokenDelta(page, '--flieder', 'oklch(0.75 0.065 293)')).toBeLessThanOrEqual(1);
   await expect(page.locator('html')).not.toHaveAttribute('data-palette', /.*/);
   await openSettings(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('radio', { name: 'Pflaume' })).toHaveCount(0);
-  await dialog.getByRole('radio', { name: 'Flieder' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-accent', 'lilac');
-  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'dark', p: 'ocean', a: 'lilac' });
+  await dialog.getByRole('radio', { name: 'Graphit' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-accent', 'graphite');
+  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'dark', p: 'ocean', a: 'graphite' });
   await dialog.getByRole('radio', { name: 'Hell' }).click();
-  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'light', p: 'ocean', a: 'lilac' });
-  expect(await tokenDelta(page, '--flieder', 'oklch(0.59 0.075 293)')).toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await profileOf(page)).theme).toEqual({ m: 'light', p: 'ocean', a: 'graphite' });
+  expect(await tokenDelta(page, '--act', 'oklch(0.25 0.004 270)')).toBeLessThanOrEqual(1);
 
   const ctx = dialog.getByTestId('work-ctx');
   await expect(ctx.getByTestId('work-ctx-save')).toBeDisabled();

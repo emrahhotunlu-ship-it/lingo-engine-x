@@ -58,33 +58,48 @@ test('Sprache und Darstellung werden sofort angewendet und in app/profile gespei
   expect(errors).toEqual([]);
 });
 
-// Relaunch P1 S1-TOK: Akzent Graphit (Standard, intern iris) oder Flieder (lilac), gespeichert in app/profile.theme.a (theme.m und das alte theme.p bleiben) und lokal lx:accent.
-test('Akzentfarbe: Standard Graphit, Flieder wählen, nach Neuladen bleibt die Wahl', async ({ page }) => {
+// Akzent: Flieder ist der Standard (Emrah 23.12.2026), Graphit heißt „ohne Farbe“. Gespeichert in app/profile.theme.a (theme.m und das alte theme.p bleiben)
+// und lokal lx:accent.
+test('Akzentfarbe: Standard Flieder, Graphit wählen, nach Neuladen bleibt die Wahl', async ({ page }) => {
   const { errors } = await boot(page, { migrated: true, fake: { persist: true } });
   await openOverview(page);
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-theme', 'dark');
-  await expect(html).toHaveAttribute('data-accent', 'iris');
-  // Neutrales Material (Emrah 23.12.2026): der Standard-Akzent ist Platin (dunkel) bzw. Graphit (hell).
+  await expect(html).toHaveAttribute('data-accent', 'lilac');
+  // Der Hauptknopf bleibt Platin (dunkel) bzw. Graphit (hell), darin liegt der leise Flieder-Verlauf.
   expect(await tokenDelta(page, '--act', 'oklch(0.88 0.002 270)')).toBeLessThanOrEqual(1);
+  expect(await tokenDelta(page, '--flieder', 'oklch(0.75 0.065 293)')).toBeLessThanOrEqual(1);
 
   await openSettings(page);
   const group = page.getByRole('dialog', { name: 'Einstellungen' }).getByTestId('set-accent');
-  await expect(group.getByRole('radio', { name: 'Graphit' })).toHaveAttribute('aria-checked', 'true');
-  await group.getByRole('radio', { name: 'Flieder' }).click();
-  await expect(html).toHaveAttribute('data-accent', 'lilac');
-  expect(await tokenDelta(page, '--flieder', 'oklch(0.75 0.065 293)')).toBeLessThanOrEqual(1);
-  await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'lilac' });
-  expect(await page.evaluate(() => window.localStorage.getItem('lx:accent'))).toBe('lilac');
+  await expect(group.getByRole('radio', { name: 'Flieder' })).toHaveAttribute('aria-checked', 'true');
+  await group.getByRole('radio', { name: 'Graphit' }).click();
+  await expect(html).toHaveAttribute('data-accent', 'graphite');
+  await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'graphite' });
+  expect(await page.evaluate(() => window.localStorage.getItem('lx:accent'))).toBe('graphite');
 
   await page.reload();
   await openOverview(page);
-  await expect(html).toHaveAttribute('data-accent', 'lilac');
-  await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'lilac' });
+  await expect(html).toHaveAttribute('data-accent', 'graphite');
+  await expect.poll(async () => (await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: 'graphite' });
   await openSettings(page);
-  await expect(page.getByRole('dialog').getByTestId('set-accent').getByRole('radio', { name: 'Flieder' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('dialog').getByTestId('set-accent').getByRole('radio', { name: 'Graphit' })).toHaveAttribute('aria-checked', 'true');
   expect(errors).toEqual([]);
 });
+
+// Emrahs laufende App kann noch den früheren Standard (`iris`) oder die alte zweite Farbe (`amber`) gespeichert haben.
+for (const old of ['iris', 'amber'] as const) {
+  test(`Akzentfarbe: alter gespeicherter Wert „${old}“ zeigt Flieder und bleibt beim Öffnen unangetastet`, async ({ page }) => {
+    const { errors } = await boot(page, { migrated: true, localStorage: { 'lx:accent': old }, fake: { patch: { 'app/profile': { theme: { m: 'dark', p: 'ocean', a: old } } } } });
+    await openOverview(page);
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'lilac');
+    await openSettings(page);
+    await expect(page.getByRole('dialog').getByTestId('set-accent').getByRole('radio', { name: 'Flieder' })).toHaveAttribute('aria-checked', 'true');
+    expect((await dump(page))['app/profile']?.theme).toEqual({ m: 'dark', p: 'ocean', a: old });
+    expect(await page.evaluate(() => window.localStorage.getItem('lx:accent'))).toBe(old);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('Großpaket G: Schalter „Neue Grammatik“ ist an und schreibt gcfg.mod (Rückweg und wieder an)', async ({ page }) => {
   const errors: string[] = [];

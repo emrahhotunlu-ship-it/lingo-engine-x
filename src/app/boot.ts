@@ -16,7 +16,7 @@ import { bootAreas, kindOf, screenOf } from './registry';
 import { loadTodayDoc } from '../data/todayDoc';
 import { routeFromHash } from './router/deeplink';
 import type { RouteName } from './router/types';
-import { applyDocumentSettings, isAccent, isLang, isThemeMode, resolveTheme, useSettings } from './settings';
+import { accentOf, applyDocumentSettings, isLang, isThemeMode, resolveTheme, useSettings } from './settings';
 import { settingsWritePending } from './actions';
 import { ensureLang, hasLang } from '../i18n/dicts';
 import { useDocTotal } from '../features/capacity/docTotal';
@@ -91,9 +91,9 @@ export function useBoot(): void {
     if (isLang(lang) && lang !== s.lang) void ensureLang(lang).then(() => hasLang(lang) && useSettings.getState().setLangLocal(lang));
     const theme = profile.theme && typeof profile.theme === 'object' ? (profile.theme as { m?: unknown }).m : undefined;
     if (isThemeMode(theme) && theme !== s.theme) s.setThemeLocal(theme);
-    // Akzent (Relaunch P1): `theme.a`; fehlt es, bleibt die lokale Wahl (Standard Iris). Das alte `theme.p` wird nur noch mitgetragen.
-    const accent = profile.theme && typeof profile.theme === 'object' ? (profile.theme as { a?: unknown }).a : undefined;
-    if (isAccent(accent) && accent !== s.accent) s.setAccentLocal(accent);
+    // Akzent (Relaunch P1): `theme.a`; fehlt es, bleibt die lokale Wahl (Standard Flieder); ältere Werte zeigen Flieder (`accentOf`). Das alte `theme.p` wird nur noch mitgetragen.
+    const stored = profile.theme && typeof profile.theme === 'object' ? (profile.theme as { a?: unknown }).a : undefined;
+    if (typeof stored === 'string' && accentOf(stored) !== s.accent) s.setAccentLocal(accentOf(stored));
   }, [profile]);
 
   // Töne (Kap. 4.7): Einstellung aus dem Profil, Standard aus.
