@@ -5,7 +5,7 @@ import { bootAt, screen } from './fixtures';
 // 2 Akzenten × 3 Modi (Relaunch P1: Iris, Amber; früher 4 Paletten). Geprüft werden berechnete Stile von Bausteinen mit den
 // Klassen der App; die Farben kommen aus den Tokens (`--lx-ok*` → `--ok`), nie aus dem Akzent.
 
-const ACCENTS = ['iris', 'amber'] as const;
+const ACCENTS = ['lilac', 'graphite'] as const;
 const THEMES = ['dark', 'dim', 'light'] as const;
 
 type Probe = {

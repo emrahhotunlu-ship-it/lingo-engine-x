@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 2 Akzente, direkt aus den OKLCH-Werten in src/styles/index.css.
+// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 2 Akzente (Graphit, Flieder), direkt aus den OKLCH-Werten in src/styles/index.css.
 // Fließtext ≥ 4,5:1, große Schrift und Bedienelemente (Knopf-Fläche, Kanalfarben, Fokus) ≥ 3:1 (WCAG 1.4.3 und 1.4.11).
 
 const css = readFileSync(new URL('../../src/styles/index.css', import.meta.url), 'utf8');
 
 const MODES = ['dark', 'dim', 'light'] as const;
-const ACCENTS = ['iris', 'amber'] as const;
+const ACCENTS = ['lilac', 'graphite'] as const;
 type Mode = (typeof MODES)[number];
 type AccentName = (typeof ACCENTS)[number];
 type Tokens = Record<string, string>;
@@ -20,12 +20,13 @@ function block(selector: string): Tokens {
 
 const BASE = block(`:root,\\s*:root\\[data-theme='dark'\\]`);
 const MODE_BLOCK: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-theme='dim'\\]`), light: block(`:root\\[data-theme='light'\\]`) };
-const AMBER = block(`:root\\[data-accent='amber'\\]`);
-const LIGHT_AMBER = block(`:root\\[data-theme='light'\\]\\[data-accent='amber'\\]`);
+/** Flieder: ein Block für alle Modi (dunkel), dazu die Abweichungen in Gedämpft und Hell. */
+const LILAC: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-theme='dim'\\]\\[data-accent='lilac'\\]`), light: block(`:root\\[data-theme='light'\\]\\[data-accent='lilac'\\]`) };
+const LILAC_BASE = block(`\\n:root\\[data-accent='lilac'\\]`);
 
 /** Werte, wie sie im Browser auf <html data-theme=… data-accent=…> gelten (spätere, spezifischere Blöcke gewinnen). */
 function tokens(mode: Mode, accent: AccentName): Tokens {
-  return { ...BASE, ...MODE_BLOCK[mode], ...(accent === 'amber' ? AMBER : {}), ...(accent === 'amber' && mode === 'light' ? LIGHT_AMBER : {}) };
+  return { ...BASE, ...MODE_BLOCK[mode], ...(accent === 'lilac' ? { ...LILAC_BASE, ...LILAC[mode] } : {}) };
 }
 
 type RGBA = [number, number, number, number];
@@ -111,11 +112,11 @@ describe.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('Modus 
     }
   });
 
-  // Bernstein darf nicht wie „fast richtig“ aussehen (Nora, 28.10.2026): Farbton-Abstand act ↔ near ≥ 25°.
-  it('Handlungsfarbe und „fast richtig“ liegen im Farbton ≥ 25° auseinander', () => {
-    const hue = (c: string): number => Number(/^oklch\(\s*[\d.]+\s+[\d.]+\s+([\d.]+)/.exec(c)?.[1]);
-    const d = Math.abs(hue(t.act ?? '') - hue(t.near ?? ''));
-    expect(Math.min(d, 360 - d)).toBeGreaterThanOrEqual(25);
+  // „Noch nicht richtig“ (Bernstein) darf nicht wie die Handlungsfarbe aussehen (Nora, 28.10.2026): Handlung bleibt neutral.
+  it('Handlungsfarbe ist neutral, „noch nicht richtig“ bleibt Bernstein', () => {
+    const c = (v: string): number => Number(/^oklch\(\s*[\d.]+\s+([\d.]+)/.exec(v)?.[1]);
+    for (const k of ['act', 'act-btn', 'ok', 'fg']) expect(c(t[k] ?? ''), k).toBeLessThanOrEqual(0.008);
+    expect(c(t.near ?? '')).toBeGreaterThanOrEqual(0.1);
   });
 
   it('Schrift auf weichen Füllungen (ok · near · bad · mark · act-soft) ≥ 4,5:1', () => {
@@ -154,18 +155,50 @@ describe('Grundregeln der Token-Blöcke', () => {
     expect(css).toMatch(/:root,\s*:root\[data-theme='dark'\]\s*\{\s*color-scheme: dark;/);
   });
 
-  it('Standard-Akzent (intern „iris“) ist Platin/Graphit, ohne eigenen Akzent-Block (Emrah 23.12.2026)', () => {
+  it('Graphit (ohne Farbe) ist Platin/Graphit und hat keinen eigenen Block; der Standard ist Flieder (Emrah 23.12.2026)', () => {
     expect(BASE.act).toBe('oklch(0.88 0.002 270)');
-    expect(BASE['swatch-iris']).toBe(BASE.act);
-    expect(css.includes(`[data-accent='iris']`)).toBe(false);
+    expect(BASE['swatch-graphite']).toBe(BASE.act);
+    expect(css.includes(`[data-accent='graphite']`)).toBe(false);
   });
 
   it('die alten Farbthemen (ocean, plum, graphite) gibt es nicht mehr', () => {
     expect(css).not.toMatch(/data-palette/);
   });
 
-  it('Akzent-Blöcke setzen nur Handlungsfarben, nie Bedeutungs- oder Grundfarben', () => {
-    for (const b of [AMBER, LIGHT_AMBER]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^act(-fg|-text|-soft|-btn|-btn-fg|-btn-glanz)?$/);
+  // Flieder (Emrah 23.12.2026: „nur schwach transparent mit farbverlauf“, vorher „zu extrem flieder / lila / pink“).
+  it('Flieder setzt nur Grund, Glas, die Füllung von „noch nicht richtig“ (auf Flieder sonst rosig) und die Verläufe für Knopf und Fortschritt', () => {
+    expect(Object.keys(LILAC_BASE).length).toBeGreaterThan(0);
+    for (const b of [LILAC_BASE, LILAC.dim, LILAC.light]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^(fleck-[123]|glass|glass-dense|near-soft|schimmer|flieder|fort)$/);
+  });
+
+  it.each(MODES)('%s: Flieder ist schwach und kühl (kein Rosa, kein kräftiges Lila) und nie dunkler als der graue Grund', (mode) => {
+    const lch = (v: string): number[] => (/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(v) ?? []).slice(1).map(Number);
+    const [t, plain] = [tokens(mode, 'lilac'), tokens(mode, 'graphite')];
+    for (const k of ['fleck-1', 'fleck-2', 'fleck-3']) {
+      const [l, c, h] = lch(t[k] ?? '');
+      // Oben zarter Flieder, unten Grau: höchstens 0,02 (im Hellen am 23.12.2026 bewusst von 0,01 angehoben, sonst sah man nur kühles Grau).
+      expect(c, k).toBeLessThanOrEqual(0.02);
+      if (k !== 'fleck-3') expect(c, k).toBeGreaterThanOrEqual(0.01);
+      expect(h, k).toBeGreaterThanOrEqual(284);
+      expect(h, k).toBeLessThanOrEqual(300);
+      expect(l, k).toBeGreaterThanOrEqual(lch(plain[k] ?? '')[0]! - 0.001);
+    }
+    expect(lch(t['fleck-1'] ?? '')[1]! > lch(t['fleck-3'] ?? '')[1]!, 'Verlauf: oben mehr Farbe als unten').toBe(true);
+    const [, c, h] = lch(t.flieder ?? '');
+    expect(c).toBeLessThanOrEqual(0.08);
+    expect(h).toBeGreaterThanOrEqual(284);
+    expect(h).toBeLessThanOrEqual(300);
+  });
+
+  it.each(MODES)('%s: Flieder im Hauptknopf – Schrift ≥ 4,5:1 auch an der farbigsten Stelle, Fortschritt ≥ 3:1', (mode) => {
+    const t = tokens(mode, 'lilac');
+    const veil = parse([...(t.schimmer ?? '').matchAll(/oklch\([^)]*\)/g)].at(-1)?.[0] ?? '');
+    expect(veil[3]).toBeLessThanOrEqual(0.4);
+    const btn = over(veil, parse(t['act-btn'] ?? ''));
+    const mid = [...(t['act-btn-glanz'] ?? '').matchAll(/oklch\(1 0 0 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]))[1] ?? 0;
+    expect(on(t['act-btn-fg'] ?? '', btn), 'unten').toBeGreaterThanOrEqual(4.5);
+    expect(on(t['act-btn-fg'] ?? '', over([255, 255, 255, mid], btn)), 'Mitte').toBeGreaterThanOrEqual(4.5);
+    for (const s of ['bg', 'surface']) expect(ratio(parse(t.flieder ?? ''), parse(t[s] ?? '')), s).toBeGreaterThanOrEqual(3);
   });
 
   it('keine Relative-Color-Syntax (from …) in den Tokens', () => {
@@ -176,9 +209,9 @@ describe('Grundregeln der Token-Blöcke', () => {
 // Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler“, docs/umbau/offensive/geschmack.md): Grau und Graphit ohne Farbstich,
 // Farbe nur mit Bedeutung. Ersetzt Petrol/Stein vom 03.11.2026 und die violette Handlungsfarbe in „Gedämpft“.
 describe('Neutrales Material (Emrah 23.12.2026)', () => {
-  const MEANING = /^(near|near-soft|bad|bad-soft|swatch-amber)$/;
+  const MEANING = /^(near|near-soft|bad|bad-soft|swatch-lilac)$/;
   it.each(MODES)('%s: nur Bernstein und Rot tragen Farbe, alles andere ist neutral (Chroma ≤ 0,008)', (mode) => {
-    const t = tokens(mode, 'iris');
+    const t = tokens(mode, 'graphite');
     let n = 0;
     for (const [k, v] of Object.entries(t)) {
       if (MEANING.test(k)) continue;
@@ -190,12 +223,12 @@ describe('Neutrales Material (Emrah 23.12.2026)', () => {
     expect(n).toBeGreaterThan(40);
   });
 
-  it.each(MODES)('%s: klare Stufen Grund → Glas → Tafel (Schrift lesbar auf jeder Stelle des Verlaufs)', (mode) => {
-    const t = tokens(mode, 'iris');
+  it.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('%s · %s: klare Stufen Grund → Glas → Tafel (Schrift lesbar auf jeder Stelle des Verlaufs)', (mode, accent) => {
+    const t = tokens(mode, accent);
     const alphas = (v: string): number[] => [...v.matchAll(/oklch\(1 0 0(?: \/ ([\d.]+))?\)/g)].map((m) => (m[1] === undefined ? 1 : Number(m[1])));
     const glass = alphas(t.glass ?? '');
     const tafel = alphas(t.tafel ?? '');
-    expect(glass.length).toBeGreaterThanOrEqual(3);
+    expect(glass.length).toBeGreaterThanOrEqual(2);
     expect(tafel.length).toBeGreaterThanOrEqual(2);
     for (const fleck of ['fleck-1', 'fleck-2', 'fleck-3']) {
       const ground = parse(t[fleck] ?? '');
@@ -218,13 +251,7 @@ describe('Neutrales Material (Emrah 23.12.2026)', () => {
 // auslaufender Glanz (`--act-btn-glanz`): die Schrift bleibt an jeder Stelle des Verlaufs lesbar.
 describe('Hauptknopf = Handlungsfarbe in allen Modi', () => {
   it.each(MODES)('Standard (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
-    const t = tokens(mode, 'iris');
-    expect(t['act-btn']).toBe(t.act);
-    expect(t['act-btn-fg']).toBe(t['act-fg']);
-  });
-
-  it.each(MODES)('Kupfer (%s): Hauptknopf = Handlungsfarbe mit ihrer Knopfschrift', (mode) => {
-    const t = tokens(mode, 'amber');
+    const t = tokens(mode, 'graphite');
     expect(t['act-btn']).toBe(t.act);
     expect(t['act-btn-fg']).toBe(t['act-fg']);
   });

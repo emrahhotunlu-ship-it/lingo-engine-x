@@ -561,7 +561,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--act);
+  background: var(--fort, var(--act));
 }
 .lx-kh-steps {
   display: flex;
@@ -667,7 +667,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--act);
+  background: var(--fort, var(--act));
 }
 .lx-kh-go .lx-v-btn {
   width: 100%;

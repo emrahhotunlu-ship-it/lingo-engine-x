@@ -4,7 +4,7 @@
 
 /* ------------------------------------------------------------------ Hauptknopf */
 :is(.lx-btn-primary, .lx-v-btn[data-variant='pri'], .lx-ask-send, .lx-vg-pill):not(:disabled) {
-  background-image: var(--act-btn-glanz);
+  background-image: var(--act-btn-glanz), var(--schimmer, none);
   box-shadow: var(--voll-s);
 }
 /* Gesperrt: dieselbe Form nur als Umriss, nie als graue Fläche (Prüfen, Übersetzen, Senden). */
@@ -25,9 +25,21 @@ html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
 html[data-theme] .lx-nav-mark,
 .lx-kh-st[data-st='now'] .lx-kh-dot,
 .lx-kstrip .lx-vi[data-mark='ok'] {
-  background: var(--act-btn-glanz), var(--act-btn);
+  background: var(--act-btn-glanz), var(--schimmer, none), var(--act-btn);
   box-shadow: var(--voll-s);
   color: var(--act-btn-fg);
+}
+
+/* Flieder: derselbe leise Ton liegt durchscheinend im Hauptknopf (`--schimmer`, unter dem Glanz), im laufenden Schritt, in Balken, Lerntagen und Kurve
+   (`--fort`, `--flieder`) und am Symbol des aktiven Reiters. Logo, Häkchen und Schrift bleiben Graphit bzw. Platin. */
+:is(.lx-nav-mark, .lx-vi) {
+  --schimmer: none;
+}
+[data-testid='learn-day'][data-state='learned'] > span:first-child > span {
+  background-image: var(--fort, none);
+}
+html:root:root[data-accent='lilac'] .lx-nav-item[aria-current='page'] .lx-nav-icon {
+  color: color-mix(in oklab, var(--flieder), var(--fg));
 }
 
 /* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */

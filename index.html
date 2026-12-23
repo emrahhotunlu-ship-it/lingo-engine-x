@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-theme="dark" data-accent="iris">
+<html lang="de" data-theme="dark" data-accent="lilac">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -16,7 +16,7 @@
           var a = s.getItem('lx:accent');
           if (t === 'auto') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
           if (t !== 'dark' && t !== 'dim' && t !== 'light') t = 'dark';
-          if (a !== 'amber') a = 'iris';
+          if (a !== 'graphite') a = 'lilac';
           d.setAttribute('data-theme', t);
           d.setAttribute('data-accent', a);
           d.lang = s.getItem('lx:lang') === 'en' ? 'en' : 'de';
@@ -24,7 +24,7 @@
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.setAttribute('content', t === 'light' ? '#DCDCDE' : t === 'dim' ? '#2C2C2E' : '#19191B');
         } catch (e) {
-          d.setAttribute('data-accent', 'iris');
+          d.setAttribute('data-accent', 'lilac');
         }
         // Start-Bild in der gewählten Sprache (Navigation wie TabBar.tsx, Kopf „Heute“/„Today“ wie TodayHead.tsx; D2 V-HEUTE: der Kopf zeigt
         // „Heute“ statt des Datums). Im Kopf vor dem Stylesheet, sonst wartet es im Mehr-Datei-Build auf das CSS (perf.spec U2).

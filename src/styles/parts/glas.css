@@ -49,7 +49,7 @@ html[data-theme]
 
 /* 5. Leiste (Handy unten, Laptop Schiene links): Glas statt deckendem Grund, damit der Stein mit den Flecken durchscheint. */
 html[data-theme] nav.lx-nav {
-  background: var(--glass-soft);
+  background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   border-color: var(--glass-rim);
@@ -118,7 +118,7 @@ html[data-theme] .lx-kh-ctx .lx-kh-tile {
     margin: 14px 0 12px;
     padding: 0 12px 0 24px;
     border-radius: 20px;
-    background: var(--glass-soft);
+    background: var(--glass);
     -webkit-backdrop-filter: var(--blur);
     backdrop-filter: var(--blur);
     box-shadow: var(--glas-s);
@@ -239,7 +239,7 @@ html[data-theme] .lx-kh-ctx .lx-kh-tile {
     min-height: 44px;
     padding: 0 16px;
     border-radius: 999px;
-    background: var(--glass-soft);
+    background: var(--glass);
     box-shadow: var(--licht);
     font-size: var(--t-hint);
     font-weight: 600;
@@ -298,13 +298,13 @@ html[data-theme] .lx-kh-ctx .lx-kh-tile {
 /* 9. Übung (Vorschau `Monitor-Uebung`): die Übungsleiste ist eine Glasleiste (✕, „Wörter · 12 von 38 erledigt“, Balken, Kapseln rechts),
    „Frag Claude“ und „Wozu?“ sind Glaskapseln, der Satz steht am Monitor groß. Scrollt die Karte unter die Leiste, zeichnet das Glas sie weich. */
 html[data-theme] .lx-exbar.lx-kbar[data-kern] {
-  background: var(--glass-soft);
+  background: var(--glass);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
 }
 html[data-theme] .lx-kask {
   border-color: transparent;
-  background: var(--glass-soft);
+  background: var(--glass);
   box-shadow: var(--licht);
   font-weight: 600;
 }
@@ -559,7 +559,7 @@ html[data-theme] {
 html[data-theme] :is(.lx-vg-bar i, [data-testid='level-scale'] .bg-track, .lx-v-grab) {
   background: var(--glass-track);
 }
-html[data-theme] .lx-vg-bar i[data-d] { background: var(--act); }
+html[data-theme] .lx-vg-bar i[data-d] { background: var(--fort, var(--act)); }
 html[data-theme] .lx-v-ring-trk { stroke: var(--glass-track); }
 html[data-theme] :is(.bg-surface-strong, .bg-surface)[role='img'] { background: var(--glass-track); }
 

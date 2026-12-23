@@ -119,7 +119,7 @@ button.lx-v-ring { cursor: pointer; }
 .lx-v-ring svg { display: block; width: 100%; height: 100%; }
 .lx-v-ring-seg { fill: none; stroke-width: 11; stroke-linecap: round; }
 .lx-v-ring-trk { stroke: var(--surface-3); }
-.lx-v-ring-on { stroke: var(--act); }
+.lx-v-ring-on { stroke: color-mix(in oklab, var(--flieder, var(--act)), var(--act)); }
 .lx-v-ring[data-draw] .lx-v-ring-on:not([data-part]) { stroke-dasharray: 100 100; animation: lx-v-ring-draw 700ms var(--ease-soft) both; animation-delay: var(--d, 0ms); }
 @keyframes lx-v-ring-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .lx-v-ringc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }

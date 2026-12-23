@@ -120,7 +120,7 @@ export async function openGalerie(page: Page, teil: string, mode: Mode, lang: La
     const url = new URL(route.request().url());
     if (url.origin === GALERIE_ORIGIN && url.pathname === '/galerie.html') {
       const body =
-        `<!doctype html><html lang="${lang}" data-theme="${mode}" data-accent="iris" data-fx="off"><head><meta charset="utf-8">` +
+        `<!doctype html><html lang="${lang}" data-theme="${mode}" data-accent="lilac" data-fx="off"><head><meta charset="utf-8">` +
         `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Galerie</title>` +
         `<link rel="stylesheet" href="./${CSS_HREF}">` +
         `<style>@media (min-width: 600px) { main { max-width: 45rem !important; } }</style>` +
