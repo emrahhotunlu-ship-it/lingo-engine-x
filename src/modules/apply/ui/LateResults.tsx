@@ -8,7 +8,7 @@ import { BRIDGE_CHECK, metaOf, outOf, seenCheck } from './bridgeCheck';
 // einer laufenden Aufgabe. Je Satz eine Karte: Satz, Urteil, was falsch war, bessere Fassung, „Merk dir“.
 
 const ICON: Record<'ok' | 'near' | 'wrong', IconName> = { ok: 'check', near: 'minus', wrong: 'close' };
-const TONE = { ok: 'bg-ok-soft text-ok-text', near: 'bg-surface-strong text-muted', wrong: 'bg-wrong-soft text-wrong-text' } as const;
+const TONE = { ok: 'bg-ok-soft text-ok-text', near: 'bg-surface-strong text-muted', wrong: 'bg-near-soft text-near-text' } as const;
 
 /** `ids`: nur diese Abgaben (Rundenende, ohne „Gesehen“; gesehen sind sie mit dem Knopf der Schlussseite, nach ✕ stehen sie auf „Anwenden“). Ohne: alle offenen und ungesehenen. */
 export function LateResults({ ids }: { ids?: readonly string[] }) {

@@ -264,6 +264,7 @@ export const vmEn = {
   vmDoneSlipOn: '{n} on {date}:',
   vmDoneTomorrow: 'Tomorrow',
   vmDoneTomorrowLine: 'about {min} min · {due} due, {fresh} new',
+  vmDoneTomorrowNone: 'Nothing due',
   vmDoneTomorrowLinePlan: 'about {min} min · {due} reviews, {fresh} new',
   vmDoneTomorrowRest: 'More won’t fit into your time tomorrow. The rest follows on the days after.',
   vmDoneMore: 'and {n} more',

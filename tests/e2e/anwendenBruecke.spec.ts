@@ -440,6 +440,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     }
     const end = page.getByTestId('session-end');
     await expect(page.getByTestId('late-item')).toHaveCount(2);
+    // Die Zahl steht erst da, wenn alles geprüft ist (nie „0 von 2 richtig“, das gleich darauf umspringt).
+    await expect(async () => {
+      const { open, text } = await end.evaluate((el) => ({ open: el.querySelectorAll('[data-testid="late-item"][data-state="open"]').length, text: el.textContent ?? '' }));
+      expect(/\d von \d/.test(text)).toBe(open === 0);
+    }).toPass({ timeout: 5_000 });
     await expect(page.locator('[data-testid="late-item"][data-state="done"]')).toHaveCount(2);
     await expect(end).toHaveAttribute('data-total', '2');
     await expect(end).toHaveAttribute('data-right', '1');

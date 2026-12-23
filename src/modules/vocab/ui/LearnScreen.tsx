@@ -520,7 +520,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
       label: t('vmDoneTomorrow'),
       body: (
         <>
-          <b>{t(overTomorrow ? 'vmDoneTomorrowLinePlan' : 'vmDoneTomorrowLine', { min: sum.tomorrow.min, due: sum.tomorrow.due, fresh: sum.tomorrow.fresh })}</b>
+          <b>{t(sum.tomorrow.due + sum.tomorrow.fresh === 0 ? 'vmDoneTomorrowNone' : overTomorrow ? 'vmDoneTomorrowLinePlan' : 'vmDoneTomorrowLine', { min: sum.tomorrow.min, due: sum.tomorrow.due, fresh: sum.tomorrow.fresh })}</b>
           {overTomorrow && (
             <span className="lx-t-support text-muted block" data-testid="vm-done-tomorrow-rest">
               {t('vmDoneTomorrowRest')}

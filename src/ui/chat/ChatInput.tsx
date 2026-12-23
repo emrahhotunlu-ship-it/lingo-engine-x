@@ -120,7 +120,7 @@ export function NewerPill({ label, onClick, testId, className, arrow }: { label:
       exit={{ opacity: 0, y: 8 }}
       transition={{ duration: DURATION.base, ease: EASE_OUT }}
       onClick={onClick}
-      className={`lx-glass inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold shadow-xl ${className}`}
+      className={`bg-surface-solid inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold shadow-xl ring-1 ring-line-strong ${className}`}
       data-testid={testId}
     >
       {label}

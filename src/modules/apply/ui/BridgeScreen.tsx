@@ -53,7 +53,7 @@ const WORD_LABEL: Record<BridgeOut['word']['v'], MessageKey> = { ok: 'axBWord_ok
 const PAT_LABEL: Record<PatVerdict, MessageKey> = { ok: 'axBPat_ok', wrong: 'axBPat_wrong', avoided: 'axBPat_avoided', unsure: 'axBPat_unsure' };
 const WORD_FALLBACK: Record<BridgeOut['word']['v'], MessageKey> = { ok: 'axBWordWhyOk', odd: 'axBWordWhyErr', wrong: 'axBWordWhyErr', thin: 'axBWordWhyThin', unused: 'axBWordWhyUnused' };
 const PAT_FALLBACK: Record<PatVerdict, MessageKey> = { ok: 'axBPatWhyOk', wrong: 'axBPatWhyErr', avoided: 'axBPatWhyAvoided', unsure: 'axBPatWhyUnsure' };
-const TONE: Record<Mark, string> = { ok: 'bg-ok-soft text-ok-text', bad: 'bg-wrong-soft text-wrong-text', open: 'bg-surface-strong text-muted' };
+const TONE: Record<Mark, string> = { ok: 'bg-ok-soft text-ok-text', bad: 'bg-near-soft text-near-text', open: 'bg-surface-strong text-muted' };
 const ICON: Record<Mark, IconName> = { ok: 'check', bad: 'close', open: 'minus' };
 
 const unitOf = (v: unknown): Unit | null => (v === 1 || v === 2 || v === 3 || v === 4 || v === 5 ? v : null);
@@ -318,13 +318,17 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
     const here = results.filter(hasResult);
     // Ohne laufenden Tagesweg (gestartet auf „Anwenden“) führt der Knopf dorthin zurück; gezählt ist der Schritt schon.
     const step3 = unit && ids.length ? stepNextLabel(t) : null;
+    // Solange Claude noch prüft, steht keine Zahl da (sonst „0 von 2 richtig“, das gleich darauf umspringt); „Claude prüft …“ steht beim Satz.
+    const waits = here.some((r) => 'id' in r && checks.some((c) => c.id === r.id && c.state !== 'done'));
     const ok = here.filter((r) => ('id' in r ? ((o) => !!o && bridgeVerdict(o) === 'ok')(checks.filter((c) => c.id === r.id).map(outOf)[0]) : r.ok)).length;
     return (
       <>
         <ExerciseTop onClose={onClose} ctx={unit ? 'duty' : 'xtra'} />
         <SessionEnd
+          mode="growth"
           right={ok}
-          total={Math.max(1, here.length)}
+          total={here.length}
+          hideScore={waits}
           ms={Math.max(1, endedAt - startedAt)}
           title={t('axBEndTitle')}
           {...(ids.length ? { lead: <LateResults ids={ids} /> } : {})}
@@ -728,7 +732,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, round, onSent, onUnclear, onNe
                 ({cur.word.de})
               </span>
             )}{' '}
-            <span className={`inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
+            <span className={`ml-1 inline-flex items-center gap-1 whitespace-nowrap lx-t-meta ${inText ? 'text-ok-text' : 'text-subtle'}`} role="status" data-testid="bx-word-dot">
               <span className={`inline-block size-2 rounded-full ${inText ? 'bg-ok' : 'bg-line-strong'}`} aria-hidden="true" />
               {t(inText ? 'axBInText' : 'axBNotInText')}
             </span>
