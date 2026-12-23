@@ -314,6 +314,8 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
 
   if (over || !cur || !pat) {
     const here = results.filter(hasResult);
+    // Ohne laufenden Tagesweg (gestartet auf „Anwenden“) führt der Knopf dorthin zurück; gezählt ist der Schritt schon.
+    const step3 = unit && ids.length ? stepNextLabel(t) : null;
     const ok = here.filter((r) => ('id' in r ? ((o) => !!o && bridgeVerdict(o) === 'ok')(checks.filter((c) => c.id === r.id).map(outOf)[0]) : r.ok)).length;
     return (
       <>
@@ -325,11 +327,11 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
           title={t('axBEndTitle')}
           {...(ids.length ? { lead: <LateResults ids={ids} /> } : {})}
           next={{
-            label: (unit && ids.length ? stepNextLabel(t) : null) ?? t('axBBack'),
+            label: step3 ?? t('axBBack'),
             run: () => {
               local.remove(saveKey);
               seen.current = ids;
-              if (unit && ids.length) finishUnit(results, false);
+              if (step3) finishUnit(results, false);
               else onClose();
             },
           }}

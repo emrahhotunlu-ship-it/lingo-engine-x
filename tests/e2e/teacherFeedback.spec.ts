@@ -49,14 +49,7 @@ test('Notizen → Runde: Korrektur, Wendung, eigene Antwort; Karten und Fehlers�
 
   // Grammatik zum Thema (nur geprüfter Bestand, schon begonnene Themen), dann die eigene Antwort.
   const round = page.getByTestId('lesson-round');
-  let grams = 0;
-  for (; grams < 3 && (await round.getAttribute('data-kind')) === 'gram'; grams++) {
-    // Nahtstelle 23.12.2026: „Verstehe ich nicht“ vor der Antwort – diese Aufgabe zählt am Ende nicht als Fehler.
-    if (grams === 0) {
-      await page.getByTestId('gu-open').click();
-      await expect(page.getByTestId('gu-note')).toContainText('nicht als Fehler');
-      await page.getByTestId('gu-back').click();
-    }
+  for (let i = 0; i < 3 && (await round.getAttribute('data-kind')) === 'gram'; i++) {
     await page.getByTestId('dont-know').click();
     await page.getByTestId('next').click();
   }
@@ -73,9 +66,6 @@ test('Notizen → Runde: Korrektur, Wendung, eigene Antwort; Karten und Fehlers�
   await expect(page.getByTestId('ls-gap')).toHaveAttribute('data-state', 'ok');
   await page.getByTestId('ls-next').click();
   await expect(page.getByTestId('ls-end')).toBeVisible();
-  // Korrektur, Lücke, eigene Antwort und die übrigen Grammatik-Aufgaben – ohne die nicht verstandene.
-  expect(grams).toBeGreaterThan(0);
-  await expect(page.getByTestId('session-end')).toHaveAttribute('data-total', String(3 + grams - 1));
 
   await expect.poll(async () => (await lessons(page))[0]?.done).toMatchObject({ sw: 1, sr: 1, c0: 1, w0: 0, o0: 1 });
   await page.getByTestId('session-end-next').click();
@@ -105,6 +95,36 @@ test('Arbeitsblatt: die Lücken der Lehrkraft werden Aufgaben, nichts Erfundenes
   await page.getByTestId('ls-item').click();
   await page.getByTestId('ls-start').click();
   await expect(page.getByTestId('ls-gap')).toHaveAttribute('data-id', 'g1');
+  expect(errors).toEqual([]);
+});
+
+test('„Verstehe ich nicht“ bei einer Grammatik-Aufgabe zählt am Ende der Runde nicht als Fehler (Nahtstelle 23.12.2026)', async ({ page }) => {
+  const item = { id: 'tf-g1', t: Date.parse('2026-09-10T10:00:00Z'), lang: 'de', raw: 'x', title: 'Stunde G', summary: '', corrections: [], words: [{ en: 'phase out', de: 'auslaufen lassen', pos: 'verb', ex: 'We will phase out the old version.', fromLesson: true }], tasks: [], topics: ['conditionals'] };
+  const { errors } = await openPage(page, { fake: { patch: { 'teacher/2026-09': { v: 1, items: [item] } } } });
+  await page.getByTestId('ls-item').first().click();
+  await page.getByTestId('ls-start').click();
+  const round = page.getByTestId('lesson-round');
+  await expect(page.getByTestId('ls-gap')).toBeVisible();
+  await page.keyboard.type('phase out');
+  await page.getByTestId('ls-check').click();
+  await page.getByTestId('ls-next').click();
+  let grams = 0;
+  await expect(round).toHaveAttribute('data-kind', 'gram');
+  for (; (await round.getAttribute('data-kind')) === 'gram'; grams++) {
+    const card = await page.getByTestId('exercise').getAttribute('data-card');
+    if (grams === 0) {
+      await page.getByTestId('gu-open').click();
+      await expect(page.getByTestId('gu-note')).toContainText('nicht als Fehler');
+      await page.getByTestId('gu-back').click();
+    }
+    await page.getByTestId('dont-know').click();
+    await page.getByTestId('next').click();
+    await expect.poll(async () => (await page.getByTestId('ls-end').count()) > 0 || (await page.getByTestId('exercise').first().getAttribute('data-card').catch(() => card)) !== card).toBe(true);
+  }
+  expect(grams).toBeGreaterThan(1);
+  // Lücke richtig, die nicht verstandene Aufgabe fehlt, die übrigen zählen als falsch.
+  await expect(page.getByTestId('session-end')).toHaveAttribute('data-total', String(grams));
+  await expect(page.getByTestId('session-end')).toHaveAttribute('data-right', '1');
   expect(errors).toEqual([]);
 });
 

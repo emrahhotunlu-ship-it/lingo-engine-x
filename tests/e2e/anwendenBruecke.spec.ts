@@ -358,12 +358,13 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await page.getByTestId('bx-check').click();
     // Weiter geht immer; das Ergebnis steht auf der Schlussseite und wird auch ohne Warten gebucht.
     const wait = page.getByTestId('bx-next-wait').or(page.getByTestId('bx-next'));
+    await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
     await wait.click();
     if (await page.getByTestId('late-results').isVisible().catch(() => false)) {
       await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'ok');
-      await page.getByRole('button', { name: /Fertig/ }).click();
-    }
-    await screen(page, 'today');
+      await page.getByTestId('session-end-next').click();
+      await screen(page, 'apply');
+    } else await screen(page, 'today');
     await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
     await expect.poll(async () => (((await doc(page, 'grammar/reported')).ap as Record<string, Doc> | undefined)?.['rs.backshift'])?.k).toBe(1);
     expect(errors).toEqual([]);
@@ -396,12 +397,18 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await screen(page, 'applyBridge');
     await page.getByTestId('bx-input').fill(S1_BAD);
     await page.getByTestId('bx-check').click();
+    await expect(page.getByTestId('bx-next-wait')).toBeVisible();
+    await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
     await page.getByTestId('bx-next-wait').click();
     // Schlussseite: der Satz wird noch geprüft, der Schritt ist schon gebucht – auch wenn Emrah jetzt schließt.
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-state', 'open');
     await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
     expect(await page.getByTestId('late-item').getAttribute('data-state')).toBe('open');
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
+    await expect(page.getByTestId('late-item')).toContainText('Besser: If we had called them earlier');
+    expect(await layoutProblems(page)).toEqual([]);
+    expect(await axe(page)).toEqual([]);
+    await page.screenshot({ path: 'test-results/naht-schlussseite.png', fullPage: true });
     await page.getByTestId('round-close').click();
     await screen(page, 'apply');
     await expect(page.getByTestId('ax-today-done')).toContainText('Erledigt');
@@ -426,6 +433,8 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
       const w = (await word.getAttribute('data-word')) ?? '';
       await page.getByTestId('bx-input').fill(`Looking at the plan again, our team would ${w} much more by the end of May${last ? ' zzpat' : ''}.`);
       await page.getByTestId('bx-check').click();
+      await expect(page.getByTestId('bx-next-wait')).toBeVisible();
+      await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
       await page.getByTestId('bx-next-wait').click();
       if (!last) await expect(word).not.toHaveAttribute('data-word', first ?? '');
     }
