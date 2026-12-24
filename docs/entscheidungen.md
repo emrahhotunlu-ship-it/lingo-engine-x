@@ -938,3 +938,6 @@ Wortlaut (gekürzt): „willst du eine extra richtig gute Politur durchführen? 
 Emrah hat im Auswahlfenster zu den Bildern „Jetzt/Neu“ gewählt: „B: Ja, mit etwas Farbe“. Neutraler Look bleibt, eine zurückhaltende Farbe für Hauptknopf und Fortschritt kommt dazu; vorher zwei Vorschläge als Bild (`claude/offensive-farbe`). Der Feinschliff aller übrigen Seiten läuft parallel (`auftrag-o3b.md`).
 **Farbe (18:10 UTC):** statt Kupfer oder Kastanie „So ein Flieder aber nur schwach transparent mit farbverlauf“. Zwei Stärken folgen als Bild.
 **Farbe entschieden (18:50 UTC):** „2: Auch Knopf“ – Flieder-Verlauf im Hintergrund, an Hauptknopf und Fortschritt; Standard der App, „Graphit“ wählbar.
+
+### 24.12.2026 – Preply-Ton
+Emrah zur eigenen Mac-Seite „Aufnahme zu Text“: **„Jetzt nicht“.** Prototyp und Messwerte bleiben liegen (`docs/umbau/offensive/preply-audio.md`), erst auf Zuruf weiter. Text aus der Stunde einfügen geht in der App.
