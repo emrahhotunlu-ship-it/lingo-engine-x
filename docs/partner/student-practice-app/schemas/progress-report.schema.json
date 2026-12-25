@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "progress-report.schema.json",
+  "title": "Progress report (draft 0.1)",
+  "description": "Sent from the student app to the tutor platform. Proposal, not implemented.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "reportId", "createdAt", "learnerRef", "period", "practice"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "reportId": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "learnerRef": { "type": "string", "maxLength": 80, "description": "Same pseudonymous reference as in the lesson package." },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": { "from": { "type": "string", "format": "date" }, "to": { "type": "string", "format": "date" } }
+    },
+    "practice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["learningDays", "minutes"],
+      "properties": {
+        "learningDays": { "type": "integer", "minimum": 0 },
+        "weeklyGoalDays": { "type": "integer", "minimum": 1, "maximum": 7 },
+        "minutes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "homework": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["packageId", "status", "itemsTotal", "itemsDone"],
+        "properties": {
+          "packageId": { "type": "string", "maxLength": 80 },
+          "status": { "enum": ["not_started", "in_progress", "done"] },
+          "completedAt": { "type": "string", "format": "date-time" },
+          "itemsTotal": { "type": "integer", "minimum": 0 },
+          "itemsDone": { "type": "integer", "minimum": 0 },
+          "itemsCorrectFirstTry": { "type": "integer", "minimum": 0 },
+          "minutes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["packageId", "itemId", "attempts"],
+        "properties": {
+          "packageId": { "type": "string", "maxLength": 80 },
+          "itemId": { "type": "string", "maxLength": 80 },
+          "attempts": { "type": "integer", "minimum": 0 },
+          "correctFirstTry": { "type": "boolean" },
+          "usedHelp": { "type": "boolean" },
+          "state": { "enum": ["new", "learning", "almost_secure", "secure", "completed"], "description": "completed = one-off task that is not repeated once it is right." },
+          "nextReviewOn": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "recurringErrors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "lessonsSeen"],
+        "properties": {
+          "key": { "type": "string", "maxLength": 40 },
+          "errorType": { "enum": ["tense", "preposition", "article", "plural", "word_order", "verb_form", "word_choice", "other"] },
+          "lessonsSeen": { "type": "integer", "minimum": 1 },
+          "lastSeenOn": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["secure", "almostSecure", "learning"],
+      "properties": {
+        "secure": { "type": "integer", "minimum": 0 },
+        "almostSecure": { "type": "integer", "minimum": 0 },
+        "learning": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "writingSamples": {
+      "type": "array",
+      "description": "Only present if the student has agreed to share own sentences.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "writtenOn"],
+        "properties": {
+          "packageId": { "type": "string", "maxLength": 80 },
+          "itemId": { "type": "string", "maxLength": 80 },
+          "text": { "type": "string", "maxLength": 1000 },
+          "suggestion": { "type": "string", "maxLength": 1000 },
+          "writtenOn": { "type": "string", "format": "date" }
+        }
+      }
+    }
+  }
+}

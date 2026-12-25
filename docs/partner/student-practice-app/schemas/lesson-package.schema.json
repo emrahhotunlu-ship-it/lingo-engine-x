@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lesson-package.schema.json",
+  "title": "Lesson package (draft 0.1)",
+  "description": "Sent from the tutor platform to the student app after a lesson. Proposal, not implemented.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "packageId", "createdAt", "learner", "lesson"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "packageId": { "type": "string", "minLength": 1, "maxLength": 80, "description": "Unique. Importing the same package twice must change nothing." },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "learner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "firstLanguage", "targetLanguage"],
+      "properties": {
+        "ref": { "type": "string", "maxLength": 80, "description": "Pseudonymous reference. Never a name or an e-mail address." },
+        "firstLanguage": { "$ref": "#/definitions/lang" },
+        "targetLanguage": { "$ref": "#/definitions/lang" },
+        "interfaceLanguage": { "$ref": "#/definitions/lang" },
+        "level": { "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] }
+      }
+    },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lessonId", "date", "title"],
+      "properties": {
+        "lessonId": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "format": "date" },
+        "title": { "type": "string", "maxLength": 120 },
+        "durationMinutes": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "summary": { "type": "string", "maxLength": 600 }
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "said", "better", "kind", "reviewedByTutor"],
+        "properties": {
+          "id": { "$ref": "#/definitions/itemId" },
+          "said": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Exact words of the student." },
+          "better": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "why": { "$ref": "#/definitions/localized" },
+          "kind": { "enum": ["mistake", "style"], "description": "style = correct, but a more natural version exists. Never counted as a mistake." },
+          "errorType": { "enum": ["tense", "preposition", "article", "plural", "word_order", "verb_form", "word_choice", "other"] },
+          "key": { "type": "string", "maxLength": 40, "description": "Short label that makes a recurring mistake recognisable, for example 'depend on'." },
+          "reviewedByTutor": { "type": "boolean" }
+        }
+      }
+    },
+    "vocabulary": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "term", "meaning"],
+        "properties": {
+          "id": { "$ref": "#/definitions/itemId" },
+          "term": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "partOfSpeech": { "enum": ["noun", "verb", "adjective", "adverb", "phrase", "phrasal verb", "other"] },
+          "meaning": { "$ref": "#/definitions/localized" },
+          "example": { "type": "string", "maxLength": 240 },
+          "exampleTranslation": { "$ref": "#/definitions/localized" }
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "sentence", "answers"],
+            "properties": {
+              "id": { "$ref": "#/definitions/itemId" },
+              "type": { "const": "gap" },
+              "sentence": { "type": "string", "pattern": "^[^_]*___[^_]*$", "maxLength": 300, "description": "Exactly one gap, written as three underscores." },
+              "answers": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 80 }, "description": "First entry = preferred answer, the others are accepted too." },
+              "options": { "type": "array", "maxItems": 6, "items": { "type": "string", "maxLength": 80 } },
+              "why": { "$ref": "#/definitions/localized" }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "type", "question"],
+            "properties": {
+              "id": { "$ref": "#/definitions/itemId" },
+              "type": { "const": "own_answer" },
+              "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "targetPhrase": { "type": "string", "maxLength": 80, "description": "Phrase that should appear in the answer." }
+            }
+          }
+        ]
+      }
+    },
+    "grammarTopics": { "type": "array", "maxItems": 5, "items": { "type": "string", "maxLength": 80 } },
+    "homework": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dueAt": { "type": "string", "format": "date-time" },
+        "targetMinutes": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "noteFromTutor": { "type": "string", "maxLength": 600 },
+        "requiredItemIds": { "type": "array", "items": { "$ref": "#/definitions/itemId" }, "description": "Missing = everything in the package counts as homework." }
+      }
+    },
+    "transcript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["consent", "turns"],
+      "properties": {
+        "consent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["learner", "tutor", "recordedAt"],
+          "properties": {
+            "learner": { "const": true },
+            "tutor": { "const": true },
+            "recordedAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "turns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["speaker", "text"],
+            "properties": {
+              "speaker": { "enum": ["learner", "tutor"] },
+              "text": { "type": "string", "minLength": 1 },
+              "startSeconds": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "lang": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$", "description": "Language code such as de, tr, en-US or zh-Hans." },
+    "itemId": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "localized": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$" },
+      "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 400 },
+      "description": "Text by language code, for example {\"de\": \"…\", \"en\": \"…\"}."
+    }
+  }
+}

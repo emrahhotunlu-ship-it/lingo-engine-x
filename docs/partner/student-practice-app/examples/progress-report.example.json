@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "0.1",
+  "reportId": "rep-2026-12-21-001",
+  "createdAt": "2026-12-21T06:30:00Z",
+  "learnerRef": "learner-7f3a",
+  "period": { "from": "2026-12-14", "to": "2026-12-20" },
+  "practice": { "learningDays": 5, "weeklyGoalDays": 5, "minutes": 118 },
+  "homework": [
+    { "packageId": "pkg-2026-12-14-001", "status": "done", "completedAt": "2026-12-19T19:12:00Z", "itemsTotal": 5, "itemsDone": 5, "itemsCorrectFirstTry": 3, "minutes": 37 }
+  ],
+  "items": [
+    { "packageId": "pkg-2026-12-14-001", "itemId": "c1", "attempts": 2, "correctFirstTry": false, "usedHelp": false, "state": "learning", "nextReviewOn": "2026-12-23" },
+    { "packageId": "pkg-2026-12-14-001", "itemId": "c2", "attempts": 3, "correctFirstTry": false, "usedHelp": true, "state": "learning", "nextReviewOn": "2026-12-22" },
+    { "packageId": "pkg-2026-12-14-001", "itemId": "v1", "attempts": 2, "correctFirstTry": true, "usedHelp": false, "state": "learning", "nextReviewOn": "2026-12-27" },
+    { "packageId": "pkg-2026-12-14-001", "itemId": "e1", "attempts": 1, "correctFirstTry": true, "usedHelp": false, "state": "completed" },
+    { "packageId": "pkg-2026-12-14-001", "itemId": "e2", "attempts": 1, "correctFirstTry": true, "usedHelp": false, "state": "completed" }
+  ],
+  "recurringErrors": [ { "key": "depend on", "errorType": "preposition", "lessonsSeen": 3, "lastSeenOn": "2026-12-14" } ],
+  "vocabulary": { "secure": 52, "almostSecure": 31, "learning": 88 },
+  "writingSamples": [
+    { "packageId": "pkg-2026-12-14-001", "itemId": "e2", "text": "We would rather start in March, because the team is not complete yet.", "writtenOn": "2026-12-19" }
+  ]
+}

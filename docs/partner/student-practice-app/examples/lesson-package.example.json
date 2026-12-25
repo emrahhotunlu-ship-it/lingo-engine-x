@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "0.1",
+  "packageId": "pkg-2026-12-14-001",
+  "createdAt": "2026-12-14T18:05:00Z",
+  "learner": { "ref": "learner-7f3a", "firstLanguage": "de", "targetLanguage": "en-US", "interfaceLanguage": "de", "level": "B2" },
+  "lesson": { "lessonId": "lesson-0042", "date": "2026-12-14", "title": "Planning a project kick-off", "durationMinutes": 50, "summary": "Making suggestions, verbs with prepositions, talking about risks." },
+  "corrections": [
+    { "id": "c1", "said": "It depends of the budget.", "better": "It depends on the budget.", "why": { "de": "Nach „depend“ steht „on“, nicht „of“.", "en": "\"Depend\" takes \"on\", not \"of\"." }, "kind": "mistake", "errorType": "preposition", "key": "depend on", "reviewedByTutor": true },
+    { "id": "c2", "said": "I suggested him to wait until March.", "better": "I suggested that he wait until March.", "why": { "de": "Nach „suggest“ steht keine Person mit „to“.", "en": "\"Suggest\" is not followed by a person plus \"to\"." }, "kind": "mistake", "errorType": "verb_form", "key": "suggest that", "reviewedByTutor": true },
+    { "id": "c3", "said": "We must talk about this again.", "better": "Let's come back to this later.", "why": { "en": "Correct, but the second version sounds friendlier in a meeting." }, "kind": "style", "reviewedByTutor": false }
+  ],
+  "vocabulary": [
+    { "id": "v1", "term": "would rather", "partOfSpeech": "phrase", "meaning": { "de": "lieber wollen" }, "example": "I would rather start with a pilot.", "exampleTranslation": { "de": "Ich würde lieber mit einem Pilotprojekt beginnen." } },
+    { "id": "v2", "term": "setback", "partOfSpeech": "noun", "meaning": { "de": "Rückschlag" }, "example": "The delay was a setback, but we recovered quickly." }
+  ],
+  "exercises": [
+    { "id": "e1", "type": "gap", "sentence": "She is responsible ___ the whole budget.", "answers": ["for"], "why": { "en": "The phrase is \"responsible for\"." } },
+    { "id": "e2", "type": "own_answer", "question": "How would you suggest a later start date to a client?", "targetPhrase": "would rather" }
+  ],
+  "grammarTopics": ["verbs with prepositions"],
+  "homework": { "dueAt": "2026-12-21T17:00:00Z", "targetMinutes": 40, "noteFromTutor": "Please write at least two sentences with \"would rather\".", "requiredItemIds": ["c1", "c2", "v1", "e1", "e2"] }
+}
