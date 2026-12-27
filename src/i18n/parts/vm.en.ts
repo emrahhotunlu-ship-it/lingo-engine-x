@@ -44,6 +44,7 @@ export const vmEn = {
   vmWhyUk: 'British spelling, counts as correct. The US spelling is {answer}.',
   vmWhyHyphen: 'Correct. Hyphen, space, or one word varies here. The common US form is {answer}.',
   vmWhySyn: "{given} works here too. The word you're practicing is {answer}: {de}.",
+  vmWhySynDe: "{given} can also mean “{de}.” The word you're practicing here is {answer}.",
   vmWhySynUk: '{given} is British English and correct. In the US, people say {answer}.',
   vmWhyTypo: 'Just a typo. You knew the word. Watch the spelling of {answer}.',
   vmWhyTypoAn: 'a vs. an depends on the sound: an before a vowel sound (an hour), a before a consonant sound (a user).',

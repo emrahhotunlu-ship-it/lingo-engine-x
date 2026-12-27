@@ -12,7 +12,10 @@ import { openWhys, answerOfUse, promptTarget, type UseModel, modelOfUse } from '
 import { type FirstVerdict, milder, type UseVerdict } from '../prompts/common';
 import { type ExtraFix, isEvade, type WordJudgement } from '../prompts/judge';
 import type { Band } from '../domain/band';
-import { Catalog, formMs, freshOk, isNewLex, type Item, TEACHER_PER_DAY } from '../domain/catalog';
+import { Catalog, formMs, freshOk, isNewLex, type Item } from '../domain/catalog';
+import { holdsGroup, openStock, TEACHER_PER_DAY } from '../domain/fresh';
+import { senseKeys } from '../domain/senseGroup';
+import { fairCheck, type OwnCard } from '../domain/twin';
 import { srcOf, weightsOf, type WtRaw } from '../domain/sources';
 import type { SourceData } from '../data/refill';
 import { VMOD_PACE_PATH, VMOD_PLACE_PATH, VMOD_TEMPO_PATH } from '../registry';
@@ -34,7 +37,7 @@ import { paceFromLog, planMed } from '../domain/pace';
 import { windowActivity } from '../data/activity';
 import { capToday, readPace, writePace } from '../data/shrink';
 import { exampleKey, sentencesOf, usableSentences } from '../domain/card';
-import { mshPatch } from '../domain/senses';
+import { deAll, mshPatch } from '../domain/senses';
 import { famAsked, famOf } from '../domain/care';
 import { type CardIssue, checkCard, waitsForSentence } from '../domain/cardCheck';
 import { writeHealth } from '../data/health';
@@ -238,6 +241,17 @@ type Pending = {
 
 const teacherCand = (path: string, doc: Doc): PickCand & { at: string } => ({ path, head: headOf(path, doc), de: typeof doc.de === 'string' ? doc.de : '', pos: null, at: typeof doc.added === 'string' ? doc.added : '' });
 
+/** Sinngruppe einer Karte (domain/senseGroup.ts) – nur, wo sie zählt: neue Wörter und kürzlich eingeführte, die ihre Gruppe noch halten. */
+const groupPart = (path: string, doc: Doc, lex: Lex, day: string): Pick<Item, 'sg'> => (isNewLex(lex) || holdsGroup(lex, day) ? { sg: senseKeys(headOf(path, doc), deAll(doc)) } : {});
+
+/** So viele wartende neue Wörter könnten heute wirklich drankommen (mit Satz, je Sinngruppe eins). */
+const openCount = (items: readonly Item[], day: string, reserved: readonly string[]): number =>
+  Object.values(openStock(items.filter((it) => !it.wait), day, reserved).stock).reduce((a, b) => a + b, 0);
+
+/** Neue Wörter im heute eingefrorenen Plan (`vmod/day`), für Extra-Runden vor oder neben der Pflicht. */
+const pendingOf = (cur: Doc | null, day: string): string[] =>
+  cur?.d === day && Array.isArray(cur.plan) ? (cur.plan as unknown[]).flatMap((e) => (Array.isArray(e) && e[1] === 'n' && typeof e[0] === 'string' ? [e[0]] : [])) : [];
+
 /** Einwilligung zum Schreiben: Schalter an UND Umrechnung fertig. */
 export function writeGate(profile: Doc | null, schema: Doc | null): 'ok' | 'off' | 'migrate' {
   if (vocabCfg(profile).mod !== 1) return 'off';
@@ -434,7 +448,7 @@ export class LearnRun {
       return;
     }
     try {
-      const { cat, cfg, plan, nowMs } = await this.setup(s);
+      const { cat, cfg, plan, nowMs, pending } = await this.setup(s);
       // Wiedereinstieg (Emrah 04.11.2026): Der Zähler zählt mit, was vom heutigen Plan schon erledigt ist („6 von 20“ statt wieder „1 von 14“).
       this.dayPlan = s.kind === 'pflicht' && plan && plan.d === dayKey(nowMs) ? plan : null;
       if (this.dayPlan) {
@@ -445,7 +459,7 @@ export class LearnRun {
           this.priorMs += track === 'n' ? newCostMs(this.med) : formMs(form, this.med);
         }
       }
-      this.run = new SessionRun(s.kind, cat, plan, nowMs, { cfg, ...(s.paths ? { paths: s.paths } : {}) });
+      this.run = new SessionRun(s.kind, cat, plan, nowMs, { cfg, pending, ...(s.paths ? { paths: s.paths } : {}) });
       this.kind = s.kind;
       // Sätze von heute, deren Prüfung noch läuft: nicht noch einmal nach demselben Wort fragen.
       for (const p of this.env.ai?.late?.openPaths(dayKey(nowMs)) ?? []) {
@@ -484,7 +498,7 @@ export class LearnRun {
   }
 
   /** Gemeinsamer Anfang von Start und Vorab-Einfrieren: Bestand im Speicher, Entwürfe nachbuchen, bei Pflicht den Tagesplan einfrieren. */
-  private async setup(s: LearnStart): Promise<{ cat: Catalog; cfg: VocabCfg; plan: DayPlan | null; nowMs: number }> {
+  private async setup(s: LearnStart): Promise<{ cat: Catalog; cfg: VocabCfg; plan: DayPlan | null; nowMs: number; pending: string[] }> {
     const cfg = vocabCfg(s.profile);
     this.cfg = cfg;
     // Emrah 07.11.2026 (Tageszeit „A“): geplant wird mit der echten Zeit je Karte (`vmod/pace`), ohne Messwerte mit realistischen Startwerten.
@@ -516,6 +530,7 @@ export class LearnRun {
         // Wortfamilie (Emrah 25.11.2026): nur mit geprüfter Familie an der Karte (`famx`).
         av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
         src: srcOf(doc.src),
+        ...groupPart(path, doc, lex, dayKey(startMs)),
         // Polierrunde 2 Punkt 9: neue Karte ohne nutzbaren Satz wartet höchstens 2 Tage auf die Pflege (domain/cardCheck.ts `waitsForSentence`).
         ...(isNewLex(lex) && waitsForSentence(doc, headOf(path, doc), { pv: lex.k === 'pv', nowMs: startMs, sbGate: this.sbGate }) ? { wait: true } : {}),
       });
@@ -523,12 +538,15 @@ export class LearnRun {
     // Großpaket A S7: Vor dem ersten Pflicht-Plan des Lerntags fehlende neue Wörter aus den Quellen anlegen (Wortpartner, Beruf, Häufigkeitsliste).
     const dayNow = this.env.now();
     const cur = await this.env.readDay();
+    // Was der eingefrorene Plan von heute an neuen Wörtern noch vorsieht: „Noch 5“ kommt zusätzlich dazu und braucht eigene Kandidaten.
+    const pending = s.kind === 'pflicht' ? [] : pendingOf(cur, dayKey(dayNow));
+    const reserved = s.kind === 'new5' ? pending : [];
     // „Noch 5 neue Wörter“ (Emrah 08.11.2026): fehlen Kandidaten, legt das Nachfüllen bis zu 5 an (sonst bliebe die Runde nach ein paar Tagen leer).
-    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && items.filter(freshOk).length < NEW5_SIZE);
+    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && openCount(items, dayKey(dayNow), reserved) < NEW5_SIZE);
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_MIN && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
     if (refillNow && this.env.loadSources) {
-      for (const [path, doc] of await this.refill(s.docs, items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, dayNow)) {
+      for (const [path, doc] of await this.refill(s.docs, items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, dayNow, reserved)) {
         const lex = lexOf(doc);
         if (!lex) continue;
         this.docs.set(path, doc);
@@ -539,6 +557,7 @@ export class LearnRun {
           trap: null,
           av: { de: true, ai, anki: !!cfg.anki, audio, family: famOf(doc, headOf(path, doc)).some(famAsked) },
           src: srcOf(doc.src),
+          ...groupPart(path, doc, lex, dayKey(dayNow)),
           ...(isNewLex(lex) && waitsForSentence(doc, headOf(path, doc), { pv: lex.k === 'pv', nowMs: dayNow, sbGate: this.sbGate }) ? { wait: true } : {}),
         });
       }
@@ -564,11 +583,11 @@ export class LearnRun {
     // freezeDay nimmt den heutigen Plan unverändert, wenn er schon steht (auch von einem anderen Gerät).
     const plan = s.kind === 'pflicht' ? await freezeDay(this.env.deps, cat, nowMs, cfg, this.med, cur) : null;
     if (plan) cfg.retY = plan.ry ?? null;
-    return { cat, cfg, plan, nowMs };
+    return { cat, cfg, plan, nowMs, pending };
   }
 
   /** Nachfüllen (S7): Quellen per dynamischem Import, Einstufung aus `vmod/place`; jeder Fehler lässt den Tag mit dem Bestand laufen. */
-  private async refill(docs: Iterable<readonly [string, Doc]>, items: Item[], cfg: VocabCfg, nowMs: number): Promise<[string, Doc][]> {
+  private async refill(docs: Iterable<readonly [string, Doc]>, items: Item[], cfg: VocabCfg, nowMs: number, reserved: readonly string[]): Promise<[string, Doc][]> {
     const load = this.env.loadSources;
     if (!load) return [];
     try {
@@ -589,7 +608,7 @@ export class LearnRun {
           }
         }
       const withDb = async () => ({ ...(await load()), wtDb });
-      return await refillFresh(this.env.deps.writer, { docs: new Map(docs), items, quota: cfg.newPerDay, nowMs, place, w: weightsOf(cfg.w), load: withDb });
+      return await refillFresh(this.env.deps.writer, { docs: new Map(docs), items, quota: cfg.newPerDay, nowMs, place, w: weightsOf(cfg.w), load: withDb, reserved });
     } catch (err) {
       logError('vocab:refill', err);
       return [];
@@ -900,6 +919,14 @@ export class LearnRun {
     this.pending = { task: v.task, card: v.card, kind: 'answer', before, given: opt, check, f, choice: null, a, result: this.compute('answer', v.card, v.task, before, a), committed: false };
     if (v.card.sentence) this.lastSent.set(v.task.path, v.card.sentence.sent.key);
     this.showBand(v.n, v.left);
+  }
+
+  /** Alle eigenen Karten (ohne ausgeblendete), für die Fairness-Prüfung (domain/twin.ts). */
+  private *ownCards(): Iterable<OwnCard> {
+    for (const it of this.cat?.items() ?? []) {
+      const doc = this.docs.get(it.path);
+      if (doc) yield { path: it.path, doc, lex: it.lex };
+    }
   }
 
   private lookup = (path: string) => {
@@ -1482,7 +1509,10 @@ export class LearnRun {
     const before = cat.get(v.task.path)?.lex;
     if (!before) return;
     const t = this.env.now();
-    const c = evaluate(v.card, given, this.env.dict, dunno || !given.trim());
+    // Fairness (Emrah 26.12.2026): eine austauschbare Wendung bzw. ohne Satz eine andere eigene Karte derselben Bedeutung passt auch. Nicht, wenn schon
+    // Anfangsbuchstaben dastehen – dann ist die Antwort eindeutig.
+    const c0 = evaluate(v.card, given, this.env.dict, dunno || !given.trim());
+    const c = v.tip ? c0 : fairCheck(v.card, given, c0, { own: () => this.ownCards(), dict: this.env.dict });
     // `asked`: Claude vor dem Prüfen gefragt (learning-scientist 02.11.2026) = Hilfe wie der Tipp.
     // Kern (learning-scientist 03.11.2026): direkt nach der Einführungskarte eines übernommenen Worts ist die Antwort kein freier Abruf –
     // sie zählt wie mit Hilfe (höchstens „Gut“), damit das Intervall nicht aus dem Kurzzeitgedächtnis wächst.

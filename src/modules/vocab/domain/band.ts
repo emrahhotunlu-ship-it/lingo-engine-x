@@ -182,7 +182,9 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       if (check.note === 'hyphen') return rule('vmWhyHyphen', v);
       return teachWhy ?? meaning;
     case 'syn':
-      return rule(check.note === 'uk' ? 'vmWhySynUk' : 'vmWhySyn', v);
+      if (check.note === 'uk') return rule('vmWhySynUk', v);
+      // Nur dieselbe deutsche Bedeutung, ohne Satz: ob es im Satz passt, weiß die App nicht (english-teacher 27.12.2026).
+      return check.de ? rule('vmWhySynDe', { ...v, de: check.de }) : rule('vmWhySyn', v);
     case 'typo':
       if (check.note === 'numPl') return rule('vmWhyNumPl', v);
       if (check.note === 'numSg') return rule('vmWhyNumSg', v);

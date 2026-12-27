@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { dayKey, loadAtlasText, loadColCharge, loadWtBank, logError, logWarn, type Writer } from '../shared';
 import { exDeKey } from '../domain/card';
-import { isNewLex, type Item } from '../domain/catalog';
+import type { Item } from '../domain/catalog';
+import { openStock } from '../domain/fresh';
 import { headwordOf } from '../domain/dupes';
 import { emptyLex } from '../domain/planner';
+import { senseKeys } from '../domain/senseGroup';
 import { WARN_2 } from '../domain/capacity';
-import { alternate, bandPool, type BandRaw, type ColRaw, colPool, DEFAULT_EDGE, type Fresh, jobPool, type JobRaw, refillNeed, type Src, V5_SRC, type Weights, type WtRaw, wtPool } from '../domain/sources';
+import { alternate, bandPool, type BandRaw, type ColRaw, colPool, DEFAULT_EDGE, type Fresh, jobPool, type JobRaw, refillNeed, V5_SRC, type Weights, type WtRaw, wtPool } from '../domain/sources';
 
 // Großpaket A Schritt 7 (V5, vokabeln/s7-bau.md): Nachfüllen neuer Wörter aus den Quellen Wortpartner, Beruf und Häufigkeitsliste, bevor der
 // Tagesplan eingefroren wird. Nur ergänzend (`createIfMissing`, nie überschreiben); jedes neue Dokument hat Ursprungssatz und Herkunft
@@ -100,13 +102,13 @@ export function freshDoc(f: Fresh, nowMs: number, order: number): { path: string
  */
 export async function refillFresh(
   writer: Writer,
-  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData> },
+  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData>; /** Heute schon fest vergebene neue Wörter (Rest des Plans): kein Vorrat, ihre Sinngruppen sind belegt. */ reserved?: readonly string[] },
 ): Promise<[string, Doc][]> {
   if (o.quota <= 0) return [];
   let room = REFILL_DOC_CAP - o.docs.size;
   if (room <= 0) return [];
-  const stock: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
-  for (const it of o.items) if (isNewLex(it.lex)) stock[it.src ?? 'own']++;
+  // Je Sinngruppe zählt höchstens ein wartendes Wort (domain/fresh.ts): sonst hielte eine Unterrichtsstunde voller ähnlicher Wendungen das Nachfüllen auf.
+  const { stock, taken } = openStock(o.items, dayKey(o.nowMs), o.reserved);
   // Schneller Ausgang ohne Laden: genug Bestand für jede Quelle (Obergrenze = gesamtes Kontingent).
   const roughNeed = refillNeed(o.quota, stock, { col: o.quota, job: o.quota, band: o.quota }, o.w);
   if (roughNeed.col + roughNeed.job + roughNeed.band === 0) return [];
@@ -130,11 +132,32 @@ export async function refillFresh(
     if (typeof head === 'string' && it.lex.intro) base.set(headwordOf(head), { path: it.path, intro: it.lex.intro });
   }
   const okSet = new Set((o.place && o.place !== 'skip' ? o.place.ok : []).map(headwordOf));
+  // Nur, was heute auch drankommen könnte: ein Wort mit ähnlichem Sinn wie ein wartendes, kürzlich eingeführtes oder anderes Nachfüll-Wort bleibt
+  // in der Liste und kommt an einem späteren Tag. So stimmt auch die Verteilung unten (eine Quelle voller Ähnlichem gibt ihren Anteil ab).
+  const heads = new Set(have);
+  const usable = (list: readonly Fresh[]): Fresh[] => {
+    const out: Fresh[] = [];
+    for (const f of list) {
+      if (out.length >= o.quota) break;
+      const h = headwordOf(f.word);
+      const nd = heads.has(h) ? null : freshDoc(f, o.nowMs, 0);
+      if (!nd || o.docs.has(nd.path)) continue;
+      const sg = senseKeys(f.word, f.de);
+      if (sg.some((k) => taken.has(k))) continue;
+      for (const k of sg) taken.add(k);
+      heads.add(h);
+      out.push(f);
+    }
+    return out;
+  };
   const pools = {
-    col: colPool(data.col, base, have, today),
-    job: jobPool(data.job, have),
+    col: usable(colPool(data.col, base, have, today)),
+    job: usable(jobPool(data.job, have)),
     // Großpaket WT: zuerst die geprüfte Wortliste (unabhängig von der Einstufungsgrenze), danach – falls eingeschaltet – die Häufigkeitsliste.
-    band: [...alternate(wtPool(data.wt ?? [], have, okSet), wtPool(data.wtDb ?? [], have, okSet, 'atlas')), ...(o.place === 'skip' ? [] : bandPool(data.band, o.place?.edge ?? DEFAULT_EDGE, have, new Set((o.place?.ok ?? []).map(headwordOf))))],
+    band: usable([
+      ...alternate(wtPool(data.wt ?? [], have, okSet), wtPool(data.wtDb ?? [], have, okSet, 'atlas')),
+      ...(o.place === 'skip' ? [] : bandPool(data.band, o.place?.edge ?? DEFAULT_EDGE, have, new Set((o.place?.ok ?? []).map(headwordOf)))),
+    ]),
   };
   const need = refillNeed(o.quota, stock, { col: pools.col.length, job: pools.job.length, band: pools.band.length }, o.w);
   const out: [string, Doc][] = [];
@@ -143,10 +166,8 @@ export async function refillFresh(
     let left = need[s];
     for (const f of pools[s]) {
       if (left <= 0 || room <= 0) break;
-      const h = headwordOf(f.word);
-      if (have.has(h)) continue;
       const nd = freshDoc(f, o.nowMs, order++);
-      if (!nd || o.docs.has(nd.path)) continue;
+      if (!nd) continue;
       let r: 'created' | 'exists';
       try {
         r = await writer.createIfMissing(nd.path, nd.doc);
@@ -154,7 +175,6 @@ export async function refillFresh(
         logError('vocab:refill-write', err);
         return out;
       }
-      have.add(h);
       left--;
       // 'exists': ein zweiter Lauf hat diesen Kandidaten schon angelegt (zählt als erledigt) oder ein anderes Stichwort trägt die Kennung.
       if (r !== 'created') continue;

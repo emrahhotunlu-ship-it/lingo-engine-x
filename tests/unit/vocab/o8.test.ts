@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { tierOfLv } from '../../../src/domain/progress/stand/words';
 import { TALK_MAX_BYTES, talkMaxBytes } from '../../../src/domain/lesson/transcript';
-import { Catalog, freshQueue, type Item } from '../../../src/modules/vocab/domain/catalog';
+import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
 import { buildDayPlan } from '../../../src/modules/vocab/domain/day';
+import { pickFresh } from '../../../src/modules/vocab/domain/fresh';
 import { tierOf } from '../../../src/modules/vocab/domain/ladder';
 import { teacherOrder } from '../../../src/modules/vocab/domain/pick';
 import { emptyLex } from '../../../src/modules/vocab/domain/planner';
@@ -22,14 +23,16 @@ const freshOf = (items: Item[], n: number): string[] => buildDayPlan(new Catalog
 describe('Lehrer-Wörter zuerst', () => {
   it('stehen vorn, die Zahl neuer Wörter bleibt gleich', () => {
     for (const n of [3, 5, 10]) expect(freshOf([...base, ...teach], n)).toHaveLength(freshOf(base, n).length);
-    expect(freshOf([...base, ...teach], 3)).toEqual(['vocab/t00', 'vocab/t01', 'vocab/t02']);
+    // Seit 26.12.2026 höchstens die Hälfte (aufgerundet), siehe fresh.test.ts.
+    expect(freshOf([...base, ...teach], 3)).toEqual(['vocab/t00', 'vocab/t01', 'vocab/b0']);
   });
   it('höchstens fünf am Tag vor den anderen, heute schon eingeführte zählen mit', () => {
     const ten = freshOf([...base, ...teach], 10);
     expect(ten.slice(0, 5).every((p) => p.startsWith('vocab/t'))).toBe(true);
     expect(ten.filter((p) => p.startsWith('vocab/b')).length).toBeGreaterThan(2);
     const done = teach.map((t, i) => (i < 4 ? { ...t, lex: { ...t.lex, intro: DAY } } : t));
-    expect(freshQueue([...base, ...done], DAY).first.map((x) => x.path)).toEqual(['vocab/t04']);
+    expect(pickFresh(new Catalog([...base, ...done]), DAY, 1)).toEqual(['vocab/b0']);
+    expect(pickFresh(new Catalog([...base, ...done]), DAY, 6)[0]).toBe('vocab/t04');
   });
   it('wartende Karten und Geschwister bleiben gesperrt', () => {
     const a = { ...teach[0]!, wait: true };
