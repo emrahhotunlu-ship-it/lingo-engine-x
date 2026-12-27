@@ -71,14 +71,14 @@ html:root[data-farbe] :is(
 :root[data-farbe='b'] .lx-stufe[data-on='1']:nth-child(n + 3) { background: color-mix(in oklab, var(--bereich) 72%, var(--surface-3)); }
 :root[data-farbe='b'] .lx-stufe[data-on='1']:nth-child(n + 6) { background: var(--bereich); }
 :root[data-farbe='b']:is([data-lx-tab='learn'], [data-lx-area='grammar']),
-:root[data-farbe='b'] :is(.lx-vg, [data-screen^='grammar'], [data-screen^='book'], [data-duty='ch:u-focus'], [data-duty='grammar'], [data-testid='tab-learn'], [data-id='grammar']) { --bereich: var(--ch-gram); }
+:root[data-farbe='b'] :is(.lx-vg, [data-screen^='grammar'], [data-screen^='book'], li[data-duty='ch:u-focus'], [data-testid='tab-learn'], [data-id='grammar']) { --bereich: var(--ch-gram); }
 /* In der Grammatik tragen auch Formeln und Hinweise ihr Blau. */
 :root:root[data-farbe='b']:is([data-lx-tab='learn'], [data-lx-area='grammar']) {
   --ch-words: var(--ch-gram);
   --words-soft: color-mix(in oklab, var(--ch-gram) 13%, transparent);
 }
-:root[data-farbe='b'] :is([data-screen^='apply'], [data-duty='ch:u-task'], [data-id='writing']) { --bereich: var(--ch-speak); }
-:root[data-farbe='b'] :is([data-screen^='read'], [data-screen^='course'], [data-duty='ch:u-in']) { --bereich: var(--ch-listen); }
+:root[data-farbe='b'] :is([data-screen^='apply'], li[data-duty='ch:u-task'], [data-id='writing']) { --bereich: var(--ch-speak); }
+:root[data-farbe='b'] :is([data-screen^='read'], [data-screen^='course'], li[data-duty='ch:u-in']) { --bereich: var(--ch-listen); }
 
 /* Balken: laufender Fortschritt in der Bereichsfarbe, weich auslaufend. */
 :root[data-farbe='b'] :is(.lx-kh-segs > i:not([data-full]) > b, .lx-kh-bar > i, .lx-vg-bar > i[data-d], .lx-segs > i[data-done], .lx-segs > i > b, .lx-exbar.lx-exbar.lx-exbar [role='progressbar']:not(.lx-segs) > div) {
@@ -93,6 +93,12 @@ html:root[data-farbe='b'] :is(.lx-v-row-ic:not([data-ic='check']), .lx-nav-item[
 html:root[data-farbe='b'] .lx-kh-st:not([data-st='now'], [data-st='done']) .lx-kh-dot {
   box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--bereich) 50%, transparent);
   color: var(--bereich);
+}
+/* Überzeilen („Dein Tag“, „Warum“, „Weitere Beispiele“, „Diese Woche“) in der Bereichsfarbe: Farbe ohne Fläche. */
+html:root[data-farbe='b'] :is(.lx-kh-eye, .lx-kh-lbl, .lx-kintro-label, .lx-kintro-k, .lx-vg-lbl, .lx-eyebrow:not(.text-ok-text), .lx-kleft [data-block] > h3, .lx-kside h3) { color: var(--bereich); }
+/* Der laufende Schritt auf Heute: ein Hauch seiner Farbe oben auf der Tafel. */
+html:root:root:root[data-farbe='b'] .lx-kh-st[data-st='now'] {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bereich) 10%, transparent), transparent 75%), var(--tafel);
 }
 html:root[data-farbe='b'] .lx-kh-st[data-st='now'] .lx-kh-dot {
   background: var(--voll-glanz), var(--bereich);

@@ -192,6 +192,8 @@ describe.each(MODES.flatMap((m) => ACCENTS.flatMap((a) => STUFEN.map((s) => [m, 
       for (const k of AREAS) {
         const c = parse(t[k] ?? '');
         for (const [name, s] of textSurfaces) expect(on(t[k] ?? '', s), `${k} auf ${name}`).toBeGreaterThanOrEqual(4.5);
+        // Überzeilen stehen auch frei auf dem Verlauf der Seite („Freiwillig – nur wenn du Zeit hast“).
+        for (const f of ['fleck-1', 'fleck-2', 'fleck-3']) expect(on(t[k] ?? '', parse(t[f] ?? '')), `${k} auf ${f}`).toBeGreaterThanOrEqual(4.5);
         expect(on(t['fg-on'] ?? '', over([255, 255, 255, 0.06], c)), `Nummer auf ${k}`).toBeGreaterThanOrEqual(4.5);
         for (const [name, s] of controlSurfaces) expect(ratio(c, over([c[0], c[1], c[2], 0.13], s)), `${k} auf der Plakette über ${name}`).toBeGreaterThanOrEqual(3);
       }
