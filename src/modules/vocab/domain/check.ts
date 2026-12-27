@@ -67,6 +67,8 @@ export type Check = {
   note?: string;
   /** Fundstück aus einer Liste (Ausweichwort, falsche Verbindung, Rechtschreibung). */
   hit?: string;
+  /** Nur bei `syn` ohne Satz: die deutsche Bedeutung, die beide Wörter gemeinsam haben (Warum: „… kann auch „…“ heißen“). */
+  de?: string;
   /** Damerau-Abstand bei (a). */
   dist?: number;
 };

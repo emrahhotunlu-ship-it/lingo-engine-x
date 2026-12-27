@@ -34,12 +34,20 @@ describe('eine Sinngruppe, ein neues Wort', () => {
     expect(w(3, 5)).toEqual(['a2', 'b01']); // sicher
     expect(w(0, 5)).toEqual(['b01', 'b02']); // heute eingeführt sperrt immer
   });
-  it('nur noch Ähnliches da: das am längsten Zurückliegende, nie zwei derselben Gruppe am Tag', () => {
+  it('nur noch Ähnliches da: das am längsten Zurückliegende, zuletzt auch eine Gruppe von heute – die Zahl sinkt nie', () => {
     const items = [intro(item('x0', ['g:x']), 2), intro(item('y0', ['g:y']), 5), item('x1', ['g:x'], { order: 0 }), item('x2', ['g:x'], { order: 1 }), item('y1', ['g:y'], { order: 2 }), item('y2', ['g:y'], { order: 3 })];
     expect(pick(items, 1)).toEqual(['y1']);
-    expect(pick(items, 3)).toEqual(['y1', 'x1']);
+    expect(pick(items, 3)).toEqual(['y1', 'x1', 'x2']);
     // Ein freies Wort geht immer vor.
     expect(pick([...items, ...plain(1, 9)], 2)).toEqual(['b09', 'y1']);
+    // Code-Prüfung 27.12.2026 Nr. 7: 20 wartende einer Gruppe, nichts nachgefüllt – es bleiben fünf, auch wenn heute schon eins der Gruppe kam.
+    const alike = Array.from({ length: 20 }, (_, i) => item(`z${String(i).padStart(2, '0')}`, ['g:z'], { order: i }));
+    expect(pick(alike, 5)).toHaveLength(5);
+    expect(pick([intro(item('z', ['g:z']), 0), ...alike], 5)).toHaveLength(5);
+    // Verwechslungspartner bleiben auch dann gesperrt.
+    const a = item('p1', ['g:p'], { order: 0 });
+    const b = { ...item('p2', ['g:p'], { order: 1 }), lex: { ...item('p2', []).lex, pair: a.path } };
+    expect(pick([a, b], 2)).toEqual(['p1']);
   });
   it('die Zahl neuer Wörter bleibt gleich, solange genug andere da sind', () => {
     for (const n of [1, 3, 5, 10]) {
@@ -61,7 +69,7 @@ describe('Unterricht höchstens die Hälfte', () => {
   });
   it('ist nichts anderes da, füllen sie auf – die Gruppenregel gilt weiter', () => {
     expect(pick([...lesson, ...plain(1)], 5)).toEqual(['t00', 't01', 't02', 'b00', 't03']);
-    expect(pick([teach('a', ['g:x'], 0), teach('b', ['g:x'], 1), teach('c', ['d:c'], 2), teach('d', ['d:d'], 3)], 4)).toEqual(['a', 'c', 'd']);
+    expect(pick([teach('a', ['g:x'], 0), teach('b', ['g:x'], 1), teach('c', ['d:c'], 2), teach('d', ['d:d'], 3)], 3)).toEqual(['a', 'c', 'd']);
   });
 });
 
@@ -83,7 +91,7 @@ describe('der Tag würfelt nicht neu', () => {
   it('unabhängig von der Reihenfolge, in der die Karten geladen werden', () => {
     expect(pick([...all].reverse(), 10)).toEqual(pick(all, 10));
   });
-  it('Extra-Runden nehmen zuerst, was der Plan von heute noch vorsieht, danach dieselbe Auswahl', () => {
+  it('Extra-Runden: dieselbe Auswahl; „Noch 5“ kommt zusätzlich zur offenen Pflicht', () => {
     const cat = new Catalog(all);
     const cfg = { ...DEFAULT_CFG, min: 60, newPerDay: 3 };
     const plan: DayPlan = buildDayPlan(cat, T0, cfg, {}).plan;
@@ -91,10 +99,14 @@ describe('der Tag würfelt nicht neu', () => {
     expect(planned).toEqual(pickFresh(cat, DAY, 3));
     const freshOf = (kind: 'more5' | 'new5' | 'free10', p: DayPlan | null, pending?: string[]) =>
       new SessionRun(kind, cat, p, T0, { cfg, ...(pending ? { pending } : {}) }).ahead().filter((s) => s.intro).map((s) => s.path);
+    // „Noch 5 Wörter“ im Kontingent nimmt, was der Plan noch vorsieht.
     expect(freshOf('more5', null)).toEqual(planned);
+    expect(freshOf('more5', null, planned)).toEqual(planned);
+    // „Noch 5 neue Wörter“ („Über dein Tagesziel hinaus“): fünf andere, die Pflicht behält ihre drei (Code-Prüfung 27.12.2026 Nr. 6).
     for (const l of [freshOf('new5', plan), freshOf('new5', null, planned)]) {
-      expect(l.slice(0, 3)).toEqual(planned);
-      expect(l.slice(3)).toEqual(pickFresh(cat, DAY, 2, { reserved: planned }));
+      expect(l).toEqual(pickFresh(cat, DAY, 5, { reserved: planned }));
+      expect(l).toHaveLength(5);
+      expect(l.filter((p) => planned.includes(p))).toEqual([]);
     }
     // Schnellstart mit Plan: die neuen des Plans bleiben der Pflicht, ihre Sinngruppen sind trotzdem belegt.
     const quick = freshOf('free10', plan);
@@ -111,6 +123,10 @@ describe('Vorrat fürs Nachfüllen', () => {
     const { stock, taken } = openStock(items, DAY);
     expect(stock).toEqual({ col: 0, job: 0, own: 0, band: 5 });
     expect(taken.has('g:x') && taken.has('g:y')).toBe(true);
+    // Fest vergebene Wörter (Rest des Plans) sind kein Vorrat, ihre Gruppe ist belegt.
+    const kept = openStock(items, DAY, ['vocab/y1', 'vocab/b00']);
+    expect(kept.stock.band).toBe(3);
+    expect(kept.taken.has('d:b0')).toBe(true);
   });
 });
 

@@ -12,8 +12,8 @@ import type { Lex } from './types';
 //    `SENSE_GAP_DAYS` Lerntage her sind oder sicher sitzen (`tierOf` = „sicher“, ab Stufe 5 – dasselbe Wort wie im Fortschritt).
 //  - Wörter aus dem Unterricht zuerst (Offensive O8), aber höchstens die Hälfte der neuen Wörter des Tages (aufgerundet). Der Rest kommt aus der
 //    normalen Mischung der Quellen; ist dort nichts mehr, füllen Unterrichtswörter auf.
-//  - Die Zahl neuer Wörter bleibt gleich: ist nur noch Ähnliches da, kommt das, dessen Gruppe am längsten zurückliegt (nie zwei derselben Gruppe
-//    am selben Tag).
+//  - Die Zahl neuer Wörter bleibt gleich: ist nur noch Ähnliches da, kommt das, dessen Gruppe am längsten zurückliegt; erst wenn gar nichts anderes
+//    da ist, auch zwei derselben Gruppe am selben Tag. Verwechslungspartner (Geschwister) kommen nie am selben Tag.
 
 /** So viele Lerntage Abstand zwischen zwei neuen Wörtern derselben Sinngruppe. */
 export const SENSE_GAP_DAYS = 7;
@@ -87,10 +87,10 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
   }
   // 3. Nichts anderes da: Unterrichtswörter füllen auf.
   while (out.length < n && take(teach, free));
-  // 4. Nur noch Ähnliches: die Gruppe, die am längsten zurückliegt (Gleichstand: Unterricht, dann `order`).
+  // 4. Nur noch Ähnliches: die Gruppe, die am längsten zurückliegt, zuletzt auch eine von heute (Gleichstand: Unterricht, dann `order`).
   const alike = [...teach, ...SRC_ORDER.flatMap((s) => bySrc.get(s)!).sort(byOrder)];
   while (out.length < n) {
-    const ok = alike.filter((it) => !blocked.has(it.path) && since(it, hold) < day);
+    const ok = alike.filter((it) => !blocked.has(it.path));
     if (!ok.length) break;
     const at = ok.reduce((a, it) => (since(it, hold) < a ? since(it, hold) : a), day);
     if (!take(alike, (it) => since(it, hold) === at)) break;
@@ -101,12 +101,14 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
 /**
  * Wartende neue Wörter je Quelle, die nach der Gruppenregel heute wirklich drankommen könnten (je Sinngruppe eins). Danach füllt das Nachfüllen
  * auf (data/refill.ts): ein Vorrat aus lauter Ähnlichem zählt nicht als Vorrat. `taken` = belegte Gruppen; ein nachgefülltes Wort daraus käme
- * heute nicht dran.
+ * heute nicht dran. `reserved` = heute schon fest vergebene neue Wörter (Rest des Plans): kein Vorrat, aber ihre Gruppen sind belegt.
  */
-export function openStock(items: readonly Item[], day: string): { stock: Record<Src, number>; taken: Set<string> } {
+export function openStock(items: readonly Item[], day: string, reserved: readonly string[] = []): { stock: Record<Src, number>; taken: Set<string> } {
   const hold = holds(items, day);
   const out: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
-  for (const it of items.filter((x) => isNewLex(x.lex)).sort(byOrder)) {
+  const kept = new Set(reserved);
+  for (const it of items) if (kept.has(it.path) && isNewLex(it.lex)) for (const k of it.sg ?? []) hold.set(k, day);
+  for (const it of items.filter((x) => isNewLex(x.lex) && !kept.has(x.path)).sort(byOrder)) {
     if (since(it, hold) !== '') continue;
     for (const k of it.sg ?? []) hold.set(k, day);
     out[it.src ?? 'own']++;

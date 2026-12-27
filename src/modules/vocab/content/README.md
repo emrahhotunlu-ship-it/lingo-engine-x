@@ -40,14 +40,16 @@ Je Lexem aus `src/content/legacy/vocab.json` (`seedVocab`) und `src/content/c1/p
 (z. B. `discuss about`, `set up it`). Erst wenn diese Charge geprüft ist, schaltet das Modul die Formen M78–M81 frei (`GR_FORMS_ON`).
 
 ## `senseGroups.ts` – Sinngruppen von Redemitteln (27.12.2026)
-Welche Wendungen bedeuten Ähnliches? 35 Gruppen (Meinung, Fazit, Gegensatz, Begründung, Ergänzung …), kein Übungsinhalt. Zwei Aufgaben:
+Welche Wendungen bedeuten Ähnliches? 47 Gruppen (Meinung, Fazit, Gegensatz, Begründung, Ergänzung …), kein Übungsinhalt. Zwei Aufgaben:
 **Verteilen** (`domain/fresh.ts`: je Sinngruppe höchstens ein neues Wort am Tag, das nächste nach 7 Lerntagen oder wenn das vorige sicher
-sitzt) und **Fairness** (`domain/twin.ts`: Wendungen EINER `swap`-Liste sind austauschbar → „passt hier auch“).
-- `en`/`de`: gehört zur Gruppe (nur Verteilen). `swap`: austauschbar – hier nur aufnehmen, was im selben Satz wirklich dasselbe sagt (nicht
-  *share/understand your concern*, nicht *Especially, …* für *In particular, …*). `adv` = frei am Satzanfang oder zwischen Kommas, `frame` =
-  gleicher Anschluss (dass-Satz, Nomen).
-- Jede austauschbare Wendung steht in genau einer Liste; US-Schreibweise. Geprüft in `tests/unit/vocab/senseGroup.test.ts`.
-- Gegenlesung durch `english-teacher`: **noch offen** (Liste vom 27.12.2026).
+sitzt) und **Fairness** (`domain/twin.ts`: Wendungen EINER `swap`-Liste sind austauschbar → „passt hier auch“, auch im Satz).
+- `en`/`de`: gehört zur Gruppe (nur Verteilen). Eine Gruppe ist ähnlicher Sinn, kein Thema (nicht „E-Mail“), und keine deutschen Auslöser, die
+  fremde Wörter einfangen (nicht *vorläufig*, *aktuell*).
+- `swap`: nur, was im selben Satz wirklich dasselbe sagt; im Zweifel nach `en`. Eine Wendung darf in mehreren Listen stehen. Arten: `adv` steht für
+  sich und braucht danach ein Satzzeichen, `start` nur am Satzanfang, `frame` an jeder Stelle, `clause` vor einem dass-Satz (mit „that“ schreiben).
+- Paare, die nie zusammengehören, stehen als Test in `tests/unit/vocab/senseGroup.test.ts`, Fehlerfälle mit Sätzen in `twin.test.ts`. Nach jeder
+  Änderung die ganzen Sätze lesen: `SWAP_OUT=<Datei> npx vitest run tests/unit/vocab/swapCards.test.ts`.
+- Gegenlesung durch `english-teacher`: **erledigt 27.12.2026** (Befunde eingesetzt).
 
 ## `review`
 Jede Datei hat oben `review: {by: "english-teacher", passes: [{n, items, ok, fixed}], date}`. Ein Eintrag ohne bestandene Prüfung wird

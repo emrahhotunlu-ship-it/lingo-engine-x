@@ -245,8 +245,8 @@ const teacherCand = (path: string, doc: Doc): PickCand & { at: string } => ({ pa
 const groupPart = (path: string, doc: Doc, lex: Lex, day: string): Pick<Item, 'sg'> => (isNewLex(lex) || holdsGroup(lex, day) ? { sg: senseKeys(headOf(path, doc), deAll(doc)) } : {});
 
 /** So viele wartende neue Wörter könnten heute wirklich drankommen (mit Satz, je Sinngruppe eins). */
-const openCount = (items: readonly Item[], day: string): number =>
-  Object.values(openStock(items.filter((it) => !it.wait), day).stock).reduce((a, b) => a + b, 0);
+const openCount = (items: readonly Item[], day: string, reserved: readonly string[]): number =>
+  Object.values(openStock(items.filter((it) => !it.wait), day, reserved).stock).reduce((a, b) => a + b, 0);
 
 /** Neue Wörter im heute eingefrorenen Plan (`vmod/day`), für Extra-Runden vor oder neben der Pflicht. */
 const pendingOf = (cur: Doc | null, day: string): string[] =>
@@ -538,12 +538,15 @@ export class LearnRun {
     // Großpaket A S7: Vor dem ersten Pflicht-Plan des Lerntags fehlende neue Wörter aus den Quellen anlegen (Wortpartner, Beruf, Häufigkeitsliste).
     const dayNow = this.env.now();
     const cur = await this.env.readDay();
+    // Was der eingefrorene Plan von heute an neuen Wörtern noch vorsieht: „Noch 5“ kommt zusätzlich dazu und braucht eigene Kandidaten.
+    const pending = s.kind === 'pflicht' ? [] : pendingOf(cur, dayKey(dayNow));
+    const reserved = s.kind === 'new5' ? pending : [];
     // „Noch 5 neue Wörter“ (Emrah 08.11.2026): fehlen Kandidaten, legt das Nachfüllen bis zu 5 an (sonst bliebe die Runde nach ein paar Tagen leer).
-    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && openCount(items, dayKey(dayNow)) < NEW5_SIZE);
+    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && openCount(items, dayKey(dayNow), reserved) < NEW5_SIZE);
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_MIN && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
     if (refillNow && this.env.loadSources) {
-      for (const [path, doc] of await this.refill(s.docs, items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, dayNow)) {
+      for (const [path, doc] of await this.refill(s.docs, items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, dayNow, reserved)) {
         const lex = lexOf(doc);
         if (!lex) continue;
         this.docs.set(path, doc);
@@ -580,11 +583,11 @@ export class LearnRun {
     // freezeDay nimmt den heutigen Plan unverändert, wenn er schon steht (auch von einem anderen Gerät).
     const plan = s.kind === 'pflicht' ? await freezeDay(this.env.deps, cat, nowMs, cfg, this.med, cur) : null;
     if (plan) cfg.retY = plan.ry ?? null;
-    return { cat, cfg, plan, nowMs, pending: s.kind === 'pflicht' ? [] : pendingOf(cur, dayKey(nowMs)) };
+    return { cat, cfg, plan, nowMs, pending };
   }
 
   /** Nachfüllen (S7): Quellen per dynamischem Import, Einstufung aus `vmod/place`; jeder Fehler lässt den Tag mit dem Bestand laufen. */
-  private async refill(docs: Iterable<readonly [string, Doc]>, items: Item[], cfg: VocabCfg, nowMs: number): Promise<[string, Doc][]> {
+  private async refill(docs: Iterable<readonly [string, Doc]>, items: Item[], cfg: VocabCfg, nowMs: number, reserved: readonly string[]): Promise<[string, Doc][]> {
     const load = this.env.loadSources;
     if (!load) return [];
     try {
@@ -605,7 +608,7 @@ export class LearnRun {
           }
         }
       const withDb = async () => ({ ...(await load()), wtDb });
-      return await refillFresh(this.env.deps.writer, { docs: new Map(docs), items, quota: cfg.newPerDay, nowMs, place, w: weightsOf(cfg.w), load: withDb });
+      return await refillFresh(this.env.deps.writer, { docs: new Map(docs), items, quota: cfg.newPerDay, nowMs, place, w: weightsOf(cfg.w), load: withDb, reserved });
     } catch (err) {
       logError('vocab:refill', err);
       return [];
@@ -1506,10 +1509,10 @@ export class LearnRun {
     const before = cat.get(v.task.path)?.lex;
     if (!before) return;
     const t = this.env.now();
-    // Fairness (Emrah 26.12.2026): eine andere eigene Karte derselben Bedeutung bzw. eine austauschbare Wendung passt auch. Nicht, wenn schon
+    // Fairness (Emrah 26.12.2026): eine austauschbare Wendung bzw. ohne Satz eine andere eigene Karte derselben Bedeutung passt auch. Nicht, wenn schon
     // Anfangsbuchstaben dastehen – dann ist die Antwort eindeutig.
     const c0 = evaluate(v.card, given, this.env.dict, dunno || !given.trim());
-    const c = v.tip ? c0 : fairCheck(v.card, given, c0, { own: () => this.ownCards(), dict: this.env.dict, nowMs: t, sbGate: this.sbGate });
+    const c = v.tip ? c0 : fairCheck(v.card, given, c0, { own: () => this.ownCards(), dict: this.env.dict });
     // `asked`: Claude vor dem Prüfen gefragt (learning-scientist 02.11.2026) = Hilfe wie der Tipp.
     // Kern (learning-scientist 03.11.2026): direkt nach der Einführungskarte eines übernommenen Worts ist die Antwort kein freier Abruf –
     // sie zählt wie mit Hilfe (höchstens „Gut“), damit das Intervall nicht aus dem Kurzzeitgedächtnis wächst.

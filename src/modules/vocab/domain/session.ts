@@ -39,7 +39,7 @@ export type Task = { path: string; form: Form; step: 0 | 1 | 2 | 3; intro: boole
 
 type Slot = { path: string; form: Form; step: 0 | 1 | 2 | 3; intro?: boolean; why: string; group?: string[]; afterCard?: number; afterMs?: number; evidence?: boolean; /** Großpaket WT: freies Üben eines nicht fälligen Wortes – zählt als Übung, verschiebt den Plan nicht. */ practice?: boolean };
 
-/** `pending`: neue Wörter, die der eingefrorene Plan von heute noch vorsieht – Extra-Runden nehmen sie zuerst (dieselbe Reihenfolge wie die Pflicht). */
+/** `pending`: neue Wörter, die der eingefrorene Plan von heute noch vorsieht („Noch 5“ lässt sie der Pflicht, die übrigen Extra-Runden nehmen sie zuerst). */
 export type SessionOpts = { cfg: VocabCfg; paths?: string[]; seenToday?: ReadonlySet<string>; pending?: readonly string[] };
 
 export class SessionRun {
@@ -121,10 +121,10 @@ export class SessionRun {
       const introduced = items.filter((it) => it.lex.intro === day).length;
       const quota = Math.max(0, this.opts.cfg.newPerDay - introduced);
       // Großpaket WT (learning-scientist Befund 8): im Schnellstart nie die neuen des heutigen Plans.
-      this.queue = [...out, ...this.freshSlots(Math.min(n - out.length, quota), FREE_KINDS[this.kind] !== undefined)];
+      this.queue = [...out, ...this.freshSlots(Math.min(n - out.length, quota), FREE_KINDS[this.kind] !== undefined ? 'plan' : 'none')];
     } else if (this.kind === 'new5') {
-      // Nur neue Wörter, nie zwei verwechselbare am selben Tag.
-      this.queue = this.freshSlots(NEW5_SIZE, false);
+      // Nur neue Wörter, nie zwei verwechselbare am selben Tag; zusätzlich zur offenen Pflicht („Über dein Tagesziel hinaus“).
+      this.queue = this.freshSlots(NEW5_SIZE, 'all');
     } else if (this.kind === 'use') {
       // Nur die Anwenden-Aufgabe (dieselbe Auswahl wie in der Pflicht; ohne passende Lexeme „nur Beleg“, ohne Stufe 4–6 leer).
       this.queue = this.transferSlot(nowMs);
@@ -161,10 +161,10 @@ export class SessionRun {
 
   /**
    * Die nächsten `n` neuen Wörter einer Extra-Runde, ausgewählt wie im Tagesplan (domain/fresh.ts). Was der eingefrorene Plan von heute noch
-   * vorsieht, kommt zuerst; mit `apart` (Schnellstart mit Plan) bleibt es der Pflicht vorbehalten. In beiden Fällen zählt es für Sinngruppen
-   * und Anteile mit.
+   * vorsieht, kommt zuerst; `keep` lässt es der Pflicht (`all` alles, `plan` nur, was als Plan übergeben ist). Es zählt immer für Sinngruppen und
+   * Anteile mit.
    */
-  private freshSlots(n: number, apart: boolean): Slot[] {
+  private freshSlots(n: number, keep: 'none' | 'plan' | 'all'): Slot[] {
     if (n <= 0) return [];
     const open = (p: string): boolean => {
       const it = this.cat.get(p);
@@ -172,7 +172,7 @@ export class SessionRun {
     };
     const inPlan = (this.plan?.d === this.day ? this.plan.plan : []).map((e) => e[0]).filter(open);
     const pending = (this.opts.pending ?? []).filter(open);
-    const head = [...new Set([...pending, ...(apart ? [] : inPlan)])].slice(0, n);
+    const head = [...new Set([...(keep === 'all' ? [] : pending), ...(keep === 'none' ? inPlan : [])])].slice(0, n);
     const more = pickFresh(this.cat, this.day, n - head.length, { w: this.opts.cfg.w, reserved: [...pending, ...inPlan] });
     return [...head, ...more].map((path) => ({ path, form: 'intro', step: 0, intro: true, why: 'new' }));
   }

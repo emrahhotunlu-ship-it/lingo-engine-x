@@ -102,13 +102,13 @@ export function freshDoc(f: Fresh, nowMs: number, order: number): { path: string
  */
 export async function refillFresh(
   writer: Writer,
-  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData> },
+  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData>; /** Heute schon fest vergebene neue Wörter (Rest des Plans): kein Vorrat, ihre Sinngruppen sind belegt. */ reserved?: readonly string[] },
 ): Promise<[string, Doc][]> {
   if (o.quota <= 0) return [];
   let room = REFILL_DOC_CAP - o.docs.size;
   if (room <= 0) return [];
   // Je Sinngruppe zählt höchstens ein wartendes Wort (domain/fresh.ts): sonst hielte eine Unterrichtsstunde voller ähnlicher Wendungen das Nachfüllen auf.
-  const { stock, taken } = openStock(o.items, dayKey(o.nowMs));
+  const { stock, taken } = openStock(o.items, dayKey(o.nowMs), o.reserved);
   // Schneller Ausgang ohne Laden: genug Bestand für jede Quelle (Obergrenze = gesamtes Kontingent).
   const roughNeed = refillNeed(o.quota, stock, { col: o.quota, job: o.quota, band: o.quota }, o.w);
   if (roughNeed.col + roughNeed.job + roughNeed.band === 0) return [];

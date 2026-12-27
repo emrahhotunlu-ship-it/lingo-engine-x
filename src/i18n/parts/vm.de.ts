@@ -44,6 +44,7 @@ export const vmDe = {
   vmWhyUk: 'Britische Schreibweise, gilt als richtig. In den USA schreibt man {answer}.',
   vmWhyHyphen: 'Richtig. Bindestrich, Leerzeichen oder zusammen schwankt hier. Üblich in den USA: {answer}.',
   vmWhySyn: '{given} passt hier auch. Geübt wird aber {answer}: {de}.',
+  vmWhySynDe: '{given} kann auch „{de}“ heißen. Geübt wird hier {answer}.',
   vmWhySynUk: '{given} ist britisches Englisch und richtig. In den USA sagt man {answer}.',
   vmWhyTypo: 'Nur ein Tippfehler, das Wort kanntest du. Achte auf die Schreibweise von {answer}.',
   vmWhyTypoAn: 'a oder an richtet sich nach dem Laut: an vor Vokal-Laut (an hour), a vor Konsonant-Laut (a user).',

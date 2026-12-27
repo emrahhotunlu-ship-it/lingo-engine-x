@@ -350,6 +350,42 @@ export function meaningVariants(de: string): string[] {
   return [...new Set(out)];
 }
 
+/** Ein Komma vor diesen Wörtern trennt keine zweite Bedeutung, sondern gehört zur Wendung („Ich neige zu der Ansicht, dass“). */
+const CLAUSE_DE = /,\s*(?=(?:dass|weil|ob|als ob|wenn|um|was|warum|worauf|ist)\b)/gi;
+
+/** Eine deutsche Bedeutung: `text` wie auf der Karte, `key` vergleichbar. Anders als bei `canonDe` bleibt „sich“ stehen („durchsetzen“ ≠ „sich durchsetzen“). */
+export type PartDe = { text: string; key: string };
+
+/** Deutsche Bedeutungen einer Karte (getrennt an , ; / · „oder“, ohne Klammern); „…, dass“ bleibt ein Stück. */
+export function partsDe(de: string): PartDe[] {
+  const out = new Map<string, PartDe>();
+  for (const raw of de.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(CLAUSE_DE, ' ').split(/[,;/·|]|\boder\b/)) {
+    const text = raw.replace(/\s+/g, ' ').trim();
+    const key = canonDe(text);
+    if (!key) continue;
+    const refl = /(?:^|\s)sich\s/i.test(text) && !/(?:^| )sich(?: |$)/.test(key);
+    const k = refl ? `sich ${key}` : key;
+    if (!out.has(k)) out.set(k, { text, key: k });
+  }
+  return [...out.values()];
+}
+
+const upper = (p: PartDe): boolean => /^[A-ZÄÖÜ]/.test(p.text.split(' ').at(-1)!);
+/**
+ * Dieselbe deutsche Bedeutung? Steht nicht auf beiden Seiten eine Wortart, entscheidet bei einem einzelnen Wort die Großschreibung („Bedenken“ ist
+ * nicht „bedenken“). Ausnahme `KLEIN`: Wörter, die es nur klein gibt – auf Karten steht der Anfang oft groß („Trotzdem“).
+ */
+export const samePartDe = (a: PartDe, b: PartDe, posKnown: boolean): boolean => a.key === b.key && (posKnown || a.key.includes(' ') || upper(a) === upper(b) || KLEIN.has(a.key));
+const KLEIN = new Set(
+  'allerdings trotzdem dennoch jedoch nichtsdestotrotz nichtsdestoweniger gleichwohl hingegen dagegen andererseits einerseits umgekehrt jedenfalls letztendlich letztlich schließlich schlussendlich insgesamt zusammenfassend außerdem zusätzlich zudem ferner überdies weiterhin infolgedessen folglich demzufolge daher deshalb deswegen somit dementsprechend zunächst zuerst danach anschließend zuletzt beispielsweise insbesondere besonders wahrscheinlich vermutlich voraussichtlich größtenteils überwiegend hauptsächlich vorwiegend normalerweise üblicherweise meistens teilweise tatsächlich eigentlich derzeit zurzeit momentan bisher bislang inzwischen mittlerweile vorerst künftig zukünftig langfristig bezüglich hinsichtlich vorausgesetzt sofern solange falls andernfalls obwohl weil übrigens ungefähr stattdessen offenbar'
+    .split(' ')
+    .map((w) => canonDe(w)),
+);
+
+/** Paare, die trotz gleicher deutscher Bedeutung nie als „heißt auch“ gelten (*null and void*: beide Teile stehen im selben Ausdruck). */
+const NEVER_TWINS: readonly (readonly [string, string])[] = [['null', 'void']];
+export const neverTwins = (a: string, b: string): boolean => NEVER_TWINS.some(([x, y]) => (a === x && b === y) || (a === y && b === x));
+
 /**
  * Bedeutung prüfen (Form `meaning`): genau eine Bedeutung aus `de` → richtig; ein Teil davon, der den Kern trägt (≥ 60 % der Länge, ganze
  * Wörter) → richtig; kleiner Tippfehler (1, ab 7 Zeichen 2) → Tippfehler; sonst falsch. Strenger Vergleich mit Ausweg „War das auch richtig?“.
@@ -407,8 +443,8 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
   if (m.mode !== 'nosent' || (c.outcome !== 'other' && c.outcome !== 'wrong') || c.note || !dict.senses) return c;
   // Emrah 07.11.2026 („robuster“ → „more robust“: „Ist doch eigentlich auch richtig?!“): ohne Satz ist es eine Übersetzung. Ein anderes
   // englisches Wort, dessen Wörterbuch-Bedeutung (gleiche Wortart) die deutsche Vorgabe trifft, passt auch (`syn`, Warum: „passt hier auch“).
-  const hit = sameMeaningWord(given, m.de, m.pos, dict.senses);
-  return hit ? { outcome: 'syn', hit, note: 'dict' } : c;
+  const hit = sameMeaningWord(given, m.de, m.pos, dict.senses, baseAnswer(m.head));
+  return hit ? { outcome: 'syn', hit: hit.word, note: 'dict', de: hit.de } : c;
 }
 
 /** Deutscher Wortstamm ohne Beugungs- und Steigerungsendung (*robuster* → *robust*, *stabile* → *stabil*), nur bei genug Rest. */
@@ -417,20 +453,26 @@ function deStem(w: string): string {
   return w;
 }
 
-/** Englische Eingabe (ohne *more/most*, Artikel, *to*) mit Wörterbuch-Bedeutung, deren Stamm dem einer Vorgabe-Bedeutung gleicht. */
-export function sameMeaningWord(given: string, de: string, pos: string | null | undefined, senses: NonNullable<CheckDict['senses']>): string | null {
+/**
+ * Englische Eingabe (ohne *more/most*, Artikel, *to*) mit Wörterbuch-Bedeutung, deren Stamm dem einer Vorgabe-Bedeutung gleicht; `de` = diese
+ * Bedeutung, wie sie auf der Karte steht. Ohne bekannte Wortart zählt die Großschreibung (`samePartDe`).
+ */
+export function sameMeaningWord(given: string, de: string, pos: string | null | undefined, senses: NonNullable<CheckDict['senses']>, target = ''): { word: string; de: string } | null {
   const g = given.trim().toLowerCase().replace(/\s+/g, ' ');
   const comparative = /^(more|most) /.test(g);
   const head = g.replace(/^(more|most|the|a|an|to) /, '');
-  if (!head || head.split(' ').length > 3) return null;
-  const want = new Set(meaningVariants(de).flatMap((v) => [v, deStem(v)]));
-  if (!want.size) return null;
+  if (!head || head.split(' ').length > 3 || neverTwins(head, target.toLowerCase())) return null;
+  const stem = (p: PartDe): PartDe => ({ text: p.text, key: deStem(p.key) });
+  const want = partsDe(de);
+  if (!want.length) return null;
   const wantPos = pos ? POS_DICT[pos] : comparative ? 'adj' : null;
   const cands = [head, ...(head.endsWith('ier') ? [`${head.slice(0, -3)}y`] : []), ...(head.endsWith('er') ? [head.slice(0, -2), head.slice(0, -1)] : [])];
   for (const w of cands)
     for (const s of senses(w)) {
       if (wantPos && !s.pos.toLowerCase().startsWith(wantPos)) continue;
-      if (meaningVariants(s.de).some((v) => want.has(v) || want.has(deStem(v)))) return given.trim();
+      const have = partsDe(s.de);
+      const hit = want.find((p) => have.some((h) => samePartDe(p, h, !!wantPos) || samePartDe(stem(p), stem(h), !!wantPos)));
+      if (hit) return { word: given.trim(), de: hit.text };
     }
   return null;
 }
