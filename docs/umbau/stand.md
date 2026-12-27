@@ -1301,3 +1301,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Geprüft:** 8.438 Einzeltests (2 rote Kennzahlen-Vergleiche wegen neuer Symbol-Attribute, behoben und grün), volle Klicktests 1.101 grün, 3 rot (2 Last-Ausreißer einzeln grün, Ring-Kontrast behoben), danach 128 betroffene + 16 Tempo-Tests grün, Lint, Typen, Plattform, Budget.
 - **Rückweg Test-Link:** v126 `1798060414-2a73`.
 - **Offen:** *opt* ← decide, *deteriorate* ← worsen, *possibility* ← option zählen ohne Satz jetzt nicht mehr von selbst (Knopf „Meine Antwort passt auch“ hilft).
+- **Live** seit 27.12.2026: `JLL8…` v135 `1798398655-6c5f` (Emrahs „Live nehmen“, Rückweg v134 `1798069578-ebd2`, dessen Teil-Dateien bleiben eine Runde stehen). Keine Datenänderung.
