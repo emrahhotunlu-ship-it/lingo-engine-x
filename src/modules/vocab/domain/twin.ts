@@ -2,7 +2,7 @@ import type { SwapList } from '../content/senseGroups';
 import { type Gap, infinitiveTo, posOf } from './card';
 import { type Check, type CheckDict, inflections, normalize, PREPOSITIONS } from './check';
 import { baseAnswer, type CardModel, headOf, neverTwins, partsDe, samePartDe } from './flow';
-import { phraseKey, type Swap, swapsOf } from './senseGroup';
+import { phraseKey, swapsOf } from './senseGroup';
 import { deAll } from './senses';
 import type { Lex, Outcome } from './types';
 
@@ -66,32 +66,44 @@ function doubles(g: Gap, given: string): boolean {
 const noTo = (s: string): string => s.replace(/^to (?=\S)/, '');
 
 /**
- * Steht die Eingabe in derselben Liste austauschbarer Wendungen? `fits`: ja, und im Satz auch in derselben Form und an einer passenden Stelle ·
- * `misplaced`: in der Liste, aber nicht an dieser Stelle · `null`: nicht in der Liste.
+ * Ergänzungen, die nur zu dieser Wendung gehören: *As a result of the delay* ist etwas anderes als *As a result, …*. Folgt eine davon direkt auf
+ * die Lücke, passt keine Wendung, die sie nicht auch bei sich haben kann.
  */
-function inSwap(m: CardModel, given: string, us: (s: string) => string): 'fits' | 'misplaced' | null {
-  const judge = (hits: readonly Swap[], ok: (s: Swap) => boolean) => (hits.some(ok) ? 'fits' : hits.length ? 'misplaced' : null);
-  const { key, inf, lists, off } = swapsOf(m.head, m.de);
-  if (!lists.length) return off.some((s) => s.members.includes(given)) ? 'misplaced' : null;
+const TAILS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['as a result', ['of', 'from']],
+  ['as a consequence', ['of']],
+  ['in contrast', ['to', 'with']],
+  ['by contrast', ['to', 'with']],
+  ['in addition', ['to']],
+]);
+function brokenTail(m: CardModel, given: string, us: (s: string) => string): boolean {
+  const gap = m.sentence?.gap;
+  const next = gap && /^\s+[\w']/.test(around(gap, false).after) ? normalize(gap.after ?? '') : '';
+  return !!next && !!TAILS.get(us(m.answer))?.includes(next) && !TAILS.get(given)?.includes(next);
+}
+
+/** Steht die Eingabe in derselben Liste austauschbarer Wendungen – im Satz: in derselben Form und an einer passenden Stelle? */
+function inSwap(m: CardModel, given: string, us: (s: string) => string): boolean {
+  const { key, inf, lists } = swapsOf(m.head, m.de);
+  if (!lists.length) return false;
   if (m.mode !== 'gap') {
     const g = inf ? noTo(given) : given;
-    return judge(lists.filter((s) => s.members.includes(g)), () => true);
+    return lists.some((s) => s.members.includes(g));
   }
   const gap = m.sentence?.gap;
-  if (!gap || gap.split) return null;
+  if (!gap || gap.split) return false;
   const answer = us(m.answer);
   const toBefore = normalize(gap.before ?? '') === 'to';
   // „To [sum up], …“: das „to“ der Wendung steht schon im Satz, also passt nur eine andere Wendung mit „to“ (*to summarize*, nicht *in summary*).
   if (!inf && toBefore && key === `to ${answer}`) {
     const g = `to ${noTo(given)}`;
-    return judge(lists.filter((s) => s.members.includes(g)), (s) => slotFits(s.slot, gap, true));
+    return lists.some((s) => slotFits(s.slot, gap, true) && s.members.includes(g));
   }
   // Ein mitgetipptes „to“, das schon vor der Lücke steht, stört beim gesuchten Wort nicht – hier also auch nicht.
   const g = toBefore ? noTo(given) : given;
   const form = inflOf(answer, key);
-  if (form === null) return null;
-  const hits = lists.filter((s) => s.members.some((w) => inflOf(g, w) === form));
-  return judge(hits, (s) => slotFits(s.slot, gap) && !doubles(gap, g));
+  if (form === null || doubles(gap, g)) return false;
+  return lists.some((s) => slotFits(s.slot, gap) && s.members.some((w) => inflOf(g, w) === form));
 }
 
 /** Nur ohne Satz: andere eigene Karte derselben Bedeutung; liefert diese Bedeutung, wie sie auf der gefragten Karte steht. */
@@ -112,7 +124,7 @@ function ownMeaning(m: CardModel, given: string, x: FairCtx, us: (s: string) => 
     if (!h || (pos === 'verb' || infinitiveTo(head) ? noTo(g) !== noTo(h) : g !== h)) continue;
     if ((m.teach.pair && us(m.teach.pair) === h) || neverTwins(base, h) || (pos && m.pos && pos !== m.pos)) continue;
     const have = partsDe(deAll(o.doc));
-    const hit = want.find((p) => have.some((q) => samePartDe(p, q, !!pos && !!m.pos)));
+    const hit = want.find((p) => have.some((q) => samePartDe(p, q, m.pos, pos)));
     if (hit) return hit.text;
   }
   return null;
@@ -121,16 +133,15 @@ function ownMeaning(m: CardModel, given: string, x: FairCtx, us: (s: string) => 
 export function fairCheck(m: CardModel, given: string, c: Check, x: FairCtx): Check {
   if ((m.mode !== 'gap' && m.mode !== 'nosent') || m.form === 'contrast' || m.fam || m.firstLetters) return c;
   // Zwei Arten von „Auch richtig“ werden noch einmal angesehen: ein Wörterbuch-Treffer ohne Satz („kann auch … heißen“ → „passt hier auch“, wenn
-  // die Liste die Wendung kennt) und die `syn`-Angabe der Lehrer-Charge – sie gilt für den Satz der Charge, nicht für jeden Satz der Karte
-  // (*As a result of the delay* – nicht *consequently*).
+  // die Liste die Wendung kennt) und die `syn`-Angabe der Lehrer-Charge – sie gilt überall, außer es folgt eine Ergänzung, die nur zum
+  // gesuchten Ausdruck gehört (*As a result of the delay* – nicht *consequently*).
   const teacher = m.mode === 'gap' && c.outcome === 'syn' && !c.note;
   if ((DONE.has(c.outcome) && c.note !== 'dict' && !teacher) || (c.note && TRAP_NOTES.has(c.note))) return c;
   const us = (s: string) => phraseKey(x.dict.toUS(s));
   const g = us(given);
   if (!g || [...(m.target.colloc ?? []), ...(m.target.prep ?? [])].some((w) => us(w) === g)) return c;
-  const listed = inSwap(m, g, us);
-  if (teacher) return listed === 'misplaced' ? { outcome: 'wrong' } : c;
-  if (listed === 'fits') return { outcome: 'syn', hit: given.trim(), note: 'swap' };
+  if (teacher) return brokenTail(m, g, us) ? { outcome: 'wrong' } : c;
+  if (inSwap(m, g, us)) return { outcome: 'syn', hit: given.trim(), note: 'swap' };
   if (m.mode === 'gap' || !OTHER_WORD.has(c.outcome)) return c;
   const de = ownMeaning(m, g, x, us);
   return de ? { outcome: 'syn', hit: given.trim(), note: 'own', de } : c;
