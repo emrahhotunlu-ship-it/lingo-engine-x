@@ -303,7 +303,8 @@ const nums = (html: string): string => (text(html).match(/\d[\d.,]*/g) ?? []).jo
 function states(html: string): string[] {
   const out: string[] = [];
   for (const m of html.matchAll(/<[a-z][^>]*>/g)) {
-    const attrs = [...m[0].matchAll(/ (data-[a-z-]+)="([^"]*)"/g)].map((a) => [a[1]!, a[2]!] as const);
+    // `data-ic` (Farbe B, 27.12.2026) nennt nur das Symbol für die Bereichsfarbe: Aussehen, keine Kennzahl.
+    const attrs = [...m[0].matchAll(/ (data-[a-z-]+)="([^"]*)"/g)].map((a) => [a[1]!, a[2]!] as const).filter(([k]) => k !== 'data-ic');
     // Wörter im Satz (`data-word`/`data-lookup`, antippbar) sind Inhalt, keine Kennzahl.
     if (!attrs.some(([k]) => k !== 'data-testid' && k !== 'data-word' && k !== 'data-lookup')) continue;
     out.push(attrs.map(([k, v]) => (k === 'data-testid' ? v : `${k.slice(5)}=${v}`)).join(' '));

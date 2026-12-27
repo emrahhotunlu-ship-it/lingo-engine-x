@@ -44,7 +44,7 @@ function Segs({ fills }: { fills: readonly number[] }) {
       style={{ gridTemplateColumns: `repeat(${Math.max(1, fills.length)}, minmax(0, 1fr))` }}
     >
       {fills.map((f, i) => (
-        <i key={i} data-full={f >= 1 ? '' : undefined}>
+        <i key={i} className={f >= 1 ? 'lx-kh-voll' : undefined}>
           <b style={{ width: `${Math.round(Math.max(0, Math.min(1, f)) * 100)}%` }} />
         </i>
       ))}

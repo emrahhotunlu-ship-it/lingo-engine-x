@@ -107,6 +107,10 @@
           "Politur P2": {
             "bytes": 3500,
             "freigabe": "Hauptsitzung 13.11.2026: Großpaket P „Politur“ Paket P2 Wörter lernen (Emrahs E3 „A“) – Wiederholungen zuerst, Tempo nach Behalten, Hör-Karten, Vorkarte „Kennst du es schon?“, Auswahl noch einmal, Problemwörter; gemessen 34094 → 37465 B"
+          },
+          "Sinngruppen": {
+            "bytes": 1300,
+            "freigabe": "Hauptsitzung 27.12.2026: Ähnliche neue Wörter mit Abstand und gleichwertige Wendung zählt (Sinngruppen-Liste, Zwillings-Prüfung; Anlass Emrahs Frage vom 27.12.) – gemessen 39029 B"
           }
         }
       },
@@ -169,7 +173,12 @@
       },
       "_refill": {
         "basis": 1800,
-        "zuwachs": {}
+        "zuwachs": {
+          "Sinngruppen": {
+            "bytes": 100,
+            "freigabe": "Hauptsitzung 27.12.2026: Ähnliche neue Wörter mit Abstand und gleichwertige Wendung zählt (Sinngruppen-Liste, Zwillings-Prüfung; Anlass Emrahs Frage vom 27.12.) – gemessen 1846 B"
+          }
+        }
       },
       "_settings": {
         "basis": 700,

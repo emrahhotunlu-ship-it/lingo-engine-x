@@ -60,7 +60,7 @@ html:root :is(
 html:root :is(.lx-kh-segs > i > b, .lx-kh-bar > i, .lx-vg-bar > i[data-d], .lx-segs > i[data-done], .lx-segs > i > b, .lx-exbar [role='progressbar']:not(.lx-segs) > div) {
   background: linear-gradient(90deg, var(--bereich), color-mix(in oklab, var(--bereich) 62%, var(--flieder, var(--act))));
 }
-html:root:root .lx-kh-segs > i[data-full] > b { background: var(--ok-voll); }
+html:root:root .lx-kh-segs > .lx-kh-voll > b { background: var(--ok-voll); }
 
 /* Symbole weich hinterlegt; aktiver Reiter; Schritte auf Heute: offen mit Ring, laufend gefüllt mit einem Hauch der Farbe oben auf der Tafel. */
 .lx-ic:not([data-ic='check']) { background: color-mix(in oklab, currentColor 13%, transparent); }
