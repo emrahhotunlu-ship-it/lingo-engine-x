@@ -14,8 +14,8 @@ function cssFiles(dir: string): string[] {
 }
 const stripComments = (s: string): string => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Token-Block: Selektor nur aus :root mit [data-theme=…]/[data-accent=…], ohne Verschachtelung. */
-const TOKEN_BLOCK = /(^|\n)\s*:root(?:\[data-(?:theme|accent)='[\w-]+'\])*(?:,\s*:root(?:\[data-(?:theme|accent)='[\w-]+'\])*)*\s*\{[^{}]*\}/g;
+/** Token-Block: Selektor nur aus :root mit [data-theme=…]/[data-accent=…]/[data-farbe] (Farb-Stufen A/B, Emrah 27.12.2026), ohne Verschachtelung. */
+const TOKEN_BLOCK = /(^|\n)\s*:root(?:\[data-(?:(?:theme|accent)='[\w-]+'|farbe(?:='[ab]')?)\])*(?:,\s*:root(?:\[data-(?:theme|accent)='[\w-]+'\])*)*\s*\{[^{}]*\}/g;
 
 const NAMED = ['white', 'black', 'red', 'green', 'blue', 'gray', 'grey', 'silver', 'orange', 'yellow', 'purple', 'pink', 'violet', 'cyan', 'magenta', 'gold', 'navy', 'teal', 'lime', 'maroon', 'olive', 'aqua', 'fuchsia', 'indigo', 'brown', 'tan', 'beige', 'ivory', 'coral', 'salmon', 'crimson'];
 const LITERALS: Array<[string, RegExp]> = [
@@ -38,6 +38,7 @@ describe('keine Farbliterale außerhalb der Token-Blöcke', () => {
     expect(names).toContain('bridge.css');
     expect(names).toContain('parts/shell.css');
     expect(names).toContain('parts/band.css');
+    expect(names).toContain('parts/farbe.css');
   });
 
   it.each(files.map((f) => [relative(STYLES, f), f]))('%s', (_name, file) => {

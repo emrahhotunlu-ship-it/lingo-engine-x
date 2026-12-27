@@ -50,7 +50,7 @@ export function Row({ title, sub, icon, channel, value, onClick, testId, data, d
   const inner = (
     <>
       {icon && (
-        <span className="inline-flex size-[2.375rem] flex-none items-center justify-center rounded-[0.6875rem] bg-surface-strong" style={channel ? { color: `var(--lx-ch-${channel})` } : undefined}>
+        <span data-ic={icon} className="lx-ic inline-flex size-[2.375rem] flex-none items-center justify-center rounded-[0.6875rem] bg-surface-strong" style={channel ? { color: `var(--lx-ch-${channel})` } : undefined}>
           <Icon name={icon} size={20} />
         </span>
       )}

@@ -315,7 +315,7 @@ function WordBody({ card, onClose }: { card: TrainCard; onClose: () => void }) {
             {history.map((h) => (
               <li
                 key={h.t}
-                className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold ${h.g !== null && h.g >= 2 ? 'bg-accent-soft text-accent-text' : 'bg-danger-soft text-danger-text'}`}
+                className={`inline-flex size-6 items-center justify-center rounded-full text-xs font-semibold ${h.g !== null && h.g >= 2 ? 'bg-ok-soft text-ok-text' : 'bg-danger-soft text-danger-text'}`}
                 title={new Date(h.t).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US')}
                 data-ok={h.g !== null && h.g >= 2 ? '' : undefined}
               >

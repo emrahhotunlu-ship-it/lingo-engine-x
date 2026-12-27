@@ -55,7 +55,7 @@ type Props = {
 
 function Mark({ ok, partly }: { ok: boolean; partly?: boolean }) {
   return (
-    <span className={`flex size-6 flex-none items-center justify-center rounded-full ${ok ? 'bg-ok-soft text-ok-text' : partly ? 'bg-surface-strong text-muted' : 'bg-wrong-soft text-wrong-text'}`} aria-hidden="true">
+    <span className={`lx-zk flex size-6 flex-none items-center justify-center rounded-full ${ok ? 'bg-ok-soft text-ok-text' : partly ? 'bg-surface-strong text-muted' : 'bg-wrong-soft text-wrong-text'}`} aria-hidden="true">
       <Icon name={ok ? 'check' : partly ? 'minus' : 'close'} size={14} />
     </span>
   );

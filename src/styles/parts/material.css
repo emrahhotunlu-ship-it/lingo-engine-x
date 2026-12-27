@@ -359,7 +359,7 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   color: var(--fg);
 }
 /* „Kommt … wieder“ beginnt unter dem Urteil, nicht unter dem Zeichen (Zeichen + 12 px Abstand). */
-.lx-kstrip:has(.lx-vi) .lx-knext {
+.lx-kstrip:has(.lx-vi) :is(.lx-knext, [data-testid='verdict-sub']) {
   margin-left: calc(var(--lx-vi, 34px) + 0.75rem);
 }
 /* Lösung zuerst und am größten; die eigene Antwort steht klein und durchgestrichen darunter. */
@@ -391,23 +391,49 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-start;
+  gap: 4px;
   min-width: 0;
   margin: 0;
   padding: 0;
   box-shadow: none;
 }
-:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] .lx-gap-reveal,
+/* Die Fläche umschließt nur den Text, Zeile für Zeile und auf allen Seiten gleich viel Luft (vorher behielt die Lücke ihre Breite von vor dem Prüfen);
+   der Text selbst bleibt an der Kante der Karte. */
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] .lx-gap-inner,
 :root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
-  font-size: calc(var(--t-main) + 8px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
+  display: block;
+  width: auto !important;
   min-width: 0;
-  margin: 0;
+  max-width: none;
+  margin: 0 -0.28em;
   padding: 0;
   background: none;
   box-shadow: none;
+  font-size: calc(var(--t-main) + 8px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  white-space: normal;
+}
+:root .lx-exercise[data-ex='vm:nosent'] :is(.lx-gap[data-state='correct'] .lx-gap-inner, .lx-gap[data-revealed] .lx-gap-reveal) {
+  display: inline;
+  padding: 0.05em 0.28em 0.13em;
+  border-radius: 0.3em;
+  background: var(--ok-soft);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct']::before {
+  content: none;
+}
+/* Anhören und Lautschrift direkt unter der Lösung (statt einer zweiten großen Zeile mit demselben Wort). */
+.lx-klaut {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lx-klaut .lx-kintro-ipa {
+  margin: 0;
 }
 .lx-exercise .lx-gap[data-state='correct'] {
   border-radius: 8px 8px 3px 3px;
@@ -423,17 +449,15 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
     clip-path: inset(50%);
   }
 }
-/* Beim Prüfen: die Lösung gleitet an ihren Platz (KineticGap), die eigene Antwort wird sichtbar durchgestrichen. */
+/* Beim Prüfen: die Lösung gleitet an ihren Platz (KineticGap), der Strich durch die eigene Antwort blendet ein (auch über mehrere Zeilen richtig). */
 @media (prefers-reduced-motion: no-preference) {
   :root:is([data-fx='full'], [data-fx='calm']) .lx-exercise .lx-gap-given {
-    text-decoration-color: transparent;
-    background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
     animation: lx-strike 260ms 140ms ease-out both;
   }
 }
 @keyframes lx-strike {
-  to {
-    background-size: 100% 1.5px;
+  from {
+    text-decoration-color: transparent;
   }
 }
 /* Rückmeldung ohne Kästen in der Karte: Warum, Nachtippen und Claudes Erklärung stehen flach auf dem Glas bzw. der rechten Tafel. */

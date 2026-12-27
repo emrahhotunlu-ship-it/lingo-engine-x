@@ -307,7 +307,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
                     </span>
                   ) : (
                     // ux-reviewer 05.11.2026 Nr. 9: kein „S6“ ohne Erklärung – die Pille nennt die Gruppe in denselben Worten wie die Filter.
-                    <span className="lx-vw-pill" data-lv={w.lex.intro === null ? undefined : w.lex.lv}>
+                    <span className="lx-vw-pill" data-lv={w.lex.intro === null ? undefined : w.lex.lv} data-tier={w.lex.intro === null ? undefined : tierOf(w.lex.lv)}>
                       {w.lex.intro === null ? t('vmWhFresh') : t(GROUP_LABEL[tierOf(w.lex.lv)])}
                     </span>
                   )}

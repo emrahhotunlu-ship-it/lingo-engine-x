@@ -366,7 +366,7 @@ function StageBar({ lv }: { lv: number }) {
   return (
     <div className="flex gap-1" aria-hidden="true" data-testid="vw-stagebar">
       {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <i key={i} className={`block h-1.5 flex-1 rounded-full ${i <= lv ? tone(i) : 'border-line-strong border'}`} data-on={i <= lv ? '1' : '0'} />
+        <i key={i} className={`lx-stufe block h-1.5 flex-1 rounded-full ${i <= lv ? tone(i) : 'border-line-strong border'}`} data-on={i <= lv ? '1' : '0'} />
       ))}
     </div>
   );

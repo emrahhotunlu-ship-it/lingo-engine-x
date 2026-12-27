@@ -38,7 +38,7 @@
 @keyframes lx-vg-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--act-soft); } 50% { box-shadow: 0 0 0 10px transparent; } }
 /* Vorschau: gesperrte Zeilen mit opacity .62 – das fiele unter 4,5:1 (axe). Abweichung: Name in fg-2, Schloss statt Pfeil. */
 .lx-vg-ch[data-kind='later'] .lx-v-row-t b { color: var(--fg-2); font-weight: 600; }
-.lx-vg-ch[data-kind='done'] .lx-vg-num { color: var(--act-text); }
+.lx-vg-ch[data-kind='done'] .lx-vg-num { color: var(--ok); }
 .lx-vg-ch[aria-pressed='true'] { background: var(--surface); padding-left: 0.8em; padding-right: 0.8em; border-radius: var(--r); border-bottom-color: transparent; }
 
 /* ------------------------------------------------------------------ Zeilen unter der Liste, leise „Mehr üben“ */

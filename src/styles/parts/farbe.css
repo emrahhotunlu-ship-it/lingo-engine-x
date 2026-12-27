@@ -1,0 +1,112 @@
+/* Farbe mit Bedeutung (Emrah 27.12.2026: „extrem trist und farblos .. kein Grün kein rot nix“; docs/umbau/offensive/geschmack.md). Werte in index.css.
+   Stufe A = jedes [data-farbe]: richtig grün, falsch rot, fast richtig bernstein, Zielwort indigo – überall gleich. Stufe B = [data-farbe='b']: dazu je
+   Bereich eine Farbe an Zeichen, Plaketten und Balken. Farbe steht nie allein (Zeichen und Wort bleiben), nie als große Fläche. */
+
+/* ------------------------------------------------------------------ A: Zeichen-Kreis, gefüllt mit weißem Zeichen und leisem Glanz */
+:root[data-farbe] :is(.lx-kstrip[data-verdict='near'], .lx-zk.bg-near-soft) { --z: var(--near); --z-soft: var(--near-soft); --z-voll: var(--near-voll); }
+:root[data-farbe] :is(.lx-kstrip[data-verdict='wrong'], .lx-zk.bg-wrong-soft) { --z: var(--bad); --z-soft: var(--bad-soft); --z-voll: var(--bad-voll); }
+html:root[data-farbe] :is(
+    .lx-kstrip .lx-vi[data-mark],
+    .lx-zk:is(.bg-ok-soft, .bg-near-soft, .bg-wrong-soft),
+    .lx-kh-st[data-st='done'] .lx-kh-dot,
+    .lx-v-wd[data-done] i,
+    .lx-v-st[data-state='done'] .lx-v-st-mk,
+    .lx-choice:is([data-state='correct'], [data-state='wrong']) :is(.lx-choice-key, .lx-choice-letter)
+  ) {
+  border-color: transparent;
+  background: var(--voll-glanz), var(--z-voll, var(--ok-voll));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--weiss) 40%, transparent), 0 5px 10px -5px var(--z-voll, var(--ok-voll));
+  color: var(--weiss);
+}
+:root[data-farbe] .lx-choice[data-state='wrong'] { --z-voll: var(--bad-voll); }
+
+/* ------------------------------------------------------------------ A: Urteil – Wort in der Farbe, sanfter Hauch oben in der Karte */
+:root[data-farbe] .lx-kstrip[data-slot]:is([data-verdict='ok'], [data-verdict='near'], [data-verdict='wrong']) {
+  background: linear-gradient(180deg, var(--z-soft, var(--ok-soft)), transparent 88%);
+}
+:root[data-farbe] .lx-kstrip:is([data-verdict='ok'], [data-verdict='near'], [data-verdict='wrong']) [data-testid='verdict'] {
+  color: color-mix(in oklab, var(--z, var(--ok)) var(--wort, 100%), var(--z-voll, var(--ok-voll)));
+}
+
+/* ------------------------------------------------------------------ A: Lösung grün hinterlegt, eigene falsche Eingabe rot */
+:root[data-farbe] .lx-exercise .lx-gap-reveal { color: var(--ok); }
+:root[data-farbe] :is(.lx-soll, .lx-exercise:not([data-ex='vm:nosent']) .lx-gap .lx-gap-reveal) {
+  padding: 0.06em 0.28em;
+  border-radius: 0.32em;
+  background: var(--ok-soft);
+  color: var(--ok);
+  text-decoration: none !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root[data-farbe] .lx-exercise .lx-gap-given { color: var(--bad); }
+:root[data-farbe] .lx-exercise [data-verdict='near'] .lx-gap-given { color: var(--near); }
+
+/* Auswahl: auch neben einer falschen Wahl ist die Lösung grün hinterlegt; gestrichelt bleibt sie von der eigenen richtigen Wahl unterscheidbar. */
+:root[data-farbe] :is(.lx-choice, .cx-chip, .lx-fm-tap)[data-state='answer'] {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+/* ------------------------------------------------------------------ A: Muster-Formeln sind markiert wie das Zielwort */
+:root[data-farbe='a'] :is(.bg-hint-soft, .lx-vu-formula) { background: var(--mark); }
+
+/* ------------------------------------------------------------------ A: Erledigt und sicher */
+:root[data-farbe] { --kurve: var(--ok-voll); }
+:root[data-farbe] :is(.lx-kh-segs > i[data-full] > b, .lx-gelernt) { background: var(--ok-voll) !important; }
+:root[data-farbe] .lx-v-ring-on { stroke: var(--ok-voll); }
+:root[data-farbe] :is([data-ic='check'], .lx-vh-done-check, .lx-chip[data-ok='true'] svg, .lx-chip[data-on='true'] svg, .lx-vw-pill[data-tier='safe']) { color: var(--ok) !important; }
+:root[data-farbe] :is([data-ic='check'], .lx-vw-pill[data-tier='safe']) { background: var(--ok-soft); }
+:root[data-farbe] .lx-vw-pill[data-tier='almost'] { background: var(--near-soft); color: var(--near); }
+/* Kleine Flächen ohne Schrift (Verlauf des Worts, Legende, Punkte) in den satten Tönen. */
+:root[data-farbe] :is(.bg-ok, .bg-ok-text) { background: var(--ok-voll); }
+:root[data-farbe] .bg-near { background: var(--near-voll); }
+:root[data-farbe] .bg-wrong { background: var(--bad-voll); }
+:root[data-farbe] .lx-chip[data-ok='false'] svg { color: var(--bad); }
+
+/* ------------------------------------------------------------------ B: Bereichsfarbe. Wörter sind der Grundwert (auch auf Heute und Fortschritt), --bereich gilt je Seite, Schritt und Block. */
+:root[data-farbe='b'] { --bereich: var(--ch-words); --kurve: var(--ch-words); }
+/* Stufe des Worts: sieben Felder, je Ton kräftiger. */
+:root[data-farbe='b'] .lx-stufe[data-on='1'] { background: color-mix(in oklab, var(--bereich) 45%, var(--surface-3)); }
+:root[data-farbe='b'] .lx-stufe[data-on='1']:nth-child(n + 3) { background: color-mix(in oklab, var(--bereich) 72%, var(--surface-3)); }
+:root[data-farbe='b'] .lx-stufe[data-on='1']:nth-child(n + 6) { background: var(--bereich); }
+:root[data-farbe='b']:is([data-lx-tab='learn'], [data-lx-area='grammar']),
+:root[data-farbe='b'] :is(.lx-vg, [data-screen^='grammar'], [data-screen^='book'], [data-duty='ch:u-focus'], [data-duty='grammar'], [data-testid='tab-learn'], [data-id='grammar']) { --bereich: var(--ch-gram); }
+/* In der Grammatik tragen auch Formeln und Hinweise ihr Blau. */
+:root:root[data-farbe='b']:is([data-lx-tab='learn'], [data-lx-area='grammar']) {
+  --ch-words: var(--ch-gram);
+  --words-soft: color-mix(in oklab, var(--ch-gram) 13%, transparent);
+}
+:root[data-farbe='b'] :is([data-screen^='apply'], [data-duty='ch:u-task'], [data-id='writing']) { --bereich: var(--ch-speak); }
+:root[data-farbe='b'] :is([data-screen^='read'], [data-screen^='course'], [data-duty='ch:u-in']) { --bereich: var(--ch-listen); }
+
+/* Balken: laufender Fortschritt in der Bereichsfarbe, weich auslaufend. */
+:root[data-farbe='b'] :is(.lx-kh-segs > i:not([data-full]) > b, .lx-kh-bar > i, .lx-vg-bar > i[data-d], .lx-segs > i[data-done], .lx-segs > i > b, .lx-exbar.lx-exbar.lx-exbar [role='progressbar']:not(.lx-segs) > div) {
+  background: linear-gradient(90deg, var(--bereich), color-mix(in oklab, var(--bereich) 62%, var(--flieder, var(--act))));
+}
+/* Zeichen und Plaketten: weich hinterlegt; offener Schritt mit Ring, laufender gefüllt. */
+html:root[data-farbe='b'] .lx-ic:not([data-ic='check']) { background: color-mix(in oklab, currentColor 13%, transparent); }
+html:root[data-farbe='b'] :is(.lx-v-row-ic:not([data-ic='check']), .lx-nav-item[aria-current='page'] .lx-nav-pill-icon) {
+  background: color-mix(in oklab, var(--bereich) 13%, transparent);
+  color: var(--bereich);
+}
+html:root[data-farbe='b'] .lx-kh-st:not([data-st='now'], [data-st='done']) .lx-kh-dot {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--bereich) 50%, transparent);
+  color: var(--bereich);
+}
+html:root[data-farbe='b'] .lx-kh-st[data-st='now'] .lx-kh-dot {
+  background: var(--voll-glanz), var(--bereich);
+  color: var(--fg-on);
+}
+html:root:root[data-farbe='b'] .lx-nav-item[aria-current='page'] .lx-nav-icon { color: var(--bereich); }
+:root[data-farbe='b'] .lx-kbar-area::before,
+:root[data-farbe='b'] [data-testid='path-block'] h3::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--bereich);
+  vertical-align: 0.1em;
+}

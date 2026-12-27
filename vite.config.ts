@@ -36,6 +36,8 @@ export default defineConfig(({ command }) => {
     plugins: [contentStore({ multi: MULTI }), rawJsonZip({ multi: MULTI }), voiceOrt({ multi: MULTI }), react(), tailwindcss(), ...(MULTI ? [] : [viteSingleFile({ removeViteModuleLoader: true }), bootFirst()])],
     build: {
       target: ['es2022', 'safari16'],
+      // Untergrenze von Tailwind 4 (Safari 16.4, Chrome 111, Firefox 128): alle können oklch(). Ohne diese Angabe stand jeder Farbwert doppelt im CSS (Hex und lab).
+      cssTarget: ['chrome111', 'safari16.4', 'firefox128'],
       outDir: 'dist',
       emptyOutDir: true,
       // single: alles inline. multi: nur Kleinkram inline, Schriften/Bilder werden eigene Dateien.

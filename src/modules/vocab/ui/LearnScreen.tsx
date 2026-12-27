@@ -532,7 +532,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
   return (
     <section className="lx-glass lx-exercise flex flex-col gap-5" data-kern="" data-testid="vm-done">
       <div className="flex flex-col items-center gap-3 text-center">
-        <span className="bg-ok-soft text-ok-text flex h-14 w-14 items-center justify-center rounded-full" aria-hidden="true">
+        <span className="lx-zk bg-ok-soft text-ok-text flex h-14 w-14 items-center justify-center rounded-full" aria-hidden="true">
           <Icon name="check" size={28} />
         </span>
         <h2 className="lx-t-title">{t('vmDoneWords')}</h2>

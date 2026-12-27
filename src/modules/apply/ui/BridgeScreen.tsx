@@ -53,7 +53,8 @@ const WORD_LABEL: Record<BridgeOut['word']['v'], MessageKey> = { ok: 'axBWord_ok
 const PAT_LABEL: Record<PatVerdict, MessageKey> = { ok: 'axBPat_ok', wrong: 'axBPat_wrong', avoided: 'axBPat_avoided', unsure: 'axBPat_unsure' };
 const WORD_FALLBACK: Record<BridgeOut['word']['v'], MessageKey> = { ok: 'axBWordWhyOk', odd: 'axBWordWhyErr', wrong: 'axBWordWhyErr', thin: 'axBWordWhyThin', unused: 'axBWordWhyUnused' };
 const PAT_FALLBACK: Record<PatVerdict, MessageKey> = { ok: 'axBPatWhyOk', wrong: 'axBPatWhyErr', avoided: 'axBPatWhyAvoided', unsure: 'axBPatWhyUnsure' };
-const TONE: Record<Mark, string> = { ok: 'bg-ok-soft text-ok-text', bad: 'bg-near-soft text-near-text', open: 'bg-surface-strong text-muted' };
+// Falsch ist rot, richtig grün (Emrah 27.12.2026); offen bleibt neutral.
+const TONE: Record<Mark, string> = { ok: 'bg-ok-soft text-ok-text', bad: 'bg-wrong-soft text-wrong-text', open: 'bg-surface-strong text-muted' };
 const ICON: Record<Mark, IconName> = { ok: 'check', bad: 'close', open: 'minus' };
 
 const unitOf = (v: unknown): Unit | null => (v === 1 || v === 2 || v === 3 || v === 4 || v === 5 ? v : null);
@@ -554,7 +555,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, round, onSent, onUnclear, onNe
 
   const row = (mark: Mark, title: ReactNode, label: string, why: string, testId: string, v: string): ReactNode => (
     <li className="flex items-start gap-3" data-testid={testId} data-mark={mark} data-v={v}>
-      <span className={`mt-0.5 flex size-6 flex-none items-center justify-center rounded-full ${TONE[mark]}`} aria-hidden="true">
+      <span className={`lx-zk mt-0.5 flex size-6 flex-none items-center justify-center rounded-full ${TONE[mark]}`} aria-hidden="true">
         <Icon name={ICON[mark]} size={14} />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -595,7 +596,7 @@ function Own({ cur, pat, lad, no, unit, goalBusy, round, onSent, onUnclear, onNe
           <span lang="en" className="text-wrong-text line-through decoration-wrong">
             {o.extra.from}
           </span>{' '}
-          → <strong lang="en">{o.extra.to}</strong>. {ex(o.extra.why)}
+          → <strong lang="en" className="text-ok-text">{o.extra.to}</strong>. {ex(o.extra.why)}
         </p>
       )}
       <p className="lx-t-body m-0" data-testid="bx-keep">

@@ -318,7 +318,8 @@ html[data-theme] .lx-kask:hover {
     margin-top: -18px;
     padding: 10px 16px 14px 12px;
     border-radius: 20px;
-    box-shadow: var(--glas-s);
+    /* Kurzer Schatten: der große fiel als grauer Streifen auf den oberen Rand der Karte darunter (Emrah 27.12.2026). */
+    box-shadow: var(--knopf-s);
   }
   html[data-theme] .lx-exbar.lx-kbar[data-kern] .lx-kbar-row > button:first-child {
     margin-left: 0;
@@ -556,7 +557,7 @@ html[data-theme] {
   --lx-track: var(--glass-track);
   --color-track: var(--glass-track);
 }
-html[data-theme] :is(.lx-vg-bar i, [data-testid='level-scale'] .bg-track, .lx-v-grab) {
+html[data-theme] :is(.lx-vg-bar i, .lx-v-grab) {
   background: var(--glass-track);
 }
 html[data-theme] .lx-vg-bar i[data-d] { background: var(--fort, var(--act)); }

@@ -165,7 +165,6 @@
   padding: 0;
   background: none;
 }
-/* `:root … [data-slot]` schlägt die alte Spalten-Regel `[data-slot='verdict']:not(.lx-band-vline)` (v-uebung.css). */
 :root .lx-kstrip[data-slot] {
   display: flex;
   flex-direction: row;
@@ -361,8 +360,7 @@
   font-size: 19px;
   line-height: 1.5;
 }
-.lx-kintro-sec [data-testid='vm-sentence'] mark,
-.lx-kintro-sec [data-testid='vm-sentence'] [data-hl] {
+.lx-kintro-sec [data-testid='vm-sentence'] mark {
   font-weight: 700;
 }
 .lx-kintro-tr {
@@ -619,11 +617,6 @@
   background: var(--act);
   font-weight: 800;
   color: var(--act-fg);
-}
-.lx-kh-st[data-st='done'] .lx-kh-dot {
-  border-color: var(--act-soft);
-  background: var(--act-soft);
-  color: var(--act-text);
 }
 .lx-kh-st-b {
   display: flex;

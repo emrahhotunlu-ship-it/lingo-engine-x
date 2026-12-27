@@ -5,7 +5,7 @@ import { useT, type MessageKey } from '../../i18n';
 // Kleine gemeinsame Bausteine der Deutsch-Fallen (Liste, „Dein Stand“, Wochenbericht).
 
 export const TREND_KEY: Record<Trend, MessageKey> = { fewer: 'ptTrend_fewer', same: 'ptTrend_same', more: 'ptTrend_more' };
-export const TREND_TONE: Record<Trend, string> = { fewer: 'text-accent-text', same: 'text-muted', more: 'text-gold-text' };
+export const TREND_TONE: Record<Trend, string> = { fewer: 'text-ok-text', same: 'text-muted', more: 'text-gold-text' };
 
 /** Diese Woche gegen letzte Woche (nach dem Lerntag `today`). */
 export function currentTrend(doc: PatternsDoc, id: string, today: string) {

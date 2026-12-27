@@ -372,8 +372,9 @@ function IntroOne({ card }: { card: CardModel }) {
 /**
  * Wortkarte neben dem Ergebnis (Kern, Vorschau: Monitor rechts, Handy darunter): Wort mit Anhören, Lautschrift · Wortart, Bedeutung,
  * englische Erklärung und Wortpartner – damit nach jeder Abfrage das ganze Wort im Blick ist, nicht nur die Lösung.
+ * `bare` (Emrah 27.12.2026): das Wort steht schon groß als Lösung da – Anhören und Lautschrift sitzen dann dort, hier keine zweite große Zeile.
  */
-function WordSide({ card, partners: fromCol, examples }: { card: CardModel; partners: Band['partners']; examples: readonly { en: string; de: string | null; mark: readonly [number, number] | null }[] }) {
+function WordSide({ card, bare, partners: fromCol, examples }: { card: CardModel; bare: boolean; partners: Band['partners']; examples: readonly { en: string; de: string | null; mark: readonly [number, number] | null }[] }) {
   const { t } = useT();
   const line = ipaLine(t, card);
   // K5 / Großpaket W1 (05.11.2026): nur echte Wortpartner aus dem Wort-Dokument (`col`). `teach.colloc` ist die FALSCH-Liste einer Falle
@@ -382,13 +383,15 @@ function WordSide({ card, partners: fromCol, examples }: { card: CardModel; part
   return (
     <div className="lx-kwordcard" data-testid="vm-wordcard">
       <p className="lx-kintro-label">{t('kernTheWord')}</p>
-      <div className="lx-kintro-head">
-        <p className="lx-kword lx-kword-sm m-0" lang="en">
-          {card.head}
-        </p>
-        <SpeakWord text={card.head} testId="vm-word-listen" />
-      </div>
-      {line && <p className="lx-kintro-ipa">{line}</p>}
+      {!bare && (
+        <div className="lx-kintro-head">
+          <p className="lx-kword lx-kword-sm m-0" lang="en">
+            {card.head}
+          </p>
+          <SpeakWord text={card.head} testId="vm-word-listen" />
+        </div>
+      )}
+      {!bare && line && <p className="lx-kintro-ipa">{line}</p>}
       {card.de && (
         <p className="lx-kintro-de lx-kintro-de-sm" lang="de">
           {card.de}
@@ -675,6 +678,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   const gapState: GapState = band ? GAP[band.band.tone] : 'input';
   const intro = view.kind === 'intro';
   const shown = band ? (band.given.trim() ? band.given : null) : null;
+  // Karte ohne Satz: die Lösung steht allein und groß da. Ist sie das Stichwort selbst, wiederholt die Wortkarte es nicht (Emrah 27.12.2026).
+  const headShown = !!band && band.kind !== 'intro' && card.mode === 'nosent' && sameWord(band.band.tone === 'ok' ? band.given : card.answer, card.head);
   // Bedeutung abfragen: die Lösung in der Lücke ist die deutsche Bedeutung.
   const reveal = band && band.band.tone !== 'ok' ? { solution: meaningLike ? card.de : card.answer, given: shown } : null;
 
@@ -915,9 +920,22 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       </div>
     );
     // Ohne Satz steht die Lücke allein: so breit wie die Lücke im Satz, damit sie als Eingabeort erkennbar ist (UX-Prüfung V3 Nr. 10).
-    answer = <div className="[&_.lx-gap]:min-w-32">{gap}</div>;
+    answer = (
+      <>
+        <div className="[&_.lx-gap]:min-w-32">{gap}</div>
+        {headShown && (
+          <div className="lx-kwordcard lx-klaut">
+            <SpeakWord text={card.head} testId="vm-word-listen" />
+            {ipaLine(t, card) && <p className="lx-kintro-ipa m-0">{ipaLine(t, card)}</p>}
+          </div>
+        )}
+      </>
+    );
   }
 
+  const examples = band && !backToday(band.band.next) ? run.moreExamples(card) : [];
+  // Das Wort steht schon oben, und mehr ist nicht bekannt: keine leere Wortkarte unter „Weiter“.
+  const sideEmpty = headShown && band.band.tone === 'ok' && !card.def && !card.otherSenses?.length && !band.band.partners.length && !examples.length;
   const card0 = view.k === 'card' ? view : null;
   const secondary: ShellSecondary[] = [
     ...(card0 && !teachCard && card0.kind === 'answer' && typedGap && !hear && !card0.tip && !card.firstLetters
@@ -989,7 +1007,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       keysHint={null}
       feedback={band ? feedbackOf(band, t, dateShort, run, needRetype ? <Retype answer={card.answer} field={retypeField} onDone={setRetyped} onEnter={next} /> : null) : null}
       // Kommt das Wort heute noch einmal, stehen keine weiteren Sätze da: einer davon ist die nächste Abfrage (learning-scientist 23.12.2026).
-      side={band && band.kind !== 'intro' ? <WordSide card={card} partners={band.band.partners} examples={backToday(band.band.next) ? [] : run.moreExamples(card)} /> : null}
+      side={band && band.kind !== 'intro' && !sideEmpty ? <WordSide card={card} bare={headShown} partners={band.band.partners} examples={examples} /> : null}
       sideFold
     />
   );
@@ -1053,7 +1071,9 @@ function lineNode(t: T, line: Line): ReactNode {
   const right = (a: string) => (
     <>
       <span className="text-subtle">{t('vmLineRight')} </span>
-      <strong lang="en">{a}</strong>
+      <strong lang="en" className="text-ok-text">
+        {a}
+      </strong>
     </>
   );
   switch (line.kind) {
@@ -1061,14 +1081,19 @@ function lineNode(t: T, line: Line): ReactNode {
       return (
         <span data-testid="vm-line">
           {you}
-          <strong lang="en">{line.given}</strong> ✓
+          <strong lang="en" className="text-ok-text">
+            {line.given} ✓
+          </strong>
         </span>
       );
     case 'syn':
       return (
         <span data-testid="vm-line">
           {you}
-          <strong lang="en">{line.given}</strong> ✓ · <span className="text-subtle">{t('vmLinePracticed')}</span> <strong lang="en">{line.answer}</strong>
+          <strong lang="en" className="text-ok-text">
+            {line.given} ✓
+          </strong>{' '}
+          · <span className="text-subtle">{t('vmLinePracticed')}</span> <strong lang="en">{line.answer}</strong>
         </span>
       );
     case 'diff':

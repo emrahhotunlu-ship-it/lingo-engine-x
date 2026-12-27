@@ -294,7 +294,7 @@ function LegacyCard({ topic, onGo }: { topic: string; onGo: () => void }) {
             <span className="lx-diff-off" lang="en">
               ✕ {trap.bad}
             </span>
-            <EnglishText as="span" className="font-semibold" text={`✓ ${trap.good}`} {...src(topic)} />
+            <EnglishText as="span" className="font-semibold text-ok-text" text={`✓ ${trap.good}`} {...src(topic)} />
             {why && (
               <span className="text-muted" lang={lang} data-testid="mini-why">
                 {explainTerms(why, lang)}

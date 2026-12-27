@@ -174,7 +174,7 @@ function RuleSheet({ topic, onStarted, inRound = false, book = false }: { topic:
         </p>
         <ol className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label={t('nbLernenWegLabel')} data-testid="lernweg">
           {WEG_KEYS.map((k, i) => (
-            <li key={k} data-done={weg.done[i] || undefined} data-current={weg.current === i || undefined} className={weg.done[i] ? 'text-fg' : weg.current === i ? 'font-medium text-accent-text' : ''}>
+            <li key={k} data-done={weg.done[i] || undefined} data-current={weg.current === i || undefined} className={weg.done[i] ? 'text-ok-text' : weg.current === i ? 'font-medium text-accent-text' : ''}>
               {weg.done[i] ? '✓ ' : ''}
               {t(k)}
             </li>

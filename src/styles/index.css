@@ -19,6 +19,7 @@
 @import './parts/glas.css';
 @import './parts/typo.css';
 @import './parts/material.css';
+@import './parts/farbe.css';
 @import './bridge.css';
 
 /* ==========================================================================
@@ -51,8 +52,10 @@
    Schrift), --fg-on (Schrift auf einer Zustandsfarbe) und --swatch-* (Farbpunkte der Akzent-Auswahl).
    Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler … nicht Flieder“; docs/umbau/offensive/geschmack.md): Grau und Graphit ohne
    sichtbaren Farbstich in allen drei Modi, drei Stufen Grund (--fleck-*) → Glas (--glass*) → Tafel (--tafel). Handlung ist Graphit (hell) bzw.
-   Platin (dunkel, gedämpft); das zeigt der Akzent „graphite“; Standard ist Flieder (siehe unten). Farbe nur mit Bedeutung: Bernstein
-   (--near) = noch nicht/handeln, Rot (--bad) = echter Fehler, richtig (--ok) = Graphit mit Häkchen. Kein Grün, Petrol, Blau, Lila.
+   Platin (dunkel, gedämpft); das zeigt der Akzent „graphite“; Standard ist Flieder (siehe unten).
+   Farbe mit Bedeutung (Emrah 27.12.2026: „extrem trist und farblos .. kein Grün kein rot nix“): richtig (--ok) = Grün, falsch (--bad) = Rot, fast
+   richtig/noch nicht (--near) = Bernstein, Zielwort (--mark) = Indigo. Bis zur Wahl zwei Stufen an :root: data-farbe="a" (nur diese Bedeutungen),
+   "b" (dazu je Bereich eine Farbe, --ch-*); ohne Attribut gilt der Stand vom 23.12. (richtig = Graphit). Regeln in parts/farbe.css.
    Rollen: --glass = Blätter, Schiene, Kopfleiste · --glass-dense = Pop-ups, untere Leiste · --tafel/-s = helle Innenkarte ·
    --knopf/-s = leiser Knopf · --feld/-s = Eingabe · --act-btn-glanz/--voll-s = Glanz und Schatten des EINEN Hauptknopfs. */
 
@@ -236,6 +239,71 @@
   --glass-dense: oklch(0.975 0.001 270 / 0.94);
   --near-soft: oklch(0.8 0.135 68 / 0.26);
   --flieder: oklch(0.59 0.075 293);
+}
+
+/* Farbe mit Bedeutung, Stufe A und B (siehe Kopf). --*-voll = gefüllter Kreis mit weißem Zeichen, --*-soft = Füllung hinter Schrift. */
+:root[data-farbe] {
+  --ok: oklch(0.8 0.165 155);
+  --ok-soft: oklch(0.75 0.16 155 / 0.17);
+  --ok-voll: oklch(0.61 0.153 154);
+  --near: oklch(0.83 0.135 72);
+  --near-soft: oklch(0.8 0.14 72 / 0.16);
+  --near-voll: oklch(0.65 0.148 60);
+  --bad: oklch(0.787 0.122 24);
+  --bad-soft: oklch(0.7 0.17 24 / 0.16);
+  --bad-voll: oklch(0.61 0.2 26);
+  --mark: oklch(0.68 0.14 282 / 0.3);
+  --mark-linie: oklch(0.74 0.13 282);
+  --weiss: oklch(1 0 0);
+  --wort: 62%; /* Urteilswort: Anteil der Schriftfarbe, der Rest ist die sattere Kreisfarbe */
+  --voll-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.06) 52%, oklch(1 0 0 / 0));
+}
+
+:root[data-theme='dim'][data-farbe] {
+  --ok: oklch(0.85 0.145 156);
+  --near: oklch(0.87 0.11 76);
+  --bad: oklch(0.835 0.09 24);
+  --bad-voll: oklch(0.645 0.185 26);
+}
+
+:root[data-theme='light'][data-farbe] {
+  --ok: oklch(0.458 0.12 152);
+  --ok-soft: oklch(0.8 0.19 152 / 0.26);
+  --ok-voll: oklch(0.6 0.155 152);
+  --near: oklch(0.475 0.11 62);
+  --near-soft: oklch(0.84 0.15 72 / 0.32);
+  --near-voll: oklch(0.645 0.148 58);
+  --bad: oklch(0.482 0.189 27);
+  --bad-soft: oklch(0.7 0.19 24 / 0.17);
+  --bad-voll: oklch(0.6 0.21 26);
+  --mark: oklch(0.74 0.13 282 / 0.3);
+  --mark-linie: oklch(0.52 0.17 280);
+  --wort: 48%;
+}
+
+/* Stufe B: je Bereich eine Farbe – Wörter Indigo, Grammatik Blau, Anwenden/Sprechen Türkis, Lesen/Hören Beere (selten zu sehen; Emrah mag kein Pink
+   auf ganzen Seiten). Nur kleine Flächen (parts/farbe.css). */
+:root[data-farbe='b'] {
+  --ch-words: oklch(0.78 0.11 285);
+  --ch-gram: oklch(0.78 0.115 245);
+  --ch-speak: oklch(0.8 0.105 208);
+  --ch-listen: oklch(0.78 0.12 345);
+  --words-soft: oklch(0.7 0.14 282 / 0.17);
+}
+
+:root[data-theme='dim'][data-farbe='b'] {
+  --ch-words: oklch(0.84 0.08 285);
+  --ch-gram: oklch(0.84 0.08 245);
+  --ch-speak: oklch(0.85 0.085 208);
+  --ch-listen: oklch(0.84 0.09 345);
+}
+
+:root[data-theme='light'][data-farbe='b'] {
+  --ch-words: oklch(0.48 0.17 284);
+  --ch-gram: oklch(0.48 0.14 252);
+  --ch-speak: oklch(0.485 0.082 212);
+  --ch-listen: oklch(0.49 0.15 345);
+  --words-soft: oklch(0.74 0.13 282 / 0.22);
 }
 
 /* Form: ein Radius, 8-px-Raster, eine Schattenstufe (--shadow), Bewegungskurven der Vorschau. */
@@ -561,7 +629,7 @@ h3 {
     border-radius: 0.3em;
     padding: 0 0.15em;
     background: var(--lx-mark);
-    box-shadow: inset 0 -2px 0 0 var(--lx-hint);
+    box-shadow: inset 0 -2px 0 0 var(--mark-linie, var(--lx-hint));
   }
   /* Antippbare Wörter (Kap. 6.11): keine Layoutänderung, Trefferfläche per Padding. */
   .lx-word {
@@ -1026,34 +1094,6 @@ h3 {
     box-shadow: 0 0 0 2px var(--lx-wrong);
   }
 
-  /* Wochenstreifen (M7): ein Ring je Tag – Form und Zeichen tragen den Zustand, nicht nur die Farbe. */
-  .lx-ring {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: 2px solid var(--lx-fg-subtle);
-    color: var(--lx-fg-muted);
-  }
-  .lx-ring[data-state='done'] {
-    background: var(--lx-ok);
-    border-color: var(--lx-ok);
-    color: var(--fg-on);
-  }
-  .lx-ring[data-state='rest'] {
-    border-style: dashed;
-  }
-  .lx-ring[data-state='future'] {
-    border-style: dotted;
-    border-color: var(--lx-border);
-  }
-  .lx-ring[data-today] {
-    box-shadow:
-      0 0 0 2px var(--lx-bg),
-      0 0 0 4px var(--lx-accent-text);
-  }
 }
 
 @keyframes lx-autonext {

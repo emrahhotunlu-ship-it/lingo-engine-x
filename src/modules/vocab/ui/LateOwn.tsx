@@ -60,7 +60,7 @@ export function LateOwn({ late, seen = false }: { late: VocabLate; seen?: boolea
               {o ? (
                 <>
                   <p className="lx-t-support m-0 flex items-center gap-2">
-                    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${TONE[o.v].dot} ${TONE[o.v].text}`} aria-hidden="true">
+                    <span className={`lx-zk flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${TONE[o.v].dot} ${TONE[o.v].text}`} aria-hidden="true">
                       <Icon name={TONE[o.v].icon} size={14} />
                     </span>
                     <span>

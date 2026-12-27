@@ -57,7 +57,7 @@ export function TakeChunkButton({ input, onTaken, compact }: Props) {
         initial={state === 'taken' ? { scale: 0.96, opacity: 0.6 } : false}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: DURATION.base }}
-        className={`${base} text-accent-text`}
+        className={`${base} text-ok-text`}
         role="status"
       >
         <Icon name="check" size={16} />
