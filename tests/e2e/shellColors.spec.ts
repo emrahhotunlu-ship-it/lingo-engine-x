@@ -2,13 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { bootAt, screen } from './fixtures';
 
 // Lernplattform 2.0 §7 / §10.4 P1 (Abnahme): „Grün heißt richtig“ und „Ausgewählt ist nicht Richtig“ in allen
-// 2 Akzenten × 3 Modi × 3 Farb-Stufen (ohne · A · B an `data-farbe`, Emrah 27.12.2026). Geprüft werden berechnete Stile von Bausteinen mit den
-// Klassen der App; die Farben kommen aus den Tokens (`--lx-ok*` → `--ok`), nie aus dem Akzent.
+// 2 Akzenten × 3 Modi. Geprüft werden berechnete Stile von Bausteinen mit den Klassen der App; die Farben kommen aus den Tokens
+// (`--lx-ok*` → `--ok`), nie aus dem Akzent. Seit Emrah 27.12.2026 („kein Grün kein rot nix“): Lösung überall grün, eigene falsche Eingabe rot.
 
 const ACCENTS = ['lilac', 'graphite'] as const;
 const THEMES = ['dark', 'dim', 'light'] as const;
-/** '' = ohne Attribut (Stand 23.12.: richtig = Graphit); 'a'/'b' = richtig grün, falsch rot. */
-const STUFEN = ['', 'a', 'b'] as const;
 
 type Probe = {
   tokens: Record<'ok' | 'okText' | 'okSoft' | 'fg' | 'lineStrong' | 'nearSoft' | 'wrong', string>;
@@ -19,18 +17,16 @@ type Probe = {
   spotSelected: { bg: string; shadow: string };
   tileSelected: { border: string; bg: string };
   tileOk: { border: string; bg: string };
-  /** UX-Audit U1 „Falsch ist nie grün“: aufgedeckte Lösung, eigene falsche Antwort, gesuchte Option nach falscher Wahl. */
+  /** Neben einer falschen Antwort: aufgedeckte Lösung, eigene falsche Antwort, gesuchte Option nach falscher Wahl. */
   wrongSide: { gapReveal: string[]; revealText: string; given: string; choiceAnswer: string[]; chipAnswer: string[]; tapAnswer: string[]; soll: string[]; mark: string };
 };
 
-async function probe(page: Page, theme: string, accent: string, stufe: string): Promise<Probe> {
+async function probe(page: Page, theme: string, accent: string): Promise<Probe> {
   return page.evaluate(
-    ([th, acc, st]) => {
+    ([th, acc]) => {
       const root = document.documentElement;
       root.dataset.theme = th;
       root.dataset.accent = acc;
-      if (st) root.dataset.farbe = st;
-      else delete root.dataset.farbe;
       const host = document.createElement('div');
       host.id = 'lx-probe';
       host.className = 'lx-exercise';
@@ -77,7 +73,7 @@ async function probe(page: Page, theme: string, accent: string, stufe: string): 
       host.remove();
       return out;
     },
-    [theme, accent, stufe] as const,
+    [theme, accent] as const,
   );
 }
 
@@ -91,53 +87,38 @@ const colourful = (c: string): boolean => {
 
 for (const accent of ACCENTS) {
   for (const theme of THEMES) {
-    test(`Richtig trägt die Richtig-Farbe (ohne Stufe Graphit, in A und B Grün), Ausgewählt ist neutral: ${accent} / ${theme}`, async ({ page }) => {
+    test(`Richtig ist grün, Falsch rot, Ausgewählt neutral: ${accent} / ${theme}`, async ({ page }) => {
       await bootAt(page, { name: 'today' }, { theme });
       await screen(page, 'today');
-      for (const stufe of STUFEN) {
-        await test.step(`Farbe „${stufe || 'ohne'}“`, async () => {
-          const p = await probe(page, theme, accent, stufe);
-          expect(colourful(p.tokens.ok)).toBe(stufe !== '');
-          expect(colourful(p.wrongSide.mark)).toBe(stufe !== '');
-          // Richtig: die Schrift der Urteilszeile trägt `--lx-ok-text`, Option und Lücke `--lx-ok` auf `--lx-ok-soft`.
-          expect(p.verdict).toBe(p.tokens.okText);
-          expect(p.choiceCorrect.border).toBe(p.tokens.ok);
-          expect(p.choiceCorrect.bg).toBe(p.tokens.okSoft);
-          expect(p.gapCorrect.bg).toBe(p.tokens.okSoft);
-          expect(p.gapCorrect.shadow).toContain(p.tokens.ok);
-          expect(p.tileOk.border).toBe(p.tokens.ok);
-          expect(p.tileOk.bg).toBe(p.tokens.okSoft);
-          // Ausgewählt: neutraler Rahmen in der Schriftfarbe, Fläche `--lx-line-strong`, nie `--lx-ok`.
-          expect(p.choiceSelected.border).toBe(p.tokens.fg);
-          expect(p.choiceSelected.border).not.toBe(p.tokens.ok);
-          expect(p.choiceSelected.bg).toBe(p.tokens.lineStrong);
-          expect(p.choiceSelected.width).toBe('2px');
-          expect(p.choiceSelected.bg).not.toBe(p.choiceCorrect.bg);
-          expect(p.choiceSelected.border).not.toBe(p.choiceCorrect.border);
-          expect(p.spotSelected.shadow).not.toContain(p.tokens.ok);
-          expect(p.tileSelected.border).toBe(p.tokens.fg);
-          expect(p.tileSelected.bg).toBe(p.tokens.lineStrong);
-          // Die eigene falsche Eingabe trägt nie die Richtig-Farbe.
-          const w = p.wrongSide;
-          expect(w.given).not.toBe(p.tokens.okText);
-          expect(w.given).not.toBe(p.tokens.ok);
-          const green = [p.tokens.ok, p.tokens.okSoft, p.tokens.okText];
-          if (stufe === '') {
-            // Ohne Stufe (UX-Audit U1): die Lösung neben einer falschen Antwort bleibt neutral, nur die Option trägt einen Rahmen in der Richtig-Farbe.
-            for (const c of [...w.gapReveal, w.revealText, ...w.chipAnswer, ...w.tapAnswer]) for (const g of green) expect(c).not.toContain(g);
-            for (const c of w.choiceAnswer) expect(c).not.toContain(p.tokens.okSoft);
-          } else {
-            // A und B (Emrah 27.12.2026: „kein Grün kein rot nix“): die Lösung ist überall grün hinterlegt, die eigene falsche Eingabe rot. Die Lücke
-            // selbst bekommt neben einer falschen Antwort keine grüne Linie – grün ist die Lösung, nicht das Ergebnis.
-            expect(w.given).toBe(p.tokens.wrong);
-            expect(w.revealText).toBe(p.tokens.ok);
-            expect(w.soll).toEqual([p.tokens.ok, p.tokens.okSoft, p.tokens.okSoft]);
-            expect(w.choiceAnswer).toEqual([p.tokens.ok, p.tokens.okSoft]);
-            for (const c of [w.chipAnswer[1], w.tapAnswer[1]]) expect(c).toBe(p.tokens.okSoft);
-            for (const c of w.gapReveal) for (const g of green) expect(c).not.toContain(g);
-          }
-        });
-      }
+      const p = await probe(page, theme, accent);
+      for (const c of [p.tokens.ok, p.tokens.wrong, p.wrongSide.mark]) expect(colourful(c)).toBe(true);
+      // Richtig: die Schrift der Urteilszeile trägt `--lx-ok-text`, Option und Lücke `--lx-ok` auf `--lx-ok-soft`.
+      expect(p.verdict).toBe(p.tokens.okText);
+      expect(p.choiceCorrect.border).toBe(p.tokens.ok);
+      expect(p.choiceCorrect.bg).toBe(p.tokens.okSoft);
+      expect(p.gapCorrect.bg).toBe(p.tokens.okSoft);
+      expect(p.gapCorrect.shadow).toContain(p.tokens.ok);
+      expect(p.tileOk.border).toBe(p.tokens.ok);
+      expect(p.tileOk.bg).toBe(p.tokens.okSoft);
+      // Ausgewählt: neutraler Rahmen in der Schriftfarbe, Fläche `--lx-line-strong`, nie `--lx-ok`.
+      expect(p.choiceSelected.border).toBe(p.tokens.fg);
+      expect(p.choiceSelected.border).not.toBe(p.tokens.ok);
+      expect(p.choiceSelected.bg).toBe(p.tokens.lineStrong);
+      expect(p.choiceSelected.width).toBe('2px');
+      expect(p.choiceSelected.bg).not.toBe(p.choiceCorrect.bg);
+      expect(p.choiceSelected.border).not.toBe(p.choiceCorrect.border);
+      expect(p.spotSelected.shadow).not.toContain(p.tokens.ok);
+      expect(p.tileSelected.border).toBe(p.tokens.fg);
+      expect(p.tileSelected.bg).toBe(p.tokens.lineStrong);
+      // Neben einer falschen Antwort: die eigene Eingabe rot, die Lösung grün hinterlegt. Die Lücke selbst bekommt keine grüne Linie –
+      // grün ist die Lösung, nicht das Ergebnis.
+      const w = p.wrongSide;
+      expect(w.given).toBe(p.tokens.wrong);
+      expect(w.revealText).toBe(p.tokens.ok);
+      expect(w.soll).toEqual([p.tokens.ok, p.tokens.okSoft, p.tokens.okSoft]);
+      for (const c of [w.choiceAnswer, w.chipAnswer]) expect(c).toEqual([p.tokens.ok, p.tokens.okSoft]);
+      expect(w.tapAnswer[1]).toBe(p.tokens.okSoft);
+      for (const c of w.gapReveal) for (const g of [p.tokens.ok, p.tokens.okSoft, p.tokens.okText]) expect(c).not.toContain(g);
     });
   }
 }

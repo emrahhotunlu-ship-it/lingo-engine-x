@@ -281,7 +281,7 @@ function Result({ r, test, answers, num, onDone }: { r: PlaceResult; test: Place
         <ul className="m-0 flex list-none flex-col p-0 [&>li+li]:border-t [&>li+li]:border-line" data-testid="vp-bands">
           {r.bands.map((b) => (
             <li key={b.lo} className="flex items-center gap-3 py-2" data-testid={`vp-band-${b.lo}`} data-s={b.s}>
-              <span className={`lx-zk flex h-6 w-6 flex-none items-center justify-center rounded-full ${b.s === 'ok' ? 'bg-ok-soft text-ok-text' : b.s === 'bad' ? 'bg-wrong-soft text-wrong-text' : 'border-line border'}`} aria-hidden="true">
+              <span className={`lx-zk flex h-6 w-6 flex-none items-center justify-center rounded-full ${b.s === 'ok' || b.s === 'bad' ? '' : 'border-line border'}`} data-z={b.s === 'ok' ? 'ok' : b.s === 'bad' ? 'wrong' : undefined} aria-hidden="true">
                 {b.s === 'ok' ? <Icon name="check" size={14} /> : b.s === 'bad' ? <Icon name="close" size={14} /> : null}
               </span>
               <span className="lx-tnum min-w-0 flex-1">

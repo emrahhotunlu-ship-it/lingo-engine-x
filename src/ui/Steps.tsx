@@ -24,7 +24,7 @@ type Props = {
 };
 
 const DOT: Record<StepState, string> = {
-  done: 'border-ok bg-ok',
+  done: 'border-ok-voll bg-ok-voll',
   now: 'border-accent shadow-[0_0_0_4px_var(--lx-accent-soft)]',
   open: 'border-subtle',
 };

@@ -559,7 +559,6 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--fort, var(--act));
 }
 .lx-kh-steps {
   display: flex;
@@ -613,10 +612,7 @@
 .lx-kh-st[data-st='now'] .lx-kh-dot {
   width: 36px;
   height: 36px;
-  border-color: var(--act);
-  background: var(--act);
   font-weight: 800;
-  color: var(--act-fg);
 }
 .lx-kh-st-b {
   display: flex;
@@ -660,7 +656,6 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--fort, var(--act));
 }
 .lx-kh-go .lx-v-btn {
   width: 100%;

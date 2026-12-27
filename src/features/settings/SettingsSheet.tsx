@@ -60,7 +60,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <Sheet open={open} onClose={onClose} title={t('settings')} closeLabel={t('close')}>
       {/* N94: sechs Gruppen; Quellen und Diagnose zugeklappt, die Version steht in der Zeile. */}
-      <div className="flex flex-col gap-8 pt-2">
+      <div className="flex flex-col gap-8 pt-2" data-bereich="none">
         <Group title={t('setGroupLearn')} testId="set-group-learn">
           <LearningSection />
           <RestDaySection />

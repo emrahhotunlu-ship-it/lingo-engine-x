@@ -5,7 +5,7 @@ import { emit } from '../../engine/fx';
 
 // Urteilszeile (§4.3). Der EINE Ort für das Urteil und `role="status"`: genau einmal je Mount (das Gerüst hängt das Urteil je Prüfen neu ein).
 // Ton und Vibration laufen als Lernereignis über den Dirigenten (`engine/fx`, P30), nicht mehr hier. Farbe nie allein: Zeichen (✓ ≈ ✕) und Wort stehen immer dabei.
-// Relaunch Stufe 1 P3 (Band, Nora 2): das Zeichen steht in einem weichen Kreis (Zustandsfarbe 20 %, Zeichen in der Zustandsfarbe, `band.css`),
+// Das Zeichen steht weiß im gefüllten Kreis, das Wort trägt dieselbe Farbe: Grün, Bernstein, Rot (`farbe.css`, Emrah 27.12.2026),
 // „Weiß ich nicht“ als neutraler Ring mit dem Wort „Lösung gezeigt“ – kein Rot, keine Wertung.
 // Stufe 1 (P30, Erlebnis-Engine §4 M1–M3, Lernplattform 3.0 §6.1): Das Zeichen wird in 180 ms von links nach rechts aufgezogen (`v-uebung.css`, `clip-path`); bei Stufe `off` steht es sofort da.
 
@@ -16,7 +16,6 @@ const WORD: Record<ResultVerdict, MessageKey> = {
   dontKnow: 'bandVerdictShown',
   unchecked: 'exVerdictUnchecked',
 };
-const TONE: Record<ResultVerdict, string> = { ok: 'text-ok-text', near: 'text-near-text', wrong: 'text-wrong-text', dontKnow: 'text-fg', unchecked: 'text-muted' };
 const MARK: Record<ResultVerdict, string> = { ok: '✓', near: '≈', wrong: '✕', dontKnow: '○', unchecked: '' };
 
 export function Verdict({ verdict, sub = null, title = null, help = false }: { verdict: ResultVerdict; sub?: string | null; title?: string | null; help?: boolean }) {
@@ -31,7 +30,7 @@ export function Verdict({ verdict, sub = null, title = null, help = false }: { v
   const mark = MARK[verdict];
   return (
     <div className="flex flex-col gap-0.5" data-testid="verdict-block">
-      <p className={`flex items-center gap-3 text-xl leading-7 font-semibold tracking-tight ${TONE[verdict]}`} data-testid="verdict" data-verdict={verdict} role="status">
+      <p className="flex items-center gap-3 text-xl leading-7 font-semibold tracking-tight text-fg" data-testid="verdict" data-verdict={verdict} role="status">
         {/* Emrah 04.11.2026 (K3): ein leerer Kreis neben „Lösung“ sagt nichts – bei „Weiß ich nicht“ steht nur das Wort. */}
         {mark && verdict !== 'dontKnow' && (
           <span aria-hidden="true" className="dz-badge lx-vi inline-flex size-7 flex-none items-center justify-center rounded-full text-sm font-bold" data-mark={verdict}>

@@ -119,7 +119,7 @@ button.lx-v-ring { cursor: pointer; }
 .lx-v-ring svg { display: block; width: 100%; height: 100%; }
 .lx-v-ring-seg { fill: none; stroke-width: 11; stroke-linecap: round; }
 .lx-v-ring-trk { stroke: var(--surface-3); }
-.lx-v-ring-on { stroke: color-mix(in oklab, var(--flieder, var(--act)), var(--act)); }
+.lx-v-ring-on { stroke: var(--ok-voll); }
 .lx-v-ring[data-draw] .lx-v-ring-on:not([data-part]) { stroke-dasharray: 100 100; animation: lx-v-ring-draw 700ms var(--ease-soft) both; animation-delay: var(--d, 0ms); }
 @keyframes lx-v-ring-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .lx-v-ringc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
@@ -132,7 +132,6 @@ button.lx-v-ring { cursor: pointer; }
 .lx-v-wd { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 32px; font-size: var(--t-small); font-weight: 550; color: var(--fg-3); }
 .lx-v-wd i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); color: var(--fg-2); }
 .lx-v-wd i svg { width: 14px; height: 14px; }
-.lx-v-wd[data-done] i { background: var(--ok-soft); color: var(--ok); }
 .lx-v-wd[data-today] i { background: transparent; box-shadow: 0 0 0 2px var(--act) inset; }
 .lx-v-wd[data-today][data-done] i { box-shadow: 0 0 0 2px var(--act) inset; }
 .lx-v-wd[data-rest] i { background: transparent; box-shadow: 0 0 0 1.5px var(--line-2) inset; }
@@ -149,7 +148,6 @@ button.lx-v-ring { cursor: pointer; }
 .lx-v-st-sm { margin-left: auto; font-size: 13px; color: var(--fg-2); }
 .lx-v-st-mk { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; }
 .lx-v-st-mk svg { width: 14px; height: 14px; }
-.lx-v-st[data-state='done'] .lx-v-st-mk { background: var(--ok-soft); color: var(--ok); }
 .lx-v-st[data-state='run'] .lx-v-st-mk { box-shadow: 0 0 0 2px var(--act) inset; }
 .lx-v-st[data-state='run'] .lx-v-st-mk::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--act); }
 .lx-v-st[data-state='open'] .lx-v-st-mk { box-shadow: 0 0 0 1.5px var(--line-2) inset; }

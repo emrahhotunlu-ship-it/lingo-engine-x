@@ -100,7 +100,7 @@ export function ErrorRadar() {
                             {given(e)}
                           </span>
                         )}
-                        {e.a && <EnglishText text={e.a} area="lookup" source="radar" as="span" className="text-accent-text" />}
+                        {e.a && <EnglishText text={e.a} area="lookup" source="radar" as="span" className="text-ok-text" />}
                       </li>
                     ))}
                   </ul>

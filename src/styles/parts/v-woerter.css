@@ -63,6 +63,8 @@
   display: inline-flex; align-items: center; flex: none; min-height: 22px; padding: 3px 8px; border-radius: 7px;
   background: var(--surface-2); color: var(--fg-2); font-size: var(--t-small); font-weight: 650; font-variant-numeric: tabular-nums;
 }
+.lx-vw-pill[data-tier='safe'] { background: var(--ok-soft); color: var(--ok); }
+.lx-vw-pill[data-tier='almost'] { background: var(--near-soft); color: var(--near); }
 .lx-vw-pick {
   display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 6px;
   box-shadow: 0 0 0 1.5px var(--line-2) inset; color: var(--act-text);

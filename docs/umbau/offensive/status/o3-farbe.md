@@ -1,5 +1,7 @@
 # O3 Leiser Flieder (23.12.2026)
 
+> **Stand 27.12.2026:** Grund und Hauptknopf gelten weiter. Balken, Kurve, Lerntage, Reiter-Symbol und Häkchen tragen seitdem die Farben aus `farbe-b.md`; `--fort` gibt es nicht mehr.
+
 Emrah: „So ein Flieder aber nur schwach transparent mit farbverlauf“. Weiter gilt: nicht „zu extrem flieder / lila / pink“, nicht „zu feminin“. Kupfer, Kastanie und Weinrot sind verworfen und aus dem Code entfernt. Branch `claude/offensive-farbe` (von `claude/offensive-look`). „Graphit“ zeigt weiter die Fassung ohne Farbe.
 
 ## Gewählt: „2: Auch Knopf“ (Emrah, 23.12.2026), jetzt Standard

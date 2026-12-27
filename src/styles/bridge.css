@@ -91,6 +91,9 @@
   --color-ok: var(--ok);
   --color-ok-text: var(--ok);
   --color-ok-soft: var(--ok-soft);
+  --color-ok-voll: var(--ok-voll);
+  --color-near-voll: var(--near-voll);
+  --color-wrong-voll: var(--bad-voll);
   --color-near: var(--near);
   --color-near-text: var(--near);
   --color-near-soft: var(--near-soft);

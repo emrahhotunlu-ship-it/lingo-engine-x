@@ -135,7 +135,7 @@ test('Abschluss eines Schritts: Knopf „Weiter: …“ nennt den nächsten Schr
   await expect(page.locator('[data-screen="today"]')).toHaveCount(0);
 });
 
-// Die Zwischenkarte bleibt als Auffangweg (alter Fortsetz-Stand, Adress-Anker): Ring und Häkchen in der Richtig-Farbe (seit 23.12.2026 neutral: Graphit bzw. Platin).
+// Die Zwischenkarte bleibt als Auffangweg (alter Fortsetz-Stand, Adress-Anker): Ring und Häkchen in der Richtig-Farbe (Grün).
 test('Zwischenkarte (Auffangweg): Ring und Häkchen in der Richtig-Farbe, Knopf „Weiter: …“ nennt den nächsten Schritt', async ({ page }) => {
   // Bewegung an (die Tests laufen sonst mit Stufe „Aus“): Ring 250 ms, danach das Häkchen.
   await bootAt(page, { name: 'unitCard', step: 'next' }, { migrated: true, now: MON_9, localStorage: { 'lx:fx': 'full' }, fake: { capabilities: { sample: false }, patch: { ...WEEK_W39, ...profileWith(MON, vgPlan(), ['u-focus']), ...reviewedLog(MON) } } });
@@ -165,9 +165,8 @@ test('Zwischenkarte (Auffangweg): Ring und Häkchen in der Richtig-Farbe, Knopf 
     return { delta: a.length && b.length ? Math.max(...a.map((v, i) => Math.abs(v - (b[i] ?? 0)))) : 255, rgb: a, dur: cs.animationDuration };
   });
   expect(ring.delta).toBeLessThanOrEqual(1);
-  // Neutral ohne Farbstich (Emrah 23.12.2026): Rot, Grün und Blau liegen fast gleichauf.
-  const rgb = ring.rgb.slice(0, 3);
-  expect(rgb).toHaveLength(3);
-  expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThanOrEqual(6);
+  // Erledigt ist sichtbar grün (Emrah 27.12.2026: „kein Grün kein rot nix“).
+  const [r = 255, g = 0, b = 255] = ring.rgb;
+  expect(g - Math.max(r, b)).toBeGreaterThan(40);
   expect(ring.dur).toBe('0.25s');
 });

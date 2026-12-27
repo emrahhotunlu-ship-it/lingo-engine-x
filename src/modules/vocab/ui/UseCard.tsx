@@ -399,7 +399,7 @@ function JudgedBody({ t, view, st, redo, setRedo, run }: { t: T; view: UseView; 
       <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="vm-use-rows">
         {rows.map((r) => (
           <li key={r.key} className="flex items-start gap-3" data-testid="vm-use-row" data-v={r.v}>
-            <span className={`lx-zk mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${TONE[r.v].dot} ${TONE[r.v].text}`} aria-hidden="true">
+            <span className={`lx-zk mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${TONE[r.v].dot} ${TONE[r.v].text}`} data-z={TONE[r.v].z} aria-hidden="true">
               <Icon name={TONE[r.v].icon} size={14} />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">

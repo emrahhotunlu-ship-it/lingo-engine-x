@@ -7,7 +7,7 @@ import { useT, type MessageKey } from '../../../i18n';
 // Punkt hat eine Beschriftung, und ein freier Tag sieht aus wie ein kommender (kein Vorwurf).
 
 const SHAPE: Record<LearnDayState, string> = {
-  learned: 'lx-gelernt size-3 rounded-full bg-accent',
+  learned: 'size-3 rounded-full bg-ok-voll',
   today: 'size-3 rounded-full border-2 border-accent',
   free: 'size-3 rounded-full border border-subtle',
   ahead: 'size-3 rounded-full border border-subtle',

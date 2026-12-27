@@ -139,18 +139,13 @@ html[data-lx-blockflash] .lx-vu-blockline {
   color: var(--bad);
   box-shadow: inset 0 -2px 0 0 var(--bad);
 }
-/* Falsch mit aufgedeckter Lösung (Vorschau `st-idk`/`st-bad`): neutrale Linie ohne Fläche, nie grün (G2 ux-reviewer 5: kein Kasten). */
+/* Falsch mit aufgedeckter Lösung (Vorschau `st-idk`/`st-bad`): neutrale Linie ohne Fläche; grün hinterlegt ist nur die Lösung darin (farbe.css). */
 .lx-gap[data-state='reveal'],
 .lx-gap[data-state='wrong'] {
   background: transparent;
 }
 .lx-gap[data-state='reveal'] {
   box-shadow: inset 0 -2px 0 0 var(--fg-3);
-}
-/* Durchgestrichene eigene Eingabe über der Lösung: rot und durchgestrichen (UX-Audit U1), aus dz2.css hierher. */
-.lx-gap-given {
-  color: var(--bad);
-  text-decoration-color: var(--bad);
 }
 /* ---- aus ee.css (Erlebnis-Engine Stufe 1 „Antwort“, P30; fxStage1.spec): unverändert übernommen, ee.css entfällt. */
 /* Farbwechsel der Lücke und der Optionen in 120 ms (vorher 150 bis 220 ms); bei `off` ohne Übergang. */
@@ -417,8 +412,8 @@ html[data-lx-area] .lx-actionbar-inner :is(.lx-actionbar-main, [data-slot='secon
   align-self: flex-start;
   padding: 5px 9px;
   border-radius: 8px;
-  background: var(--act-soft);
-  color: var(--act-text);
+  background: var(--words-soft);
+  color: var(--ch-words);
   font-weight: 600;
 }
 .lx-vu-pagedots {

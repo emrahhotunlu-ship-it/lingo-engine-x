@@ -405,7 +405,7 @@ function Start({ s, onGo }: { s: StartInfo; onGo: () => void }) {
               <div className="flex h-2.5 gap-1 overflow-hidden rounded-full" data-testid="vm-start-mix">
                 {s.due > 0 && <span className="bg-accent rounded-full" style={{ flex: s.due }} />}
                 {s.ahead > 0 && <span className="bg-line-strong rounded-full" style={{ flex: s.ahead }} />}
-                {s.fresh > 0 && <span className="bg-ok-text rounded-full" style={{ flex: s.fresh }} />}
+                {s.fresh > 0 && <span className="bg-ok-voll rounded-full" style={{ flex: s.fresh }} />}
               </div>
               <div className="lx-t-meta text-muted flex justify-between gap-2">
                 {s.due > 0 && <span>{t('vmStartSegDue', { n: s.due })}</span>}
@@ -532,7 +532,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
   return (
     <section className="lx-glass lx-exercise flex flex-col gap-5" data-kern="" data-testid="vm-done">
       <div className="flex flex-col items-center gap-3 text-center">
-        <span className="lx-zk bg-ok-soft text-ok-text flex h-14 w-14 items-center justify-center rounded-full" aria-hidden="true">
+        <span data-z="ok" className="lx-zk flex h-14 w-14 items-center justify-center rounded-full" aria-hidden="true">
           <Icon name="check" size={28} />
         </span>
         <h2 className="lx-t-title">{t('vmDoneWords')}</h2>

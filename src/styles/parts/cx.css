@@ -31,8 +31,8 @@
   background: var(--lx-wrong-soft);
 }
 .cx-chip[data-state='answer'] {
-  border-color: var(--lx-fg-muted);
-  background: var(--lx-surface-strong);
+  border-color: var(--lx-ok);
+  background: var(--lx-ok-soft);
 }
 .cx-chip[data-state='dim'] {
   opacity: 0.55;

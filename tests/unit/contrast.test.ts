@@ -1,18 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 2 Akzente (Graphit, Flieder) × 3 Farb-Stufen (ohne · A „Klare Rückmeldung“ · B
-// „Lebendig“, Emrah 27.12.2026), direkt aus den OKLCH-Werten in src/styles/index.css.
+// WCAG AA (Kap. 8) für die Relaunch-Tokens (P1 S1-TOK): 3 Modi × 2 Akzente (Graphit, Flieder), direkt aus den OKLCH-Werten in src/styles/index.css.
+// Seit 27.12.2026 (Emrah, „B: Lebendig“) tragen Urteil, Zielwort und Bereiche Farbe: Werte in docs/umbau/offensive/status/farbe-b.md.
 // Fließtext ≥ 4,5:1, große Schrift und Bedienelemente (Knopf-Fläche, Kanalfarben, Fokus) ≥ 3:1 (WCAG 1.4.3 und 1.4.11).
 
 const css = readFileSync(new URL('../../src/styles/index.css', import.meta.url), 'utf8');
 
 const MODES = ['dark', 'dim', 'light'] as const;
 const ACCENTS = ['lilac', 'graphite'] as const;
-/** Farb-Stufe an :root (`data-farbe`): '0' = ohne Attribut. */
-const STUFEN = ['0', 'a', 'b'] as const;
 type Mode = (typeof MODES)[number];
-type Stufe = (typeof STUFEN)[number];
 type AccentName = (typeof ACCENTS)[number];
 type Tokens = Record<string, string>;
 
@@ -28,18 +25,12 @@ const MODE_BLOCK: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-th
 const LILAC: Record<Mode, Tokens> = { dark: {}, dim: block(`:root\\[data-theme='dim'\\]\\[data-accent='lilac'\\]`), light: block(`:root\\[data-theme='light'\\]\\[data-accent='lilac'\\]`) };
 const LILAC_BASE = block(`\\n:root\\[data-accent='lilac'\\]`);
 
-/** Farbe mit Bedeutung: Grundwerte (dunkel) und Abweichungen je Modus, für A und B gleich; B ergänzt die Bereichsfarben. */
-const FARBE: Record<Mode, Tokens> = { dark: block(`\\n:root\\[data-farbe\\]`), dim: block(`:root\\[data-theme='dim'\\]\\[data-farbe\\]`), light: block(`:root\\[data-theme='light'\\]\\[data-farbe\\]`) };
-const FARBE_B: Record<Mode, Tokens> = { dark: block(`\\n:root\\[data-farbe='b'\\]`), dim: block(`:root\\[data-theme='dim'\\]\\[data-farbe='b'\\]`), light: block(`:root\\[data-theme='light'\\]\\[data-farbe='b'\\]`) };
-
-/** Werte, wie sie im Browser auf <html data-theme=… data-accent=… data-farbe=…> gelten (spätere, spezifischere Blöcke gewinnen). */
-function tokens(mode: Mode, accent: AccentName, stufe: Stufe = '0'): Tokens {
+/** Werte, wie sie im Browser auf <html data-theme=… data-accent=…> gelten (spätere, spezifischere Blöcke gewinnen). */
+function tokens(mode: Mode, accent: AccentName): Tokens {
   return {
     ...BASE,
     ...MODE_BLOCK[mode],
     ...(accent === 'lilac' ? { ...LILAC_BASE, ...LILAC[mode] } : {}),
-    ...(stufe === '0' ? {} : { ...FARBE.dark, ...FARBE[mode] }),
-    ...(stufe === 'b' ? { ...FARBE_B.dark, ...FARBE_B[mode] } : {}),
   };
 }
 
@@ -94,8 +85,8 @@ function mix(a: string, share: number, b: string): RGBA {
 const TEXT = ['fg', 'fg-2', 'fg-3', 'act-text', 'ok', 'near', 'bad', 'ch-words'];
 const CONTROLS = ['act', 'act-text', 'ch-gram', 'ch-listen', 'ch-speak'];
 
-describe.each(MODES.flatMap((m) => ACCENTS.flatMap((a) => STUFEN.map((s) => [m, a, s] as const))))('Modus %s · Akzent %s · Farbe %s', (mode, accent, stufe) => {
-  const t = tokens(mode, accent, stufe);
+describe.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('Modus %s · Akzent %s', (mode, accent) => {
+  const t = tokens(mode, accent);
   const bg = parse(t.bg ?? '');
   // Flächen, auf denen Text steht: Grund, Karte, Karte hervorgehoben (die Brücke legt --lx-surface auf surface-2).
   const textSurfaces: Array<[string, RGBA]> = [
@@ -138,11 +129,9 @@ describe.each(MODES.flatMap((m) => ACCENTS.flatMap((a) => STUFEN.map((s) => [m, 
   });
 
   // „Noch nicht richtig“ (Bernstein) darf nicht wie die Handlungsfarbe aussehen (Nora, 28.10.2026): Handlung bleibt neutral.
-  it('Handlungsfarbe ist neutral, „fast richtig“ ist Bernstein, richtig ist je nach Stufe Graphit bzw. Grün, falsch Rot', () => {
+  it('Handlungsfarbe ist neutral, richtig ist Grün, „fast richtig“ Bernstein, falsch Rot', () => {
     const c = (v: string): number => lch(v)[1];
-    for (const k of ['act', 'act-btn', 'fg', ...(stufe === '0' ? ['ok'] : [])]) expect(c(t[k] ?? ''), k).toBeLessThanOrEqual(0.008);
-    expect(c(t.near ?? '')).toBeGreaterThanOrEqual(0.1);
-    if (stufe === '0') return;
+    for (const k of ['act', 'act-btn', 'fg']) expect(c(t[k] ?? ''), k).toBeLessThanOrEqual(0.008);
     // Emrah 27.12.2026: klares Grün Richtung Smaragd (kein Moos unter 145°, kein Petrol über 165°), klares Rot (kein Rosa, kein Orange), warmes Bernstein.
     const range = { ok: [145, 165, 0.115], near: [52, 80, 0.1], bad: [18, 32, 0.085] } as const;
     for (const [k, [lo, hi, cMin]] of Object.entries(range))
@@ -155,59 +144,55 @@ describe.each(MODES.flatMap((m) => ACCENTS.flatMap((a) => STUFEN.map((s) => [m, 
     for (const k of ['ok-voll', 'near-voll', 'bad-voll']) expect(c(t[k] ?? ''), k).toBeGreaterThanOrEqual(0.14);
   });
 
-  if (stufe !== '0') {
-    it('Zeichen-Kreis: weißes Zeichen ≥ 3:1 auf Grün, Bernstein und Rot (auch unter dem Glanz in der Mitte), Kreis ≥ 3:1 auf der Karte', () => {
-      const mid = [...(t['voll-glanz'] ?? '').matchAll(/oklch\(1 0 0 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]))[1] ?? 1;
-      for (const k of ['ok-voll', 'near-voll', 'bad-voll']) {
-        const fill = parse(t[k] ?? '');
-        expect(on(t.weiss ?? '', fill), k).toBeGreaterThanOrEqual(3);
-        expect(on(t.weiss ?? '', over([255, 255, 255, mid], fill)), `${k} unter dem Glanz`).toBeGreaterThanOrEqual(3);
-        expect(ratio(fill, parse(t.surface ?? '')), `${k} auf der Karte`).toBeGreaterThanOrEqual(3);
-      }
-    });
+  it('Zeichen-Kreis: weißes Zeichen ≥ 3:1 auf Grün, Bernstein und Rot (auch unter dem Glanz in der Mitte), Kreis ≥ 3:1 auf der Karte', () => {
+    const mid = [...(t['voll-glanz'] ?? '').matchAll(/oklch\(1 0 0 \/ ([\d.]+)\)/g)].map((m) => Number(m[1]))[1] ?? 1;
+    for (const k of ['ok-voll', 'near-voll', 'bad-voll']) {
+      const fill = parse(t[k] ?? '');
+      expect(on(t.weiss ?? '', fill), k).toBeGreaterThanOrEqual(3);
+      expect(on(t.weiss ?? '', over([255, 255, 255, mid], fill)), `${k} unter dem Glanz`).toBeGreaterThanOrEqual(3);
+      expect(ratio(fill, parse(t.surface ?? '')), `${k} auf der Karte`).toBeGreaterThanOrEqual(3);
+    }
+  });
 
-    it('Urteilswort (große Schrift, Mischung aus Schrift- und Kreisfarbe) ≥ 4,5:1 auf der Karte und ≥ 3:1 auf dem Farbhauch', () => {
-      const share = Number.parseFloat(t.wort ?? '') / 100;
-      for (const k of ['ok', 'near', 'bad']) {
-        const word = mix(t[k] ?? '', share, t[`${k}-voll`] ?? '');
-        const card = parse(t.surface ?? '');
-        expect(ratio(word, card), k).toBeGreaterThanOrEqual(4.5);
-        expect(ratio(word, over(parse(t[`${k}-soft`] ?? ''), card)), `${k} auf dem Hauch`).toBeGreaterThanOrEqual(3);
-      }
-    });
+  it('Urteilswort (große Schrift, Mischung aus Schrift- und Kreisfarbe) ≥ 4,5:1 auf der Karte und ≥ 3:1 auf dem Farbhauch', () => {
+    const share = Number.parseFloat(t.wort ?? '') / 100;
+    for (const k of ['ok', 'near', 'bad']) {
+      const word = mix(t[k] ?? '', share, t[`${k}-voll`] ?? '');
+      const card = parse(t.surface ?? '');
+      expect(ratio(word, card), k).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(word, over(parse(t[`${k}-soft`] ?? ''), card)), `${k} auf dem Hauch`).toBeGreaterThanOrEqual(3);
+    }
+  });
 
-    it('Zielwort-Markierung ist farbig: Linie ≥ 3:1, Schrift darauf ≥ 4,5:1 auf jeder Fläche', () => {
-      expect(lch(t.mark ?? '')[1]).toBeGreaterThanOrEqual(0.1);
-      for (const [name, s] of textSurfaces) {
-        const fill = over(parse(t.mark ?? ''), s);
-        expect(on(t['mark-linie'] ?? '', s), `Linie auf ${name}`).toBeGreaterThanOrEqual(3);
-        for (const k of ['fg', 'fg-2']) expect(on(t[k] ?? '', fill), `${k} auf mark über ${name}`).toBeGreaterThanOrEqual(4.5);
-      }
-    });
-  }
+  it('Zielwort-Markierung ist farbig: Linie ≥ 3:1, Schrift darauf ≥ 4,5:1 auf jeder Fläche', () => {
+    expect(lch(t.mark ?? '')[1]).toBeGreaterThanOrEqual(0.1);
+    for (const [name, s] of textSurfaces) {
+      const fill = over(parse(t.mark ?? ''), s);
+      expect(on(t['mark-linie'] ?? '', s), `Linie auf ${name}`).toBeGreaterThanOrEqual(3);
+      for (const k of ['fg', 'fg-2']) expect(on(t[k] ?? '', fill), `${k} auf mark über ${name}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 
-  if (stufe === 'b') {
-    const AREAS = ['ch-words', 'ch-gram', 'ch-speak', 'ch-listen'];
-    it('Bereichsfarben: als kleine Schrift ≥ 4,5:1, Schrittnummer auf der Fläche ≥ 4,5:1, Zeichen auf der weichen Plakette ≥ 3:1', () => {
-      for (const k of AREAS) {
-        const c = parse(t[k] ?? '');
-        for (const [name, s] of textSurfaces) expect(on(t[k] ?? '', s), `${k} auf ${name}`).toBeGreaterThanOrEqual(4.5);
-        // Überzeilen stehen auch frei auf dem Verlauf der Seite („Freiwillig – nur wenn du Zeit hast“).
-        for (const f of ['fleck-1', 'fleck-2', 'fleck-3']) expect(on(t[k] ?? '', parse(t[f] ?? '')), `${k} auf ${f}`).toBeGreaterThanOrEqual(4.5);
-        expect(on(t['fg-on'] ?? '', over([255, 255, 255, 0.06], c)), `Nummer auf ${k}`).toBeGreaterThanOrEqual(4.5);
-        for (const [name, s] of controlSurfaces) expect(ratio(c, over([c[0], c[1], c[2], 0.13], s)), `${k} auf der Plakette über ${name}`).toBeGreaterThanOrEqual(3);
-      }
-    });
+  const AREAS = ['ch-words', 'ch-gram', 'ch-speak', 'ch-listen'];
+  it('Bereichsfarben: als kleine Schrift ≥ 4,5:1, Schrittnummer auf der Fläche ≥ 4,5:1, Zeichen auf der weichen Plakette ≥ 3:1', () => {
+    for (const k of AREAS) {
+      const c = parse(t[k] ?? '');
+      for (const [name, s] of textSurfaces) expect(on(t[k] ?? '', s), `${k} auf ${name}`).toBeGreaterThanOrEqual(4.5);
+      // Überzeilen stehen auch frei auf dem Verlauf der Seite („Freiwillig – nur wenn du Zeit hast“).
+      for (const f of ['fleck-1', 'fleck-2', 'fleck-3']) expect(on(t[k] ?? '', parse(t[f] ?? '')), `${k} auf ${f}`).toBeGreaterThanOrEqual(4.5);
+      expect(on(t['fg-on'] ?? '', over([255, 255, 255, 0.06], c)), `Nummer auf ${k}`).toBeGreaterThanOrEqual(4.5);
+      for (const [name, s] of controlSurfaces) expect(ratio(c, over([c[0], c[1], c[2], 0.13], s)), `${k} auf der Plakette über ${name}`).toBeGreaterThanOrEqual(3);
+    }
+  });
 
-    it('Bereichsfarben sind weder mit Grün, Rot und Bernstein noch untereinander zu verwechseln (Farbton)', () => {
-      const dist = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-      const hue = (k: string): number => lch(t[k] ?? '')[2];
-      for (const k of AREAS) {
-        for (const m of ['ok', 'near', 'bad']) expect(dist(hue(k), hue(m)), `${k} gegen ${m}`).toBeGreaterThanOrEqual(35);
-        for (const o of AREAS) if (o !== k) expect(dist(hue(k), hue(o)), `${k} gegen ${o}`).toBeGreaterThanOrEqual(30);
-      }
-    });
-  }
+  it('Bereichsfarben sind weder mit Grün, Rot und Bernstein noch untereinander zu verwechseln (Farbton)', () => {
+    const dist = (a: number, b: number): number => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+    const hue = (k: string): number => lch(t[k] ?? '')[2];
+    for (const k of AREAS) {
+      for (const m of ['ok', 'near', 'bad']) expect(dist(hue(k), hue(m)), `${k} gegen ${m}`).toBeGreaterThanOrEqual(35);
+      for (const o of AREAS) if (o !== k) expect(dist(hue(k), hue(o)), `${k} gegen ${o}`).toBeGreaterThanOrEqual(30);
+    }
+  });
 
   it('Schrift auf weichen Füllungen (ok · near · bad · mark · act-soft) ≥ 4,5:1', () => {
     for (const k of ['ok-soft', 'near-soft', 'bad-soft', 'mark', 'act-soft']) {
@@ -256,9 +241,9 @@ describe('Grundregeln der Token-Blöcke', () => {
   });
 
   // Flieder (Emrah 23.12.2026: „nur schwach transparent mit farbverlauf“, vorher „zu extrem flieder / lila / pink“).
-  it('Flieder setzt nur Grund, Glas, die Füllung von „noch nicht richtig“ (auf Flieder sonst rosig) und die Verläufe für Knopf und Fortschritt', () => {
+  it('Flieder setzt nur Grund, Glas und den Verlauf im Hauptknopf (Bedeutungs- und Bereichsfarben sind bei jedem Akzent gleich)', () => {
     expect(Object.keys(LILAC_BASE).length).toBeGreaterThan(0);
-    for (const b of [LILAC_BASE, LILAC.dim, LILAC.light]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^(fleck-[123]|glass|glass-dense|near-soft|schimmer|flieder|fort)$/);
+    for (const b of [LILAC_BASE, LILAC.dim, LILAC.light]) for (const k of Object.keys(b)) expect(k, k).toMatch(/^(fleck-[123]|glass|glass-dense|schimmer|flieder)$/);
   });
 
   it.each(MODES)('%s: Flieder ist schwach und kühl (kein Rosa, kein kräftiges Lila) und nie dunkler als der graue Grund', (mode) => {
@@ -296,18 +281,14 @@ describe('Grundregeln der Token-Blöcke', () => {
 });
 
 // Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler“, docs/umbau/offensive/geschmack.md): Grau und Graphit ohne Farbstich,
-// Farbe nur mit Bedeutung (seit 27.12.2026 in Stufe A auch Grün und Zielwort, in Stufe B dazu die Bereiche). Ersetzt Petrol/Stein vom 03.11.2026 und die violette Handlungsfarbe in „Gedämpft“.
+// Farbe nur mit Bedeutung oder für einen Bereich (Emrah 27.12.2026). Ersetzt Petrol/Stein vom 03.11.2026 und die violette Handlungsfarbe in „Gedämpft“.
 describe('Neutrales Material (Emrah 23.12.2026)', () => {
-  const MEANING: Record<Stufe, RegExp> = {
-    '0': /^(near|near-soft|bad|bad-soft|swatch-lilac)$/,
-    a: /^((ok|near|bad)(-soft|-voll)?|mark(-linie)?|swatch-lilac)$/,
-    b: /^((ok|near|bad)(-soft|-voll)?|mark(-linie)?|swatch-lilac|ch-(words|gram|speak|listen)|words-soft)$/,
-  };
-  it.each(MODES.flatMap((m) => STUFEN.map((s) => [m, s] as const)))('%s · Farbe %s: nur Farben mit Bedeutung, alles andere ist neutral (Chroma ≤ 0,008)', (mode, stufe) => {
-    const t = tokens(mode, 'graphite', stufe);
+  const MEANING = /^((ok|near|bad)(-soft|-voll)?|mark(-linie)?|swatch-lilac|ch-(words|gram|speak|listen)|words-soft)$/;
+  it.each(MODES)('%s: nur Farben mit Bedeutung, alles andere ist neutral (Chroma ≤ 0,008)', (mode) => {
+    const t = tokens(mode, 'graphite');
     let n = 0;
     for (const [k, v] of Object.entries(t)) {
-      if (MEANING[stufe].test(k)) continue;
+      if (MEANING.test(k)) continue;
       for (const m of v.matchAll(/oklch\(\s*[\d.]+\s+([\d.]+)/g)) {
         n++;
         expect(Number(m[1]), `${mode} ${k}`).toBeLessThanOrEqual(0.008);
@@ -316,8 +297,8 @@ describe('Neutrales Material (Emrah 23.12.2026)', () => {
     expect(n).toBeGreaterThan(40);
   });
 
-  it.each(MODES.flatMap((m) => ACCENTS.flatMap((a) => STUFEN.map((s) => [m, a, s] as const))))('%s · %s · Farbe %s: klare Stufen Grund → Glas → Tafel (Schrift lesbar auf jeder Stelle des Verlaufs)', (mode, accent, stufe) => {
-    const t = tokens(mode, accent, stufe);
+  it.each(MODES.flatMap((m) => ACCENTS.map((a) => [m, a] as const)))('%s · %s: klare Stufen Grund → Glas → Tafel (Schrift lesbar auf jeder Stelle des Verlaufs)', (mode, accent) => {
+    const t = tokens(mode, accent);
     const alphas = (v: string): number[] => [...v.matchAll(/oklch\(1 0 0(?: \/ ([\d.]+))?\)/g)].map((m) => (m[1] === undefined ? 1 : Number(m[1])));
     const glass = alphas(t.glass ?? '');
     const tafel = alphas(t.tafel ?? '');

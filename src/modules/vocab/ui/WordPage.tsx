@@ -141,7 +141,7 @@ function fxText(a: Attempt, t: T): string {
 
 // ---------------------------------------------------------------- Bausteine
 
-const CELL_CLASS: Record<Cell, string> = { ok: 'bg-ok', help: 'bg-near', wrong: 'bg-wrong', none: 'bg-subtle' };
+const CELL_CLASS: Record<Cell, string> = { ok: 'bg-ok-voll', help: 'bg-near-voll', wrong: 'bg-wrong-voll', none: 'bg-subtle' };
 const CELL_KEY: Record<Cell, MessageKey> = { ok: 'vmWpCellOk', help: 'vmWpCellHelp', wrong: 'vmWpCellWrong', none: 'vmWpCellNone' };
 
 type Partner = { p: string; de: string };

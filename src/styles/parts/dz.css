@@ -122,10 +122,6 @@
   animation: dz-glow 1200ms ease-out 560ms both;
 }
 /* ------------------------------------------------------------------ Übung: Fortschritt, Urteil, Antwort (EE B13, M1, M3) */
-/* Der Fortschrittsbalken trägt die Bereichsfarbe (Vorschau `.track i` = `--tc`), sonst Smaragd. */
-html[data-lx-area] [data-testid='exercise-bar'] [role='progressbar'] > div {
-  background: var(--lx-field);
-}
 /* Lücke beim Tippen (Vorschau `.gap`): eine klare Linie statt einer dunklen Box; beim Fokus wird die Linie hell und kräftig. */
 .lx-gap[data-state='input']:not([data-masked]) {
   background: transparent;

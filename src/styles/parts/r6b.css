@@ -112,10 +112,10 @@
   color: var(--lx-ok-text);
   background: var(--lx-ok-soft);
 }
-/* UX-Audit U1 „Falsch ist nie grün“: die gesuchte Stelle neben einer falschen Vermutung steht neutral, nicht grün. */
+/* Die gesuchte Stelle neben einer falschen Vermutung: grün hinterlegt (Emrah 27.12.2026), Schrift neutral – die eigene richtige Wahl ist ganz grün. */
 .lx-fm-tap[data-state='answer'] {
   color: var(--lx-fg);
-  background: var(--lx-surface-strong);
+  background: var(--lx-ok-soft);
 }
 .lx-fm-tap[data-state='wrong'] {
   color: var(--lx-wrong-text);

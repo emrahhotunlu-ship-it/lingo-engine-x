@@ -93,7 +93,7 @@ export function PatternSheetBody({ topic, tp, onPractice, readOnly = false, book
           <span className="lx-diff-off" lang="en">
             {p.trap.bad}
           </span>
-          <EnglishText as="span" className="font-semibold" text={p.trap.good} {...src} />
+          <EnglishText as="span" className="font-semibold text-ok-text" text={p.trap.good} {...src} />
           <span className="text-muted" lang={lang}>
             {ex(pick(p.trap.cause))}
           </span>

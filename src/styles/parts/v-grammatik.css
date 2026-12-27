@@ -11,7 +11,9 @@
   .lx-vg { padding-inline: calc(20px - var(--lx-dmain-pad, 1rem)); }
 }
 .lx-vg-page { padding-top: 8px; }
-.lx-vg-lbl { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 550; color: var(--fg-2); }
+.lx-vg-lbl { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 550; color: var(--bereich); }
+/* Zählzeile („20 Wörter“) ist keine Überzeile. */
+.lx-vg-lbl[data-n] { color: var(--fg-2); }
 .lx-vg-h2 { margin: 0; font-size: var(--t-title); line-height: 1.3; font-weight: 650; color: var(--fg); }
 .lx-vg-p2 { margin: 0; font-size: 15px; line-height: 21px; color: var(--fg-2); }
 .lx-vg-link {

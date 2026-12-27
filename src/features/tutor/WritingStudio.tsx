@@ -218,7 +218,7 @@ function Tick({ ok }: { ok: boolean }) {
   const { t } = useT();
   return (
     <>
-      <span className={`lx-zk flex size-5 flex-none items-center justify-center rounded-full ${ok ? 'bg-ok-soft text-ok-text' : 'bg-surface-strong text-subtle'}`} aria-hidden="true">
+      <span className="lx-zk flex size-5 flex-none items-center justify-center rounded-full bg-surface-strong text-subtle" data-z={ok ? 'ok' : undefined} aria-hidden="true">
         {ok && <Icon name="check" size={14} />}
       </span>
       <span className="sr-only">{ok ? t('ttWsTicked') : t('ttWsOpen')}</span>

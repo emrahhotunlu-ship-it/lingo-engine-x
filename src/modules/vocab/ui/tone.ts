@@ -2,11 +2,11 @@ import { isEvade, type WordJudgement } from '../prompts/judge';
 import type { useT } from '../sharedUi';
 import type { UseVerdict } from '../prompts/common';
 
-/** Farbe und Zeichen je Urteil (Anwenden-Karte und nachgekommene Ergebnisse). */
-export const TONE: Record<UseVerdict, { text: string; line: string; dot: string; icon: 'check' | 'minus' | 'close' | 'info' }> = {
-  ok: { text: 'text-ok-text', line: 'decoration-ok', dot: 'bg-ok-soft', icon: 'check' },
-  odd: { text: 'text-near-text', line: 'decoration-near', dot: 'bg-near-soft', icon: 'minus' },
-  wrong: { text: 'text-wrong-text', line: 'decoration-wrong', dot: 'bg-wrong-soft', icon: 'close' },
+/** Farbe und Zeichen je Urteil (Anwenden-Karte und nachgekommene Ergebnisse). `z`: gefüllter Zeichen-Kreis (`data-z`, farbe.css). */
+export const TONE: Record<UseVerdict, { text: string; line: string; dot: string; z?: 'ok' | 'near' | 'wrong'; icon: 'check' | 'minus' | 'close' | 'info' }> = {
+  ok: { text: 'text-ok-text', line: 'decoration-ok', dot: 'bg-ok-soft', z: 'ok', icon: 'check' },
+  odd: { text: 'text-near-text', line: 'decoration-near', dot: 'bg-near-soft', z: 'near', icon: 'minus' },
+  wrong: { text: 'text-wrong-text', line: 'decoration-wrong', dot: 'bg-wrong-soft', z: 'wrong', icon: 'close' },
   thin: { text: 'text-muted', line: 'decoration-line-strong', dot: 'bg-surface', icon: 'info' },
   unused: { text: 'text-muted', line: 'decoration-line-strong', dot: 'bg-surface', icon: 'info' },
 };
