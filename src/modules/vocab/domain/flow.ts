@@ -350,8 +350,8 @@ export function meaningVariants(de: string): string[] {
   return [...new Set(out)];
 }
 
-/** Ein Komma vor diesen Wörtern trennt keine zweite Bedeutung, sondern gehört zur Wendung („Ich neige zu der Ansicht, dass“). */
-const CLAUSE_DE = /,\s*(?=(?:dass|weil|ob|als ob|wenn|um|was|warum|worauf|ist)\b)/gi;
+/** Trennt Bedeutungen: ; / · „oder“ und Kommas – nur nicht das Komma vor einem Nebensatz („Ich neige zu der Ansicht, dass“). */
+const PARTS_DE = /[;/·|]|\boder\b|,(?!\s*(?:dass|weil|ob|als ob|wenn|um|was|warum|worauf|ist)\b)/i;
 
 /** Eine deutsche Bedeutung: `text` wie auf der Karte, `key` vergleichbar. Anders als bei `canonDe` bleibt „sich“ stehen („durchsetzen“ ≠ „sich durchsetzen“). */
 export type PartDe = { text: string; key: string };
@@ -359,7 +359,7 @@ export type PartDe = { text: string; key: string };
 /** Deutsche Bedeutungen einer Karte (getrennt an , ; / · „oder“, ohne Klammern); „…, dass“ bleibt ein Stück. */
 export function partsDe(de: string): PartDe[] {
   const out = new Map<string, PartDe>();
-  for (const raw of de.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(CLAUSE_DE, ' ').split(/[,;/·|]|\boder\b/)) {
+  for (const raw of de.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(PARTS_DE)) {
     const text = raw.replace(/\s+/g, ' ').trim();
     const key = canonDe(text);
     if (!key) continue;
@@ -371,16 +371,15 @@ export function partsDe(de: string): PartDe[] {
 }
 
 const upper = (p: PartDe): boolean => /^[A-ZÄÖÜ]/.test(p.text.split(' ').at(-1)!);
+/** Einzelnes Wort: klein geschrieben ohne Wortart (also kein Nomen) gegen ein großgeschriebenes Nomen? */
+const nounClash = (low: PartDe, lowPos: string | null, up: PartDe, upPos: string | null): boolean => !lowPos && !upper(low) && upper(up) && !!upPos?.toLowerCase().startsWith('n');
 /**
- * Dieselbe deutsche Bedeutung? Steht nicht auf beiden Seiten eine Wortart, entscheidet bei einem einzelnen Wort die Großschreibung („Bedenken“ ist
- * nicht „bedenken“). Ausnahme `KLEIN`: Wörter, die es nur klein gibt – auf Karten steht der Anfang oft groß („Trotzdem“).
+ * Dieselbe deutsche Bedeutung? `aPos`/`bPos` = Wortart, `null` = unbekannt. Kennt nur eine Seite ihre Wortart, trennt die Großschreibung Nomen und
+ * Verb: „bedenken“ (*bear in mind*) ist nicht „Bedenken“ (*reservation*). Groß ohne Wortart beweist nichts: auf Karten beginnt die Bedeutung oft
+ * groß („Verschieben / Aufschieben“ für *postpone*).
  */
-export const samePartDe = (a: PartDe, b: PartDe, posKnown: boolean): boolean => a.key === b.key && (posKnown || a.key.includes(' ') || upper(a) === upper(b) || KLEIN.has(a.key));
-const KLEIN = new Set(
-  'allerdings trotzdem dennoch jedoch nichtsdestotrotz nichtsdestoweniger gleichwohl hingegen dagegen andererseits einerseits umgekehrt jedenfalls letztendlich letztlich schließlich schlussendlich insgesamt zusammenfassend außerdem zusätzlich zudem ferner überdies weiterhin infolgedessen folglich demzufolge daher deshalb deswegen somit dementsprechend zunächst zuerst danach anschließend zuletzt beispielsweise insbesondere besonders wahrscheinlich vermutlich voraussichtlich größtenteils überwiegend hauptsächlich vorwiegend normalerweise üblicherweise meistens teilweise tatsächlich eigentlich derzeit zurzeit momentan bisher bislang inzwischen mittlerweile vorerst künftig zukünftig langfristig bezüglich hinsichtlich vorausgesetzt sofern solange falls andernfalls obwohl weil übrigens ungefähr stattdessen offenbar'
-    .split(' ')
-    .map((w) => canonDe(w)),
-);
+export const samePartDe = (a: PartDe, b: PartDe, aPos: string | null, bPos: string | null): boolean =>
+  a.key === b.key && (a.key.includes(' ') || (!nounClash(a, aPos, b, bPos) && !nounClash(b, bPos, a, aPos)));
 
 /** Paare, die trotz gleicher deutscher Bedeutung nie als „heißt auch“ gelten (*null and void*: beide Teile stehen im selben Ausdruck). */
 const NEVER_TWINS: readonly (readonly [string, string])[] = [['null', 'void']];
@@ -455,7 +454,7 @@ function deStem(w: string): string {
 
 /**
  * Englische Eingabe (ohne *more/most*, Artikel, *to*) mit Wörterbuch-Bedeutung, deren Stamm dem einer Vorgabe-Bedeutung gleicht; `de` = diese
- * Bedeutung, wie sie auf der Karte steht. Ohne bekannte Wortart zählt die Großschreibung (`samePartDe`).
+ * Bedeutung, wie sie auf der Karte steht. Ohne bekannte Wortart trennt die Großschreibung Nomen und Verb (`samePartDe`).
  */
 export function sameMeaningWord(given: string, de: string, pos: string | null | undefined, senses: NonNullable<CheckDict['senses']>, target = ''): { word: string; de: string } | null {
   const g = given.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -465,13 +464,13 @@ export function sameMeaningWord(given: string, de: string, pos: string | null | 
   const stem = (p: PartDe): PartDe => ({ text: p.text, key: deStem(p.key) });
   const want = partsDe(de);
   if (!want.length) return null;
-  const wantPos = pos ? POS_DICT[pos] : comparative ? 'adj' : null;
+  const wantPos = (pos ? POS_DICT[pos] : comparative ? 'adj' : null) ?? null;
   const cands = [head, ...(head.endsWith('ier') ? [`${head.slice(0, -3)}y`] : []), ...(head.endsWith('er') ? [head.slice(0, -2), head.slice(0, -1)] : [])];
   for (const w of cands)
     for (const s of senses(w)) {
       if (wantPos && !s.pos.toLowerCase().startsWith(wantPos)) continue;
       const have = partsDe(s.de);
-      const hit = want.find((p) => have.some((h) => samePartDe(p, h, !!wantPos) || samePartDe(stem(p), stem(h), !!wantPos)));
+      const hit = want.find((p) => have.some((h) => samePartDe(p, h, wantPos, s.pos) || samePartDe(stem(p), stem(h), wantPos, s.pos)));
       if (hit) return { word: given.trim(), de: hit.text };
     }
   return null;

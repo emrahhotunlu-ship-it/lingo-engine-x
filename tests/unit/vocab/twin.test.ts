@@ -36,7 +36,7 @@ function check(r: Own, given: string, form: Task['form'], own: Own[] = [], d: Ch
 /** Karte „Stichwort“ mit dem Satz `ex` (Lücke am Stichwort, markiert wie in den Inhalten); passende deutsche Bedeutung, damit die Gruppe stimmt. */
 const inText = (word: string, de: string, ex: string, given: string): Res => check({ word, de, ex: ex.replace(new RegExp(word, 'i'), '[$&]') }, given, 'gap');
 const rejected = (r: Res, what: string) => {
-  // Eine Lehrer-Angabe `syn` gilt nur an einer passenden Stelle; sonst bleibt das Urteil, wie es war.
+  // Eine Lehrer-Angabe `syn` fällt nur weg, wenn eine Ergänzung folgt, die allein zum gesuchten Ausdruck gehört; sonst bleibt das Urteil, wie es war.
   if (r.before.outcome === 'syn') expect(r.after, what).toEqual({ outcome: 'wrong' });
   else expect(r.after, what).toEqual(r.before);
   expect(r.after.outcome, what).not.toBe('syn');
@@ -132,14 +132,14 @@ describe('im Satz gilt nur die Liste', () => {
       ['there is a good chance', 'gut möglich, dass', 'There is a good chance of winning the contract.', 'chances are'],
       // Formeln, die nur am Satzanfang stehen.
       ['sorry for', 'ich entschuldige mich für', "We're sorry for the delay.", 'apologies for'],
-      ['in contrast to', 'im Gegensatz zu', 'Our model stands in contrast to theirs.', 'unlike'],
+      ['unlike', 'im Gegensatz zu', "This is unlike anything we've seen.", 'in contrast to'],
       ['as long as', 'solange', "Our rollout takes half as long as the competitor's.", 'so long as'],
       ['thank you for getting back to me', 'danke für die Rückmeldung', 'Thank you for getting back to me so quickly.', 'thanks for your reply'],
       // Zweite Bedeutung der Wendung.
       ['get back to', 'sich melden', "I'll get back to you by Friday.", 'come back to'],
       ['get back to', 'sich melden', "I'll get back to you by Friday.", 'coming back to'],
       ['due to', 'soll, geplant für', 'The module is due to launch in May.', 'because of'],
-      ['at the end of the day', 'am Ende des Tages', 'At the end of the day, we send a status report.', 'ultimately'],
+      ['at the end of the day', 'am Ende des Tages', 'At the end of the day, we send a status report.', 'in the final analysis'],
     ];
     for (const [w, de, ex, g] of cases) rejected(inText(w, de, ex, g), `${ex} ← ${g}`);
   });
@@ -174,6 +174,32 @@ describe('im Satz gilt nur die Liste', () => {
   });
 });
 
+describe('Lehrer-Angaben `syn` bleiben gültig (Nachprüfung 27.12.2026, N1)', () => {
+  it('auch mitten im Satz, am Satzende und nach einem Nebensatz', () => {
+    const cases: [string, string, string, string][] = [
+      ['please do not hesitate to contact me', 'zögern Sie nicht, mich zu kontaktieren', 'If you have any questions, please do not hesitate to contact me.', 'please feel free to contact me'],
+      ['please find attached', 'anbei finden Sie', 'As discussed, please find attached the revised offer.', 'attached please find'],
+      ['in contrast to', 'im Gegensatz zu', 'Sales went up, in contrast to last year.', 'unlike'],
+      ['in any case', 'wie dem auch sei, jedenfalls', 'We will need written approval in any case.', 'anyway'],
+      ['in all likelihood', 'aller Wahrscheinlichkeit nach', 'The go-live will in all likelihood slip into March.', 'in all probability'],
+      ['in all likelihood', 'aller Wahrscheinlichkeit nach', "In all likelihood it won't snow today.", 'in all probability'],
+      ['as a result', 'infolgedessen', 'Our train was delayed and as a result we missed the meeting.', 'consequently'],
+      ['consequently', 'folglich', 'We consequently missed the audit date.', 'therefore'],
+      ['consequently', 'als Konsequenz', 'The migration was delayed; consequently, we missed the audit date.', 'therefore'],
+      ['nevertheless', 'trotzdem, dennoch', 'The project was nevertheless a success.', 'nonetheless'],
+      ['in the meantime', 'in der Zwischenzeit', 'A lot has happened in the meantime.', 'meanwhile'],
+    ];
+    for (const [w, de, ex, g] of cases) {
+      const r = inText(w, de, ex, g);
+      expect(r.before.outcome, `${ex} ← ${g}`).toBe('syn');
+      expect(r.after, `${ex} ← ${g}`).toEqual(r.before);
+    }
+  });
+  it('fällt weg vor einer Ergänzung, die nur zum gesuchten Ausdruck gehört', () => {
+    expect(inText('as a result', 'infolgedessen', 'As a result of the delay, we lost a week.', 'consequently')).toMatchObject({ before: { outcome: 'syn' }, after: { outcome: 'wrong' } });
+  });
+});
+
 describe('ohne Satz: gleiche deutsche Bedeutung zählt, ehrlich benannt', () => {
   const free = (a: Own, b: Own, d: CheckDict = bareDict) => check(a, b.word, 'nosent', [b], d).after;
   it('nennt nur die gemeinsame Bedeutung', () => {
@@ -185,6 +211,24 @@ describe('ohne Satz: gleiche deutsche Bedeutung zählt, ehrlich benannt', () => 
   });
   it('kleingeschriebene Bindewörter dürfen auf der Karte groß beginnen', () => {
     expect(free(card('that being said'), { word: 'all the same', de: 'dennoch, trotzdem' })).toMatchObject({ outcome: 'syn', de: 'Dennoch' });
+  });
+  it('groß geschrieben ohne Wortart ist kein Beleg für ein Nomen (Nachprüfung 27.12.2026, N2)', () => {
+    const cases: [Own, string][] = [
+      [{ word: 'postpone', de: 'Verschieben / Aufschieben' }, 'delay'],
+      [{ word: 'enhance', de: 'Verbessern' }, 'improve'],
+      [{ word: 'sufficient', de: 'Ausreichend' }, 'adequate'],
+    ];
+    for (const [a, g] of cases) expect(check(a, g, 'nosent').after, `${a.word} ← ${g}`).toMatchObject({ outcome: 'syn', note: 'dict' });
+    // Dasselbe mit einer eigenen Karte statt des Wörterbuchs, mit und ohne Wortart.
+    for (const pos of ['verb', undefined]) expect(free({ word: 'postpone', de: 'Verschieben / Aufschieben' }, { word: 'defer', de: 'aufschieben', ...(pos ? { pos } : {}) })).toMatchObject({ outcome: 'syn', de: 'Aufschieben' });
+  });
+  it('die angezeigte Bedeutung behält ihr Komma (N3)', () => {
+    expect(partsDe('Es liegt auf der Hand, dass; offensichtlich, klar')).toEqual([
+      { text: 'Es liegt auf der Hand, dass', key: 'es liegt auf der hand dass' },
+      { text: 'offensichtlich', key: 'offensichtlich' },
+      { text: 'klar', key: 'klar' },
+    ]);
+    expect(free({ word: "it's obvious that", de: 'Es liegt auf der Hand, dass' }, { word: 'it stands to reason that', de: 'es liegt auf der Hand, dass' })).toMatchObject({ outcome: 'syn', de: 'Es liegt auf der Hand, dass' });
   });
   it('„sich“, Nomen gegen Verb, null/void bleiben getrennt', () => {
     const cases: [Own, Own][] = [

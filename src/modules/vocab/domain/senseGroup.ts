@@ -107,17 +107,15 @@ export function sameSense(a: { head: string; de: string }, b: { head: string; de
 /**
  * Austauschbare Wendungen zum Stichwort: `key` = das Stichwort in der Liste, `lists` je ohne das Stichwort selbst. `inf` = Verb mit Infinitiv-„to“
  * (*to take into account*), das in der Liste ohne „to“ steht; sonst gehört ein „to“ am Anfang zur Wendung (*to begin with*). Was `needsDe`
- * verlangt, nur, wenn die deutsche Bedeutung zur Gruppe gehört (*ultimately* „letztendlich“ ja; *still* „immer noch“ nein) – sonst steht die
- * Liste unter `off` (richtige Wendung, andere Bedeutung).
+ * verlangt, nur, wenn die deutsche Bedeutung zur Gruppe gehört (*ultimately* „letztendlich“ ja; *still* „immer noch“ nein).
  */
-export function swapsOf(head: string, de: string): { key: string; inf: boolean; lists: Swap[]; off: Swap[] } {
+export function swapsOf(head: string, de: string): { key: string; inf: boolean; lists: Swap[] } {
   const idx = load().swap;
   const full = phraseKey(head);
   const bare = headWords(head).join(' ');
   const inf = !idx.has(full) && /^to /.test(full) && idx.has(bare);
   const key = inf ? bare : full;
-  const all = (idx.get(key) ?? []).map((s) => ({ ...s, members: s.members.filter((m) => m !== key) }));
-  const groups = all.length && needsDe(key) ? new Set(groupsOf(head, de)) : null;
-  const fits = (s: Swap): boolean => !groups || groups.has(s.group);
-  return { key, inf, lists: all.filter(fits), off: all.filter((s) => !fits(s)) };
+  const list = idx.get(key) ?? [];
+  const groups = list.length && needsDe(key) ? new Set(groupsOf(head, de)) : null;
+  return { key, inf, lists: list.filter((s) => !groups || groups.has(s.group)).map((s) => ({ ...s, members: s.members.filter((m) => m !== key) })) };
 }

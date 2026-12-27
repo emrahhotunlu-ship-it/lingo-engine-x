@@ -5,6 +5,7 @@ import { toUSText } from '../../../src/domain/text/british';
 import { teachOf } from '../../../src/modules/vocab/content';
 import { SENSE_GROUPS } from '../../../src/modules/vocab/content/senseGroups';
 import { swapsOf } from '../../../src/modules/vocab/domain/senseGroup';
+import { locateGap } from '../../../src/modules/vocab/domain/card';
 import { cardOf, evaluate } from '../../../src/modules/vocab/domain/flow';
 import type { Task } from '../../../src/modules/vocab/domain/session';
 import { fairCheck } from '../../../src/modules/vocab/domain/twin';
@@ -49,44 +50,52 @@ function accepted(r: Row): string[] {
   });
 }
 
-/** Sätze aus allen übrigen Inhalten, die eine Wendung der Listen enthalten – Ersatz für Karten, die Emrah selbst anlegt. */
-function corpus(): Row[] {
-  const out: Row[] = [];
-  const seen = new Set<string>();
-  const heads = MEMBERS.filter((m) => m.includes(' ')).map((m) => ({ m, re: new RegExp(`(?:^|[^\\w'])${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'])`, 'i') }));
+/** Alle englisch aussehenden Sätze der ausgelieferten Inhalte (ohne Wort-Atlas und Wörterbuch). */
+function sentences(): string[] {
+  const out = new Set<string>();
   const walk = (v: unknown): void => {
     if (typeof v === 'string') {
-      if (v.length < 15 || v.length > 400 || !/[.!?]/.test(v) || seen.has(v)) return;
-      seen.add(v);
-      for (const sent of v.replace(/[[\]]/g, '').split(/(?<=[.!?])\s+(?=[A-Z])/)) if (/^[A-Z]/.test(sent)) for (const h of heads) if (h.re.test(sent)) out.push({ src: 'text', word: h.m, de: 'unterm Strich', ex: sent, pos: '' });
+      if (v.length >= 15 && v.length <= 400 && /[.!?]/.test(v)) for (const x of v.replace(/[[\]]/g, '').split(/(?<=[.!?])\s+(?=[A-Z])/)) if (/^[A-Z]/.test(x)) out.add(x);
     } else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
   const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? files(join(dir, n)) : n.endsWith('.json') ? [join(dir, n)] : []));
   for (const f of files(join(ROOT, 'src/content'))) if (!/atlas\.json|dict/.test(f)) walk(JSON.parse(readFileSync(f, 'utf8')));
-  return out;
+  return [...out];
+}
+
+/** Sätze aus allen übrigen Inhalten, die eine Wendung der Listen enthalten – Ersatz für Karten, die Emrah selbst anlegt. */
+function corpus(): Row[] {
+  const heads = MEMBERS.filter((m) => m.includes(' ')).map((m) => ({ m, re: new RegExp(`(?:^|[^\\w'])${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w'])`, 'i') }));
+  return sentences().flatMap((ex) => heads.filter((h) => h.re.test(ex)).map((h) => ({ src: 'text', word: h.m, de: 'unterm Strich', ex, pos: '' })));
 }
 
 describe('ausgelieferte Karten × Austausch-Listen', () => {
-  it('im Satz der Lehrer-Charge bleibt jede ihrer „Auch richtig“-Angaben gültig', () => {
+  it('jede „Auch richtig“-Angabe der Lehrer-Charge bleibt in jedem ausgelieferten Satz gültig (außer vor einer eigenen Ergänzung)', () => {
+    const all = sentences().map((ex) => ({ ex, low: ex.toLowerCase() }));
     let n = 0;
-    for (const file of ['charge1-traps', 'charge2-business']) {
+    const lost: string[] = [];
+    for (const file of ['charge1-traps', 'charge2-business'])
       for (const c of items(`src/modules/vocab/content/${file}.json`)) {
+        const syn = (c.syn as string[] | undefined) ?? [];
         const word = s(c.en);
+        const first = word.toLowerCase().split(' ')[0]!.slice(0, 4);
         const task: Task = { path: 'vocab/x', form: 'gap', step: 0, intro: false, planned: true, why: 'due', sent: 's', cue: true };
         const lex = { ...learned('vocab/x', T0 - 10 * D), k: c.k as 'ch' };
-        const m = cardOf({ task, doc: { word, de: c.de, ex: c.ex }, lex, teach: teachOf(word), nowMs: T0, sbGate: null });
-        if (m?.mode !== 'gap') continue;
-        for (const g of (c.syn as string[] | undefined) ?? []) {
-          const before = evaluate(m, g, dict);
-          if (before.outcome !== 'syn') continue;
-          n++;
-          expect(fairCheck(m, g, before, { own: () => [], dict }).outcome, `${s(c.ex)} ← ${g}`).toBe('syn');
+        for (const ex of syn.length ? [s(c.ex), ...all.filter((x) => x.low.includes(first) && locateGap(x.ex, word, { pv: c.k === 'pv' })).map((x) => x.ex)] : []) {
+          const m = cardOf({ task, doc: { word, de: c.de, ex }, lex, teach: teachOf(word), nowMs: T0, sbGate: null });
+          if (m?.mode !== 'gap') continue;
+          for (const g of syn) {
+            const before = evaluate(m, g, dict);
+            if (before.outcome !== 'syn') continue;
+            n++;
+            if (fairCheck(m, g, before, { own: () => [], dict }).outcome !== 'syn') lost.push(`${ex} ← ${g}`);
+          }
         }
       }
-    }
-    expect(n).toBeGreaterThan(80);
-  });
+    expect(n).toBeGreaterThan(1500);
+    expect(lost).toEqual([]);
+  }, 60_000);
   it('jeder angenommene Satz ist der Form nach heil', () => {
     const rows = CARDS.map((r) => ({ r, list: accepted(r) })).filter((x) => x.list.length);
     const all = rows.flatMap((x) => x.list);
