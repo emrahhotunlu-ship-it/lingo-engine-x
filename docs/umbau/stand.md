@@ -1293,3 +1293,11 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Die Liste aus O1 kam nie im Hauptchat an. Nach derselben Regel neu gesucht (`english-teacher`, 204 Karten): 5 Fälle, davon 3 eindeutige geändert (`guardrail`, `expense`, `evidence`), 2 unveränderte Grenzfälle (`overrun`, `earnings`) plus `upfront-cost`, `concern` ohne natürliche Einzahl.
 - Live: neues Teil-Dokument `vmod/care-zahl` (3 `fix`-Aufträge), `vmod/care.parts` ergänzt (vorher Version 24). Die App wendet sie beim nächsten Start an, alter Wert steht in `care` an der Karte.
 - **Merken:** Text in Klammern zählt beim Abfragen nicht als Antwort (`meaningVariants`). Bedeutungen, die gelten sollen, nie in Klammern setzen.
+
+## 27.12.2026 – Farbe B „Lebendig“ + ähnliche neue Wörter mit Abstand (Test-Link v127 `1798398324-628b`, noch nicht live)
+- **Anlass:** Emrahs Frage (ähnliche neue Wörter seit dem 24.12.) und „extrem trist und farblos .. kein Grün kein rot nix“. Live weiter v134 `1798069578-ebd2`.
+- **Wörter:** Sinngruppen (`content/senseGroups.ts`), eine Auswahl `domain/fresh.ts` (je Gruppe eins am Tag, nächstes nach 7 Lerntagen oder wenn sicher; Unterricht höchstens die Hälfte), gleichwertige Wendung zählt (`domain/twin.ts`), „Noch 5“ zusätzlich zur Pflicht. Prüfer: english-teacher (eingearbeitet), code-pruefer (7 + 3 Befunde behoben).
+- **Farbe:** richtig grün, falsch rot, fast bernstein, Bereichsfarben Wörter/Grammatik/Anwenden/Lesen (`parts/farbe.css`, `offensive/status/farbe-b.md`). Doppelter Wortkopf weg, Lösungsfläche eng am Text.
+- **Geprüft:** 8.438 Einzeltests (2 rote Kennzahlen-Vergleiche wegen neuer Symbol-Attribute, behoben und grün), volle Klicktests 1.101 grün, 3 rot (2 Last-Ausreißer einzeln grün, Ring-Kontrast behoben), danach 128 betroffene + 16 Tempo-Tests grün, Lint, Typen, Plattform, Budget.
+- **Rückweg Test-Link:** v126 `1798060414-2a73`.
+- **Offen:** *opt* ← decide, *deteriorate* ← worsen, *possibility* ← option zählen ohne Satz jetzt nicht mehr von selbst (Knopf „Meine Antwort passt auch“ hilft).
