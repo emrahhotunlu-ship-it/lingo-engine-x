@@ -941,3 +941,9 @@ Emrah hat im Auswahlfenster zu den Bildern „Jetzt/Neu“ gewählt: „B: Ja, m
 
 ### 24.12.2026 – Preply-Ton
 Emrah zur eigenen Mac-Seite „Aufnahme zu Text“: **„Jetzt nicht“.** Prototyp und Messwerte bleiben liegen (`docs/umbau/offensive/preply-audio.md`), erst auf Zuruf weiter. Text aus der Stunde einfügen geht in der App.
+
+## 27.12.2026 – Farbe mit Bedeutung und Bereichsfarben (Emrah, Auswahlfenster nach Bildern)
+Emrah zum Aussehen seit v134: „Außerdem ist es generell immer noch extrem trist und farblos .. kein Grün kein rot nix ..“ Ursache: `--ok`, `--mark` und die Bereichsfarben waren am 23.12. bewusst auf Graphit gestellt. Gezeigt: „Jetzt“, A „Klare Rückmeldung“, B „Lebendig“ (hell und dunkel). **Gewählt: B.** Richtig grün, falsch rot, fast richtig bernstein; Wörter Indigo, Grammatik Blau, Anwenden Türkis, Lesen Beere an Balken, Symbolen und Schrittnummern. Weiter gilt: Grund leiser Flieder, Hauptknopf unverändert, keine großen Farbflächen.
+
+## 27.12.2026 – Ähnliche neue Wörter mit Abstand (aus Emrahs Frage „hat das einen Grund“)
+Offensive O8 führte 15 Wendungen einer Stunde am Stück ein, viele fast gleichbedeutend. Neu: je Sinngruppe höchstens ein neues Wort am Tag, das nächste nach 7 Lerntagen oder wenn die vorigen sitzen; Unterrichts-Wörter höchstens die Hälfte der neuen; gleichwertige Wendung zählt als „passt hier auch“ (im Satz nur aus der vom english-teacher durchgesehenen Liste). Beschrieben in `docs/umbau/vokabeln/bedeutungen.md`.
