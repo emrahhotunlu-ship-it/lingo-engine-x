@@ -1,0 +1,115 @@
+import { daysBetween } from '../shared';
+import { type Catalog, freshOk, isNewLex, type Item } from './catalog';
+import { tierOf } from './ladder';
+import { nextSrc, SRC_ORDER, type Src, type Weights, weightsOf } from './sources';
+import type { Lex } from './types';
+
+// Welche neuen Wörter kommen heute, und in welcher Reihenfolge? EINE Auswahl für Tagesplan (day.ts) und Extra-Runden (session.ts), damit alle
+// dieselbe Reihenfolge sehen. Rein und deterministisch: dieselben Karten am selben Lerntag ergeben immer dieselbe Liste; ist ein Wort davon schon
+// eingeführt, folgt der Rest unverändert (der Tag zählt mit). Nichts wird gespeichert.
+//  - Ähnlicher Sinn über Tage verteilt (Emrah 26.12.2026; Tinkham, Waring, Nation: gleichzeitig neue Bedeutungs-Zwillinge stören sich): am Tag
+//    höchstens ein neues Wort je Sinngruppe (`Item.sg`, domain/senseGroup.ts), das nächste der Gruppe erst, wenn alle zuvor eingeführten mindestens
+//    `SENSE_GAP_DAYS` Lerntage her sind oder sicher sitzen (`tierOf` = „sicher“, ab Stufe 5 – dasselbe Wort wie im Fortschritt).
+//  - Wörter aus dem Unterricht zuerst (Offensive O8), aber höchstens die Hälfte der neuen Wörter des Tages (aufgerundet). Der Rest kommt aus der
+//    normalen Mischung der Quellen; ist dort nichts mehr, füllen Unterrichtswörter auf.
+//  - Die Zahl neuer Wörter bleibt gleich: ist nur noch Ähnliches da, kommt das, dessen Gruppe am längsten zurückliegt (nie zwei derselben Gruppe
+//    am selben Tag).
+
+/** So viele Lerntage Abstand zwischen zwei neuen Wörtern derselben Sinngruppe. */
+export const SENSE_GAP_DAYS = 7;
+/** Obergrenze der Unterrichtswörter je Lerntag, auch wenn die Hälfte mehr wäre (sonst käme an einem Tag eine ganze Wortliste derselben Stunde). */
+export const TEACHER_PER_DAY = 5;
+
+/** Hält dieses eingeführte Wort seine Sinngruppe heute noch frei? (jünger als `SENSE_GAP_DAYS` und noch nicht „sicher“) */
+export const holdsGroup = (l: Pick<Lex, 'intro' | 'lv'>, day: string): boolean => l.intro !== null && l.intro <= day && (l.intro === day || (daysBetween(l.intro, day) < SENSE_GAP_DAYS && tierOf(l.lv) !== 'safe'));
+
+/** Jüngster Einführungstag je Gruppenschlüssel, solange er die Gruppe noch frei hält. */
+function holds(items: Iterable<Item>, day: string): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const it of items) if (it.sg && holdsGroup(it.lex, day)) for (const k of it.sg) if ((m.get(k) ?? '') < it.lex.intro!) m.set(k, it.lex.intro!);
+  return m;
+}
+const since = (it: Item, m: ReadonlyMap<string, string>): string => (it.sg ?? []).reduce((a, k) => ((m.get(k) ?? '') > a ? m.get(k)! : a), '');
+const byOrder = (a: Item, b: Item): number => a.order - b.order || a.path.localeCompare(b.path);
+
+export type FreshOpts = {
+  /** Gewichte der Quellen (`cfg.w`). */
+  w?: Partial<Weights> | null;
+  /** Neue Wörter, die heute ohnehin schon feststehen (Rest des eingefrorenen Plans): sie kommen nicht noch einmal, zählen aber für Gruppen und Anteile mit. */
+  reserved?: readonly string[];
+};
+
+/** Die nächsten `n` neuen Wörter des Lerntags `day`, in der Reihenfolge ihrer Einführung. */
+export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {}): string[] {
+  if (n <= 0) return [];
+  const items = cat.items();
+  const reserved = new Set(o.reserved ?? []);
+  const hold = holds(items, day);
+  const blocked = new Set<string>();
+  const taken: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+  let teachers = 0;
+  let total = n;
+  const count = (it: Item) => {
+    for (const s of cat.siblingsOf(it.path)) blocked.add(s);
+    for (const k of it.sg ?? []) hold.set(k, day);
+    taken[it.src ?? 'own']++;
+    if (it.teacher !== undefined) teachers++;
+  };
+  for (const it of items)
+    if (it.lex.intro === day || (reserved.has(it.path) && isNewLex(it.lex))) {
+      count(it);
+      total++;
+    }
+  const cands = items.filter((it) => freshOk(it) && !reserved.has(it.path));
+  const teach = cands.filter((it) => it.teacher !== undefined).sort((a, b) => a.teacher! - b.teacher!);
+  const rest = cands.filter((it) => it.teacher === undefined).sort(byOrder);
+  const out: string[] = [];
+  const take = (list: Item[], ok: (it: Item) => boolean): boolean => {
+    const i = list.findIndex((it) => !blocked.has(it.path) && ok(it));
+    if (i < 0) return false;
+    const [it] = list.splice(i, 1);
+    out.push(it!.path);
+    count(it!);
+    return true;
+  };
+  const free = (it: Item) => since(it, hold) === '';
+  // 1. Unterricht, höchstens die Hälfte des Tages.
+  const cap = Math.min(TEACHER_PER_DAY, Math.ceil(total / 2));
+  while (out.length < n && teachers < cap && take(teach, free));
+  // 2. Übrige Quellen, gleichmäßig nach Gewicht gemischt (Großpaket A S7), innerhalb einer Quelle nach `order`.
+  const w = weightsOf(o.w);
+  const bySrc = new Map<Src, Item[]>(SRC_ORDER.map((s) => [s, rest.filter((it) => (it.src ?? 'own') === s)]));
+  const open = new Set<Src>(SRC_ORDER.filter((s) => bySrc.get(s)!.length));
+  while (out.length < n) {
+    const s = nextSrc(taken, open, w);
+    if (!s) break;
+    if (!take(bySrc.get(s)!, free)) open.delete(s);
+  }
+  // 3. Nichts anderes da: Unterrichtswörter füllen auf.
+  while (out.length < n && take(teach, free));
+  // 4. Nur noch Ähnliches: die Gruppe, die am längsten zurückliegt (Gleichstand: Unterricht, dann `order`).
+  const alike = [...teach, ...SRC_ORDER.flatMap((s) => bySrc.get(s)!).sort(byOrder)];
+  while (out.length < n) {
+    const ok = alike.filter((it) => !blocked.has(it.path) && since(it, hold) < day);
+    if (!ok.length) break;
+    const at = ok.reduce((a, it) => (since(it, hold) < a ? since(it, hold) : a), day);
+    if (!take(alike, (it) => since(it, hold) === at)) break;
+  }
+  return out;
+}
+
+/**
+ * Wartende neue Wörter je Quelle, die nach der Gruppenregel heute wirklich drankommen könnten (je Sinngruppe eins). Danach füllt das Nachfüllen
+ * auf (data/refill.ts): ein Vorrat aus lauter Ähnlichem zählt nicht als Vorrat. `taken` = belegte Gruppen; ein nachgefülltes Wort daraus käme
+ * heute nicht dran.
+ */
+export function openStock(items: readonly Item[], day: string): { stock: Record<Src, number>; taken: Set<string> } {
+  const hold = holds(items, day);
+  const out: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+  for (const it of items.filter((x) => isNewLex(x.lex)).sort(byOrder)) {
+    if (since(it, hold) !== '') continue;
+    for (const k of it.sg ?? []) hold.set(k, day);
+    out[it.src ?? 'own']++;
+  }
+  return { stock: out, taken: new Set(hold.keys()) };
+}

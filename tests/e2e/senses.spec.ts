@@ -211,6 +211,8 @@ test.describe('Handy 390', () => {
           { pos: 'noun', de: 'Strich, Pinselstrich', def: 'a single movement of a pen or brush', pat: 'a stroke of the brush', ex: 'With one bold [stroke] the artist finished the sign.', exDe: 'Mit einem kühnen Strich beendete der Künstler das Schild.', t: NOW - D, by: 'word-senses@1' },
         ],
         mrk: [0, 2, 1],
+        // Unterrichtswort: kommt als erstes neues dran (die übrigen Quellen werden wie im Tagesplan gemischt).
+        src: 'teacher',
         lex: fresh,
       },
     };

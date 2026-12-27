@@ -207,6 +207,16 @@ describe('Nachfüllen (refill.ts)', () => {
     expect(out).toEqual([]);
     expect(loaded).toBe(0);
   });
+  it('Vorrat aus lauter Ähnlichem zählt nicht: es wird aufgefüllt, und zwar mit anderem Sinn (Emrah 26.12.2026)', async () => {
+    const wt = (w: string, d: string, r: number) => ({ w, p: 'noun', d, g: 'x', x: `This is about ${w} today.`, xd: `Es geht um ${w}.`, lvl: 'C1' as const, r });
+    const load = () => Promise.resolve({ job: [], col: [], band: [], wt: [wt('deviation', 'Abweichung', 1), wt('surplus', 'Überschuss', 2), wt('variance', 'Abweichung', 3), wt('ledger', 'Hauptbuch', 4), wt('audit', 'Prüfung', 5)] });
+    const alike: Item[] = Array.from({ length: 6 }, (_, i) => ({ path: `vocab/t${i}`, lex: emptyLex('ch', 'edge', T0), order: i, src: 'own' as const, sg: ['g:opinion'] }));
+    const known: Item = { path: 'vocab/gap', lex: { ...learned(T0 - 2 * D), lv: 3 }, order: 9, sg: ['d:prüf'] };
+    expect(known.lex.intro).toBe(dayKey(T0 - 2 * D));
+    const out = await refillFresh(createWriter(createMemoryDb({ seed: {} }).db), { docs: new Map(), items: [...alike, known], quota: 4, nowMs: T0, place: null, w: SRC_WEIGHTS, load });
+    // Eine der sechs ähnlichen zählt; „variance“ (wie „deviation“) und „audit“ (Prüfung, vor zwei Tagen eingeführt) warten.
+    expect(out.map(([p]) => p)).toEqual(['vocab/deviation', 'vocab/surplus', 'vocab/ledger']);
+  });
   it('Ladefehler: nichts angelegt, kein Wurf', async () => {
     const h = createMemoryDb({ seed: {} });
     const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 5, nowMs: T0, place: null, w: SRC_WEIGHTS, load: () => Promise.reject(new Error('weg')) });

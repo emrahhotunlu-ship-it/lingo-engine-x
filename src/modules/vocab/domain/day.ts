@@ -1,6 +1,6 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
-import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshQueue, isNewLex } from './catalog';
-import { nextSrc, type Src, weightsOf } from './sources';
+import { type Catalog, danger, dueOn, formFor as formForLex, formMs, isNewLex } from './catalog';
+import { pickFresh } from './fresh';
 import { safeDays } from './tracks';
 import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 
@@ -202,42 +202,8 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   }
   // Neue Lexeme.
   const nFresh = byCount ? (quota === 0 ? 0 : Math.min(quota, Math.max(minNew, Math.floor(Math.max(0, budgetMs - used) / nc)))) : freshFor({ quota, budgetMs, reviewMs: used, nc });
-  const fresh: string[] = [];
-  const blocked = new Set<string>();
-  for (const it of cat.items()) if (it.lex.intro === day) for (const s of cat.siblingsOf(it.path)) blocked.add(s);
-  // Großpaket A S7: neue Kandidaten je Quelle (eigene Funde, Wortpartner, Beruf, Häufigkeitsliste), gleichmäßig nach Gewicht gemischt;
-  // innerhalb einer Quelle nach `order`. Ist eine Quelle erschöpft (oder nur noch Geschwister), füllen die übrigen.
-  const bySrc = new Map<Src, string[]>();
-  const { first, rest: others } = freshQueue(cat.items(), day);
-  for (const it of others) {
-    const s = it.src ?? 'own';
-    (bySrc.get(s) ?? bySrc.set(s, []).get(s)!).push(it.path);
-  }
-  const w = weightsOf(cfg.w);
-  const bySrcN: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
-  const open = new Set<Src>([...bySrc.keys()]);
-  // Offensive O8: Wörter aus dem Unterricht zuerst; sie zählen als eigene Funde, die übrigen Plätze gehen an die anderen Quellen.
-  for (const it of first) {
-    if (fresh.length >= nFresh) break;
-    if (blocked.has(it.path)) continue;
-    fresh.push(it.path);
-    bySrcN[it.src ?? 'own']++;
-    for (const x of cat.siblingsOf(it.path)) blocked.add(x);
-  }
-  while (fresh.length < nFresh) {
-    const s = nextSrc(bySrcN, open, w);
-    if (!s) break;
-    const list = bySrc.get(s)!;
-    let p: string | undefined;
-    while ((p = list.shift()) !== undefined && blocked.has(p));
-    if (p === undefined) {
-      open.delete(s);
-      continue;
-    }
-    fresh.push(p);
-    bySrcN[s]++;
-    for (const x of cat.siblingsOf(p)) blocked.add(x);
-  }
+  // Auswahl und Reihenfolge der neuen Wörter: eine Regel für Plan und Extra-Runden (domain/fresh.ts).
+  const fresh = pickFresh(cat, day, nFresh, { w: cfg.w });
   // Vorgezogen gleitend (M15): Bleibt das Budget unter der Zielzeit, kommen Lexeme dazu, die in den nächsten AHEAD_DAYS Lerntagen fällig
   // werden (früheste zuerst). FSRS rechnet die frühere Abfrage mit kleinerem Zuwachs (Abrufwahrscheinlichkeit), der Folgetag wird leichter.
   let total = used + fresh.length * nc;
