@@ -165,7 +165,6 @@
   padding: 0;
   background: none;
 }
-/* `:root … [data-slot]` schlägt die alte Spalten-Regel `[data-slot='verdict']:not(.lx-band-vline)` (v-uebung.css). */
 :root .lx-kstrip[data-slot] {
   display: flex;
   flex-direction: row;
@@ -361,8 +360,7 @@
   font-size: 19px;
   line-height: 1.5;
 }
-.lx-kintro-sec [data-testid='vm-sentence'] mark,
-.lx-kintro-sec [data-testid='vm-sentence'] [data-hl] {
+.lx-kintro-sec [data-testid='vm-sentence'] mark {
   font-weight: 700;
 }
 .lx-kintro-tr {
@@ -561,7 +559,6 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--fort, var(--act));
 }
 .lx-kh-steps {
   display: flex;
@@ -615,15 +612,7 @@
 .lx-kh-st[data-st='now'] .lx-kh-dot {
   width: 36px;
   height: 36px;
-  border-color: var(--act);
-  background: var(--act);
   font-weight: 800;
-  color: var(--act-fg);
-}
-.lx-kh-st[data-st='done'] .lx-kh-dot {
-  border-color: var(--act-soft);
-  background: var(--act-soft);
-  color: var(--act-text);
 }
 .lx-kh-st-b {
   display: flex;
@@ -667,7 +656,6 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--fort, var(--act));
 }
 .lx-kh-go .lx-v-btn {
   width: 100%;

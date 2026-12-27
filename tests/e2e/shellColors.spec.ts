@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { bootAt, screen } from './fixtures';
 
 // Lernplattform 2.0 §7 / §10.4 P1 (Abnahme): „Grün heißt richtig“ und „Ausgewählt ist nicht Richtig“ in allen
-// 2 Akzenten × 3 Modi (Relaunch P1: Iris, Amber; früher 4 Paletten). Geprüft werden berechnete Stile von Bausteinen mit den
-// Klassen der App; die Farben kommen aus den Tokens (`--lx-ok*` → `--ok`), nie aus dem Akzent.
+// 2 Akzenten × 3 Modi. Geprüft werden berechnete Stile von Bausteinen mit den Klassen der App; die Farben kommen aus den Tokens
+// (`--lx-ok*` → `--ok`), nie aus dem Akzent. Seit Emrah 27.12.2026 („kein Grün kein rot nix“): Lösung überall grün, eigene falsche Eingabe rot.
 
 const ACCENTS = ['lilac', 'graphite'] as const;
 const THEMES = ['dark', 'dim', 'light'] as const;
@@ -17,8 +17,8 @@ type Probe = {
   spotSelected: { bg: string; shadow: string };
   tileSelected: { border: string; bg: string };
   tileOk: { border: string; bg: string };
-  /** UX-Audit U1 „Falsch ist nie grün“: aufgedeckte Lösung, eigene falsche Antwort, gesuchte Option nach falscher Wahl. */
-  wrongSide: { gapReveal: string[]; revealText: string; given: string; choiceAnswer: string[]; chipAnswer: string[]; tapAnswer: string[] };
+  /** Neben einer falschen Antwort: aufgedeckte Lösung, eigene falsche Antwort, gesuchte Option nach falscher Wahl. */
+  wrongSide: { gapReveal: string[]; revealText: string; given: string; choiceAnswer: string[]; chipAnswer: string[]; tapAnswer: string[]; soll: string[]; mark: string };
 };
 
 async function probe(page: Page, theme: string, accent: string): Promise<Probe> {
@@ -29,6 +29,7 @@ async function probe(page: Page, theme: string, accent: string): Promise<Probe> 
       root.dataset.accent = acc;
       const host = document.createElement('div');
       host.id = 'lx-probe';
+      host.className = 'lx-exercise';
       host.innerHTML = `
         <span id="p-ok" style="color:var(--lx-ok);background:var(--lx-ok-soft);border:2px solid var(--lx-fg)"></span>
         <span id="p-oktext" style="color:var(--lx-ok-text)"></span>
@@ -41,8 +42,9 @@ async function probe(page: Page, theme: string, accent: string): Promise<Probe> 
         <span id="s-sel" class="lx-spot" data-selected></span>
         <span id="t-sel" class="lx-tile" data-selected></span>
         <span id="t-ok" class="lx-tile" data-state="ok"></span>
-        <span id="g-reveal" class="lx-gap" data-state="reveal"><span id="g-reveal-text" class="lx-gap-reveal">answer</span></span>
-        <span id="g-given" class="lx-gap-given">mine</span>
+        <span id="g-reveal" class="lx-gap" data-state="reveal"><span id="g-given" class="lx-gap-given">mine</span><span id="g-reveal-text" class="lx-gap-reveal">answer</span></span>
+        <span id="d-soll" class="lx-soll">answer</span>
+        <span id="m-mark" class="lx-mark">word</span>
         <button id="c-answer" class="lx-choice" data-state="answer"></button>
         <button id="x-answer" class="cx-chip" data-state="answer"></button>
         <button id="f-answer" class="lx-fm-tap" data-state="answer"></button>`;
@@ -64,6 +66,8 @@ async function probe(page: Page, theme: string, accent: string): Promise<Probe> 
           choiceAnswer: [q('c-answer').borderTopColor, q('c-answer').backgroundColor],
           chipAnswer: [q('x-answer').borderTopColor, q('x-answer').backgroundColor],
           tapAnswer: [q('f-answer').color, q('f-answer').backgroundColor],
+          soll: [q('d-soll').color, q('d-soll').backgroundColor, q('g-reveal-text').backgroundColor],
+          mark: q('m-mark').backgroundColor,
         },
       };
       host.remove();
@@ -73,12 +77,21 @@ async function probe(page: Page, theme: string, accent: string): Promise<Probe> 
   );
 }
 
+/** Farbigkeit einer berechneten Farbe (`oklch(L C H)` bzw. `rgb(…)`): Chroma bzw. Spannweite der Kanäle. */
+const colourful = (c: string): boolean => {
+  const ok = /oklch\(\s*[\d.]+%?\s+([\d.]+)/.exec(c);
+  if (ok) return Number(ok[1]) > 0.05;
+  const rgb = /rgba?\((\d+), (\d+), (\d+)/.exec(c);
+  return !!rgb && Math.max(...rgb.slice(1, 4).map(Number)) - Math.min(...rgb.slice(1, 4).map(Number)) > 25;
+};
+
 for (const accent of ACCENTS) {
   for (const theme of THEMES) {
-    test(`Richtig trägt die Richtig-Farbe (Graphit), Ausgewählt ist neutral: ${accent} / ${theme}`, async ({ page }) => {
+    test(`Richtig ist grün, Falsch rot, Ausgewählt neutral: ${accent} / ${theme}`, async ({ page }) => {
       await bootAt(page, { name: 'today' }, { theme });
       await screen(page, 'today');
       const p = await probe(page, theme, accent);
+      for (const c of [p.tokens.ok, p.tokens.wrong, p.wrongSide.mark]) expect(colourful(c)).toBe(true);
       // Richtig: die Schrift der Urteilszeile trägt `--lx-ok-text`, Option und Lücke `--lx-ok` auf `--lx-ok-soft`.
       expect(p.verdict).toBe(p.tokens.okText);
       expect(p.choiceCorrect.border).toBe(p.tokens.ok);
@@ -97,14 +110,15 @@ for (const accent of ACCENTS) {
       expect(p.spotSelected.shadow).not.toContain(p.tokens.ok);
       expect(p.tileSelected.border).toBe(p.tokens.fg);
       expect(p.tileSelected.bg).toBe(p.tokens.lineStrong);
-      // Falsch ist nie grün (UX-Audit U1): Lösung neben einer falschen Antwort neutral, eigene Antwort rot. Ausnahme seit Kern-Rest
-      // (03.11.2026): die richtige Option einer Auswahl trägt nach falscher Wahl einen grünen gestrichelten Rahmen (nie die grüne Fläche).
-      const green = [p.tokens.ok, p.tokens.okSoft, p.tokens.okText];
+      // Neben einer falschen Antwort: die eigene Eingabe rot, die Lösung grün hinterlegt. Die Lücke selbst bekommt keine grüne Linie –
+      // grün ist die Lösung, nicht das Ergebnis.
       const w = p.wrongSide;
-      for (const c of [...w.gapReveal, w.revealText, ...w.chipAnswer, ...w.tapAnswer]) for (const g of green) expect(c).not.toContain(g);
-      for (const c of w.choiceAnswer) expect(c).not.toContain(p.tokens.okSoft);
-      expect(w.given).not.toBe(p.tokens.okText);
-      expect(w.given).not.toBe(p.tokens.ok);
+      expect(w.given).toBe(p.tokens.wrong);
+      expect(w.revealText).toBe(p.tokens.ok);
+      expect(w.soll).toEqual([p.tokens.ok, p.tokens.okSoft, p.tokens.okSoft]);
+      for (const c of [w.choiceAnswer, w.chipAnswer]) expect(c).toEqual([p.tokens.ok, p.tokens.okSoft]);
+      expect(w.tapAnswer[1]).toBe(p.tokens.okSoft);
+      for (const c of w.gapReveal) for (const g of [p.tokens.ok, p.tokens.okSoft, p.tokens.okText]) expect(c).not.toContain(g);
     });
   }
 }

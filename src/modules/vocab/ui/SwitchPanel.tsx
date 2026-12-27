@@ -45,10 +45,10 @@ const headOf = (raw: ReadonlyMap<string, Doc>, path: string): string => {
   return typeof h === 'string' && h.trim() ? h : path.slice(path.indexOf('/') + 1);
 };
 
-/** Feste Zustandszeile mit Erledigt-Häkchen (Erledigt = Indigo, kompass.md §2). */
+/** Feste Zustandszeile mit Erledigt-Häkchen (Farbe „richtig“). */
 function Done({ children, testId }: { children: ReactNode; testId: string }) {
   return (
-    <p className="lx-reveal-in m-0 inline-flex items-center gap-2 self-start rounded-lg bg-accent-soft px-3 py-2 text-sm font-medium text-accent-text" role="status" data-testid={testId}>
+    <p className="lx-reveal-in m-0 inline-flex items-center gap-2 self-start rounded-lg bg-ok-soft px-3 py-2 text-sm font-medium text-ok-text" role="status" data-testid={testId}>
       <Icon name="check" size={16} />
       {children}
     </p>

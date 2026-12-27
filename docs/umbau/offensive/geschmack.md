@@ -27,3 +27,11 @@ Bilder „Jetzt/Neu“ von Heute und Wort-Karte (Grau, Weiß, Schwarz mit Tiefe)
 ## 23.12.2026, 18:10 UTC: Farbe
 Zu Kupfer und Kastanie (Bilder) eigene Antwort: **„So ein Flieder aber nur schwach transparent mit farbverlauf“.** Neueste Aussage: Flieder ist erlaubt, aber nur leise, durchscheinend und als weicher Verlauf über die ganze Fläche; weiterhin nie „extrem flieder/lila/pink“ oder feminin. Kupfer, Kastanie und Weinrot sind raus. „Noch nicht richtig“ bleibt orange.
 **Gewählt (18:50 UTC): Stärke 2** – leiser Flieder-Verlauf im Hintergrund, dazu Hauptknopf, Balken und Fortschritts-Linie, die leise in Flieder auslaufen (Bilder: Artefakt `PmZpsPsmnN6Y7Lyv2NdX89`). Farbigkeit im Mittel 48–55 % von `gelobt-kontakte`. Das ist der abgesegnete Maßstab für alle Seiten; „Graphit“ bleibt als Einstellung.
+
+## 27.12.2026: Farbe mit Bedeutung
+Emrah zur laufenden App: **„Außerdem ist es generell immer noch extrem trist und farblos .. kein Grün kein rot nix ..“** Auf den Bildern stand links die App von heute, daneben A (nur Rückmeldung farbig) und B (dazu eine Farbe je Bereich). **Gewählt: „B: Lebendig“.** Neueste Aussage, schlägt die Farb-Ausschlüsse vom 23.12. an genau diesen Stellen:
+- **Bedeutung:** richtig und erledigt = Grün, falsch = Rot, fast richtig = Bernstein, das gelernte Wort im Satz = Indigo. Immer mit Zeichen und Wort.
+- **Bereich:** Wörter Indigo, Grammatik Blau, Anwenden Türkis, Lesen und Hören Beere, nur an Balken, Symbolen, Schrittnummern, aktivem Reiter und kleinen Überzeilen.
+- **Unverändert:** neutraler Grund mit leisem Flieder, Glas und Tafel, der eine glänzende Graphit-Knopf. Weiterhin keine bunten Grundflächen, keine farbigen Knöpfe, kein Rosa als Fläche. „Graphit“ in den Einstellungen nimmt nur den Flieder heraus, die Farben mit Bedeutung bleiben.
+
+Lehre: „neutral“ und „ohne Farbstich“ meinten den Grund, nicht die ganze App. Richtig und falsch nie wieder grau zeigen. Werte und Regeln: `status/farbe-b.md`.

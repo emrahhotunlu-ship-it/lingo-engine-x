@@ -8,7 +8,8 @@ import { BRIDGE_CHECK, metaOf, outOf, seenCheck } from './bridgeCheck';
 // einer laufenden Aufgabe. Je Satz eine Karte: Satz, Urteil, was falsch war, bessere Fassung, „Merk dir“.
 
 const ICON: Record<'ok' | 'near' | 'wrong', IconName> = { ok: 'check', near: 'minus', wrong: 'close' };
-const TONE = { ok: 'bg-ok-soft text-ok-text', near: 'bg-surface-strong text-muted', wrong: 'bg-near-soft text-near-text' } as const;
+/** Farbe des Zeichens; fast richtig bernstein wie überall. */
+const TONE = { ok: 'ok', near: 'near', wrong: 'wrong' } as const;
 
 /** `ids`: nur diese Abgaben (Rundenende, ohne „Gesehen“; gesehen sind sie mit dem Knopf der Schlussseite, nach ✕ stehen sie auf „Anwenden“). Ohne: alle offenen und ungesehenen. */
 export function LateResults({ ids }: { ids?: readonly string[] }) {
@@ -49,7 +50,7 @@ export function LateResults({ ids }: { ids?: readonly string[] }) {
               {o && v && (
                 <>
                   <p className="lx-t-support m-0 flex items-center gap-2 font-semibold">
-                    <span className={`flex size-6 flex-none items-center justify-center rounded-full ${TONE[v]}`} aria-hidden="true">
+                    <span className="lx-zk flex size-6 flex-none items-center justify-center rounded-full" data-z={TONE[v]} aria-hidden="true">
                       <Icon name={ICON[v]} size={14} />
                     </span>
                     {t(v === 'ok' ? 'axLateOk' : v === 'near' ? 'axLateNear' : 'axLateWrong')}

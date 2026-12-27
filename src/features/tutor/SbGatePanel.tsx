@@ -24,7 +24,7 @@ function Row({ ok, children, testId }: { ok: boolean; children: ReactNode; testI
   return (
     <li className="flex items-start gap-2 text-sm" data-testid={testId} data-ok={ok ? '1' : '0'}>
       {ok ? (
-        <Icon name="check" size={16} aria-hidden="true" className="mt-0.5 flex-none text-accent-text" />
+        <Icon name="check" size={16} aria-hidden="true" className="mt-0.5 flex-none text-ok-text" />
       ) : (
         <span aria-hidden="true" className="mt-1 inline-block size-3.5 flex-none rounded-full border border-current text-subtle" />
       )}

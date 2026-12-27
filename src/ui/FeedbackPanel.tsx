@@ -15,7 +15,7 @@ import { WhyLink } from './WhyLink';
 // 4. Höchstens 2 Aufwertungen mit „Merken“.
 // 5. „Nochmal, aber besser“ und „Warum?“ (N07, ohne KI unsichtbar).
 // Prüfbefund M9: Nach JEDEM Versuch – auch bei `ok` – stehen Lösung und `Fix.why` (Kap. 2.4); nur
-// „Deine Antwort“ entfällt bei `ok`. Farbe nur als Streifen + Symbol, nie als Fläche (N05).
+// „Deine Antwort“ entfällt bei `ok`. Farbe als Streifen, Zeichen und Urteilswort, nie als Fläche (N05; Wort seit Emrah 27.12.2026).
 
 export type FeedbackPanelProps = {
   fb: Feedback;
@@ -76,7 +76,7 @@ export function FeedbackPanel({ fb, onNext, nextLabel, onWhy, onKeep, area = 'tr
       <div className="flex flex-col gap-1">
         <p className={`m-0 flex items-center gap-2 text-base font-semibold ${tone.text}`} data-testid="feedback-verdict">
           <Icon name={tone.icon} size={18} />
-          <span className="text-fg">{t(tone.key)}</span>
+          <span>{t(tone.key)}</span>
         </p>
         {fb.effect && (
           <p className="m-0 text-sm text-muted" data-testid="feedback-effect">

@@ -68,7 +68,7 @@ export function ChapterGoal({ talk, progress, compact = false, testId = 'rp-chap
           ))}
         </ul>
       )}
-      {reached && showList && <p className="font-semibold text-accent-text">{t('ttTkGoalReached')}</p>}
+      {reached && showList && <p className="font-semibold text-ok-text">{t('ttTkGoalReached')}</p>}
     </div>
   );
 }

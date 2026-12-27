@@ -92,7 +92,7 @@ export function Comparison({ given, ops: rawOps, compact = false, label, correct
         {showCorrect && (
           <>
             <span className="text-muted">{t('exCmpExpected')}: </span>
-            <EnglishText as="span" text={correct} area="trainer" testId="diff-correct" className="font-semibold" />
+            <EnglishText as="span" text={correct} area="trainer" testId="diff-correct" className="lx-soll font-semibold" />
           </>
         )}
       </p>
@@ -112,7 +112,7 @@ export function Comparison({ given, ops: rawOps, compact = false, label, correct
       {correct && !hideCorrect && (
         <p>
           <span className="text-muted">{t('exCmpExpected')}: </span>
-          <EnglishText as="span" text={correct} area="trainer" testId="diff-correct" className="font-semibold" />
+          <EnglishText as="span" text={correct} area="trainer" testId="diff-correct" className="lx-soll font-semibold" />
         </p>
       )}
     </div>

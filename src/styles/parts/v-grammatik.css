@@ -11,7 +11,9 @@
   .lx-vg { padding-inline: calc(20px - var(--lx-dmain-pad, 1rem)); }
 }
 .lx-vg-page { padding-top: 8px; }
-.lx-vg-lbl { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 550; color: var(--fg-2); }
+.lx-vg-lbl { margin: 0; font-size: 13px; line-height: 1.45; font-weight: 550; color: var(--bereich); }
+/* Zählzeile („20 Wörter“) ist keine Überzeile. */
+.lx-vg-lbl[data-n] { color: var(--fg-2); }
 .lx-vg-h2 { margin: 0; font-size: var(--t-title); line-height: 1.3; font-weight: 650; color: var(--fg); }
 .lx-vg-p2 { margin: 0; font-size: 15px; line-height: 21px; color: var(--fg-2); }
 .lx-vg-link {
@@ -38,7 +40,7 @@
 @keyframes lx-vg-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--act-soft); } 50% { box-shadow: 0 0 0 10px transparent; } }
 /* Vorschau: gesperrte Zeilen mit opacity .62 – das fiele unter 4,5:1 (axe). Abweichung: Name in fg-2, Schloss statt Pfeil. */
 .lx-vg-ch[data-kind='later'] .lx-v-row-t b { color: var(--fg-2); font-weight: 600; }
-.lx-vg-ch[data-kind='done'] .lx-vg-num { color: var(--act-text); }
+.lx-vg-ch[data-kind='done'] .lx-vg-num { color: var(--ok); }
 .lx-vg-ch[aria-pressed='true'] { background: var(--surface); padding-left: 0.8em; padding-right: 0.8em; border-radius: var(--r); border-bottom-color: transparent; }
 
 /* ------------------------------------------------------------------ Zeilen unter der Liste, leise „Mehr üben“ */

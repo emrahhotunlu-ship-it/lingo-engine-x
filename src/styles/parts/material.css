@@ -21,25 +21,11 @@ html:root body :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']) {
 :is(.lx-btn-primary, .lx-v-btn[data-variant='pri']):not(:disabled):active {
   filter: brightness(0.96);
 }
-/* Runde Marken aus demselben Stoff: Logo der Schiene, laufender Schritt, Urteilszeichen „richtig“. */
-html[data-theme] .lx-nav-mark,
-.lx-kh-st[data-st='now'] .lx-kh-dot,
-.lx-kstrip .lx-vi[data-mark='ok'] {
-  background: var(--act-btn-glanz), var(--schimmer, none), var(--act-btn);
+/* Das Logo der Schiene ist aus demselben Stoff. */
+html[data-theme] .lx-nav-mark {
+  background: var(--act-btn-glanz), var(--act-btn);
   box-shadow: var(--voll-s);
   color: var(--act-btn-fg);
-}
-
-/* Flieder: derselbe leise Ton liegt durchscheinend im Hauptknopf (`--schimmer`, unter dem Glanz), im laufenden Schritt, in Balken, Lerntagen und Kurve
-   (`--fort`, `--flieder`) und am Symbol des aktiven Reiters. Logo, Häkchen und Schrift bleiben Graphit bzw. Platin. */
-:is(.lx-nav-mark, .lx-vi) {
-  --schimmer: none;
-}
-[data-testid='learn-day'][data-state='learned'] > span:first-child > span {
-  background-image: var(--fort, none);
-}
-html:root:root[data-accent='lilac'] .lx-nav-item[aria-current='page'] .lx-nav-icon {
-  color: color-mix(in oklab, var(--flieder), var(--fg));
 }
 
 /* ------------------------------------------------------------------ Leise Knöpfe: helle Platte mit Lichtkante */
@@ -125,7 +111,7 @@ html[data-theme] :is(.lx-kh-eye, .lx-kh-lbl, .lx-kintro-label, .lx-kintro-k) {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--fg-2);
+  color: var(--bereich);
 }
 
 /* ------------------------------------------------------------------ Heute */
@@ -341,25 +327,12 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
     margin-left: 0;
   }
 }
-/* Urteil: Bernstein heißt „noch nicht“ (fast richtig und noch nicht richtig), Graphit mit Häkchen heißt richtig. Die Farbe liegt im Zeichen und läuft
-   im Grund weich aus – kein farbiger Balken mit harter Kante. */
+/* Urteil: die Farben stehen in farbe.css. */
 :root .lx-kstrip[data-slot] {
-  background: none;
   padding-bottom: 0;
 }
-:root .lx-kstrip[data-slot]:is([data-verdict='wrong'], [data-verdict='near']) {
-  background: linear-gradient(180deg, var(--near-soft), transparent 78%);
-}
-.lx-kstrip .lx-vi:is([data-mark='wrong'], [data-mark='near']) {
-  background: var(--near-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--near) 32%, transparent);
-  color: var(--near);
-}
-.lx-kstrip [data-testid='verdict'] {
-  color: var(--fg);
-}
 /* „Kommt … wieder“ beginnt unter dem Urteil, nicht unter dem Zeichen (Zeichen + 12 px Abstand). */
-.lx-kstrip:has(.lx-vi) .lx-knext {
+.lx-kstrip:has(.lx-vi) :is(.lx-knext, [data-testid='verdict-sub']) {
   margin-left: calc(var(--lx-vi, 34px) + 0.75rem);
 }
 /* Lösung zuerst und am größten; die eigene Antwort steht klein und durchgestrichen darunter. */
@@ -381,33 +354,53 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
 :root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) .lx-gap-given {
   margin-right: 0.4em;
 }
-:root .lx-exercise:not([data-ex='vm:nosent']) .lx-gap[data-revealed]:not([data-fill]) .lx-gap-reveal {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--line-2);
-  text-underline-offset: 0.2em;
-}
 :root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] {
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-start;
+  gap: 4px;
   min-width: 0;
   margin: 0;
   padding: 0;
   box-shadow: none;
 }
-:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] .lx-gap-reveal,
+/* Die Fläche umschließt nur den Text, Zeile für Zeile und auf allen Seiten gleich viel Luft (vorher behielt die Lücke ihre Breite von vor dem Prüfen);
+   der Text selbst bleibt an der Kante der Karte. */
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-revealed] .lx-gap-inner,
 :root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
-  font-size: calc(var(--t-main) + 8px);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct'] {
+  display: block;
+  width: auto !important;
   min-width: 0;
-  margin: 0;
+  max-width: none;
+  margin: 0 -0.28em;
   padding: 0;
   background: none;
   box-shadow: none;
+  font-size: calc(var(--t-main) + 8px);
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  white-space: normal;
+}
+:root .lx-exercise[data-ex='vm:nosent'] :is(.lx-gap[data-state='correct'] .lx-gap-inner, .lx-gap[data-revealed] .lx-gap-reveal) {
+  display: inline;
+  padding: 0.05em 0.28em 0.13em;
+  border-radius: 0.3em;
+  background: var(--ok-soft);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root .lx-exercise[data-ex='vm:nosent'] .lx-gap[data-state='correct']::before {
+  content: none;
+}
+/* Anhören und Lautschrift direkt unter der Lösung (statt einer zweiten großen Zeile mit demselben Wort). */
+.lx-klaut {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lx-klaut .lx-kintro-ipa {
+  margin: 0;
 }
 .lx-exercise .lx-gap[data-state='correct'] {
   border-radius: 8px 8px 3px 3px;
@@ -423,17 +416,15 @@ html[data-theme] .lx-kh-st:not([data-st='now']) .lx-kh-dot {
     clip-path: inset(50%);
   }
 }
-/* Beim Prüfen: die Lösung gleitet an ihren Platz (KineticGap), die eigene Antwort wird sichtbar durchgestrichen. */
+/* Beim Prüfen: die Lösung gleitet an ihren Platz (KineticGap), der Strich durch die eigene Antwort blendet ein (auch über mehrere Zeilen richtig). */
 @media (prefers-reduced-motion: no-preference) {
   :root:is([data-fx='full'], [data-fx='calm']) .lx-exercise .lx-gap-given {
-    text-decoration-color: transparent;
-    background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat;
     animation: lx-strike 260ms 140ms ease-out both;
   }
 }
 @keyframes lx-strike {
-  to {
-    background-size: 100% 1.5px;
+  from {
+    text-decoration-color: transparent;
   }
 }
 /* Rückmeldung ohne Kästen in der Karte: Warum, Nachtippen und Claudes Erklärung stehen flach auf dem Glas bzw. der rechten Tafel. */

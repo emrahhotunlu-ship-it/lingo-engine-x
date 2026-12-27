@@ -161,8 +161,8 @@ export function Overview({ onOpenList, onPlace }: OverviewProps) {
           {t('moSListTitle')}
         </h3>
         <ul className="m-0 flex list-none flex-col p-0 [&>li+li]:border-t [&>li+li]:border-line">
-          <CountRow mark="bg-fg" label={t('moSTierSafe')} range="S5–S7" n={g.safe} testId="vo-safe" />
-          <CountRow mark="bg-subtle" label={t('moSTierAlmost')} range="S4" n={g.almost} testId="vo-almost" />
+          <CountRow mark="bg-ok-voll" label={t('moSTierSafe')} range="S5–S7" n={g.safe} testId="vo-safe" />
+          <CountRow mark="bg-near-voll" label={t('moSTierAlmost')} range="S4" n={g.almost} testId="vo-almost" />
           <CountRow mark="border border-subtle" label={t('moSTierLearning')} range="S1–S3" n={g.learning} testId="vo-learning" />
           {g.fresh > 0 && <CountRow mark="" label={t('vmOvFresh')} n={g.fresh} testId="vo-fresh" />}
           <CountRow mark="" label={t('vmOvAll')} n={g.total} testId="vo-total" strong />

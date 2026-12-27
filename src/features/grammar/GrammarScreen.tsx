@@ -157,7 +157,7 @@ function RuleSheet({ topic, onStarted, inRound = false, book = false }: { topic:
 
   const src = { area: 'trainer' as const, source: `grammar/${topic}` };
   return (
-    <div className="flex flex-col gap-6 pb-4" data-testid="rule-sheet" data-topic={topic}>
+    <div className="flex flex-col gap-6 pb-4" data-testid="rule-sheet" data-bereich="grammar" data-topic={topic}>
       {/* Der Knopf bleibt oben stehen, auch beim Lesen der Regel (Gesamtkonzept 3.4, U-07). */}
       {!inRound && (
         <div className="sticky top-0 z-10 -mx-5 flex flex-col gap-2 bg-surface-solid px-5 pt-1 pb-3 sm:-mx-6 sm:px-6">
@@ -174,7 +174,7 @@ function RuleSheet({ topic, onStarted, inRound = false, book = false }: { topic:
         </p>
         <ol className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted" aria-label={t('nbLernenWegLabel')} data-testid="lernweg">
           {WEG_KEYS.map((k, i) => (
-            <li key={k} data-done={weg.done[i] || undefined} data-current={weg.current === i || undefined} className={weg.done[i] ? 'text-fg' : weg.current === i ? 'font-medium text-accent-text' : ''}>
+            <li key={k} data-done={weg.done[i] || undefined} data-current={weg.current === i || undefined} className={weg.done[i] ? 'text-ok-text' : weg.current === i ? 'font-medium text-accent-text' : ''}>
               {weg.done[i] ? '✓ ' : ''}
               {t(k)}
             </li>
@@ -256,7 +256,7 @@ function RuleSheet({ topic, onStarted, inRound = false, book = false }: { topic:
                     <span className="lx-diff-off" lang="en">
                       {tr.bad}
                     </span>
-                    <EnglishText as="span" className="font-medium" text={tr.good} {...src} />
+                    <EnglishText as="span" className="font-medium text-ok-text" text={tr.good} {...src} />
                     <span className="text-muted" lang={lang}>
                       {tr.why}
                     </span>

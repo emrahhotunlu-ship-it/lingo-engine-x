@@ -19,6 +19,7 @@
 @import './parts/glas.css';
 @import './parts/typo.css';
 @import './parts/material.css';
+@import './parts/farbe.css';
 @import './bridge.css';
 
 /* ==========================================================================
@@ -51,8 +52,15 @@
    Schrift), --fg-on (Schrift auf einer Zustandsfarbe) und --swatch-* (Farbpunkte der Akzent-Auswahl).
    Neutrales Material (Emrah 23.12.2026: „nicht so feminin, etwas neutraler … nicht Flieder“; docs/umbau/offensive/geschmack.md): Grau und Graphit ohne
    sichtbaren Farbstich in allen drei Modi, drei Stufen Grund (--fleck-*) → Glas (--glass*) → Tafel (--tafel). Handlung ist Graphit (hell) bzw.
-   Platin (dunkel, gedämpft); das zeigt der Akzent „graphite“; Standard ist Flieder (siehe unten). Farbe nur mit Bedeutung: Bernstein
-   (--near) = noch nicht/handeln, Rot (--bad) = echter Fehler, richtig (--ok) = Graphit mit Häkchen. Kein Grün, Petrol, Blau, Lila.
+   Platin (dunkel, gedämpft); das zeigt der Akzent „graphite“; Standard ist Flieder (siehe unten).
+   Farbe mit Bedeutung und Bereichsfarben (Emrah 27.12.2026: „extrem trist und farblos .. kein Grün kein rot nix“, gewählt „B: Lebendig“;
+   docs/umbau/offensive/status/farbe-b.md). Regeln in parts/farbe.css, gleich für beide Akzente.
+   · Bedeutung, überall gleich: richtig und erledigt (--ok) = Grün, falsch (--bad) = Rot, fast richtig und fast sicher (--near) = Bernstein, Zielwort und
+     Signalwort (--mark) = Indigo. --*-soft = Füllung hinter Schrift, --*-voll = Kreis, Balken und Punkt (weißes Zeichen darauf). Nie allein: Zeichen und Wort bleiben.
+   · Bereich (--ch-*): Wörter Indigo, Grammatik Blau, Anwenden/Sprechen Türkis, Lesen/Hören Beere. Erlaubt an Fortschrittsbalken, Symbolen, Schrittnummern,
+     aktivem Reiter, Stufen-Anzeige, Kurve und kleinen Überzeilen.
+   · Nicht erlaubt: als Grundfarbe, als große Fläche, auf Knöpfen (Hauptknopf bleibt Graphit bzw. Platin), im Fließtext; Grün nie für etwas, das nicht
+     richtig oder erledigt heißt; nie zwei Bereichsfarben auf einer Karte (Ausnahme: Listen, die die Bereiche aufzählen).
    Rollen: --glass = Blätter, Schiene, Kopfleiste · --glass-dense = Pop-ups, untere Leiste · --tafel/-s = helle Innenkarte ·
    --knopf/-s = leiser Knopf · --feld/-s = Eingabe · --act-btn-glanz/--voll-s = Glanz und Schatten des EINEN Hauptknopfs. */
 
@@ -77,18 +85,25 @@
   --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.92), oklch(1 0 0 / 0.5) 46%, oklch(1 0 0 / 0));
   --act-text: oklch(0.93 0.002 270);
   --act-soft: oklch(1 0 0 / 0.13);
-  --ok: oklch(0.94 0.002 270);
-  --ok-soft: oklch(1 0 0 / 0.1);
-  --near: oklch(0.83 0.12 72);
-  --near-soft: oklch(0.83 0.12 72 / 0.15);
-  --bad: oklch(0.785 0.105 25);
-  --bad-soft: oklch(0.785 0.105 25 / 0.12);
-  --ch-words: oklch(0.88 0.004 270);
-  --ch-gram: oklch(0.79 0.004 270);
-  --ch-listen: oklch(0.73 0.004 270);
-  --ch-speak: oklch(0.67 0.004 270);
-  --words-soft: oklch(1 0 0 / 0.09);
-  --mark: oklch(1 0 0 / 0.15);
+  --ok: oklch(0.8 0.165 155);
+  --ok-soft: oklch(0.75 0.16 155 / 0.17);
+  --ok-voll: oklch(0.61 0.153 154);
+  --near: oklch(0.83 0.135 72);
+  --near-soft: oklch(0.8 0.14 72 / 0.16);
+  --near-voll: oklch(0.65 0.148 60);
+  --bad: oklch(0.787 0.122 24);
+  --bad-soft: oklch(0.7 0.17 24 / 0.16);
+  --bad-voll: oklch(0.61 0.2 26);
+  --wort: 62%; /* Urteilswort: Anteil der Schriftfarbe, der Rest ist die sattere Kreisfarbe */
+  --ch-words: oklch(0.78 0.11 285);
+  --ch-gram: oklch(0.78 0.115 245);
+  --ch-speak: oklch(0.8 0.105 208);
+  --ch-listen: oklch(0.78 0.12 345);
+  --words-soft: oklch(0.7 0.14 282 / 0.17);
+  --mark: oklch(0.68 0.14 282 / 0.3);
+  --mark-linie: oklch(0.74 0.13 282);
+  --weiss: oklch(1 0 0);
+  --voll-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.06) 52%, oklch(1 0 0 / 0));
   --swatch-graphite: oklch(0.88 0.002 270);
   --swatch-lilac: oklch(0.72 0.075 292);
   --kb: oklch(0.3 0.004 270);
@@ -131,14 +146,14 @@
   --fg-3: oklch(0.8 0.005 270);
   --act: oklch(0.86 0.002 270);
   --act-btn: oklch(0.86 0.002 270);
-  --near: oklch(0.86 0.11 72);
-  --near-soft: oklch(0.86 0.11 72 / 0.12);
-  --bad: oklch(0.85 0.08 25);
-  --bad-soft: oklch(0.85 0.08 25 / 0.1);
-  --ch-words: oklch(0.9 0.004 270);
-  --ch-gram: oklch(0.82 0.004 270);
-  --ch-listen: oklch(0.77 0.004 270);
-  --ch-speak: oklch(0.72 0.004 270);
+  --ok: oklch(0.85 0.145 156);
+  --near: oklch(0.87 0.11 76);
+  --bad: oklch(0.835 0.09 24);
+  --bad-voll: oklch(0.645 0.185 26);
+  --ch-words: oklch(0.84 0.08 285);
+  --ch-gram: oklch(0.84 0.08 245);
+  --ch-speak: oklch(0.85 0.085 208);
+  --ch-listen: oklch(0.84 0.09 345);
   --fleck-1: oklch(0.355 0.003 270);
   --fleck-2: oklch(0.31 0.003 270);
   --fleck-3: oklch(0.255 0.003 270);
@@ -167,18 +182,23 @@
   --act-btn-glanz: linear-gradient(180deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.07) 46%, oklch(1 0 0 / 0));
   --act-text: oklch(0.27 0.005 270);
   --act-soft: oklch(0.25 0.004 270 / 0.09);
-  --ok: oklch(0.28 0.004 270);
-  --ok-soft: oklch(0.25 0.004 270 / 0.07);
-  --near: oklch(0.45 0.1 68);
-  --near-soft: oklch(0.8 0.135 68 / 0.26);
-  --bad: oklch(0.455 0.15 28);
-  --bad-soft: oklch(0.55 0.17 28 / 0.07);
-  --ch-words: oklch(0.3 0.005 270);
-  --ch-gram: oklch(0.42 0.005 270);
-  --ch-listen: oklch(0.49 0.005 270);
-  --ch-speak: oklch(0.55 0.005 270);
-  --words-soft: oklch(0.25 0.004 270 / 0.06);
-  --mark: oklch(0.25 0.004 270 / 0.12);
+  --ok: oklch(0.458 0.12 152);
+  --ok-soft: oklch(0.8 0.19 152 / 0.26);
+  --ok-voll: oklch(0.6 0.155 152);
+  --near: oklch(0.475 0.11 62);
+  --near-soft: oklch(0.84 0.15 72 / 0.32);
+  --near-voll: oklch(0.645 0.148 58);
+  --bad: oklch(0.482 0.189 27);
+  --bad-soft: oklch(0.7 0.19 24 / 0.17);
+  --bad-voll: oklch(0.6 0.21 26);
+  --wort: 48%;
+  --ch-words: oklch(0.48 0.17 284);
+  --ch-gram: oklch(0.465 0.137 252);
+  --ch-speak: oklch(0.462 0.079 212);
+  --ch-listen: oklch(0.475 0.15 345);
+  --words-soft: oklch(0.74 0.13 282 / 0.22);
+  --mark: oklch(0.74 0.13 282 / 0.3);
+  --mark-linie: oklch(0.52 0.17 280);
   --swatch-graphite: oklch(0.25 0.004 270);
   --kb: oklch(0.86 0.003 270);
   --kb-key: oklch(1 0 0);
@@ -207,18 +227,16 @@
 }
 
 /* Flieder (Emrah 23.12.2026 „So ein Flieder aber nur schwach transparent mit farbverlauf“; docs/umbau/offensive/status/o3-farbe.md): nur der Grund
-   trägt die Farbe, ein weicher Verlauf von zartem Flieder oben nach Grau unten; das Glas ist im Hellen oben dünner und lässt ihn dort durch. Schrift und Bedeutungen bleiben
-   neutral; die deckenden Flächen (--surface-*) haben dafür im Dunkeln für beide Akzente einen kaum messbaren Hauch (0,007), sonst wirkt ihr Grau auf Flieder grünlich. Im Hauptknopf (--schimmer) und im Fortschritt (--fort) liegt derselbe Ton als durchscheinender Verlauf auf Graphit bzw. Platin.
-   Standard seit Emrahs Wahl; „graphite“ hat keinen eigenen Block und zeigt die neutralen Werte oben. */
+   trägt die Farbe, ein weicher Verlauf von zartem Flieder oben nach Grau unten; das Glas ist im Hellen oben dünner und lässt ihn dort durch. Schrift bleibt
+   neutral; die deckenden Flächen (--surface-*) haben dafür im Dunkeln für beide Akzente einen kaum messbaren Hauch (0,007), sonst wirkt ihr Grau auf Flieder grünlich. Im Hauptknopf (--schimmer) liegt derselbe Ton als durchscheinender Verlauf auf Graphit bzw. Platin, Balken laufen leise in ihm aus.
+   Standard seit Emrahs Wahl; „graphite“ hat keinen eigenen Block: Grund und Knopf ohne Flieder, Bedeutungs- und Bereichsfarben bleiben. */
 :root[data-accent='lilac'] {
   --fleck-1: oklch(0.305 0.014 298);
   --fleck-2: oklch(0.25 0.017 294);
   --fleck-3: oklch(0.195 0.011 286);
   --glass-dense: oklch(0.275 0.007 290 / 0.94);
-  --near-soft: oklch(0.83 0.11 82 / 0.14);
   --schimmer: linear-gradient(105deg, transparent 20%, oklch(0.66 0.095 293 / 0.38));
   --flieder: oklch(0.75 0.065 293);
-  --fort: linear-gradient(90deg, var(--act), var(--flieder));
 }
 
 :root[data-theme='dim'][data-accent='lilac'] {
@@ -234,7 +252,6 @@
   --fleck-3: oklch(0.872 0.0035 286);
   --glass: linear-gradient(180deg, oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.86) 60%);
   --glass-dense: oklch(0.975 0.001 270 / 0.94);
-  --near-soft: oklch(0.8 0.135 68 / 0.26);
   --flieder: oklch(0.59 0.075 293);
 }
 
@@ -419,7 +436,7 @@ h3 {
     background: var(--lx-wrong-soft);
     box-shadow: inset 0 -2px 0 0 var(--lx-wrong);
   }
-  /* Falsch: die Lücke zeigt die Lösung – nie rot (H1) und nie grün (UX-Audit U1: falsch sieht nie nach Erfolg aus). Neutral. */
+  /* Falsch: die Lücke selbst bleibt neutral, grün hinterlegt ist nur die Lösung darin (parts/farbe.css). */
   .lx-gap[data-state='reveal'] {
     background: var(--lx-surface-strong);
     box-shadow: inset 0 -2px 0 0 var(--lx-fg-muted);
@@ -561,7 +578,7 @@ h3 {
     border-radius: 0.3em;
     padding: 0 0.15em;
     background: var(--lx-mark);
-    box-shadow: inset 0 -2px 0 0 var(--lx-hint);
+    box-shadow: inset 0 -2px 0 0 var(--mark-linie);
   }
   /* Antippbare Wörter (Kap. 6.11): keine Layoutänderung, Trefferfläche per Padding. */
   .lx-word {
@@ -709,27 +726,18 @@ h3 {
     background: var(--lx-wrong-soft);
     border: 2px solid var(--lx-wrong);
   }
-  .lx-choice[data-state='correct'] .lx-choice-key,
-  .lx-choice[data-state='correct'] .lx-choice-letter {
-    background: var(--lx-ok);
-    color: var(--fg-on);
-  }
-  .lx-choice[data-state='wrong'] .lx-choice-key,
-  .lx-choice[data-state='wrong'] .lx-choice-letter {
-    background: var(--lx-wrong);
-    color: var(--fg-on);
-  }
   .lx-choice[data-state='dim'] {
     opacity: 0.55;
   }
-  /* Lösung nach falscher Wahl oder „Weiß ich nicht“ (Kern-Rest 03.11.2026, ersetzt UX-Audit U1 „neutral“): grüner Rahmen mit Häkchen, aber
-     ohne grüne Fläche – so ist die richtige Option sofort zu finden und bleibt doch von einer eigenen richtigen Wahl (grün gefüllt) unterscheidbar. */
+  /* Lösung nach falscher Wahl oder „Weiß ich nicht“: grün hinterlegt mit Häkchen (Emrah 27.12.2026); der gestrichelte Rahmen und der leere Kreis
+     unterscheiden sie von der eigenen richtigen Wahl. */
   .lx-choice[data-state='answer'] {
-    background: var(--lx-surface-strong);
+    background: var(--lx-ok-soft);
     border: 2px dashed var(--lx-ok);
   }
   .lx-choice[data-state='answer'] .lx-choice-key,
   .lx-choice[data-state='answer'] .lx-choice-letter {
+    background: transparent;
     box-shadow: inset 0 0 0 2px var(--lx-ok);
     color: var(--lx-ok);
   }
@@ -1026,34 +1034,6 @@ h3 {
     box-shadow: 0 0 0 2px var(--lx-wrong);
   }
 
-  /* Wochenstreifen (M7): ein Ring je Tag – Form und Zeichen tragen den Zustand, nicht nur die Farbe. */
-  .lx-ring {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 999px;
-    border: 2px solid var(--lx-fg-subtle);
-    color: var(--lx-fg-muted);
-  }
-  .lx-ring[data-state='done'] {
-    background: var(--lx-ok);
-    border-color: var(--lx-ok);
-    color: var(--fg-on);
-  }
-  .lx-ring[data-state='rest'] {
-    border-style: dashed;
-  }
-  .lx-ring[data-state='future'] {
-    border-style: dotted;
-    border-color: var(--lx-border);
-  }
-  .lx-ring[data-today] {
-    box-shadow:
-      0 0 0 2px var(--lx-bg),
-      0 0 0 4px var(--lx-accent-text);
-  }
 }
 
 @keyframes lx-autonext {
@@ -1371,7 +1351,7 @@ html[data-actionbar] #main {
 .lx-gap-reveal {
   display: inline-block;
   font-weight: 600;
-  color: var(--lx-fg);
+  color: var(--ok);
 }
 .lx-gap-given {
   display: block;
@@ -1380,7 +1360,7 @@ html[data-actionbar] #main {
   white-space: normal;
   font-size: var(--t-hint);
   line-height: 1.3;
-  color: var(--lx-fg-muted);
+  color: var(--bad);
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
 }

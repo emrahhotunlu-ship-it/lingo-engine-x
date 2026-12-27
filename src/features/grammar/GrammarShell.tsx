@@ -122,7 +122,7 @@ function UnclearBody({ onClose, task, pattern, checked }: { onClose: () => void;
   const rule = pattern ? null : ruleOf(task.topic, lang);
   const src = { area: 'trainer' as const, source: `grammar/${task.topic}` };
   return (
-    <div className="flex flex-col gap-5 pb-4" data-testid="gu-sheet" data-pat={pattern?.id ?? ''}>
+    <div className="flex flex-col gap-5 pb-4" data-testid="gu-sheet" data-bereich="grammar" data-pat={pattern?.id ?? ''}>
       <div className="flex flex-col gap-1">
         <h3 className="lx-t-task m-0" lang={lang}>
           {pattern ? pattern.name[lang] : topicName(task.topic, lang)}

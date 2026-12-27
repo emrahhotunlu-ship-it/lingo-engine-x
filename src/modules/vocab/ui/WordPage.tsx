@@ -141,7 +141,7 @@ function fxText(a: Attempt, t: T): string {
 
 // ---------------------------------------------------------------- Bausteine
 
-const CELL_CLASS: Record<Cell, string> = { ok: 'bg-ok', help: 'bg-near', wrong: 'bg-wrong', none: 'bg-subtle' };
+const CELL_CLASS: Record<Cell, string> = { ok: 'bg-ok-voll', help: 'bg-near-voll', wrong: 'bg-wrong-voll', none: 'bg-subtle' };
 const CELL_KEY: Record<Cell, MessageKey> = { ok: 'vmWpCellOk', help: 'vmWpCellHelp', wrong: 'vmWpCellWrong', none: 'vmWpCellNone' };
 
 type Partner = { p: string; de: string };
@@ -366,7 +366,7 @@ function StageBar({ lv }: { lv: number }) {
   return (
     <div className="flex gap-1" aria-hidden="true" data-testid="vw-stagebar">
       {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-        <i key={i} className={`block h-1.5 flex-1 rounded-full ${i <= lv ? tone(i) : 'border-line-strong border'}`} data-on={i <= lv ? '1' : '0'} />
+        <i key={i} className={`lx-stufe block h-1.5 flex-1 rounded-full ${i <= lv ? tone(i) : 'border-line-strong border'}`} data-on={i <= lv ? '1' : '0'} />
       ))}
     </div>
   );

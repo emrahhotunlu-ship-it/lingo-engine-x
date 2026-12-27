@@ -89,7 +89,7 @@ export function SentenceDiff({ ops, given, correct, labels, area = 'trainer', so
       )}
       <p>
         <span className="text-muted">{labels.correct}: </span>
-        <EnglishText as="span" text={correct} area={area} source={source} testId="diff-correct" className="font-semibold" />
+        <EnglishText as="span" text={correct} area={area} source={source} testId="diff-correct" className="lx-soll font-semibold" />
       </p>
     </div>
   );

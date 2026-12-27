@@ -9,7 +9,7 @@ import { Icon } from '../../ui/Icon';
 // Symbol + Wort (✓ erreicht · ◐ teilweise · ○ offen). Ohne KI steht die Liste ohne Haken da.
 
 const MARK: Record<GoalState, { icon: 'check' | 'target' | 'close'; cls: string; key: 'nbSprechenGoalMet' | 'nbSprechenGoalPartly' | 'nbSprechenGoalOpen' }> = {
-  met: { icon: 'check', cls: 'text-accent-text', key: 'nbSprechenGoalMet' },
+  met: { icon: 'check', cls: 'text-ok-text', key: 'nbSprechenGoalMet' },
   partly: { icon: 'target', cls: 'text-gold-text', key: 'nbSprechenGoalPartly' },
   open: { icon: 'target', cls: 'text-subtle', key: 'nbSprechenGoalOpen' },
 };

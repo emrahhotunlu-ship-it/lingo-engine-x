@@ -90,7 +90,7 @@ export function MigrationScreen() {
 
       {state.phase === 'done' && (
         <Card role="status" data-testid="mig-done">
-          <p className="flex items-center gap-2 text-lg font-semibold text-accent-text">
+          <p className="flex items-center gap-2 text-lg font-semibold text-ok-text">
             <Icon name="check" size={22} />
             {t('migDoneTitle')}
           </p>

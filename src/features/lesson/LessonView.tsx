@@ -122,7 +122,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
                     {t('stnNth', { n: r.n })} <span lang="en" className="font-semibold">{r.label}</span>
                   </p>
                   <EnglishText as="p" text={c.wrong} area="teacher" className="text-wrong-text line-through" />
-                  <EnglishText as="p" text={c.right} area="teacher" source="teacher-feedback" />
+                  <EnglishText as="p" text={c.right} area="teacher" source="teacher-feedback" className="text-ok-text" />
                 </li>
               );
             })}
@@ -154,7 +154,7 @@ export function LessonView({ lesson, onNew }: { lesson: Lesson; onNew: () => voi
                     <span lang="en" className={c.style ? 'text-muted' : 'text-wrong-text line-through'}>
                       {c.wrong}
                     </span>
-                    <span lang="en">{c.right}</span>
+                    <span lang="en" className={c.style ? undefined : 'text-ok-text'}>{c.right}</span>
                     <span className="text-xs text-muted">{c.why}</span>
                     {c.style && <span className="text-xs text-subtle">{t('stnStyle')}</span>}
                     {c.said === false && !c.style && <span className="text-xs text-subtle">{t('stnFixNoteLong')}</span>}

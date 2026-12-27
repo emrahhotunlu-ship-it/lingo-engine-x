@@ -82,8 +82,8 @@
   background: var(--lx-track);
 }
 .lx-sdot[data-tone='ok'] {
-  background: var(--lx-ok);
+  background: var(--ok-voll);
 }
 .lx-sdot[data-tone='near'] {
-  background: var(--lx-near, var(--lx-hint));
+  background: var(--near-voll);
 }

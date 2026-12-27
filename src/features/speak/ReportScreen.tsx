@@ -218,7 +218,7 @@ export function ReportScreen({ scene, rp, unit = null }: { scene: SceneView; rp:
                   {rep.data.toolkit?.map((k) => (
                     <li key={k.skill} className="flex flex-col gap-1 text-sm" data-testid="toolkit-note" data-skill={k.skill} data-used={k.used ? 'yes' : 'no'}>
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
-                        <Icon name={k.used ? 'check' : 'target'} size={16} className={k.used ? 'text-accent-text' : 'text-gold-text'} />
+                        <Icon name={k.used ? 'check' : 'target'} size={16} className={k.used ? 'text-ok-text' : 'text-gold-text'} />
                         {t(`c1Skill_${k.skill}`)}
                         <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-normal text-muted">{k.used ? t('c1SkillUsed') : t('c1SkillMissing')}</span>
                       </p>

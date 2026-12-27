@@ -86,11 +86,11 @@ export type EndMistake = {
   when: string;
 };
 
-/** Farbe des Status-Punkts: Smaragd = sitzt, Gold = noch üben, Spur = neu. */
+/** Farbe des Status-Punkts: Grün = sitzt, Bernstein = noch üben, Spur = neu. */
 export const stateTone = (s: UnitState | null): "ok" | "near" | undefined =>
   s === "safe" || s === "firm" ? "ok" : s === "learning" || s === "wobbly" ? "near" : undefined;
 
-/** Falsch → richtig in einer Zeile (UX-Audit U1: falsch nie grün – eigene Antwort rot durchgestrichen, Lösung neutral). */
+/** Falsch → richtig in einer Zeile: die eigene Antwort rot durchgestrichen, die Lösung grün (Emrah 27.12.2026). */
 function WrongRight({ m }: { m: EndMistake }) {
   return (
     <span className="lx-t-support" lang="en">
@@ -98,7 +98,7 @@ function WrongRight({ m }: { m: EndMistake }) {
         {m.wrong}
       </span>
       {" → "}
-      <span className="font-semibold text-fg" data-slot="right">{m.right}</span>
+      <span className="font-semibold text-ok-text" data-slot="right">{m.right}</span>
     </span>
   );
 }

@@ -255,7 +255,7 @@ export function ReaderView({ article, state = null, view: viewProp = null, autoS
         <p className="m-0 text-xs text-muted" data-testid="rdr-meta">
           {meta}
           {done ? (
-            <span className="ml-2 inline-flex items-center gap-1 font-medium text-accent-text" data-testid="rdr-done">
+            <span className="ml-2 inline-flex items-center gap-1 font-medium text-ok-text" data-testid="rdr-done">
               <Icon name="check" size={14} />
               {rdrText(lang, 'rdrRead')}
             </span>

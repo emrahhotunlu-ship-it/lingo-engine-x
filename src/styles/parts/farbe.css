@@ -1,0 +1,103 @@
+/* Farbe mit Bedeutung und Bereichsfarben (Emrah 27.12.2026, „B: Lebendig“; docs/umbau/offensive/status/farbe-b.md). Letzte Teil-Datei, Werte und die
+   Regel, was wo erlaubt ist, stehen im Kopf von index.css. Farbe steht nie allein (Zeichen und Wort bleiben) und nie als große Fläche. */
+
+/* ------------------------------------------------------------------ Zeichen-Kreis: gefüllt, weißes Zeichen, leiser Glanz. Ohne Angabe grün (richtig, erledigt). */
+:is(.lx-kstrip[data-verdict='near'], .lx-zk[data-z='near']) { --z: var(--near); --z-soft: var(--near-soft); --z-voll: var(--near-voll); }
+:is(.lx-kstrip[data-verdict='wrong'], .lx-zk[data-z='wrong'], .lx-choice[data-state='wrong']) { --z: var(--bad); --z-soft: var(--bad-soft); --z-voll: var(--bad-voll); }
+html:root :is(
+    .lx-kstrip .lx-vi,
+    .lx-zk[data-z],
+    .lx-kh-st[data-st='done'] .lx-kh-dot,
+    .lx-v-wd[data-done] i,
+    .lx-v-st[data-state='done'] .lx-v-st-mk,
+    .lx-choice:is([data-state='correct'], [data-state='wrong']) :is(.lx-choice-key, .lx-choice-letter)
+  ) {
+  background: var(--voll-glanz), var(--z-voll, var(--ok-voll));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--weiss) 40%, transparent), 0 5px 10px -5px var(--z-voll, var(--ok-voll));
+  color: var(--weiss);
+}
+
+/* ------------------------------------------------------------------ Urteil: Wort in der Farbe, sanfter Hauch oben in der Karte („Lösung gezeigt“ bleibt neutral) */
+:root .lx-kstrip:is([data-verdict='ok'], [data-verdict='near'], [data-verdict='wrong']) {
+  background: linear-gradient(180deg, var(--z-soft, var(--ok-soft)), transparent 88%);
+}
+.lx-kstrip:is([data-verdict='ok'], [data-verdict='near'], [data-verdict='wrong']) [data-testid='verdict'] {
+  color: color-mix(in oklab, var(--z, var(--ok)) var(--wort), var(--z-voll, var(--ok-voll)));
+}
+
+/* ------------------------------------------------------------------ Lösung grün hinterlegt (`lx-soll` im Vergleich, `lx-gap-reveal` in der Lücke) */
+:is(.lx-soll, .lx-exercise:not([data-ex='vm:nosent']) .lx-gap .lx-gap-reveal) {
+  padding: 0.06em 0.28em;
+  border-radius: 0.32em;
+  background: var(--ok-soft);
+  color: var(--ok);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* „Fast richtig“: die eigene Eingabe ist bernstein statt rot. */
+.lx-exercise [data-verdict='near'] .lx-gap-given { color: var(--near); }
+
+/* ------------------------------------------------------------------ Erledigt und richtig an Zeichen in Listen und Chips */
+:is([data-ic='check'], .lx-vh-done-check, .lx-chip:is([data-ok='true'], [data-on='true']) svg) { color: var(--ok) !important; }
+[data-ic='check'] { background: var(--ok-soft); }
+.lx-chip[data-ok='false'] svg { color: var(--bad); }
+
+/* ------------------------------------------------------------------ Bereich: `--bereich` gilt je Seite, Schritt und Block. Grundwert sind die Wörter (auch auf Heute und Fortschritt). */
+:root { --bereich: var(--ch-words); }
+/* In der Grammatik tragen auch Formeln und Hinweise (`--ch-words`, `--words-soft`) ihr Blau. */
+:root:root:is([data-lx-tab='learn'], [data-lx-area='grammar']),
+:is(.lx-vg, [data-screen^='grammar'], [data-screen^='book'], [data-bereich='grammar'], [data-testid='tab-learn'], li[data-duty='ch:u-focus'], [data-id='grammar']) {
+  --bereich: var(--ch-gram);
+  --ch-words: var(--ch-gram);
+  --words-soft: color-mix(in oklab, var(--ch-gram) 13%, transparent);
+}
+:is([data-screen^='apply'], li[data-duty='ch:u-task'], [data-id='writing']) { --bereich: var(--ch-speak); }
+:is([data-screen^='read'], [data-screen^='course'], li[data-duty='ch:u-in']) { --bereich: var(--ch-listen); }
+/* Einstellungen gehören zu keinem Bereich. */
+[data-bereich='none'] { --bereich: var(--fg-2); }
+
+/* Balken: laufender Fortschritt in der Bereichsfarbe, weich auslaufend; ein fertiger Schritt auf Heute ist grün. */
+html:root :is(.lx-kh-segs > i > b, .lx-kh-bar > i, .lx-vg-bar > i[data-d], .lx-segs > i[data-done], .lx-segs > i > b, .lx-exbar [role='progressbar']:not(.lx-segs) > div) {
+  background: linear-gradient(90deg, var(--bereich), color-mix(in oklab, var(--bereich) 62%, var(--flieder, var(--act))));
+}
+html:root:root .lx-kh-segs > i[data-full] > b { background: var(--ok-voll); }
+
+/* Symbole weich hinterlegt; aktiver Reiter; Schritte auf Heute: offen mit Ring, laufend gefüllt mit einem Hauch der Farbe oben auf der Tafel. */
+.lx-ic:not([data-ic='check']) { background: color-mix(in oklab, currentColor 13%, transparent); }
+html:root :is(.lx-v-row-ic:not([data-ic='check']), .lx-nav-item[aria-current='page'] .lx-nav-pill-icon) {
+  background: color-mix(in oklab, var(--bereich) 13%, transparent);
+  color: var(--bereich);
+}
+html:root .lx-nav-item[aria-current='page'] .lx-nav-icon { color: var(--bereich); }
+html:root .lx-kh-st:not([data-st='now'], [data-st='done']) .lx-kh-dot {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--bereich) 50%, transparent);
+  color: var(--bereich);
+}
+.lx-kh-st[data-st='now'] .lx-kh-dot {
+  background: var(--voll-glanz), var(--bereich);
+  box-shadow: var(--voll-s);
+  color: var(--fg-on);
+}
+html:root:root:root .lx-kh-st[data-st='now'] {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bereich) 10%, transparent), transparent 75%), var(--tafel);
+}
+
+/* Überzeilen („Warum“, „Weitere Beispiele“, „Diese Woche“): Farbe ohne Fläche. Weitere in material.css und v-grammatik.css. */
+:is(.lx-eyebrow:not(.text-ok-text), .lx-kleft [data-block] > h3, .lx-kside h3) { color: var(--bereich); }
+
+/* Punkt vor dem Bereichsnamen in der Übungsleiste und vor den Blöcken in „Weg zu C1“. */
+:is(.lx-kbar-area, [data-testid='path-block'] h3)::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--bereich);
+  vertical-align: 0.1em;
+}
+
+/* Stufe des Worts: sieben Felder, je Abschnitt kräftiger. */
+.lx-stufe[data-on='1'] { background: color-mix(in oklab, var(--bereich) 45%, var(--surface-3)); }
+.lx-stufe[data-on='1']:nth-child(n + 3) { background: color-mix(in oklab, var(--bereich) 72%, var(--surface-3)); }
+.lx-stufe[data-on='1']:nth-child(n + 6) { background: var(--bereich); }

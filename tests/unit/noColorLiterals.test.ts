@@ -38,6 +38,7 @@ describe('keine Farbliterale außerhalb der Token-Blöcke', () => {
     expect(names).toContain('bridge.css');
     expect(names).toContain('parts/shell.css');
     expect(names).toContain('parts/band.css');
+    expect(names).toContain('parts/farbe.css');
   });
 
   it.each(files.map((f) => [relative(STYLES, f), f]))('%s', (_name, file) => {

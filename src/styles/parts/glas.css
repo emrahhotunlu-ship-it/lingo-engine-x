@@ -109,8 +109,7 @@ html[data-theme] .lx-kh-ctx .lx-kh-tile {
       inset 0 1px 0 var(--glanz),
       var(--shadow-sm);
   }
-  html[data-theme] .lx-nav-item[aria-current='page'],
-  html[data-theme] .lx-nav-item[aria-current='page'] .lx-nav-icon {
+  html[data-theme] .lx-nav-item[aria-current='page'] {
     color: var(--fg);
   }
   html[data-theme] .lx-vh-head.lx-v-phead.lx-v-gx {
@@ -318,7 +317,8 @@ html[data-theme] .lx-kask:hover {
     margin-top: -18px;
     padding: 10px 16px 14px 12px;
     border-radius: 20px;
-    box-shadow: var(--glas-s);
+    /* Kurzer Schatten: der große fiel als grauer Streifen auf den oberen Rand der Karte darunter (Emrah 27.12.2026). */
+    box-shadow: var(--knopf-s);
   }
   html[data-theme] .lx-exbar.lx-kbar[data-kern] .lx-kbar-row > button:first-child {
     margin-left: 0;
@@ -556,10 +556,9 @@ html[data-theme] {
   --lx-track: var(--glass-track);
   --color-track: var(--glass-track);
 }
-html[data-theme] :is(.lx-vg-bar i, [data-testid='level-scale'] .bg-track, .lx-v-grab) {
+html[data-theme] :is(.lx-vg-bar i, .lx-v-grab) {
   background: var(--glass-track);
 }
-html[data-theme] .lx-vg-bar i[data-d] { background: var(--fort, var(--act)); }
 html[data-theme] .lx-v-ring-trk { stroke: var(--glass-track); }
 html[data-theme] :is(.bg-surface-strong, .bg-surface)[role='img'] { background: var(--glass-track); }
 
@@ -693,9 +692,6 @@ html[data-actionbar-inline] .lx-actionbar-column {
     font-weight: 600;
     color: var(--lx-accent-text);
   }
-  html:root:root .lx-nav-tabs .lx-nav-item[aria-current='page'] .lx-nav-icon {
-    color: var(--lx-accent-text);
-  }
   html:root:root .lx-nav-tabs .lx-nav-label {
     position: static;
     max-width: 100%;
@@ -710,7 +706,6 @@ html[data-actionbar-inline] .lx-actionbar-column {
   }
   html:root:root .lx-nav-pill-icon {
     display: block;
-    background: var(--lx-accent-soft);
     box-shadow: none;
   }
   /* Wie am Handy: Aktionsleiste oder ein Eingabefeld ersetzen die Leiste unten, solange sie stehen. */

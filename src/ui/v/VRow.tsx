@@ -20,7 +20,7 @@ export function VRow({ icon, title, sub, chevron, onClick, className, id, ...res
   const inner = (
     <>
       {icon && (
-        <span className="lx-v-row-ic" aria-hidden="true">
+        <span className="lx-v-row-ic" aria-hidden="true" data-ic={icon}>
           <Icon name={icon} size={18} />
         </span>
       )}

@@ -69,11 +69,11 @@ export function ApplyPage() {
       {hasStep && (
         <RowList title={t('axToday')} testId="ax-today">
           {stepDone ? (
-            <Row icon="check" channel="grammar" title={t('axTodayDone', { what: t('axBTitle') })} sub={t('axTodayDoneSub')} testId="ax-today-done" data={{ 'data-kind': 'bridge' }} />
+            <Row icon="check" channel="speak" title={t('axTodayDone', { what: t('axBTitle') })} sub={t('axTodayDoneSub')} testId="ax-today-done" data={{ 'data-kind': 'bridge' }} />
           ) : (
             <Row
               icon="sparkle"
-              channel="grammar"
+              channel="speak"
               title={t(short ? 'axKindBridgeOne' : 'axKindBridge')}
               sub={`${t('axMin', { n: typeof planMin === 'number' ? planMin : BRIDGE_MIN })} · ${t('axTodaySub', { why: t('axWhyBridge') })}`}
               chevron
@@ -89,7 +89,7 @@ export function ApplyPage() {
         {!stepOpen && (
           <Row
             icon="sparkle"
-            channel="grammar"
+            channel="speak"
             title={t(hasStep ? 'axBFree' : 'axKindBridge')}
             sub={!ai ? t('axNeedsAi') : `${t('axMin', { n: freeMin })} · ${t(hasStep ? 'axBFreeSub' : 'axWhyBridge')}`}
             chevron
@@ -103,7 +103,7 @@ export function ApplyPage() {
           <Row
             key={kind}
             icon={ICON[kind]}
-            channel="grammar"
+            channel="speak"
             title={t(TITLE[kind])}
             sub={!ai ? t('axNeedsAi') : `${t('axMinRange', { a: FREE_MIN[0], b: FREE_MIN[1] })} · ${t(WHY[kind])}`}
             chevron
@@ -113,12 +113,12 @@ export function ApplyPage() {
             data={{ 'data-kind': kind }}
           />
         ))}
-        {wordsOn && <Row icon="sparkle" channel="grammar" title={t('axUseTitle')} sub={`${t('axMin', { n: 5 })} · ${t('axUseSub')}`} chevron onClick={() => go({ name: 'vlearn', kind: 'use' })} testId="ax-row-use" />}
+        {wordsOn && <Row icon="sparkle" channel="speak" title={t('axUseTitle')} sub={`${t('axMin', { n: 5 })} · ${t('axUseSub')}`} chevron onClick={() => go({ name: 'vlearn', kind: 'use' })} testId="ax-row-use" />}
       </RowList>
 
       {moreFix > 0 && (
         <RowList label={t('axFixTitle')} testId="ax-fix">
-          <Row icon="refresh" channel="grammar" title={t('axFixTitle')} sub={t(moreFix === 1 ? 'axFixSub_one' : 'axFixSub_other', { n: moreFix })} onClick={() => go({ name: 'repairRound' })} testId="hub-repair-round" />
+          <Row icon="refresh" channel="speak" title={t('axFixTitle')} sub={t(moreFix === 1 ? 'axFixSub_one' : 'axFixSub_other', { n: moreFix })} onClick={() => go({ name: 'repairRound' })} testId="hub-repair-round" />
         </RowList>
       )}
     </div>
