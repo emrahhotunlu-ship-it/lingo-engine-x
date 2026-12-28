@@ -947,3 +947,10 @@ Emrah zum Aussehen seit v134: „Außerdem ist es generell immer noch extrem tri
 
 ## 27.12.2026 – Ähnliche neue Wörter mit Abstand (aus Emrahs Frage „hat das einen Grund“)
 Offensive O8 führte 15 Wendungen einer Stunde am Stück ein, viele fast gleichbedeutend. Neu: je Sinngruppe höchstens ein neues Wort am Tag, das nächste nach 7 Lerntagen oder wenn die vorigen sitzen; Unterrichts-Wörter höchstens die Hälfte der neuen; gleichwertige Wendung zählt als „passt hier auch“ (im Satz nur aus der vom english-teacher durchgesehenen Liste). Beschrieben in `docs/umbau/vokabeln/bedeutungen.md`.
+
+## 28.12.2026 – Alltag zuerst, fest bis B2 (Emrah, Test im Chat und Auswahlfenster)
+Emrah: „die meist gebrauchten Wörter … kenn ich entweder nicht oder bin mir nicht sicher oder kann die nicht aktiv verwenden … deswegen komm ich oft ins stottern“. Ursache in der App: Grundwortschatz bis B1 wurde an zwei Stellen aussortiert (Atlas ab Rang 2.500, `wtPool` ohne B1).
+- **Neue Wörter:** „Alltag zuerst“ (A2–B2 und Unterrichtswörter), Business-, Listen- und Wortpartner-Neuzugänge pausieren.
+- **Tempo:** Tagesziel bleibt 25 Minuten, etwa 5 neue Wörter am Tag.
+- **Seltene Wörter pausieren** (nichts löschen, einzeln zurückholbar). Zur ersten Liste (106) sagte Emrah „Ne mach bitte so dass ich bis B2 fest werde“: maßgeblich ist das Niveau. Gebräuchliche Wörter bis B2 bleiben, Pause nur für darüber, selten oder doppelt (87).
+- **Ziel:** etwa 2.000 Wörter und 300 Verbindungen bis B2 in Portionen zu 400, Fortschritt nach A2/B1/B2, freiwilliger Alltags-Check zum schnellen Aussortieren.
