@@ -1175,7 +1175,7 @@
 ],
 "syn": ["is good for me", "is fine with me", "is okay with me", "suits me"],
 "trap": [
-{"w": "fits me", "de": "fits me sagt man nur bei Kleidung. Ein Termin passt mir = works for me."}
+{"w": "fits me", "de": "fits me sagt man bei Kleidung, nicht bei Terminen. Ein Termin passt mir = works for me."}
 ],
 "lvl": "B1"
 },
