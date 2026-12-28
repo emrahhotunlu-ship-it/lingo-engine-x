@@ -1333,7 +1333,7 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Live** seit 28.12.2026: `JLL8…` v138 `1798488945-f87e` (Emrahs „Ja“, Rückweg v137 `1798486686-6393`).
 - **Neue Vorgabe (Emrah, 28.12.2026):** „Ich will dass die wortkarten bitte immer gleich aufgebaut sind mit gleichen Funktionen“ → alle Kartenarten der Wörter-App angleichen (Auswahl, Hören, Alltags-Check, Vorkarte), dann Test-Link.
 
-## 28.12.2026 (spät) – Alle Wortkarten gleich aufgebaut + ehrlicher Zähler (Test-Link folgt)
+## 28.12.2026 (spät) – Alle Wortkarten gleich aufgebaut + ehrlicher Zähler (Test-Link v132 `1798491809-bf3f`, Rückweg v131 `1798488761-eaa8`; noch nicht live)
 - **Gleicher Aufbau (Emrah: „immer gleich aufgebaut mit gleichen Funktionen“):** jede Kartenart hat vor der Antwort Anhören, Tipp, „Weiß ich nicht“ und „Frag Claude“, danach Warum (mit Satz auf Deutsch), „Mehr zum Wort“ (Wort, Bedeutung, Englisch, Oft zusammen, Geht auch, Weitere Beispiele, Schnellfragen an Claude) und bei falscher Antwort Claudes Erklärung. Angeglichen: Bedeutung, Hören (2), Auswahl nach der Einführung (`PickCard`), Bedeutung im Satz (`SenseCard`), Alltags-Check, Anki-Rückseite.
 - **Tipp je Frage:** englisches Wort gesucht → Anfangsbuchstaben; Bedeutung gesucht → englische Erklärung (sonst Anfang des deutschen Worts); Auswahl → eine falsche Möglichkeit wird grau.
 - **Eine Vorfrage für alle neuen Wörter:** „Kennst du es schon?“ ist immer der Satz mit Lücke. Die alte Vorkarte „Ja, prüf mich / Nein, neu“ (`KnowCard`, `run.probe/knowNo`, `canProbe/ask/look`) ist gelöscht; `data-ex="vm:know"`.
