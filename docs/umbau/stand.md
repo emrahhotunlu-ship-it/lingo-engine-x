@@ -1323,3 +1323,10 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Offen:** Portion 2 (die nächsten 400, dazu rund 75 wartende eigene Karten bis B2 als Alltagswörter kennzeichnen), Tagesziel höher (Frage an Emrah).
 - **Rückweg Test-Link:** v129 `1798482005-60f9`.
 - **Live** seit 28.12.2026: `JLL8…` v137 `1798486686-6393` (Emrahs „Live“, Rückweg v136 `1798484370-2d4f`). Der heutige Plan war noch auf den 27.12. zurückgesetzt und entsteht beim nächsten Öffnen mit der neuen Regel.
+
+## 28.12.2026 (abends) – Hilfen bei neuen Wörtern (Test-Link v131 `1798488761-eaa8`, Rückweg v130 `1798486393-68da`; noch nicht live)
+- Anlass: Emrah „Warum gibt es bei den ganzen neuen Wörtern nicht die Basis Funktionen der anderen Karten … Hilfe Erläuterung Frage Claude“.
+- Vorfrage „Kennst du es schon?“: Knopf „Tipp“ (mit Tipp gewusst → Lernkarte folgt trotzdem, eigener Satz `vmNextHelp`); nach falscher Antwort Claude-Erklärung wie auf normalen Karten. Der Alltags-Check bleibt ohne beides.
+- Lernkarte „Neues Wort“: aufklappbar „Mehr zum Wort“ (weitere Beispiele mit Deutsch, „Geht auch: …“) und sichtbar „Frag Claude“ (Einfach erklären · Wann sage ich das? · Merkhilfe bzw. Mehr Beispiele · Eigene Frage).
+- Nebenbei behoben: Claude-Fenster am Handy auf der Lernkarte 280 → 594 px (`data-sheet-anchor`); die eigene Frage bleibt oben, wenn der Chat-Verlauf erst nach dem Senden lädt (`scroll.ts`).
+- Prüfung: 8.495 Unit, 88 E2E (alltag, companion*, introCard, senses, tutor*, uiStichprobe, vlearn, wordTutor), Lint, Typen, Plattform, Budget (LearnScreen +500 B, en +200 B eingetragen).
