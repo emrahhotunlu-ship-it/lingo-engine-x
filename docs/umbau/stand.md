@@ -1312,3 +1312,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Testdaten:** `vmod/care-pause` (27 Aufträge) auf dem Test-Link geschrieben. **Live-Schritt nach OK:** erst App, dann `vmod/care-pause` (87 Aufträge, Scratchpad `alltag/care-pause-live.json`) und `vmod/care.parts` ergänzen.
 - **Offen:** Portion 2 schreiben, *outlet*/*scratch* Alltagsbedeutung per Pflege, 6-Sekunden-Grenze nach 40 Antworten prüfen, „Sag den Satz“.
 - **Rückweg Test-Link:** v127 `1798398324-628b`.
+- **Nachbesserung nach Emrahs erstem Üben** („1 war so ein normales Basiswort … ich habe gedacht, da kommen jetzt mehr“), Test-Link v129 `1798482005-60f9`: zuerst kamen zwei Unterrichtswörter. Jetzt zwei Alltagswörter vorn, höchstens ein Unterrichtswort am Tag, Unterricht und eigene Funde höchstens jedes fünfte, erstes neues Wort nach 2 Wiederholungen, dann alle 4; Alltagswörter rücken bei knapper Zeit nie nach hinten. Untergrenze bleibt 2 (3 staute in der 60-Tage-Simulation bis 130).
