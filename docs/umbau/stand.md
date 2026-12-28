@@ -1342,3 +1342,12 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Code-Prüfung (code-pruefer), behoben:** sofort gewusste Lehrer-/Merken-Wörter gelten als sofort gewusst (`ladder.ts` `neverPracticed`, sonst Deckel auf 3 Tage); die Vorfrage fragt nie eine Nebenbedeutung (`flow.ts`); ein Tipp bleibt bei „Kann gerade nicht hören“ stehen; Vorfrage ohne Satz behält das große Feld; höchstens 8 Vorfragen am Tag für alle Wörter zusammen. **Bewusst offen (niedrig):** wer die Runde in den letzten Karten verlässt, sieht auf Heute evtl. zwei Wörter weniger erledigt (dort zählt jeder offene Schritt B).
 - **Tests:** neu `tests/e2e/gleicheKarten.spec.ts` (8 Kartenarten × Handy/Laptop; neue Kartenart dort eintragen) und `tests/unit/vocab/zaehler.test.ts`. 8.499 Unit, 340 E2E der betroffenen Bereiche, nach den Korrekturen 162 noch einmal (ein Wackler im Übersetzer-Fenster unter Last, allein grün).
 - **Live** seit 28.12.2026: `JLL8…` v139 `1798493056-07ce` (Emrahs „Live“, Rückweg v138 `1798488945-f87e`).
+
+## 28.12.2026 (Nacht) – Pflicht nur Wörter 80 % und Grammatik 20 %, „Anwenden“ freiwillig (Test-Link v133 `1798498745-e9a8`, Rückweg v132 `1798491809-bf3f`)
+- **Emrah:** „Dann mach anwenden lieber optional. Pflicht ist Wörter jeden Tag 80% und 20% grammer.“ Tagesweg jeden Tag (auch sonntags) nur noch zwei Schritte, bei 30 Minuten 24 + 6 (`dayMinutes`, `tagesweg`).
+- **Freiwillig:** Kachel „Anwenden“ (zwei eigene Sätze) und sonntags/montags „Wochen-Check“ unter „Freiwillig“ auf Heute; Seite „Anwenden“ ohne Pflicht-Teil.
+- **Sofort gültig:** ein Plan von heute, der Schritt 3 noch trägt, zeigt ihn nicht mehr und verlangt ihn nicht mehr (`retire.ts` `VOLUNTARY_STEP`); gespeichert bleibt er unverändert.
+- **Kurzer Tag:** 7 + 3 Minuten. Ladebild (`index.html`, `TodaySkeletonCard`) mit zwei Schritten.
+- **Code-Prüfung (code-pruefer), behoben:** nachgeholter Wochen-Check zählt zur Vorwoche (sonst fehlte der nächste), Grammatik-Runde aus dem Reiter gleich groß wie auf Heute, Startbild wird trotz liegen gebliebener Plan-Schlüssel geschrieben, „Morgen: …“ nach einem kurzen Tag mit dem echten Tagesziel.
+- **Rückweg-Code:** Pflicht-Modus der Brücken-Sätze (`unit` in `BridgeScreen`, `applyStepRoute`, `unitBlocks` in `areas/anwenden.tsx`) steht noch, wird aber von keinem Plan mehr benutzt.
+- **Prüfung:** 8.501 Unit; volle Klick-Testrunde 1.345 (1.125 grün, 211 übersprungen, 9 rot: 8 mit alten Zahlen angepasst, 1 Wackler unter Last), danach alle roten und die betroffenen Bereiche grün (65 + 60); Lint, Typen, Plattform, Budget.
