@@ -1,7 +1,7 @@
 import { catchUpDone } from '../api';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, dictLookup, getDb, getWriter, Icon, isDictWord, local, readDoc, Skeleton, useHiddenInput, useClock, useLive, useNav, useT, type MessageKey } from '../sharedUi';
-import { addDays, logError, toUSText } from '../shared';
+import { addDays, ALLTAG_INDEX, loadAlltagFile, logError, toUSText } from '../shared';
 import { checkDict } from '../content';
 import type { RoundReport, SessionKind } from '../domain/session';
 import type { VocabAi } from '../aiPort';
@@ -62,6 +62,9 @@ function createRun(ai?: VocabAi): LearnRun | null {
     read: readOr,
     // Großpaket A S7: neue Wörter aus den Quellen (eigene Teil-Datei, erst beim ersten Pflicht-Plan des Lerntags geladen).
     loadSources: () => import('../data/refill').then((m) => m.loadSources()),
+    // Alltagswörter (28.12.2026): das Verzeichnis ist klein, die Portionen lädt erst das Nachfüllen.
+    alltag: { index: ALLTAG_INDEX, load: loadAlltagFile },
+    live: () => liveLexDocs().docs,
     ai: ai
       ? makeUseAi(
           ai,
@@ -264,11 +267,13 @@ export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd,
           review={view.review + view.extra}
           onMore={() => setRound((r) => ({ ...r, kind: 'more5', n: r.n + 1 }))}
           onNew5={() => setRound((r) => ({ ...r, kind: 'new5', n: r.n + 1 }))}
-          onToday={() => (onFinish ? onFinish() : switchTab('today'))}
+          // Nach dem Alltags-Check zurück zu den Balken im Reiter Wörter.
+          onToday={() => (onFinish ? onFinish() : switchTab(kind === 'check' ? 'vocab' : 'today'))}
           finishLabel={onFinish ? finishLabel : null}
           extra={
             <>
-              {run && renderMoment ? <Settled run={run}>{renderMoment(run.startedAt)}</Settled> : null}
+              {/* Der Verlauf kennt vom Alltags-Check nur das Gewusste: ein Satz daraus widerspräche der Zahl darüber. */}
+              {run && renderMoment && kind !== 'check' ? <Settled run={run}>{renderMoment(run.startedAt)}</Settled> : null}
               {ai?.late ? <LateOwn late={ai.late} seen /> : null}
             </>
           }
@@ -446,7 +451,24 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
   useEnterGo(onToday);
   const W = '\u0000';
   const tomorrow = addDays(sum.today, 1);
-  const rows: { id: string; icon: 'plus' | 'refresh' | 'sparkle' | 'close' | 'arrowRight'; label: string; body: ReactNode }[] = [];
+  const rows: { id: string; icon: 'plus' | 'check' | 'refresh' | 'sparkle' | 'close' | 'arrowRight'; label: string; body: ReactNode }[] = [];
+  const ck = sum.check;
+  if (ck?.list.length)
+    rows.push({
+      id: 'missed',
+      icon: 'arrowRight',
+      label: t('vmCkNext'),
+      body: (
+        <ul className="lx-t-support m-0 flex list-none flex-col gap-1.5 p-0" data-testid="vm-ck-list">
+          {ck.list.map((x) => (
+            <li key={x.w}>
+              <b lang="en">{x.w}</b> – <span lang="de">{x.de}</span>
+              {x.slow && <span className="text-muted"> · {t('vmCkSlow')}</span>}
+            </li>
+          ))}
+        </ul>
+      ),
+    });
   if (sum.learned.length)
     rows.push({
       id: 'learned',
@@ -458,6 +480,13 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
           <span lang="en">{sum.learned.join(', ')}</span>
         </>
       ),
+    });
+  if (sum.known.length && !ck)
+    rows.push({
+      id: 'known',
+      icon: 'check',
+      label: t('vmDoneKnown'),
+      body: <span lang="en">{sum.known.join(', ')}</span>,
     });
   if (review > 0) rows.push({ id: 'review', icon: 'refresh', label: t('vmDoneRepeated'), body: <b>{review === 1 ? t('vmDoneRepeated1') : t('vmDoneRepeatedN', { n: review })}</b> });
   if (sum.up.n > 0)
@@ -513,7 +542,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
       ),
     });
   }
-  if (sum.tomorrow)
+  if (sum.tomorrow && !ck)
     rows.push({
       id: 'tomorrow',
       icon: 'arrowRight',
@@ -535,7 +564,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
         <span data-z="ok" className="lx-zk flex h-14 w-14 items-center justify-center rounded-full" aria-hidden="true">
           <Icon name="check" size={28} />
         </span>
-        <h2 className="lx-t-title">{t('vmDoneWords')}</h2>
+        <h2 className="lx-t-title">{ck ? t('vmCkDone', { n: ck.known, total: ck.n }) : t('vmDoneWords')}</h2>
         <p className="lx-t-support text-muted" data-testid="vm-done-min">
           {t(sum.duty ? 'vmDoneMinDuty' : 'vmDoneMinExtra', { min: sum.min })}
         </p>

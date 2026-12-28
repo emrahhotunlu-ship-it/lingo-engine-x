@@ -1,0 +1,110 @@
+import { pluralsOf, VERB_FORMS, type VerbForm, verbForms } from './wordForms';
+
+// Alltagsliste (28.12.2026): Gleichwertiges („passt auch“) und Verwechslungen stehen dort in der Grundform mit Platzhaltern (*decline*, *drive
+// someone*, *cross your fingers*). In der Lücke gilt nur die Form, die auch das Gesuchte dort hat: *turned down* → *declined*, *gave her a ride*
+// → *drove her*, *keeping my fingers crossed* → *crossing my fingers*. Rein, ohne Wörterbuch.
+
+const WHO = new Set(['me', 'you', 'him', 'her', 'us', 'them', 'it', 'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselves']);
+const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
+/** Ohne Satz getippte Platzhalter. */
+const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
+
+/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht. */
+export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null };
+
+const words = (s: string): string[] => s.replace(/[’‘]/g, "'").trim().split(/\s+/).filter(Boolean);
+const low = (s: string): string => s.toLowerCase();
+
+/** Grundform mit Hilfsverb davor (*did you put off*, *had to put off*), Vollendung oder „be“ davor (*has put off*, *was turned down*)? */
+const AUX = /(?:^| )(?:to|do|does|did|can|could|will|would|shall|should|may|might|must|cannot|let|let's|please|(?:do|does|did|ca|could|wo|would|should|must)n't|\S+'(?:ll|d))(?: \S+){0,2}$/;
+const PERFECT = /(?:^| )(?:have|has|had|having|\S+'ve|(?:have|has|had)n't)(?: \S+){0,2}$/;
+const PASSIVE = /(?:^| )(?:am|is|are|was|were|be|been|being|get|gets|got)(?: \S+ly)?$/;
+
+/** Mehrdeutige Formen (*put*: Grundform, Vergangenheit, Partizip; *turned*: Vergangenheit, Partizip) am Text vor der Lücke entscheiden. */
+function narrow(forms: VerbForm[], before: string): VerbForm[] {
+  if (forms.length < 2) return forms;
+  const b = low(before.split(/[,;:–]/).at(-1)!.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim());
+  const only = (f: VerbForm): VerbForm[] => (forms.includes(f) ? [f] : forms);
+  if (forms.includes('base') && (!b || AUX.test(b))) return only('base');
+  if (PERFECT.test(b) || PASSIVE.test(b)) return only('pp');
+  const rest = forms.filter((f) => f !== 'pp');
+  // *She put off …*: ohne -s kann es nur Vergangenheit sein.
+  return /(?:^| )(?:he|she|it)$/.test(b) ? rest.filter((f) => f !== 'base') : rest;
+}
+
+/** Vergleicht das Stichwort mit der Lösung in der Lücke. `null` = sie passen nicht aufeinander (dann bleibt die Liste, wie sie ist). */
+export function slotUse(head: string, answer: string, before: string, noun: boolean): Use | null {
+  const h = words(low(head));
+  const a = words(low(answer));
+  const u: { forms: VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null } = { forms: ['base'], be: null, plural: false, who: null, poss: null };
+  let open = !noun;
+  const step = (i: number, j: number): boolean => {
+    if (i === h.length) return j === a.length;
+    const t = h[i]!;
+    const x = a[j];
+    if (x === undefined) return false;
+    if (t === 'someone') {
+      const n = x === 'the' || POSS.has(x) ? 2 : 1;
+      if (n === 1 && !WHO.has(x)) return false;
+      if (n === 2 && WHO.has(x) && step(i + 1, j + 1)) return ((u.who = x), true);
+      return a.length >= j + n && step(i + 1, j + n) && ((u.who = a.slice(j, j + n).join(' ')), true);
+    }
+    if (t === 'your') return POSS.has(x) && step(i + 1, j + 1) && ((u.poss = x), true);
+    const forms = open ? VERB_FORMS.filter((f) => verbForms(t)[f].includes(x)) : [];
+    if (x !== t && !forms.length) {
+      if (!noun || i !== h.length - 1 || !pluralsOf(t).includes(x)) return false;
+      u.plural = true;
+    }
+    // Genau ein Wort trägt die Form: das erste gebeugte, sonst das erste überhaupt.
+    if (forms.length && (x !== t || i === 0)) {
+      u.forms = forms;
+      u.be = t === 'be' ? x : null;
+      if (x !== t) open = false;
+    }
+    return step(i + 1, j + 1);
+  };
+  return step(0, 0) ? { ...u, forms: narrow(u.forms, before) } : null;
+}
+
+/** Am Anfang einer gleichwertigen Wendung kein Verb (*excited about*, *able to*): bleibt unverändert. */
+const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|likely|willing|going|fond|keen|used|supposed)$/.test(w) && !(w.length > 4 && w.endsWith('ed') && !/(eed|ede)$/.test(w));
+
+/** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
+export function formsOf(phrase: string, u: Use): string[] {
+  const t = words(phrase);
+  if (low(t[0] ?? '') === 'to' && t.length > 1 && low(t[1]!) !== 'be') t.shift();
+  const rest = t.map((w) => (low(w) === 'someone' && u.who ? u.who : low(w) === 'your' && u.poss ? u.poss : w));
+  if (u.plural) return pluralsOf(low(rest.at(-1)!)).map((p) => [...rest.slice(0, -1), p].join(' '));
+  const first = low(rest[0] ?? '');
+  const line = (v: string): string => [v, ...rest.slice(1)].join(' ');
+  if (first === 'be' && u.be) return [line(u.be)];
+  // *are/am* ist die Gegenwart ohne -s.
+  if (u.forms.every((f) => f === 'base') || !isVerb(first)) return [rest.join(' ')];
+  if (first === "don't") return u.forms.flatMap((f) => (f === 'base' ? [line("don't")] : f === 's' ? [line("doesn't")] : f === 'past' ? [line("didn't")] : []));
+  if (first.includes("'")) return [];
+  return [...new Set(u.forms.flatMap((f) => verbForms(first)[f]))].map(line);
+}
+
+/**
+ * Ohne Satz: eingesetzte Personen und Besitzwörter wieder als Platzhalter schreiben (*did him a favor* → *did someone a favor*, *change my mind* →
+ * *change your mind*). `loose`: *someone* und ein *be* am Anfang dürfen fehlen. Passt die Eingabe nicht zum Muster, bleibt sie, wie sie ist.
+ */
+export function toPattern(given: string, pattern: string, loose = false): string {
+  const p = words(low(pattern));
+  const g = words(low(given)).map((w) => w.replace(/[.,!?]+$/, ''));
+  if (g[0] === 'to' && p[0] !== 'to') g.shift();
+  const step = (i: number, j: number): string[] | null => {
+    if (i === p.length) return j === g.length ? [] : null;
+    const t = p[i]!;
+    const x = g[j];
+    const go = (n: number, w: string): string[] | null => {
+      const r = step(i + 1, j + n);
+      return r && [w, ...r];
+    };
+    if (t === 'someone') return (x !== undefined && (WHO.has(x) || SOMEONE.has(x)) ? go(1, t) : null) ?? (x === 'the' || (x && POSS.has(x)) ? go(2, t) : null) ?? (loose ? go(0, t) : null);
+    if (t === 'your') return x && (POSS.has(x) || x === "one's") ? go(1, t) : null;
+    if (x !== undefined && (x === t || (i === 0 && VERB_FORMS.some((f) => verbForms(t)[f].includes(x))))) return go(1, x);
+    return loose && i === 0 && t === 'be' ? go(0, t) : null;
+  };
+  return step(0, 0)?.join(' ') ?? given;
+}

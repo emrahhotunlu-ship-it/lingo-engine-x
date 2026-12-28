@@ -6,7 +6,7 @@ import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
 import { dayWeight, pickDay } from '../../../src/modules/vocab/domain/balance';
 import { capDays } from '../../../src/modules/vocab/domain/cap';
 import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
-import { applyMove, buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, newCostMs, REVIEW_SHARE, reviewCapMs, WAIT_MAX_DAYS } from '../../../src/modules/vocab/domain/day';
+import { applyMove, buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, NEW_FULL, newCostMs, REVIEW_SHARE, REVIEW_SHARE_FULL, reviewCapMs, WAIT_MAX_DAYS } from '../../../src/modules/vocab/domain/day';
 import { formMs } from '../../../src/modules/vocab/domain/catalog';
 import { planMed } from '../../../src/modules/vocab/domain/pace';
 import { corridor, fuzzRange } from '../../../src/modules/vocab/domain/fuzz';
@@ -299,7 +299,8 @@ describe('Tagesplan (M12, M13, M21)', () => {
     const cat = new Catalog([...mk(200, -3), ...fresh(12)]);
     for (const newPerDay of [10, 5]) {
       const { plan } = buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 21, newPerDay }, {});
-      expect(plan.fresh).toBe(MIN_NEW);
+      // 200 fällige sind gut drei Tage Arbeit: kein Grund zu bremsen (28.12.2026: fünf neue ab 17 Wörter-Minuten).
+      expect(plan.fresh).toBe(NEW_FULL);
       expect(plan.due).toBeGreaterThan(60);
       expect(plan.min).toBeLessThanOrEqual(21);
     }
@@ -311,21 +312,27 @@ describe('Tagesplan (M12, M13, M21)', () => {
     expect(buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 21, newPerDay: 2 }, {}).plan.fresh).toBe(2);
     const nc = 104_000;
     const min = 60_000;
-    // Mindestzahl: 3 (Offensive O1), bei sehr kurzer Wörter-Zeit 1, nie über dem Tempo, bei Tempo 0 keine.
-    expect(minNewFor(10, 18 * min, nc)).toBe(3);
+    // Mindestzahl: 5 ab 17 Wörter-Minuten (Emrah 28.12.2026), darunter 3, bei sehr kurzer Wörter-Zeit 1, nie über dem Tempo, bei Tempo 0 keine.
+    expect(minNewFor(10, 18 * min, nc)).toBe(5);
+    expect(minNewFor(10, 16 * min, nc)).toBe(3);
+    // Rückstand ab vier Tagen Arbeit: je Stufe eins weniger, nie unter zwei.
+    expect([3.9, 4.1, 5.1, 6.1, 40].map((d) => minNewFor(10, 18 * min, nc, d))).toEqual([5, 4, 3, 2, 2]);
+    expect(minNewFor(3, 18 * min, nc)).toBe(3);
     expect(minNewFor(10, 10 * min, nc)).toBe(2);
     expect(minNewFor(10, 5 * min, nc)).toBe(1);
     expect(minNewFor(1, 25 * min, nc)).toBe(1);
     expect(minNewFor(0, 25 * min, nc)).toBe(0);
-    // Deckel der Wiederholungen: alles bis auf die Mindestzahl neuer, nie unter 60 %.
-    expect(reviewCapMs(10, 18 * min, nc)).toBe(18 * min - 3 * nc);
+    // Deckel der Wiederholungen: alles bis auf die Mindestzahl neuer, nie unter ihrem Anteil (60 %, mit fünf neuen die Hälfte).
+    expect(reviewCapMs(10, 18 * min, nc)).toBe(18 * min - 5 * nc);
+    expect(reviewCapMs(10, 18 * min, 75_000)).toBe(18 * min - 5 * 75_000);
+    expect(reviewCapMs(10, 18 * min, 75_000, 10)).toBe(18 * min - 2 * 75_000);
     expect(reviewCapMs(10, 5 * min, nc)).toBe(5 * min - nc);
     expect(reviewCapMs(10, 3 * min, nc)).toBeCloseTo(REVIEW_SHARE * 3 * min);
     expect(reviewCapMs(0, 18 * min, nc)).toBe(18 * min);
-    // Neue: Rest der Zeit, mindestens 3, höchstens das Tempo.
+    // Neue: Rest der Zeit, mindestens die Mindestzahl, höchstens das Tempo.
     expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(10);
     expect(freshFor({ quota: 4, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(4);
-    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 18 * min, nc })).toBe(3);
+    expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 18 * min, nc })).toBe(5);
     expect(freshFor({ quota: 0, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(0);
   });
   it('realistische Zeiten (planMed), 18/21/25 Wörter-Minuten, 60 fällig, 10 neue verfügbar: Wiederholungen werden nie verdrängt', () => {
@@ -341,16 +348,16 @@ describe('Tagesplan (M12, M13, M21)', () => {
       const reviews = plan.plan.filter((e) => e[1] !== 'n');
       const reviewMs = reviews.reduce((a, e) => a + formMs(e[2], med), 0);
       seen[min] = [reviews.length, plan.fresh];
-      // Die Wiederholungen bekommen alles bis auf den Platz der zwei neuen – mindestens 60 % der Wörter-Zeit, sofern so viel fällig ist.
+      // Die Wiederholungen bekommen alles bis auf den Platz der zwei neuen – mindestens die Hälfte der Wörter-Zeit, sofern so viel fällig ist.
       expect(reviewMs).toBeGreaterThan(Math.min(60 * one, reviewCapMs(10, budget, nc)) - one);
-      expect(reviewMs).toBeGreaterThanOrEqual(Math.min(60 * one, REVIEW_SHARE * budget) - one);
+      expect(reviewMs).toBeGreaterThanOrEqual(Math.min(60 * one, REVIEW_SHARE_FULL * budget) - one);
       // Neue: mindestens 2, höchstens das Tempo, und nie mehr, als nach den Wiederholungen übrig ist.
       expect(plan.fresh).toBeGreaterThanOrEqual(MIN_NEW);
-      expect(plan.fresh).toBeLessThanOrEqual(Math.max(MIN_NEW, Math.floor((budget - reviewMs) / nc)));
+      expect(plan.fresh).toBeLessThanOrEqual(Math.max(NEW_FULL, Math.floor((budget - reviewMs) / nc)));
       expect(plan.min).toBeLessThanOrEqual(min + 0.05);
     }
     // Vorher (Regel 08.11.): 21 und 25 Minuten → 10 neue und höchstens eine Handvoll Wiederholungen (Prüfbericht S1).
-    expect(seen).toEqual({ 18: [27, 3], 21: [33, 3], 25: [42, 3] });
+    expect(seen).toEqual({ 18: [20, 5], 21: [26, 5], 25: [35, 5] });
     // Wenig fällig (5): die neuen füllen den Rest, höchstens das Tempo.
     const few = new Catalog([...mk(5, -1), ...fresh(10)]);
     expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 18, newPerDay: 10 }, med).plan.fresh).toBe(9);

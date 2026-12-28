@@ -14,7 +14,7 @@ export const NEW_PICK = [0, 2, 5, 10] as const;
 export const CNT_OPTIONS = [0, 30, 40, 50] as const;
 export const RET_OPTIONS = [0.85, 0.9, 0.95] as const;
 
-export type SettingsPatch = { cnt?: (typeof CNT_OPTIONS)[number] | 0; min?: (typeof MIN_OPTIONS)[number]; ret?: (typeof RET_OPTIONS)[number]; newPerDay?: (typeof NEW_OPTIONS)[number]; anki?: 0 | 1; pre?: 0 | 1 };
+export type SettingsPatch = { cnt?: (typeof CNT_OPTIONS)[number] | 0; min?: (typeof MIN_OPTIONS)[number]; ret?: (typeof RET_OPTIONS)[number]; newPerDay?: (typeof NEW_OPTIONS)[number]; focus?: 'alltag' | 'mix'; anki?: 0 | 1; pre?: 0 | 1 };
 
 /** Liefert, ob der Wert jetzt gespeichert ist (auch: war schon so). `false` bei Fehler oder fehlendem/ungültigem Profil. */
 export async function writeVocabSettings(writer: Writer, patch: SettingsPatch): Promise<boolean> {
@@ -36,6 +36,9 @@ export async function writeVocabSettings(writer: Writer, patch: SettingsPatch): 
         if (!(NEW_OPTIONS as readonly number[]).includes(patch.newPerDay)) return null;
         if (cur.newPerDay !== patch.newPerDay) update.newPerDay = patch.newPerDay;
       }
+      // „Neue Wörter: Alltag zuerst / Alles gemischt“ steht am Profil selbst (wie `newPerDay`): `vcfg` ist streng, eine ältere Fassung läse mit
+      // einem fremden Feld die ganzen Wörter-Einstellungen nicht mehr und schaltete die Wörter-App ab.
+      if (patch.focus !== undefined && (cur.newFocus === 'mix') !== (patch.focus === 'mix')) update.newFocus = patch.focus;
       ok = true;
       return Object.keys(update).length ? { update } : null;
     });

@@ -1,13 +1,18 @@
 import { z } from 'zod';
 import { dayKey, loadAtlasText, loadColCharge, loadWtBank, logError, logWarn, type Writer } from '../shared';
-import { exDeKey } from '../domain/card';
-import type { Item } from '../domain/catalog';
+import { filesFor, orderOf, tagOf } from '../domain/alltag';
+import { exDeKey, locateGap } from '../domain/card';
+export { loadAlltag, tagExisting } from './alltag';
+import { type AlltagSource, readAlltag } from './alltag';
+import { lexOf } from './lex';
+import { CHECK_SIZE } from '../domain/types';
+import { isNewLex, type Item } from '../domain/catalog';
 import { openStock } from '../domain/fresh';
 import { headwordOf } from '../domain/dupes';
 import { emptyLex } from '../domain/planner';
 import { senseKeys } from '../domain/senseGroup';
 import { WARN_2 } from '../domain/capacity';
-import { alternate, bandPool, type BandRaw, type ColRaw, colPool, DEFAULT_EDGE, type Fresh, jobPool, type JobRaw, refillNeed, V5_SRC, type Weights, type WtRaw, wtPool } from '../domain/sources';
+import { type AlltagRaw, alltagPool, alternate, bandPool, type BandRaw, type ColRaw, colPool, DEFAULT_EDGE, type Fresh, jobPool, type JobRaw, plainEx, refillNeed, V5_SRC, type Weights, type WtRaw, wtPool } from '../domain/sources';
 
 // Großpaket A Schritt 7 (V5, vokabeln/s7-bau.md): Nachfüllen neuer Wörter aus den Quellen Wortpartner, Beruf und Häufigkeitsliste, bevor der
 // Tagesplan eingefroren wird. Nur ergänzend (`createIfMissing`, nie überschreiben); jedes neue Dokument hat Ursprungssatz und Herkunft
@@ -30,7 +35,7 @@ export function readPlace(doc: Doc | null): Place | null {
 export const REFILL_DOC_CAP = WARN_2 - 500;
 
 /** Rohdaten der Quellen (Tests geben sie hinein; die App lädt sie per dynamischem Import). */
-export type SourceData = { job: readonly JobRaw[]; col: readonly ColRaw[]; band: readonly BandRaw[]; /** Großpaket WT: geprüfte Wortliste (vor der Häufigkeitsliste). */ wt?: readonly WtRaw[]; /** Täglich aufbereitete Atlas-Wörter (`wtq/m-JJJJ-MM`, Lehrer-geprüft; eigene, nie beim Start geladene Sammlung). */ wtDb?: readonly WtRaw[] };
+export type SourceData = { job: readonly JobRaw[]; col: readonly ColRaw[]; band: readonly BandRaw[]; /** Großpaket WT: geprüfte Wortliste (vor der Häufigkeitsliste). */ wt?: readonly WtRaw[]; /** Täglich aufbereitete Atlas-Wörter (`wtq/m-JJJJ-MM`, Lehrer-geprüft; eigene, nie beim Start geladene Sammlung). */ wtDb?: readonly WtRaw[]; /** Alltagswörter (die gerade gebrauchten Portionen, data/alltag.ts). */ alltag?: readonly AlltagRaw[] };
 
 /** Häufigkeitsliste als Quelle neuer Wörter (aus bis zur geprüften Lehrer-Charge, Inhalts-Audit 04.11.2026). */
 export const ATLAS_REFILL = false;
@@ -79,10 +84,43 @@ const slug = (s: string): string =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60);
 
+/** Satz, wie ihn die Karte trägt: ohne Klammern, wenn die App die Lücke selbst findet; sonst mit der Markierung der Lehrkraft. */
+const shownEx = (x: string, word: string): string => (locateGap(plainEx(x), word) ? plainEx(x) : x);
+
+/**
+ * Karte eines Alltagsworts: erster Satz mit Übersetzung zum Kennenlernen, die weiteren als geprüfte Zusatzsätze `wx` (`alltag@1`; wechseln in den
+ * späteren Abfragen, zählen auch bei mehreren Bedeutungen als sicher), „passt auch“ als `lex.gr.var`, Verwechslungen als `trap`.
+ */
+function alltagDoc(f: Fresh, id: string, nowMs: number): { path: string; doc: Doc } {
+  const syn = (f.syn ?? []).slice(0, 8);
+  const doc: Doc = {
+    id,
+    word: f.word,
+    de: f.de,
+    def: f.def ?? '',
+    pos: f.pos,
+    level: f.lvl,
+    ex: shownEx(f.ex, f.word),
+    exDe: f.exDe ? { [exDeKey(plainEx(f.ex))]: f.exDe } : {},
+    wx: (f.more ?? []).map((s) => ({ en: shownEx(s.en, f.word), de: s.de, sit: 'life', t: nowMs, pv: 'alltag@1' })),
+    ...(f.trap?.length ? { trap: f.trap.slice(0, 3) } : {}),
+    alltag: { r: f.r, lvl: f.lvl },
+    src: V5_SRC.alltag,
+    ref: f.ref,
+    added: dayKey(nowMs),
+    order: f.r,
+    state: 'new',
+    col: [],
+    lex: { ...emptyLex(f.word.trim().includes(' ') ? 'ch' : 'w', 'core', nowMs), ...(syn.length ? { gr: { var: syn } } : {}) },
+  };
+  return { path: `vocab/${id}`, doc };
+}
+
 /** Dokument eines neuen Lexems (Form wie `addLexeme` in api.ts). */
 export function freshDoc(f: Fresh, nowMs: number, order: number): { path: string; doc: Doc } | null {
   const id = slug(f.word);
   if (!id || !f.ex || !f.de) return null;
+  if (f.src === 'alltag') return alltagDoc(f, id, nowMs);
   const k = f.kind === 'chunk' ? 'ch' : f.word.trim().includes(' ') ? 'col' : 'w';
   const lex = { ...emptyLex(k, f.src === 'job' ? 'core' : 'edge', nowMs), core: f.core };
   const src = V5_SRC[f.src];
@@ -100,9 +138,27 @@ export function freshDoc(f: Fresh, nowMs: number, order: number): { path: string
  * Ab `REFILL_DOC_CAP` Dokumenten wird nichts angelegt. Ein Pfad, den ein zweiter Lauf am selben Tag schon angelegt hat (`'exists'`), zählt als
  * erledigt, damit zwei Läufe (zwei Geräte, Vorabplan) nicht doppelt nachfüllen.
  */
+/** Frisch gelesene Karte unter `path`, wenn sie dasselbe Stichwort trägt wie `want` (schreibt nichts). */
+async function sameCard(writer: Writer, path: string, want: Doc): Promise<Doc | null> {
+  const head = (d: Doc): string => {
+    const w = path.startsWith('chunk/') ? d.en : d.word;
+    return typeof w === 'string' ? headwordOf(w) : '';
+  };
+  let got: Doc | null = null;
+  try {
+    await writer.transform(path, (cur) => {
+      if (cur && head(cur) === head(want)) got = cur;
+      return null;
+    });
+  } catch (err) {
+    logError('vocab:refill-read', err, path);
+  }
+  return got;
+}
+
 export async function refillFresh(
   writer: Writer,
-  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData>; /** Heute schon fest vergebene neue Wörter (Rest des Plans): kein Vorrat, ihre Sinngruppen sind belegt. */ reserved?: readonly string[] },
+  o: { docs: ReadonlyMap<string, Doc>; items: readonly Item[]; quota: number; nowMs: number; place: Place | null | 'skip'; w: Weights; load: () => Promise<SourceData>; /** Heute schon fest vergebene neue Wörter (Rest des Plans): kein Vorrat, ihre Sinngruppen sind belegt. */ reserved?: readonly string[]; /** Alltagswörter, die zuerst kommen (`app/profile.alltag.up`). */ up?: readonly number[] },
 ): Promise<[string, Doc][]> {
   if (o.quota <= 0) return [];
   let room = REFILL_DOC_CAP - o.docs.size;
@@ -110,8 +166,13 @@ export async function refillFresh(
   // Je Sinngruppe zählt höchstens ein wartendes Wort (domain/fresh.ts): sonst hielte eine Unterrichtsstunde voller ähnlicher Wendungen das Nachfüllen auf.
   const { stock, taken } = openStock(o.items, dayKey(o.nowMs), o.reserved);
   // Schneller Ausgang ohne Laden: genug Bestand für jede Quelle (Obergrenze = gesamtes Kontingent).
-  const roughNeed = refillNeed(o.quota, stock, { col: o.quota, job: o.quota, band: o.quota }, o.w);
-  if (roughNeed.col + roughNeed.job + roughNeed.band === 0) return [];
+  const roughNeed = refillNeed(o.quota, stock, { alltag: o.quota, col: o.quota, job: o.quota, band: o.quota }, o.w);
+  // Was im Alltags-Check gefehlt hat, kommt zuerst: dafür entsteht die Karte auch bei vollem Vorrat (höchstens so viele, wie heute kommen können).
+  const up = o.up ?? [];
+  const made = new Set([...o.docs.values()].map((d) => tagOf(d)?.r));
+  const waiting = o.items.filter((it) => it.src === 'alltag' && it.order < 0 && isNewLex(it.lex)).length;
+  const upNeed = Math.max(0, Math.min(o.quota, waiting + up.filter((r) => !made.has(r)).length) - waiting);
+  if (roughNeed.alltag + roughNeed.col + roughNeed.job + roughNeed.band + upNeed === 0) return [];
   let data: SourceData;
   try {
     data = await o.load();
@@ -151,6 +212,8 @@ export async function refillFresh(
     return out;
   };
   const pools = {
+    // Zuerst, was im Alltags-Check gefehlt hat, dann in Listenreihenfolge.
+    alltag: usable([...alltagPool(data.alltag ?? [], have)].sort((a, b) => orderOf(a.r!, up) - orderOf(b.r!, up))),
     col: usable(colPool(data.col, base, have, today)),
     job: usable(jobPool(data.job, have)),
     // Großpaket WT: zuerst die geprüfte Wortliste (unabhängig von der Einstufungsgrenze), danach – falls eingeschaltet – die Häufigkeitsliste.
@@ -159,10 +222,11 @@ export async function refillFresh(
       ...(o.place === 'skip' ? [] : bandPool(data.band, o.place?.edge ?? DEFAULT_EDGE, have, new Set((o.place?.ok ?? []).map(headwordOf)))),
     ]),
   };
-  const need = refillNeed(o.quota, stock, { col: pools.col.length, job: pools.job.length, band: pools.band.length }, o.w);
+  const need = refillNeed(o.quota, stock, { alltag: pools.alltag.length, col: pools.col.length, job: pools.job.length, band: pools.band.length }, o.w);
+  need.alltag = Math.max(need.alltag, Math.min(upNeed, pools.alltag.length));
   const out: [string, Doc][] = [];
   let order = o.nowMs;
-  for (const s of ['col', 'job', 'band'] as const) {
+  for (const s of ['alltag', 'col', 'job', 'band'] as const) {
     let left = need[s];
     for (const f of pools[s]) {
       if (left <= 0 || room <= 0) break;
@@ -176,11 +240,45 @@ export async function refillFresh(
         return out;
       }
       left--;
-      // 'exists': ein zweiter Lauf hat diesen Kandidaten schon angelegt (zählt als erledigt) oder ein anderes Stichwort trägt die Kennung.
-      if (r !== 'created') continue;
-      out.push([nd.path, nd.doc]);
+      // 'exists': ein zweiter Lauf (Heute friert den Plan ein, während die Runde startet) hat diesen Kandidaten gerade angelegt – dann gehört die
+      // Karte auch zu dieser Runde – oder ein anderes Stichwort trägt die Kennung (dann nicht).
+      const doc = r === 'created' ? nd.doc : await sameCard(writer, nd.path, nd.doc);
+      if (doc) out.push([nd.path, doc]);
       room--;
     }
+  }
+  return out;
+}
+
+/**
+ * Alltags-Check: die nächsten Wörter der Liste, die Emrah hier noch nicht kennengelernt hat – ohne pausierte, ohne `up` (schon gefehlt) und ohne
+ * `skip` (kommen heute ohnehin dran). Eine wartende Karte wird benutzt, sonst ein Entwurf nur im Speicher: gespeichert wird er erst, wenn das Wort
+ * gewusst war (`data/store.ts` `keepKnown`).
+ */
+export async function checkWords(src: AlltagSource, o: { docs: ReadonlyMap<string, Doc>; up: readonly number[]; skip: ReadonlySet<string>; nowMs: number }): Promise<[string, Doc][]> {
+  const have = new Map<string, [string, Doc]>();
+  const gone = new Set(o.up);
+  for (const [path, d] of o.docs) {
+    const lex = lexOf(d);
+    const head = path.startsWith('chunk/') ? d.en : d.word;
+    if (typeof head === 'string') have.set(headwordOf(head), [path, d]);
+    const tag = tagOf(d);
+    if (tag && (!lex || lex.intro !== null || d.hidden === true || o.skip.has(path))) gone.add(tag.r);
+  }
+  const list = (await Promise.all(filesFor(src.index, gone).map((f) => src.load(f)))).flatMap(readAlltag);
+  let room = REFILL_DOC_CAP - o.docs.size;
+  const out: [string, Doc][] = [];
+  for (const f of alltagPool(list, new Set())) {
+    if (out.length >= CHECK_SIZE) break;
+    if (gone.has(f.r!)) continue;
+    const old = have.get(headwordOf(f.word));
+    if (old) {
+      const lex = lexOf(old[1]);
+      if (lex && !lex.of && lex.intro === null && old[1].hidden !== true && !o.skip.has(old[0])) out.push([old[0], { ...old[1], alltag: { r: f.r, lvl: f.lvl } }]);
+      continue;
+    }
+    const nd = freshDoc(f, o.nowMs, 0);
+    if (nd && !o.docs.has(nd.path) && room-- > 0) out.push([nd.path, nd.doc]);
   }
   return out;
 }

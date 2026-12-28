@@ -1,7 +1,7 @@
 import { addDays, dayKey, logError, type Writer } from '../shared';
 import { capPlanToDone } from '../domain/pace';
 import type { Form, FormStats } from '../domain/types';
-import { shrinkDayPlan, SHORT_DAY_MIN, type DayPlan } from '../domain/day';
+import { shrinkDayPlan, SHORT_DAY_MIN, swapEntry, type DayPlan } from '../domain/day';
 import { VMOD_DAY_PATH, VMOD_PACE_PATH } from '../registry';
 import { vmodDayWriteSchema, vmodPaceWriteSchema } from './schemas';
 
@@ -70,6 +70,21 @@ export async function capToday(writer: Writer, seen: DayPlan, isDone: (path: str
     return { replace: ok.data };
   });
   return out;
+}
+
+/** „Kennst du es schon?“ gewusst: im heutigen Plan rückt das nächste neue Wort nach. Nur im Plan dieses Lerntags, nur solange `from` darin steht. */
+export async function swapToday(writer: Writer, day: string, from: string, to: string | null): Promise<void> {
+  await writer.transform(VMOD_DAY_PATH, (cur) => {
+    if (!cur || cur.d !== day || !Array.isArray(cur.plan)) return null;
+    const next = swapEntry(cur as unknown as DayPlan, from, to);
+    if (!next) return null;
+    const ok = vmodDayWriteSchema.safeParse({ ...next, v: 1 });
+    if (!ok.success) {
+      logError('vocab:swap-day', ok.error, VMOD_DAY_PATH);
+      return null;
+    }
+    return { replace: ok.data };
+  });
 }
 
 const samePlan = (a: unknown[], b: readonly (readonly unknown[])[]): boolean =>

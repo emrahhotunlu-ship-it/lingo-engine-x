@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { exDeKey } from '../../src/domain/srs/exDeKey';
 import { retypeIfAsked } from './learnHelpers';
-import { heardLex, passPick } from './wortschatzHelpers';
+import { heardLex, onward, passPick } from './wortschatzHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import { boot, bootAt, layoutProblems, MIGRATED, SEED_EVENING, screen } from './fixtures';
 import { TUE_9 } from './heuteHelpers';
@@ -41,10 +41,11 @@ const newLex = (): Doc => ({
   intro: null,
 });
 
-function patch(on: boolean): Record<string, Doc> {
+/** `mix`: alle Quellen gemischt – für Tests, die die eigenen Wörter der Beispieldaten brauchen (Standard ist „Alltag zuerst“). */
+function patch(on: boolean, mix = false): Record<string, Doc> {
   const p: Record<string, Doc> = {
     'app/schema': { ...MIGRATED['app/schema'], ...(on ? { vocabModule: { v: 1, t: NOW - 3_600_000, state: 'done' } } : {}) },
-    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: on ? 1 : 0 } },
+    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: on ? 1 : 0 }, ...(mix ? { newFocus: 'mix' } : {}) },
   };
   for (const path of PATHS) p[path] = { lex: newLex() };
   return p;
@@ -67,7 +68,7 @@ async function playRound(page: Page, base: number): Promise<void> {
     if ((await check.textContent()) === 'Aufdecken') await check.click();
     else await page.getByTestId('vm-dunno').click();
     await retypeIfAsked(page);
-    await page.getByTestId('vm-next').click();
+    await onward(page);
   }
 }
 
@@ -125,7 +126,7 @@ test.describe('Handy 390', () => {
     expect(external).toEqual([]);
   });
   test('Menü „…“: „Warum diese Aufgabe?“ nennt den Grund; „Aufgabe melden“ nach einer falschen Abfrage löscht den Fehler nicht und wird vermerkt', async ({ page }) => {
-    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true, true) } });
     await screen(page, 'vlearn');
     // Einführung: der Grund steht im Menü („Neues Wort für heute.“); melden gibt es dort nicht (keine Abfrage).
     await page.getByTestId('vm-know-no').click();
@@ -244,7 +245,7 @@ test.describe('Handy 390', () => {
       if ((await check.textContent()) === 'Aufdecken') await check.click();
       else await page.getByTestId('vm-dunno').click();
       await retypeIfAsked(page);
-      await page.getByTestId('vm-next').click();
+      await onward(page);
     }
     await expect(page.getByTestId('vm-done')).toBeVisible();
     await expect(page.getByTestId('vm-done')).toContainText('Wörter erledigt');
@@ -284,7 +285,7 @@ test.describe('Handy 390', () => {
       if ((await check.textContent()) === 'Aufdecken') await check.click();
       else await page.getByTestId('vm-dunno').click();
       await retypeIfAsked(page);
-      await page.getByTestId('vm-next').click();
+      await onward(page);
     }
     await expect(progress).toHaveText(`3 von ${total}`);
     await page.getByTestId('vm-close').click();
@@ -389,7 +390,7 @@ test.describe('Hören und „Kennst du es schon?“ (Politur P2)', () => {
   });
 
   test('„Kennst du es schon?“ → „Ja, prüf mich“: Bedeutung ohne Hilfe; falsch → normale Einführung', async ({ page }) => {
-    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true, true) } });
     await screen(page, 'vlearn');
     await expect(page.getByTestId('vm-know')).toBeVisible();
     const word = (await page.getByTestId('vm-know-word').textContent()) ?? '';

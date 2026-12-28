@@ -16,10 +16,10 @@ import { dayKey } from '../../../src/domain/date';
 type Doc = Record<string, unknown>;
 const T0 = Date.parse('2026-11-02T18:00:00Z');
 const D = 86_400_000;
-const ZERO: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
-const ALL = (n: number): Record<Src, number> => ({ col: n, job: n, own: n, band: n });
+const ZERO: Record<Src, number> = { alltag: 0, col: 0, job: 0, own: 0, band: 0 };
+const ALL = (n: number): Record<Src, number> => ({ alltag: 0, col: n, job: n, own: n, band: n });
 /** Gewichte vor Großpaket WT (30/30/25/15): die Misch-Mechanik wird damit weiter geprüft; die neuen Standardgewichte prüft ein eigener Test. */
-const OLD = { col: 0.3, job: 0.3, own: 0.25, band: 0.15 };
+const OLD = { alltag: 0, col: 0.3, job: 0.3, own: 0.25, band: 0.15 };
 
 function learned(t: number): Lex {
   const ctx = { cfg: DEFAULT_CFG, path: 'vocab/x', planned: true, load: () => 0, siblings: new Set<number>() };
@@ -53,14 +53,15 @@ describe('Herkunft und Gewichte', () => {
     expect([srcOf('v5:col'), srcOf('v5:job'), srcOf('v5:band'), srcOf('lookup'), srcOf(undefined), srcOf('teacher')]).toEqual(['col', 'job', 'band', 'own', 'own', 'own']);
   });
   it('Großpaket WT: Standardgewichte 25/20/20/35 – die geprüfte Wortliste trägt gut ein Drittel der neuen Wörter', () => {
-    expect(SRC_WEIGHTS).toEqual({ col: 0.25, job: 0.2, own: 0.2, band: 0.35 });
+    expect(SRC_WEIGHTS).toEqual({ alltag: 0.35, col: 0.25, job: 0.2, own: 0.2, band: 0.35 });
+    // Ohne Alltagswörter bleibt die alte Mischung.
     const s = splitQuota(10, ALL(99));
     expect(s.col + s.job + s.own + s.band).toBe(10);
     expect(s.band).toBeGreaterThanOrEqual(3);
   });
   it('weightsOf: Startgewichte; gesetzte Gewichte gelten, alle 0 → Start', () => {
     expect(weightsOf(null)).toEqual(SRC_WEIGHTS);
-    expect(weightsOf({ col: 0, job: 1, own: 0, band: 0 })).toEqual({ col: 0, job: 1, own: 0, band: 0 });
+    expect(weightsOf({ col: 0, job: 1, own: 0, band: 0 })).toEqual({ alltag: 0, col: 0, job: 1, own: 0, band: 0 });
     expect(weightsOf({ col: 0, job: 0, own: 0, band: 0 })).toEqual(SRC_WEIGHTS);
   });
   it('splitQuota: 10 Plätze → 3/3/3/1 bzw. nach größtem Rest; leere Quelle gibt ihren Anteil ab; nie mehr als n', () => {
@@ -69,7 +70,7 @@ describe('Herkunft und Gewichte', () => {
     expect(a.col).toBe(3);
     expect(a.job).toBe(3);
     expect(a.band).toBeGreaterThanOrEqual(1);
-    const b = splitQuota(10, { col: 0, job: 99, own: 1, band: 99 }, OLD);
+    const b = splitQuota(10, { alltag: 0, col: 0, job: 99, own: 1, band: 99 }, OLD);
     expect(b.col).toBe(0);
     expect(b.own).toBe(1);
     expect(b.job + b.band).toBe(9);
@@ -85,17 +86,17 @@ describe('Herkunft und Gewichte', () => {
       seq.push(s);
       n[s]++;
     }
-    expect(n).toEqual({ col: 6, job: 6, own: 5, band: 3 });
+    expect(n).toEqual({ alltag: 0, col: 6, job: 6, own: 5, band: 3 });
     // Gemischt, nicht blockweise: in den ersten vier Zügen kommen mindestens drei Quellen vor.
     expect(new Set(seq.slice(0, 4)).size).toBeGreaterThanOrEqual(3);
     expect(nextSrc(n, new Set())).toBeNull();
     expect(nextSrc(ZERO, new Set<Src>(['band']))).toBe('band');
   });
   it('refillNeed: Bestand zählt mit, nur Fehlendes wird nachgefüllt', () => {
-    expect(refillNeed(10, { ...ZERO, own: 9 }, { col: 99, job: 99, band: 99 }, OLD)).toEqual({ col: 3, job: 3, band: 1 });
-    expect(refillNeed(10, { col: 5, job: 5, own: 5, band: 5 }, { col: 99, job: 99, band: 99 }, OLD)).toEqual({ col: 0, job: 0, band: 0 });
+    expect(refillNeed(10, { ...ZERO, own: 9 }, { alltag: 0, col: 99, job: 99, band: 99 }, OLD)).toEqual({ alltag: 0, col: 3, job: 3, band: 1 });
+    expect(refillNeed(10, { alltag: 0, col: 5, job: 5, own: 5, band: 5 }, { alltag: 0, col: 99, job: 99, band: 99 }, OLD)).toEqual({ alltag: 0, col: 0, job: 0, band: 0 });
     // Keine eigenen Funde: ihr Anteil geht an die Modul-Quellen.
-    expect(refillNeed(10, ZERO, { col: 99, job: 99, band: 99 }, OLD)).toEqual({ col: 4, job: 4, band: 2 });
+    expect(refillNeed(10, ZERO, { alltag: 0, col: 99, job: 99, band: 99 }, OLD)).toEqual({ alltag: 0, col: 4, job: 4, band: 2 });
   });
 });
 
@@ -201,7 +202,7 @@ describe('Nachfüllen (refill.ts)', () => {
   });
   it('genug Bestand je Quelle: lädt die Quellen gar nicht', async () => {
     const h = createMemoryDb({ seed: {} });
-    const many: Item[] = (['col', 'job', 'own', 'band'] as const).flatMap((s) => Array.from({ length: 5 }, (_, i) => ({ path: `vocab/${s}${i}`, lex: emptyLex('w', 'edge', T0), order: i, src: s })));
+    const many: Item[] = (['alltag', 'col', 'job', 'own', 'band'] as const).flatMap((s) => Array.from({ length: 5 }, (_, i) => ({ path: `vocab/${s}${i}`, lex: emptyLex('w', 'edge', T0), order: i, src: s })));
     let loaded = 0;
     const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: many, quota: 5, nowMs: T0, place: null, w: SRC_WEIGHTS, load: () => (loaded++, Promise.resolve(SRC)) });
     expect(out).toEqual([]);
@@ -225,12 +226,12 @@ describe('Nachfüllen (refill.ts)', () => {
   });
   it('Einstufung verschiebt die Grenze der Liste', async () => {
     const h = createMemoryDb({ seed: {} });
-    const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 2, nowMs: T0, place: { edge: 5000, ok: [] }, w: { col: 0, job: 0, own: 0, band: 1 }, load: () => Promise.resolve(SRC) });
+    const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 2, nowMs: T0, place: { edge: 5000, ok: [] }, w: { alltag: 0, col: 0, job: 0, own: 0, band: 1 }, load: () => Promise.resolve(SRC) });
     expect(out.map(([p]) => p)).toEqual(['vocab/ubiquitous']);
   });
   it('Einstufung unlesbar (skip): Häufigkeitsliste heute aus, andere Quellen füllen auf', async () => {
     const h = createMemoryDb({ seed: {} });
-    const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 2, nowMs: T0, place: 'skip', w: { col: 0, job: 0, own: 0, band: 1 }, load: () => Promise.resolve(SRC) });
+    const out = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 2, nowMs: T0, place: 'skip', w: { alltag: 0, col: 0, job: 0, own: 0, band: 1 }, load: () => Promise.resolve(SRC) });
     expect(out).toEqual([]);
     const out2 = await refillFresh(createWriter(h.db), { docs: new Map(), items: [], quota: 2, nowMs: T0, place: 'skip', w: SRC_WEIGHTS, load: () => Promise.resolve(SRC) });
     expect(out2.every(([, d]) => d.src !== 'v5:band')).toBe(true);
@@ -249,10 +250,11 @@ describe('Nachfüllen (refill.ts)', () => {
   it('zweiter Lauf am selben Tag mit veraltetem Bestand legt nicht doppelt nach', async () => {
     const h = createMemoryDb({ seed: {} });
     const w = createWriter(h.db);
-    const o = { docs: new Map<string, Doc>(), items: [], quota: 3, nowMs: T0, place: null, w: { col: 0, job: 1, own: 0, band: 0 }, load: () => Promise.resolve(SRC) };
+    const o = { docs: new Map<string, Doc>(), items: [], quota: 3, nowMs: T0, place: null, w: { alltag: 0, col: 0, job: 1, own: 0, band: 0 }, load: () => Promise.resolve(SRC) };
     expect(await refillFresh(w, o)).toHaveLength(3);
-    // Zweiter Lauf sieht dieselben (leeren) Dokumente: die schon angelegten Pfade zählen als erledigt.
-    expect(await refillFresh(w, o)).toEqual([]);
+    // Zweiter Lauf sieht dieselben (leeren) Dokumente: die schon angelegten Karten gehören auch zu ihm, neu entsteht nichts.
+    const paths = Object.keys(h.dump()).filter((p) => /^(vocab|chunk)\//.test(p)).sort();
+    expect((await refillFresh(w, o)).map(([p]) => p).sort()).toEqual(paths);
     expect(Object.keys(h.dump()).filter((p) => /^(vocab|chunk)\//.test(p))).toHaveLength(3);
   });
 });

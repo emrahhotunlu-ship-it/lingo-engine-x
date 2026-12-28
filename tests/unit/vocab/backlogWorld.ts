@@ -5,6 +5,7 @@ import { asksMeaning } from '../../../src/modules/vocab/domain/flow';
 import { emptyLex } from '../../../src/modules/vocab/domain/planner';
 import { retr } from '../../../src/modules/vocab/domain/tracks';
 import type { Lex, LexKind, Track } from '../../../src/modules/vocab/domain/types';
+import type { AlltagSource } from '../../../src/modules/vocab/data/alltag';
 import { LearnRun, type LearnView } from '../../../src/modules/vocab/ui/learnRun';
 import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 
@@ -75,12 +76,24 @@ function docsOf(cards: readonly SeedCard[]): [string, Doc][] {
 /** Zeiten je Karte in ms (Mittel aus dem echten Verlauf der letzten 45 Tage, gerundet): [Antwort, Rückmeldung lesen]. */
 const MS = { intro: [22_000, 0], pick: [7_000, 2_000], know: [3_000, 0], gapOk: [15_000, 10_000], gapBad: [17_000, 15_000], hintOk: [12_000, 9_000], hintBad: [22_000, 20_000], freeOk: [11_000, 6_000], freeBad: [9_000, 12_000], meanOk: [9_000, 5_000], meanBad: [12_000, 10_000] } as const;
 
-export type SimDay = { d: number; min: number; cards: number; booked: number; right: number; fresh: number; due: number; late: number; tempo: number | null; plan: number; capped: number };
+/** Erfundene Alltagsliste (`n` Kunstwörter, drei Sätze) als EINE Portion. */
+export function simAlltag(n: number): AlltagSource {
+  const items = Array.from({ length: n }, (_, i) => {
+    const w = `${SYL[(i + 5) % 12]}${SYL[Math.floor(i / 12) % 12]}${SYL[(i * 7) % 12]}${SYL[Math.floor(i / 144) % 12]}q`;
+    const de = `Alltagssinn${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + (Math.floor(i / 26) % 26))}`;
+    return { r: i + 1, w, k: 'w', p: 'noun', d: de, g: 'x', s: ['We saw the', 'They like the', 'You need the'].map((a) => ({ x: `${a} [${w}] today.`, xd: `Satz mit ${de}.` })), syn: [], trap: [], lvl: i % 3 ? 'B1' : 'A2' };
+  });
+  return { index: { v: 1, files: [{ f: 'alltag', from: 1, to: n, n: { A2: items.filter((x) => x.lvl === 'A2').length, B1: items.filter((x) => x.lvl === 'B1').length, B2: 0 } }] }, load: () => Promise.resolve({ items }) };
+}
+
+export type SimDay = { /** Bei „Kennst du es schon?“ sofort gewusst. */ known: number; /** Sekunden je neues Wort (erster Tag) und je Wiederholung. */ perNew: number; perReview: number; d: number; min: number; cards: number; booked: number; right: number; fresh: number; due: number; late: number; tempo: number | null; plan: number; capped: number };
 export type SimOut = { days: SimDay[]; keep: number; known: number };
 
-export async function simulateBacklog(o: { goalMin: number; seed: number; cards: readonly SeedCard[]; days?: number; pauses?: boolean; /** Faktor der Lesezeit nach richtigen Antworten (1 = wie heute). */ readOk?: number; /** Zweites Lernermodell: feste Trefferquote unabhängig vom Abstand (so sah der echte Verlauf Nov/Dez aus: rund 0,72). */ flat?: number; seedDocs?: Record<string, Doc>; skip?: (d: number) => boolean }): Promise<SimOut> {
+export async function simulateBacklog(o: { goalMin: number; seed: number; cards: readonly SeedCard[]; days?: number; pauses?: boolean; /** Faktor der Lesezeit nach richtigen Antworten (1 = wie heute). */ readOk?: number; /** Zweites Lernermodell: feste Trefferquote unabhängig vom Abstand (so sah der echte Verlauf Nov/Dez aus: rund 0,72). */ flat?: number; seedDocs?: Record<string, Doc>; skip?: (d: number) => boolean; /** Zeitfaktor der Abfragen (1 = Mittel aus dem Verlauf, mit Wiederkehr nach Fehlern rund 34 s je Wiederholung; 0.74 = 25 s). */ pace?: number; /** Zeitfaktor neuer Wörter (0.83 = 75 s am ersten Tag samt „Kennst du es schon?“). */ paceNew?: number; /** So viele der gelernten Wörter ruhen von Anfang an. */ hide?: number; alltag?: AlltagSource; /** Anteil der Alltagswörter, die er schon kann. */ knows?: number }): Promise<SimOut> {
   const rand = rng(o.seed);
-  const h = createMemoryDb({ seed: { ...Object.fromEntries(docsOf(o.cards)), ...(o.seedDocs ?? {}) } });
+  let hide = o.hide ?? 0;
+  const seed = docsOf(o.cards).map(([p, d]): [string, Doc] => [p, (d.lex as Lex).intro !== null && hide-- > 0 ? { ...d, hidden: true } : d]);
+  const h = createMemoryDb({ seed: { ...Object.fromEntries(seed), ...(o.seedDocs ?? {}) } });
   const read = (path: string): Promise<Doc | null> => Promise.resolve(h.dump()[path] ?? null);
   const schema: Doc = { vocabModule: { v: 1, t: 1, state: 'done' } };
   const profile: Doc = { vcfg: { min: 15, ret: 0.9, mod: 1 }, goalMin: o.goalMin, newPerDay: 10 };
@@ -94,19 +107,23 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
     const pausesAt: [number, number][] = [];
     const idle = (from: number, to: number) => pausesAt.reduce((a, [p, q]) => a + Math.max(0, Math.min(to, q) - Math.max(from, p)), 0);
     let active = 0;
-    const run = new LearnRun({ deps: { writer: createWriter(h.db), device: 'phone' }, dict, lang: () => 'de', drafts, readDay: () => read('vmod/day'), read, now: () => now, ...({ idle } as object) });
+    const run = new LearnRun({ deps: { writer: createWriter(h.db), device: 'phone' }, dict, lang: () => 'de', drafts, readDay: () => read('vmod/day'), read, now: () => now, ...({ idle } as object), ...(o.alltag ? { alltag: o.alltag, loadSources: () => Promise.resolve({ job: [], col: [], band: [] }) } : {}) });
     const docs = Object.entries(h.dump()).filter(([p]) => p.startsWith('vocab/'));
     await run.start({ kind: 'pflicht', docs, profile, schema });
     const planned = ((await read('vmod/day'))?.plan as unknown[] | undefined)?.length ?? 0;
     const lexAt = new Map(docs.map(([p, x]) => [p, x.lex as Lex]));
     let cards = 0;
     let right = 0;
+    let known = 0;
+    let isNew = false;
+    let newMs = 0;
     const fresh = new Set<string>();
     const booked = new Set<string>();
     const spend = (ms: number) => {
-      const x = Math.round(ms * (0.6 + 0.8 * rand()));
+      const x = Math.round(ms * (isNew ? (o.paceNew ?? 1) : 1) * (0.6 + 0.8 * rand()));
       now += x;
       active += x;
+      if (isNew) newMs += x;
     };
     for (let i = 0; i < 500; i++) {
       const v: LearnView = run.get();
@@ -139,6 +156,7 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
         continue;
       }
       const path = v.task.path;
+      isNew = v.kind !== 'answer' || fresh.has(path);
       if (v.ask) {
         spend(MS.know[0]);
         run.knowNo();
@@ -150,6 +168,15 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
         continue;
       }
       cards++;
+      // „Kennst du es schon?“ auf Englisch: er weiß es (und tippt zügig) oder sagt „Weiß ich nicht“.
+      if (v.kind === 'probe') {
+        spend(9_000);
+        const yes = rand() < (o.knows ?? 0);
+        run.check(yes ? v.card.answer : '', { ms: 9_000, fk: 3_000 }, !yes);
+        if (yes) known++;
+        if (run.get().k === 'band') run.next();
+        continue;
+      }
       if (v.kind === 'intro') {
         fresh.add(path);
         spend(MS.intro[0]);
@@ -163,13 +190,14 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
       const ok = rand() < p;
       const m = v.card.form === 'gap_hint' ? (ok ? MS.hintOk : MS.hintBad) : meaning ? (ok ? MS.meanOk : MS.meanBad) : v.card.mode === 'nosent' ? (ok ? MS.freeOk : MS.freeBad) : ok ? MS.gapOk : MS.gapBad;
       const t0 = now;
-      spend(m[0]);
+      const f = isNew ? 1 : (o.pace ?? 1);
+      spend(m[0] * f);
       if (v.task.planned && v.task.step === 0 && !booked.has(path)) {
         booked.add(path);
         if (ok) right++;
       }
       run.check(ok ? (meaning ? v.card.de.split(',')[0]! : v.card.answer) : 'qqqq', { ms: now - t0, fk: Math.round((now - t0) / 3) });
-      spend(m[1] * (ok ? (o.readOk ?? 1) : 1));
+      spend(m[1] * f * (ok ? (o.readOk ?? 1) : 1));
       if (run.get().k === 'band') run.next();
     }
     for (let i = 0; i < 50 && run.get().k !== 'done'; i++) await new Promise((r) => setTimeout(r, 1));
@@ -182,12 +210,13 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
     for (const [q, x] of Object.entries(h.dump())) {
       if (!q.startsWith('vocab/')) continue;
       const l = x.lex as Lex;
+      if (x.hidden === true) continue;
       const lead = l.b ?? l.u;
       if (l.intro !== null && lead.last !== null && retr(lead, now) < 0.9) late++;
       if (l.intro !== null && ((l.b && l.b.due < endOfDay) || l.u.due < endOfDay)) due++;
     }
     const tempo = h.dump()['vmod/tempo'] as { n?: number } | undefined;
-    out.push({ d: d + 1, min: Math.round(active / 6000) / 10, cards, booked: booked.size + fresh.size, right, fresh: fresh.size, due, late, tempo: tempo?.n ?? null, plan: planned, capped: end.k === 'done' ? (end.capped ?? 0) : 0 });
+    out.push({ d: d + 1, min: Math.round(active / 6000) / 10, cards, known, perNew: fresh.size ? Math.round(newMs / 1000 / fresh.size) : 0, perReview: booked.size ? Math.round((active - newMs) / 1000 / booked.size) : 0, booked: booked.size + fresh.size, right, fresh: fresh.size, due, late, tempo: tempo?.n ?? null, plan: planned, capped: end.k === 'done' ? (end.capped ?? 0) : 0 });
   }
   // Behalten am Ende: mittlere Abrufwahrscheinlichkeit aller gelernten Wörter und ihre Summe („so viele Wörter könnte er jetzt“).
   const last = SIM_T0 + N * D;

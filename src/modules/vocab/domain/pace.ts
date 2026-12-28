@@ -56,7 +56,8 @@ export function cardCosts(log: readonly VlogTuple[]): number[] {
  * neues Wort = `intro` (Einführung samt Auswahl), `gap_hint` (Schritt A samt Wiederkehr) und `gap` (letzter freier Abruf).
  */
 export function paceObs(tuples: readonly VlogTuple[]): Map<Form, number[]> {
-  const log = tuples.filter((tp) => (tp[11] & (FLAG.ext | FLAG.mig)) === 0 && tp[3] !== 'transfer' && tp[3] !== 'own').sort((a, b) => a[0] - b[0]);
+  // Sofort gewusste Wörter (Note „Leicht“ an einem Lernschritt gibt es nur dort) sagen nichts über die Dauer einer Wiederholung.
+  const log = tuples.filter((tp) => (tp[11] & (FLAG.ext | FLAG.mig)) === 0 && !(tp[4] === 4 && (tp[11] & FLAG.step) !== 0) && tp[3] !== 'transfer' && tp[3] !== 'own').sort((a, b) => a[0] - b[0]);
   const costs = cardCosts(log);
   type Seen = { form: Form | null; fresh: boolean; intro: number; a: number; ms: number };
   const byWord = new Map<string, Seen>();

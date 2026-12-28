@@ -1,5 +1,5 @@
 import { logWarn, type Writer } from '../shared';
-import { type DocStep, famStep, fixStep, linkStep, mergeStep, type Op, opOrder, senseStep, sentStep, type SenseOp } from '../domain/care';
+import { type DocStep, famStep, fixStep, linkStep, mergeStep, type Op, opOrder, restStep, senseStep, sentStep, type SenseOp } from '../domain/care';
 import { mnOf, type Sense, sensePos } from '../domain/senses';
 import { VMOD_CARE_PATH } from '../registry';
 import { CARE_ID, careDocSchema, careOpSchema, type CareStatus } from './schemas';
@@ -101,6 +101,8 @@ async function applyOne(writer: Writer, id: string, op: Op, t: number): Promise<
       return verdictOf(await step(writer, op.p, (cur) => sentStep(cur, op, id, t)));
     case 'fix':
       return verdictOf(await step(writer, op.p, (cur) => fixStep(cur, op, id, t)));
+    case 'rest':
+      return verdictOf(await step(writer, op.p, (cur) => restStep(cur, op, id, t)));
     case 'fam':
       return verdictOf(await step(writer, op.p, (cur) => famStep(cur, op, id, t)));
     case 'merge': {

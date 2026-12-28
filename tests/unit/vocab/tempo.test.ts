@@ -5,6 +5,7 @@ import { addDays, dayKey } from '../../../src/domain/date';
 import { readTempo, writeTempo } from '../../../src/modules/vocab/data/tempo';
 import { vmodTempoWriteSchema } from '../../../src/modules/vocab/data/schemas';
 import { FLAG } from '../../../src/modules/vocab/domain/planner';
+import { newTarget } from '../../../src/modules/vocab/domain/day';
 import { nextDayRecall, nextTempo, startTempo, TEMPO_CAL_DAYS, TEMPO_DAYS, tempoWindowFrom, TEMPO_MAX, TEMPO_MIN, TEMPO_MIN_N, tempoText, type Tempo } from '../../../src/modules/vocab/domain/tempo';
 import { tuple, vlogDocId, vlogKey, type VlogTuple } from '../../../src/modules/vocab/domain/vlog';
 import type { Form, Outcome } from '../../../src/modules/vocab/domain/types';
@@ -116,32 +117,38 @@ describe('Quote „am Folgetag frei richtig“ (nextDayRecall)', () => {
 
 describe('Regel des Tempos (nextTempo)', () => {
   const day = dayKey(T0);
-  const prev = (n: number, base = 10) => ({ d: addDays(day, -1), n, base });
-  it('Start = Einstellung, auf 3–10 begrenzt; unter 3 fest; geänderte Einstellung beginnt neu', () => {
+  const prev = (n: number, base = 5) => ({ d: addDays(day, -1), n, base });
+  it('Start = Einstellung, höchstens so viele, wie auf Dauer in die Zeit passen; unter 3 fest; ein anderer Start beginnt neu', () => {
+    expect([18, 11, 21, 28].map(newTarget)).toEqual([5, 5, 6, 8]);
+    expect([startTempo(10, 5), startTempo(5, 6), startTempo(2, 5), startTempo(0, 5)]).toEqual([5, 5, 2, 0]);
     expect(nextTempo(null, 10, { ok: 0, all: 0 }, false, day)).toMatchObject({ n: 10, base: 10, why: 'start', d: day });
     expect(nextTempo(null, 15, { ok: 0, all: 0 }, false, day)).toMatchObject({ n: TEMPO_MAX, base: 15, why: 'start' });
     expect(nextTempo(null, 5, { ok: 50, all: 50 }, false, day)).toMatchObject({ n: 5, why: 'start' });
-    expect(nextTempo(prev(7), 5, { ok: 50, all: 50 }, false, day)).toMatchObject({ n: 5, base: 5, why: 'start' });
+    // Emrahs Stand am 28.12.2026 (gebremst auf drei, begonnen bei zehn): der neue Start gilt sofort.
+    expect(nextTempo(prev(3, 10), 5, { ok: 40, all: 60 }, true, day)).toMatchObject({ n: 5, base: 5, why: 'start' });
     expect(nextTempo(prev(7), 0, { ok: 50, all: 50 }, false, day)).toMatchObject({ n: 0, why: 'fixed' });
     expect(nextTempo(null, 2, { ok: 50, all: 50 }, false, day)).toMatchObject({ n: 2, why: 'fixed' });
     expect([startTempo(0), startTempo(2), startTempo(5), startTempo(15)]).toEqual([0, 2, 5, 10]);
   });
   it('≥ 85 % und ohne Rückstand → +1 (höchstens 10); mit Rückstand bleibt es', () => {
-    expect(nextTempo(prev(6), 10, { ok: 34, all: 40 }, false, day)).toMatchObject({ n: 7, why: 'up', ok: 34, all: 40 });
-    expect(nextTempo(prev(6), 10, { ok: 34, all: 40 }, true, day)).toMatchObject({ n: 6, why: 'backlog' });
-    expect(nextTempo(prev(10), 10, { ok: 40, all: 40 }, false, day)).toMatchObject({ n: 10, why: 'top' });
+    expect(nextTempo(prev(6), 5, { ok: 34, all: 40 }, false, day)).toMatchObject({ n: 7, why: 'up', ok: 34, all: 40 });
+    expect(nextTempo(prev(6), 5, { ok: 34, all: 40 }, true, day)).toMatchObject({ n: 6, why: 'backlog' });
+    expect(nextTempo(prev(10), 5, { ok: 40, all: 40 }, false, day)).toMatchObject({ n: 10, why: 'top' });
   });
-  it('< 70 % → −2 (nie unter 3); dazwischen bleibt es; unter 20 Abrufen keine Änderung', () => {
-    expect(nextTempo(prev(8), 10, { ok: 27, all: 40 }, false, day)).toMatchObject({ n: 6, why: 'down' });
-    expect(nextTempo(prev(4), 10, { ok: 20, all: 40 }, true, day)).toMatchObject({ n: 3, why: 'down' });
-    expect(nextTempo(prev(TEMPO_MIN), 10, { ok: 20, all: 40 }, false, day)).toMatchObject({ n: 3, why: 'floor' });
-    expect(nextTempo(prev(8), 10, { ok: 28, all: 40 }, false, day)).toMatchObject({ n: 8, why: 'keep' });
-    expect(nextTempo(prev(8), 10, { ok: 33, all: 40 }, false, day)).toMatchObject({ n: 8, why: 'keep' });
-    expect(nextTempo(prev(8), 10, { ok: 0, all: TEMPO_MIN_N - 1 }, false, day)).toMatchObject({ n: 8, why: 'few' });
-    expect(nextTempo(prev(8), 10, { ok: 39, all: TEMPO_MIN_N - 1 }, false, day)).toMatchObject({ n: 8, why: 'few' });
+  it('< 60 % → −1 (nie unter 2); ab 65 % zurück zum Start; dazwischen und unter 20 Abrufen keine Änderung', () => {
+    const at = (n: number, ok: number, all = 40, backlog = false) => nextTempo(prev(n), 5, { ok, all }, backlog, day);
+    expect(at(5, 23)).toMatchObject({ n: 4, why: 'down' });
+    expect(at(TEMPO_MIN, 20)).toMatchObject({ n: 2, why: 'floor' });
+    // Seine übliche Quote (gut 70 %) bremst nicht mehr.
+    expect(at(5, 28)).toMatchObject({ n: 5, why: 'keep' });
+    expect(at(5, 24)).toMatchObject({ n: 5, why: 'keep' });
+    // Nach einem Abstieg: ab 65 % jeden Tag eins mehr, auch bei Rückstand (den bremst der Plan selbst), bis zum Start.
+    expect(at(3, 26, 40, true)).toMatchObject({ n: 4, why: 'up' });
+    expect(at(3, 25)).toMatchObject({ n: 3, why: 'keep' });
+    expect(at(8, 0, TEMPO_MIN_N - 1)).toMatchObject({ n: 8, why: 'few' });
   });
   it('derselbe Lerntag: der Stand bleibt (eingefroren, kein zweiter Schritt)', () => {
-    expect(nextTempo({ d: day, n: 6, base: 10 }, 10, { ok: 40, all: 40 }, false, day)).toMatchObject({ n: 6, why: 'keep' });
+    expect(nextTempo({ d: day, n: 6, base: 5 }, 5, { ok: 40, all: 40 }, false, day)).toMatchObject({ n: 6, why: 'keep' });
   });
 });
 
@@ -213,44 +220,45 @@ describe('Tempo in der Runde (LearnRun)', () => {
     const v = w.run.get();
     expect(v.k).toBe('start');
     if (v.k !== 'start') return;
-    expect(v.s.tempo).toMatchObject({ n: 10, why: 'start' });
-    expect(readTempo(w.h.dump()['vmod/tempo'])).toMatchObject({ n: 10, base: 10, why: 'start', d: dayKey(T0) });
-    // 18 Wörter-Minuten, nichts fällig: mit den Startzeiten (1,7 Min. je neues Wort) passen alle 10.
-    expect(v.s.fresh).toBe(10);
+    // Einstellung 10, 18 Wörter-Minuten: auf Dauer passen fünf neue am Tag (Emrah 28.12.2026), auch wenn heute nichts fällig ist.
+    expect(v.s.tempo).toMatchObject({ n: 5, why: 'start' });
+    expect(readTempo(w.h.dump()['vmod/tempo'])).toMatchObject({ n: 5, base: 5, why: 'start', d: dayKey(T0) });
+    expect(v.s.fresh).toBe(5);
   });
 
-  it('zu viel vergessen (60 % über 14 Tage): −2, die Zeile nennt die Zahlen; der Plan hält sich an das Tempo', async () => {
-    const seed = { ...vlogSeed(history(7, 10, 6)), 'vmod/tempo': { v: 1, d: dayKey(T0 - D), n: 6, base: 10, why: 'keep', ok: 0, all: 0, t: T0 - D } };
+  it('zu viel vergessen (50 % über 14 Tage): −1, die Zeile nennt die Zahlen; der Plan hält sich an das Tempo', async () => {
+    const seed = { ...vlogSeed(history(7, 10, 5)), 'vmod/tempo': { v: 1, d: dayKey(T0 - D), n: 5, base: 5, why: 'keep', ok: 0, all: 0, t: T0 - D } };
     const w = world({ docs: tenFresh(), seed });
     await w.start();
     const v = w.run.get();
     if (v.k !== 'start') throw new Error(v.k);
-    expect(v.s.tempo).toEqual({ n: 4, why: 'down', ok: 42, all: 70, last: { ago: 1, ok: 6, all: 10 } });
+    expect(v.s.tempo).toEqual({ n: 4, why: 'down', ok: 35, all: 70, last: { ago: 1, ok: 5, all: 10 } });
     expect(v.s.fresh).toBe(4);
-    expect(readTempo(w.h.dump()['vmod/tempo'])).toMatchObject({ n: 4, why: 'down', d: dayKey(T0), ok: 42, all: 70 });
+    expect(readTempo(w.h.dump()['vmod/tempo'])).toMatchObject({ n: 4, why: 'down', d: dayKey(T0), ok: 35, all: 70 });
   });
 
   it('gut behalten (90 %): +1 ohne Rückstand; mit Rückstand bleibt es', async () => {
-    const stored = { v: 1, d: dayKey(T0 - D), n: 4, base: 10, why: 'keep', ok: 0, all: 0, t: T0 - D };
+    const stored = { v: 1, d: dayKey(T0 - D), n: 5, base: 5, why: 'keep', ok: 0, all: 0, t: T0 - D };
     const a = world({ docs: tenFresh(), seed: { ...vlogSeed(history(7, 10, 9)), 'vmod/tempo': stored } });
     await a.start();
     const va = a.run.get();
     if (va.k !== 'start') throw new Error(va.k);
-    expect(va.s.tempo).toMatchObject({ n: 5, why: 'up', ok: 63, all: 70 });
-    expect(va.s.fresh).toBe(5);
+    expect(va.s.tempo).toMatchObject({ n: 6, why: 'up', ok: 63, all: 70 });
+    expect(va.s.fresh).toBe(6);
     // Rückstand: 60 fällige Wiederholungen (28 Min.) bei 18 Wörter-Minuten.
     const many = [...Array.from({ length: 60 }, (_, i): [string, Record<string, unknown>] => [`vocab/r${i}`, { word: `rword${i}`, de: `Wort ${i}`, pos: 'noun', ex: `We use the rword${i} every day.`, order: 100 + i, lex: learned(`vocab/r${i}`, T0 - 10 * D) }]), ...tenFresh()];
     const b = world({ docs: many, seed: { ...vlogSeed(history(7, 10, 9)), 'vmod/tempo': stored } });
     await b.start();
     const vb = b.run.get();
     if (vb.k !== 'start') throw new Error(vb.k);
-    expect(vb.s.tempo).toMatchObject({ n: 4, why: 'backlog' });
-    expect(vb.s.fresh).toBe(3);
-    expect(vb.s.fewer).toBe(true);
+    expect(vb.s.tempo).toMatchObject({ n: 5, why: 'backlog' });
+    // Eine halbe Stunde Wiederholungen ist in zwei, drei Tagen abgearbeitet: es bleibt bei fünf neuen.
+    expect(vb.s.fresh).toBe(5);
+    expect(vb.s.fewer).toBe(false);
   });
 
   it('derselbe Lerntag (zweites Öffnen, anderes Gerät): der gespeicherte Stand gilt, es wird nicht noch einmal gerechnet', async () => {
-    const stored = { v: 1, d: dayKey(T0), n: 7, base: 10, why: 'up', ok: 36, all: 40, t: T0 - 1000 };
+    const stored = { v: 1, d: dayKey(T0), n: 7, base: 5, why: 'up', ok: 36, all: 40, t: T0 - 1000 };
     const w = world({ docs: tenFresh(), seed: { ...vlogSeed(history(7, 10, 2)), 'vmod/tempo': stored } });
     await w.start();
     const v = w.run.get();
@@ -280,7 +288,7 @@ describe('Tempo in der Runde (LearnRun)', () => {
   });
 
   it('freie Runde vor der Pflicht: nimmt das letzte Tempo, schreibt nichts', async () => {
-    const stored = { v: 1, d: dayKey(T0 - D), n: 3, base: 10, why: 'down', ok: 20, all: 40, t: T0 - D };
+    const stored = { v: 1, d: dayKey(T0 - D), n: 3, base: 5, why: 'down', ok: 20, all: 40, t: T0 - D };
     const w = world({ docs: tenFresh(), seed: { ...vlogSeed(history(7, 10, 9)), 'vmod/tempo': stored } });
     await w.start('free10');
     let intros = 0;

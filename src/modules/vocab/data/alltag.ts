@@ -1,0 +1,85 @@
+import { z } from 'zod';
+import { logError, logWarn, type Writer } from '../shared';
+import { type AlltagIndex, filesFor, tagOf } from '../domain/alltag';
+import { headwordOf } from '../domain/dupes';
+import type { AlltagRaw } from '../domain/sources';
+
+// Alltagsliste lesen (Portionen, domain/alltag.ts) und schon vorhandene Karten, deren Wort darin steht, mit Listenplatz und Niveau kennzeichnen.
+
+type Doc = Record<string, unknown>;
+
+const synSchema = z.string().trim().min(1).max(60);
+const trapSchema = z.object({ w: z.string().trim().min(1).max(60), de: z.string().trim().min(1).max(140) });
+/** Einzelne Angaben eines Eintrags: eine unbrauchbare fällt weg (gemeldet), die anderen bleiben. */
+function parts<T>(raw: unknown, schema: z.ZodType<T>, what: string): T[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    logWarn('vocab:alltag', { message: 'keine Liste' }, what);
+    return [];
+  }
+  return raw.flatMap((x: unknown) => {
+    const r = schema.safeParse(x);
+    if (!r.success) logWarn('vocab:alltag', r.error, what);
+    return r.success ? [r.data] : [];
+  });
+}
+
+const entrySchema = z.object({
+  r: z.number().int().min(1),
+  w: z.string().trim().min(1).max(60),
+  k: z.enum(['w', 'ch']),
+  p: z.string().max(20),
+  d: z.string().trim().min(1).max(120),
+  g: z.string().max(200).catch(''),
+  s: z.array(z.object({ x: z.string().min(6).max(220), xd: z.string().min(3).max(260) })).min(1).max(5),
+  syn: z.unknown().optional(),
+  trap: z.unknown().optional(),
+  lvl: z.enum(['A2', 'B1', 'B2']),
+});
+
+/** Einträge einer Portion; ein ungültiger Eintrag fällt weg (gemeldet), nie die ganze Portion. */
+export function readAlltag(raw: unknown): AlltagRaw[] {
+  const items = raw && typeof raw === 'object' && Array.isArray((raw as Doc).items) ? ((raw as Doc).items as unknown[]) : [];
+  const out = items.flatMap((x) => {
+    const r = entrySchema.safeParse(x);
+    if (!r.success) return [];
+    const e = r.data;
+    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`) }];
+  });
+  if (out.length !== items.length) logWarn('vocab:alltag', { message: `${items.length - out.length} ungültige Einträge` });
+  return out;
+}
+
+/** Woher die Liste kommt (Tests geben eine eigene hinein). */
+export type AlltagSource = { index: AlltagIndex; load: (file: string) => Promise<unknown> };
+
+/** Die jetzt gebrauchten Portionen als eine Liste. `docs` = alle Karten (auch pausierte). */
+export async function loadAlltag(src: AlltagSource, docs: ReadonlyMap<string, Doc>, up: readonly number[]): Promise<AlltagRaw[]> {
+  const used = new Set<number>();
+  for (const d of docs.values()) {
+    const t = tagOf(d);
+    if (t) used.add(t.r);
+  }
+  const parts = await Promise.all(filesFor(src.index, used, up).map((f) => src.load(f)));
+  return parts.flatMap(readAlltag);
+}
+
+/** Karten, deren Wort in der Liste steht, bekommen einmal `alltag {r, lvl}` (nur ergänzt). Liefert die gekennzeichneten Dokumente. */
+export async function tagExisting(writer: Writer, list: readonly AlltagRaw[], docs: ReadonlyMap<string, Doc>): Promise<Map<string, Doc>> {
+  const at = new Map(list.map((e) => [headwordOf(e.w), e]));
+  const out = new Map<string, Doc>();
+  for (const [path, doc] of docs) {
+    const head = path.startsWith('chunk/') ? doc.en : doc.word;
+    const e = typeof head === 'string' && !tagOf(doc) ? at.get(headwordOf(head)) : undefined;
+    if (!e) continue;
+    const alltag = { r: e.r, lvl: e.lvl };
+    try {
+      await writer.transform(path, (cur) => (cur && !tagOf(cur) ? { update: { alltag } } : null));
+      out.set(path, { ...doc, alltag });
+    } catch (err) {
+      logError('vocab:alltag-tag', err, path);
+      break;
+    }
+  }
+  return out;
+}

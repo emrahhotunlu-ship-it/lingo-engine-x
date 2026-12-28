@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seedCards, simulateBacklog, summary } from './backlogWorld';
+import { seedCards, simAlltag, simulateBacklog, summary } from './backlogWorld';
 
 // Offensive O1: Aufholen mit einem Bestand wie am 23.12.2026 (gut 160 von 295 Wörtern fällig). Vorher (b88e3980) mit denselben Zahlen: 1 neues
 // Wort am Tag bei 15 Minuten, bei 25 Minuten 2; der Rückstand wurde dabei täglich weitergeschoben. Werte im Bericht `offensive/status/o1.md`.
@@ -7,11 +7,15 @@ import { seedCards, simulateBacklog, summary } from './backlogWorld';
 const pace = { 'vmod/pace': { v: 1, med: { gap: 50_560, nosent: 11_760 }, n: { gap: 5, nosent: 6 }, t: 1 } };
 
 describe('Aufholplan über drei Wochen (Simulation)', () => {
-  it.concurrent('Tagesziel 25: Rückstand unter 20, mehrere neue Wörter an jedem Tag', async () => {
+  // Emrah 28.12.2026 („25 Min., etwa 5 Wörter“): mehr neue Wörter, dafür schrumpft der Rückstand langsamer (vorher unter 20 nach drei Wochen).
+  it.concurrent('Tagesziel 25: der Rückstand schrumpft deutlich, zwei bis fünf neue Wörter an jedem Tag', async () => {
     const x = await simulateBacklog({ goalMin: 25, seed: 7, days: 21, cards: seedCards(), seedDocs: pace });
     const s = summary(x);
-    expect(s.rueckstand.at(-1), JSON.stringify(s)).toBeLessThan(20);
-    for (const d of x.days) expect(d.fresh, `Tag ${d.d}`).toBeGreaterThanOrEqual(2);
+    expect(s.rueckstand.at(-1), JSON.stringify(s)).toBeLessThan(70);
+    for (const d of x.days) {
+      expect(d.fresh, `Tag ${d.d}`).toBeGreaterThanOrEqual(2);
+      expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(5);
+    }
     expect(s.karten).toBeGreaterThanOrEqual(40);
     // Die Wörter-Zeit (18 Minuten) wird gefüllt, aber nicht überzogen.
     expect(s.min).toBeGreaterThan(15);
@@ -27,4 +31,40 @@ describe('Aufholplan über drei Wochen (Simulation)', () => {
     expect(s.rueckstand[2]!).toBeLessThan(0.8 * s.rueckstand[0]!);
     for (const d of x.days) expect(d.min).toBeLessThanOrEqual(13);
   }, 120_000);
+});
+
+// „Alltag zuerst“ (Emrah 28.12.2026: 25 Minuten, etwa fünf neue Wörter): 60 Lerntage mit 270 gelernten Karten, davon 60 pausiert; ein neues Wort
+// kostet am ersten Tag 75 s, eine Wiederholung 25 s, ein Viertel der Alltagswörter kann er schon. Zwei Lernermodelle: `flat` trifft immer 72 %, egal
+// wie lange die Pause war (so sah der Verlauf Nov/Dez aus, der ungünstige Fall), `fsrs` vergisst nach der FSRS-Formel. Hier laufen 28 Lerntage; die
+// ganzen 60: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false` (rund 80 s).
+const SIM_DAYS = Number(process.env.SIM_DAYS ?? 28);
+describe(`Alltag zuerst über ${SIM_DAYS} Lerntage (Simulation)`, () => {
+  const cards = () => {
+    let k = 0;
+    return seedCards().filter((c) => c === null || ++k <= 270);
+  };
+  const run = (o: { flat?: number }) => simulateBacklog({ goalMin: 25, seed: 7, days: SIM_DAYS, cards: cards(), hide: 60, alltag: simAlltag(400), knows: 0.25, pace: 0.74, paceNew: 0.83, ...o });
+  it.concurrent.each([
+    ['flat', { flat: 0.72 }],
+    ['fsrs', {}],
+  ] as const)('%s: Zeit bleibt im Deckel, zwei bis fünf neue am Tag, der Rückstand läuft nicht davon', async (name, o) => {
+    const x = await run(o);
+    const weeks = (f: (d: (typeof x.days)[number]) => number) => Array.from({ length: Math.ceil(SIM_DAYS / 7) }, (_, i) => x.days.slice(i * 7, i * 7 + 7)).map((ds) => Math.round((10 * ds.reduce((a, d) => a + f(d), 0)) / ds.length) / 10);
+    const at = x.days.filter((d) => d.d % 10 === 0 || d.d === 1).map((d) => d.due);
+    const out = { minuten: weeks((d) => d.min), neu: weeks((d) => d.fresh), gekannt: weeks((d) => d.known), rueckstand: at, sekNeu: weeks((d) => d.perNew), sekWdh: weeks((d) => d.perReview), summeNeu: x.days.reduce((a, d) => a + d.fresh, 0), behalten: x.keep };
+    console.warn(`ALLTAG-SIM ${name} ${JSON.stringify(out)}`);
+    for (const d of x.days) {
+      expect(d.min, `Tag ${d.d}`).toBeLessThanOrEqual(19.5);
+      expect(d.fresh, `Tag ${d.d}`).toBeGreaterThanOrEqual(2);
+      expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(5);
+      expect(d.known, `Tag ${d.d}`).toBeLessThanOrEqual(8);
+    }
+    if (name === 'fsrs') {
+      expect(out.neu[0]).toBeGreaterThan(4.5);
+      expect(at.at(-1)).toBeLessThan(15);
+    } else {
+      expect(out.neu[0]).toBeGreaterThan(4);
+      expect(at.at(-1), JSON.stringify(out)).toBeLessThan(140);
+    }
+  }, 240_000);
 });

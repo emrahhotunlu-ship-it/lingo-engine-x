@@ -84,7 +84,8 @@ const newLex = (): Doc => ({
 function vocabPatch(): Record<string, Doc> {
   const p: Record<string, Doc> = {
     'app/schema': { ...MIGRATED['app/schema'], vocabModule: { v: 1, t: NOW - 3_600_000, state: 'done' } },
-    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: 1 } },
+    // Eigene Wörter der Beispieldaten (ohne die Alltags-Vorfrage, die gleich zur Einführung führt).
+    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: 1 }, newFocus: 'mix' },
   };
   for (const path of ['vocab/access-rights', 'vocab/achieve', 'vocab/affect']) p[path] = { lex: newLex() };
   return p;

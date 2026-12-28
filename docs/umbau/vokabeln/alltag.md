@@ -1,0 +1,34 @@
+# Alltagswörter bis B2 (Mechanik)
+
+Emrah, 28.12.2026: „Alltag zuerst“, und er will bis B2 fest werden. Der ganze Weg umfasst etwa 2.000 Wörter und 300 Verbindungen und kommt in Portionen.
+
+## Inhalt
+
+- `src/content/wt/alltag.json`, danach `alltag-2.json`, `alltag-3.json` …: `{v: 1, src, items: [{r, w, k: 'w'|'ch', p, d, g, s: [{x, xd} × 3], syn, trap: [{w, de}], lvl: 'A2'|'B1'|'B2'}]}`. `r` läuft über alle Portionen weiter; `x` hat genau eine `[Lücke]`.
+- **Nach jeder neuen oder geänderten Portion:** `node scripts/alltag-index.mjs` schreibt `alltag-index.json` (Bereich und Anzahl je Niveau). Eine neue Datei wird von selbst gefunden; Code ändert sich nicht. `tests/unit/vocab/alltag.test.ts` prüft Verzeichnis, eindeutige `r`/Wörter und Lücken.
+- `w` und `syn` sind Muster: *someone* steht für eine Person, *your* für jedes Besitzwort, *be* und Verben für ihre Formen. In der Lücke zählt ein `syn` nur in derselben Form wie das Gesuchte (*turned down* → *declined*, *gave her a ride* → *drove her*; `domain/synForm.ts`). Liste zum Durchlesen: `SYN_LISTE=<Datei> npx vitest run tests/unit/vocab/alltagForms.test.ts`.
+- `trap.de` ist der fertige deutsche Hinweis (höchstens 140 Zeichen), er steht so auf der Karte. Eine unbrauchbare Angabe in `syn` oder `trap` verliert nur sich selbst und steht im Protokoll (`vocab:alltag`).
+- Klammern in `d` werden angezeigt, müssen aber nicht getippt werden.
+- Geladen wird eine Portion erst beim Nachfüllen neuer Wörter; die nächste kommt dazu, wenn weniger als 40 Wörter übrig sind.
+
+## Welche neuen Wörter kommen (`domain/fresh.ts`)
+
+- Standard „Alltag zuerst“ (`app/profile.newFocus` fehlt): Unterricht höchstens die Hälfte, dazu vier Alltagswörter auf einen eigenen Fund (gerechnet über sieben Lerntage). `v5:band`, `v5:job`, `v5:col`, `pack` warten, auch schon angelegte. Kein Alltagswort mehr da: alte Mischung. `newFocus: 'mix'`: alle Quellen. Der tägliche Zulauf aus dem C1-Paket ruht im Standard; `wtq` wird nur bei „Alles gemischt“ gelesen.
+- Karten entstehen nur, wenn sie bald drankommen (Tagesmenge und Ersatz für schon Gekonntes, höchstens 18 im Vorrat). Eine vorhandene Karte mit einem Wort der Liste bekommt nur `alltag {r, lvl}`.
+- Karte: erster Satz `ex` + `exDe`, die anderen beiden als `wx` (`pv: 'alltag@1'`), `syn` → `lex.gr.var` („passt auch“), `trap` → Kontrast, `alltag {r, lvl}`, `level`.
+
+## „Kennst du es schon?“
+
+Verstehen kann er die Wörter meist, abrufen nicht. Deshalb fragt die Vorfrage hier auf Englisch (Satz mit Lücke, deutscher Hinweis), höchstens acht am Tag. Richtig (kleiner Tippfehler zählt) und zügig (nach höchstens 8 s angefangen, nach 25 s fertig) = gekonnt: Stufe 5, eine Kontrolle nach 12–16 Tagen, zählt nicht als neues Wort (`learnedOn`), im eingefrorenen Plan rückt das nächste nach. Sonst folgt gleich die Einführung.
+
+## Alltags-Check (freiwillig)
+
+Knopf in der Karte „Alltagswörter bis B2“ (Runde `vlearn`, Art `check`, zählt als Extra): die nächsten 20 Wörter der Liste, die er hier noch nicht kennengelernt hat – ohne pausierte, ohne die neuen des heutigen Plans und ohne schon Gefehltes. Sätze mit Lücke wie bei „Kennst du es schon?“, keine Erklärung dazwischen, am Ende die Liste.
+
+- Richtig und zügig = gekonnt wie oben; erst dann entsteht die Karte, mit `alltag.c = 1` (zählt nicht als Vorfrage des Tages).
+- Falsch, „Weiß ich nicht“ oder richtig, aber langsam: nur der Listenplatz kommt nach `app/profile.alltag.up` (erst Falsches, dann Langsames). Diese Wörter kommen ab dem nächsten Tagesplan bzw. bei „Noch 5“ zuerst und ohne Vorfrage; die Sinngruppen-Regel gilt weiter. Eingeführtes fällt beim nächsten Check aus dem Merker.
+- Wer mittendrin geht, behält alles bis dahin.
+
+## Menge
+
+Ab 17 Wörter-Minuten (Tagesziel 25) fünf neue am Tag, nie unter zwei: weniger bei Rückstand ab vier, fünf, sechs Tagen Arbeit (`BACKLOG_STEPS`, `domain/day.ts`) oder wenn er unter 60 % der neuen Wörter am nächsten Tag noch weiß (`domain/tempo.ts`). Simulation: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false`.

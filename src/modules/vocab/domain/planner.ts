@@ -5,7 +5,7 @@ import { corridor } from './fuzz';
 import { easyAllowed, FORM_SPEC, gradeOf, isFreeGood, isVoid, speedOf } from './grade';
 import { formLevel, fqOf, updateFq } from './forms';
 import { isProblem } from './leech';
-import { canAscend, descend } from './ladder';
+import { canAscend, descend, KNOWN_LV } from './ladder';
 import { book, newTrack, retr } from './tracks';
 import type { Form, FormStats, Grade, Lex, LexKind, Outcome, Track, TrackKey, VocabCfg } from './types';
 
@@ -158,6 +158,49 @@ export function probeKnown(lex0: Lex, t: number, ctx: PlanCtx): AnswerResult {
   lex.sync = Math.max(lex.sync, t);
   return { lex, grade: 3, booked: ['u'], note: 3, track: 0, events: [], speed: null };
 }
+/**
+ * Alltagswort sofort gewusst (Emrah 28.12.2026, „Kennst du es schon?“ frei auf Englisch, richtig und zügig): Er kann es schon BENUTZEN, nicht nur
+ * verstehen. Beide Spuren bekommen „Leicht“, Stufe 5 („sicher“), eine Kontrolle nach `KNOWN_CHECK` Tagen. Klappt sie, steigt es auf Stufe 6 und
+ * kommt erst nach Wochen wieder; klappt sie nicht, wird es ein normales Übungswort. Nur für ein noch nicht eingeführtes Lexem.
+ */
+export function knownNow(lex0: Lex, a: Pick<Answer, 't' | 'sentence'>, ctx: PlanCtx): AnswerResult {
+  const t = a.t;
+  const lex = clone(lex0);
+  if (lex.intro !== null) return { lex, grade: null, booked: [], note: 0, track: 0, events: [], speed: null };
+  const day = dayKey(t);
+  lex.intro = day;
+  lex.day = day;
+  lex.step = null;
+  lex.lv = KNOWN_LV;
+  if (a.sentence) lex.sn = [[a.sentence, day] as [string, string], ...lex.sn.filter((x) => x[0] !== a.sentence)].slice(0, SN_MAX);
+  lex.b = book(newTrack(t), 4, t, ctx.cfg.ret).track;
+  lex.u = book(lex.u, 4, t, ctx.cfg.ret).track;
+  const off = pickDay({ lo: KNOWN_CHECK[0], hi: KNOWN_CHECK[1], load: ctx.load, siblings: ctx.siblings, rest: ctx.rest, seed: `${ctx.path}|known`, capped: true });
+  for (const tr of [lex.u, lex.b]) {
+    tr.due = dayStartOf(addDays(day, off));
+    tr.sd = off;
+  }
+  lex.sync = Math.max(lex.sync, t);
+  return { lex, grade: 4, booked: ['b', 'u'], note: 4, track: 2, events: [], speed: null };
+}
+/** „Zügig“: Er beginnt nach höchstens so vielen ms zu tippen und ist nach so vielen fertig (Lesen des Satzes eingerechnet). */
+export const KNEW_START_MS = 8_000;
+export const KNEW_TOTAL_MS = 25_000;
+/** Richtig getippt (kleiner Tippfehler zählt), ohne Hilfe? */
+export const probeRight = (a: Pick<Answer, 'form' | 'outcome' | 'hint'>): boolean => (a.form === 'probe' ? a.outcome === 'ok' : a.hint === 0 && (a.outcome === 'ok' || a.outcome === 'typo'));
+/** … und zügig: dann kann er das Wort schon. */
+export const knewNow = (a: Pick<Answer, 'form' | 'outcome' | 'hint' | 'fk' | 'ms'>): boolean => a.form !== 'probe' && probeRight(a) && a.fk <= KNEW_START_MS && a.ms <= KNEW_TOTAL_MS;
+/**
+ * Ergebnis der Vorfrage „Kennst du es schon?“. Bedeutung gefragt (`probe`) und richtig → verstanden (`probeKnown`); auf Englisch gefragt, richtig
+ * und zügig → gekonnt (`knownNow`). Sonst bleibt das Lexem neu, die Einführung folgt.
+ */
+export function probeResult(lex: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
+  if (a.form === 'probe' ? a.outcome === 'ok' : knewNow(a)) return a.form === 'probe' ? probeKnown(lex, a.t, ctx) : knownNow(lex, a, ctx);
+  return { lex, grade: null, booked: [], note: 0, track: 0, events: [], speed: null };
+}
+/** Kontrolle eines sofort gewussten Worts: so viele Tage später (der ruhigste Tag darin). */
+export const KNOWN_CHECK: readonly [number, number] = [12, 16];
+
 /** Benutzen-Kontrolle nach bestandener Probe: am nächsten Lerntag (Lücke frei im Satz). */
 export const PROBE_CHECK_DAYS = 1;
 /** Stufe nach bestandener Probe: Verstehen sitzt, Benutzen noch ungeprüft. */
@@ -280,10 +323,14 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
       }
       // Beleg-Tag nur bei einer FÄLLIGEN Antwort (vorgezogene heben Deckel und Stufe nicht; learning-scientist V1, Befund 2).
       if (dueBefore && !second && !voidRetry && isFreeGood(a.form, a.outcome, a.hint) && day !== lex.intro && !lex.ev.f.includes(day)) lex.ev.f = [...lex.ev.f, day].slice(-EV_F_MAX);
-      lex.b.due = placeDue(lex, lex.b, r.ivl, 'b', ctx, a.t, booked.includes('u') ? undefined : offsetOf(lex.u.due, a.t));
+      // Bestandene Kontrolle eines sofort gewussten Worts (Stufe 5 ohne Beleg-Tag davor): zwei Wochen Pause sind bewiesen, der Abstands-Deckel für
+      // junge Wörter gilt nicht – es steigt mit dieser Antwort auf Stufe 6, wo es keinen Deckel mehr gibt.
+      const proven = dueBefore && lex0.lv === KNOWN_LV && !lex0.ev.f.length && g >= 3 && canAscend(lex);
+      const place = proven ? { ...lex, lv: KNOWN_LV + 1 } : lex;
+      lex.b.due = placeDue(place, lex.b, r.ivl, 'b', ctx, a.t, booked.includes('u') ? undefined : offsetOf(lex.u.due, a.t));
       lex.b.sd = offsetOf(lex.b.due, a.t);
       if (booked.includes('u')) {
-        lex.u.due = placeDue(lex, lex.u, uIvl, 'u', ctx, a.t, offsetOf(lex.b.due, a.t));
+        lex.u.due = placeDue(place, lex.u, uIvl, 'u', ctx, a.t, offsetOf(lex.b.due, a.t));
         lex.u.sd = offsetOf(lex.u.due, a.t);
       }
     } else {

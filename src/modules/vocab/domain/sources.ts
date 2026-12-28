@@ -6,21 +6,33 @@ import { headwordOf } from './dupes';
 //  - job  Beruf und Business-Wendungen (Lehrer-Charge 2)
 //  - own  eigene Funde (Wort-Popup, Lehrkraft, Lesen; alles ohne `v5:`-Herkunft)
 //  - band Häufigkeitsliste (Wort-Atlas) ab der Einstufungsgrenze
+//  - alltag Alltagswörter A2–B2 (Lehrer-geprüft, `src/content/wt/alltag.json`, Emrah 28.12.2026)
+//
+// „Alltag zuerst“ (Emrah 28.12.2026, Standard): Neu kommen nur Alltagswörter und Wörter aus den Stunden, dazu etwa jedes fünfte aus den eigenen
+// Funden, die schon als Karte warten (`FOCUS_WEIGHTS`). Business, Wortpartner und Listen warten, auch schon angelegte. Ist die Alltagsliste
+// aufgebraucht, läuft die alte Mischung (`SRC_WEIGHTS`) weiter. Die Auswahl steht in domain/fresh.ts.
 
-export type Src = 'col' | 'job' | 'own' | 'band';
+export type Src = 'col' | 'job' | 'own' | 'band' | 'alltag';
 /** Feste Reihenfolge bei Gleichstand (Tiefe vor Breite, plan.md §8). */
-export const SRC_ORDER: readonly Src[] = ['col', 'job', 'own', 'band'];
+export const SRC_ORDER: readonly Src[] = ['alltag', 'col', 'job', 'own', 'band'];
+/** Je Quelle 0. */
+export const noSrc = (): Record<Src, number> => ({ alltag: 0, col: 0, job: 0, own: 0, band: 0 });
 export type Weights = Record<Src, number>;
 // Großpaket WT (Emrah 10.11.2026): die geprüfte Wortliste (Quelle `band`) trägt den Großteil der neuen Wörter.
 // learning-scientist WT1 Befund 5: Wortverbindungen und Beruf behalten ihr Gewicht (Chunks vor Einzelwörtern), die Liste trägt gut ein Drittel.
-export const SRC_WEIGHTS: Readonly<Weights> = { col: 0.25, job: 0.2, own: 0.2, band: 0.35 };
+// Alltagswörter zählen bei „Alles gemischt“ so viel wie die Wortliste; die übrigen vier behalten ihr Verhältnis (Gewichte sind relativ).
+export const SRC_WEIGHTS: Readonly<Weights> = { alltag: 0.35, col: 0.25, job: 0.2, own: 0.2, band: 0.35 };
+/** „Alltag zuerst“: vier Alltagswörter auf einen eigenen Fund (ohne Unterricht, der seinen eigenen Anteil hat). */
+export const FOCUS_WEIGHTS: Readonly<Weights> = { alltag: 0.8, own: 0.2, col: 0, job: 0, band: 0 };
 /** Herkunft (`doc.src`) der vom Modul angelegten Lexeme. */
-export const V5_SRC: Readonly<Record<Exclude<Src, 'own'>, string>> = { col: 'v5:col', job: 'v5:job', band: 'v5:band' };
+export const V5_SRC: Readonly<Record<Exclude<Src, 'own'>, string>> = { alltag: 'v5:alltag', col: 'v5:col', job: 'v5:job', band: 'v5:band' };
 /** Ohne Einstufung beginnt die Häufigkeitsliste hier (Ende des Atlas-Kernbands, B2-Grenze). */
 export const DEFAULT_EDGE = 4500;
 
-/** Quelle eines Lexems aus seinem Dokumentfeld `src`; alles, was nicht vom Modul angelegt wurde, ist ein eigener Fund. */
+/** Quelle eines Lexems aus seinem Dokumentfeld `src`; alles, was nicht vom Modul angelegt wurde, ist ein eigener Fund (das C1-Paket `pack` ist Business). */
 export function srcOf(src: unknown): Src {
+  if (src === V5_SRC.alltag) return 'alltag';
+  if (src === 'pack') return 'job';
   if (src === V5_SRC.col) return 'col';
   if (src === V5_SRC.job) return 'job';
   if (src === V5_SRC.band) return 'band';
@@ -30,7 +42,7 @@ export function srcOf(src: unknown): Src {
 /** Gewichte aus `vcfg.w` (wenn gesetzt und nicht alle 0), sonst die Startgewichte. */
 export function weightsOf(w: Partial<Weights> | null | undefined): Weights {
   if (!w) return { ...SRC_WEIGHTS };
-  const out = { col: w.col ?? 0, job: w.job ?? 0, own: w.own ?? 0, band: w.band ?? 0 };
+  const out = { alltag: w.alltag ?? 0, col: w.col ?? 0, job: w.job ?? 0, own: w.own ?? 0, band: w.band ?? 0 };
   return SRC_ORDER.some((s) => out[s] > 0) ? out : { ...SRC_WEIGHTS };
 }
 
@@ -39,14 +51,14 @@ export function weightsOf(w: Partial<Weights> | null | undefined): Weights {
  * übrigen. Deterministisch (Gleichstand nach SRC_ORDER).
  */
 export function splitQuota(n: number, cap: Readonly<Record<Src, number>>, w: Readonly<Weights> = SRC_WEIGHTS): Record<Src, number> {
-  const out: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+  const out = noSrc();
   let left = Math.max(0, Math.floor(n));
   for (let guard = 0; left > 0 && guard < 8; guard++) {
     const open = SRC_ORDER.filter((s) => out[s] < cap[s] && w[s] > 0);
     if (!open.length) break;
     const sum = open.reduce((a, s) => a + w[s], 0);
     const share = open.map((s) => ({ s, x: (left * w[s]) / sum }));
-    const give: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+    const give = noSrc();
     for (const { s, x } of share) give[s] = Math.floor(x);
     let rest = left - share.reduce((a, { s }) => a + give[s], 0);
     for (const { s } of [...share].sort((a, b) => b.x - Math.floor(b.x) - (a.x - Math.floor(a.x)) || SRC_ORDER.indexOf(a.s) - SRC_ORDER.indexOf(b.s))) {
@@ -86,15 +98,62 @@ export function nextSrc(taken: Readonly<Record<Src, number>>, open: ReadonlySet<
 
 /** Wie viele Lexeme je Modul-Quelle fehlen, damit ein Tag mit `quota` neuen gemischt werden kann (`stock` = schon wartende neue je Quelle). */
 export function refillNeed(quota: number, stock: Readonly<Record<Src, number>>, pool: Readonly<Record<Exclude<Src, 'own'>, number>>, w: Readonly<Weights> = SRC_WEIGHTS): Record<Exclude<Src, 'own'>, number> {
-  const cap: Record<Src, number> = { own: stock.own, col: stock.col + pool.col, job: stock.job + pool.job, band: stock.band + pool.band };
+  const cap: Record<Src, number> = { own: stock.own, alltag: stock.alltag + pool.alltag, col: stock.col + pool.col, job: stock.job + pool.job, band: stock.band + pool.band };
   const want = splitQuota(quota, cap, w);
-  return { col: Math.max(0, want.col - stock.col), job: Math.max(0, want.job - stock.job), band: Math.max(0, want.band - stock.band) };
+  const miss = (s: Src): number => Math.max(0, want[s] - stock[s]);
+  return { alltag: miss('alltag'), col: miss('col'), job: miss('job'), band: miss('band') };
 }
 
 // --- Kandidaten je Quelle (rein, aus den Rohdaten) ---
 
 /** Neuer Eintrag, wie er als Lexem angelegt wird. `core` = Pfad des Kernworts (nur Wortpartner). */
-export type Fresh = { src: Exclude<Src, 'own'>; word: string; de: string; ex: string; pos: string; kind: 'vocab' | 'chunk'; core: string | null; ref: string; /** Übersetzung des Beispielsatzes (geprüfte Wortliste). */ exDe?: string; /** Englische Kurz-Erklärung. */ def?: string };
+export type Fresh = {
+  src: Exclude<Src, 'own'>;
+  word: string;
+  de: string;
+  ex: string;
+  pos: string;
+  kind: 'vocab' | 'chunk';
+  core: string | null;
+  ref: string;
+  /** Übersetzung des Beispielsatzes (geprüfte Wortliste). */
+  exDe?: string;
+  /** Englische Kurz-Erklärung. */
+  def?: string;
+  /** Alltagsliste: Platz in der Liste, weitere geprüfte Sätze, „passt auch“ und „Nicht verwechseln“. */
+  r?: number;
+  lvl?: string;
+  more?: { en: string; de: string }[];
+  syn?: string[];
+  trap?: { w: string; de: string }[];
+};
+
+/** Eintrag der Alltagsliste: Wort oder Verbindung (`k: 'ch'`), Bedeutung, Erklärung, drei Sätze mit genau einer `[Lücke]`, „passt auch“, Verwechslungen. */
+export type AlltagRaw = { r: number; w: string; k: 'w' | 'ch'; p: string; d: string; g: string; s: { x: string; xd: string }[]; syn: string[]; trap: { w: string; de: string }[]; lvl: 'A2' | 'B1' | 'B2' };
+
+/** Alltagsliste in ihrer Reihenfolge, ohne Vorhandenes (auch Pausiertes bleibt weg: `have` enthält alle Karten). */
+export function alltagPool(items: readonly AlltagRaw[], have: ReadonlySet<string>): Fresh[] {
+  return items
+    .filter((e) => e.w && e.d && e.s[0] && !have.has(headwordOf(e.w)))
+    .sort((a, b) => a.r - b.r)
+    .map((e) => ({
+      src: 'alltag' as const,
+      word: e.w,
+      de: e.d,
+      ex: e.s[0]!.x,
+      exDe: e.s[0]!.xd,
+      def: e.g,
+      pos: e.p,
+      kind: 'vocab' as const,
+      core: null,
+      ref: `wt/alltag#${e.r}`,
+      r: e.r,
+      lvl: e.lvl,
+      more: e.s.slice(1).map((s) => ({ en: s.x, de: s.xd })),
+      syn: e.syn,
+      trap: e.trap,
+    }));
+}
 
 /** Zielmarkierung `[…]` aus Lehrer-Sätzen entfernen. */
 export const plainEx = (s: string): string => s.replace(/\[([^\]]+)\]/g, '$1').replace(/\s+/g, ' ').trim();

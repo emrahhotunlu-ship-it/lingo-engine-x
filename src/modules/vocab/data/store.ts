@@ -5,7 +5,8 @@ import { applyMove, buildDayPlan, type DayPlan } from '../domain/day';
 import { LEGACY_EX, mirrorLegacy } from '../domain/mirror';
 import { type Draft, draftOpen } from '../domain/flow';
 import { mshPatch } from '../domain/senses';
-import { type Answer, type AnswerResult, applyAnswer, introduce, mayPlan, type PlanCtx, probeKnown } from '../domain/planner';
+import { tagOf, upAfter, upOf } from '../domain/alltag';
+import { type Answer, type AnswerResult, applyAnswer, FLAG, introduce, knewNow, mayPlan, type PlanCtx, probeResult } from '../domain/planner';
 import type { FormStats, Lex, VocabCfg } from '../domain/types';
 import { tuple, VLOG_MAX_PARTS, VLOG_SOFT_MAX, vlogDocId, vlogKey } from '../domain/vlog';
 import { VMOD_DAY_PATH, VMOD_USE_PATH } from '../registry';
@@ -138,15 +139,39 @@ export async function writeIntro(deps: VocabDeps, path: string, a: Answer, cat: 
  * „Kenne ich schon“ (V3 §3): richtig ohne Hilfe → Verstehen „Gut“, Stufe 2, Benutzen-Kontrolle am nächsten Lerntag (`probeKnown`); sonst nur
  * der Verlaufseintrag, das Wort wird danach normal eingeführt (eigene Buchung `writeIntro`). Die bestandene Probe steht im Verlauf als Form
  * `meaning` (gefragt war die Bedeutung, gebucht wird Verstehen; Prüfbefund 13.11.2026), die nicht bestandene als `probe` ohne Note.
+ * Alltagswörter (28.12.2026) fragt die Vorfrage auf Englisch: richtig und zügig → gekonnt (`knownNow`).
  */
 export async function writeProbe(deps: VocabDeps, path: string, a: Answer, o: BookOpts): Promise<AnswerResult | null> {
-  if (a.outcome !== 'ok') {
+  const say = a.form !== 'probe';
+  if (say ? !knewNow(a) : a.outcome !== 'ok') {
     const lex = o.cat.get(path)?.lex;
-    if (lex) await logAnswer(deps, path, a, { track: 0, note: 0, lex });
+    if (lex) await logAnswer(deps, path, { ...a, form: 'probe' }, { track: 0, note: 0, lex });
     return null;
   }
   const ctx = ctxOf(path, a.t, o);
-  return commit(deps, path, { ...a, form: 'meaning' }, o.cat, (lex) => (lex.intro !== null ? null : probeKnown(lex, a.t, ctx)));
+  // Alltagswort sofort auf Englisch gewusst: gebucht als Lücke; mit Kennzeichen „Lernschritt“, weil es keine Wiederholung war (Behaltensrate).
+  return commit(deps, path, say ? { ...a, flags: (a.flags ?? 0) | FLAG.step } : { ...a, form: 'meaning' }, o.cat, (lex) => (lex.intro !== null ? null : probeResult(lex, a, ctx)));
+}
+
+/** Alltags-Check, sofort gewusst: die Karte anlegen, falls es sie noch nicht gibt, und mit `c: 1` kennzeichnen (keine Vorfrage des Tages). */
+export async function keepKnown(writer: Writer, path: string, doc: Record<string, unknown>): Promise<void> {
+  const tag = tagOf(doc);
+  if (!tag) return;
+  const alltag = { ...tag, c: 1 };
+  await writer.createIfMissing(path, { ...doc, alltag });
+  await writer.transform(path, (cur) => (cur && !tagOf(cur)?.c ? { update: { alltag } } : null));
+}
+
+/** Alltags-Check, gefehlt: Listenplätze in den gemeinsamen Merker `app/profile.alltag.up` (kein Dokument je Wort). `gone` = schon eingeführt. */
+export async function writeUp(writer: Writer, add: readonly number[], gone: ReadonlySet<number>): Promise<void> {
+  await writer.transform('app/profile', (cur) => {
+    if (!cur) return null;
+    const up = upOf(cur);
+    const next = upAfter(up, add, gone);
+    if (next.join() === up.join()) return null;
+    const old = cur.alltag;
+    return { update: { alltag: { ...(old && typeof old === 'object' && !Array.isArray(old) ? old : {}), up: next } } };
+  });
 }
 
 /**

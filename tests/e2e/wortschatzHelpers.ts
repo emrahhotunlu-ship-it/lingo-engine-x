@@ -74,6 +74,17 @@ export async function passPick(page: Page): Promise<boolean> {
   return true;
 }
 
+/**
+ * Nach der Antwort weiter: „Weiter“ – oder, wenn ein Alltagswort bei „Kennst du es schon?“ nicht gewusst war (28.12.2026), gleich seine Einführung
+ * („Verstanden – weiter“).
+ */
+export async function onward(page: Page): Promise<void> {
+  const next = page.getByTestId('vm-next');
+  const go = page.getByTestId('vm-intro-go');
+  await next.or(go).first().waitFor();
+  await (await go.isVisible() ? go : next).click();
+}
+
 /** Politur P2: steht die Vorkarte „Kennst du es schon?“ da, „Nein, neu“ tippen (dann kommt die Einführung). Liefert, ob sie da war. */
 export async function passKnow(page: Page): Promise<boolean> {
   const know = page.getByTestId('vm-know-no');
