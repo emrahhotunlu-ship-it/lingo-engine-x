@@ -32,7 +32,7 @@ export type Next =
   /** Vorfrage auf Englisch sofort gewusst: gilt als gekonnt, eine Kontrolle an `day`. */
   | { kind: 'known'; day: string }
   /** Probe „Kennst du es schon?“ nicht bestanden: die Einführung folgt sofort („Jetzt lernst du es neu.“, Prüfbefund 13.11.2026). */
-  | { kind: 'relearn'; /** Richtig, aber nicht zügig. */ slow?: true }
+  | { kind: 'relearn'; /** Richtig, aber nicht zügig. */ slow?: true; /** Richtig, aber mit Tipp. */ help?: true }
   /** Alltags-Check: das Wort kommt in den nächsten Tagen als neues Wort dran. */
   | { kind: 'queued'; slow?: true };
 

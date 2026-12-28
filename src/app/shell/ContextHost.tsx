@@ -150,7 +150,8 @@ export function SentenceGuard(): null {
         watched = win;
         if (win) own.observe(win, { attributes: true, attributeFilter: ['style'] });
       }
-      const anchor = document.querySelector<HTMLElement>('[data-testid="exercise"] [data-slot="prompt"]') ?? document.querySelector<HTMLElement>('[data-testid="task"]');
+      // Lernkarte ohne Lücke: nur Wort und Bedeutung bleiben frei, sonst wäre das Fenster dort immer am kleinsten (Befund 28.12.2026).
+      const anchor = document.querySelector<HTMLElement>('[data-testid="exercise"] [data-slot="prompt"] [data-sheet-anchor]') ?? document.querySelector<HTMLElement>('[data-testid="exercise"] [data-slot="prompt"]') ?? document.querySelector<HTMLElement>('[data-testid="task"]');
       if (!win || !anchor || win.hasAttribute('data-low') || win.hasAttribute('data-minimized') || win.getAttribute('data-mode') !== 'float') {
         clear();
         return;

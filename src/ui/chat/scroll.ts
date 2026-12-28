@@ -129,6 +129,8 @@ export function useReadingScroll(anchorSelector: string) {
   const anchor = useRef<HTMLElement | null>(null);
   const atBottom = useRef(true);
   const pinned = useRef<number | null>(null);
+  /** Oberkante der eigenen Frage im Inhalt beim letzten Messen. */
+  const seenTop = useRef<number | null>(null);
   const [jump, setJump] = useState(false);
 
   /** Maße ohne den leeren Platz: so weit reicht der echte Inhalt. */
@@ -169,9 +171,14 @@ export function useReadingScroll(anchorSelector: string) {
       return;
     }
     fit();
+    // Wächst etwas ÜBER der eigenen Frage (der Verlauf lädt erst nach dem Senden), bleibt sie trotzdem an ihrer Stelle im Fenster
+    // (Befund 28.12.2026: „Frag Claude“ zeigte statt der neuen Antwort eine alte Frage).
+    const top = anchorTop();
+    if (top !== null && seenTop.current !== null && Math.abs(top - seenTop.current) >= 1) el.scrollTop += top - seenTop.current;
+    seenTop.current = top;
     const m = real();
     if (m) setJump(!isAtBottom(m));
-  }, [fit, real]);
+  }, [fit, real, anchorTop]);
 
   /** Eigene Frage nach oben rücken (einmal je Senden). */
   const anchorSend = useCallback(() => {
@@ -187,6 +194,7 @@ export function useReadingScroll(anchorSelector: string) {
     const top = anchorTop();
     const d = nextScroll({ atBottom: false }, el, 'send', top === null ? { mode: 'read' } : { mode: 'read', anchorTop: top });
     if (d.scrollTop !== null) el.scrollTop = d.scrollTop;
+    seenTop.current = top;
     const m = real();
     setJump(m ? !isAtBottom(m) : false);
   }, [anchorSelector, fit, anchorTop, real]);

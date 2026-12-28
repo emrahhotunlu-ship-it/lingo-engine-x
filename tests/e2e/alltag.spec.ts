@@ -110,6 +110,49 @@ for (const vp of [
       expect(errors).toEqual([]);
     });
 
+    test('neues Wort hat dieselben Hilfen wie die anderen Karten: Tipp, Claude-Erklärung, Mehr zum Wort, Frag Claude', async ({ page }) => {
+      const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/strait': { ...STRAIT, hidden: true } }) } });
+      await screen(page, 'vlearn');
+      await toAsk(page);
+      // Vorfrage: Tipp zeigt den Anfang.
+      await page.getByTestId('vm-tip-btn').click();
+      await expect(page.getByTestId('vm-tip')).toContainText('Anfang:');
+      await expect(page.getByTestId('vm-tip-btn')).toHaveCount(0);
+      await shot(page, 'h1-vorfrage-tipp');
+      // Falsch: Claude erklärt es, wie bei den anderen Karten.
+      await typeInGap(page, 'river');
+      await page.getByTestId('vm-check').click();
+      // Am Handy steckt sie hinter „Mehr zum Wort · Claude erklärt deine Antwort“.
+      const fold = page.getByRole('button', { name: /Claude erklärt deine Antwort/ });
+      if (await fold.isVisible()) await fold.click();
+      await expect(page.getByTestId('tutor-text').first()).toBeVisible();
+      expect(await layoutProblems(page)).toEqual([]);
+      await shot(page, 'h2-vorfrage-falsch');
+      await page.getByTestId('vm-next').click();
+      // Lernkarte: weitere Beispiele auf Tipp, Claude sofort.
+      await expect(page.getByTestId('vm-intro')).toBeVisible();
+      const chips = page.getByTestId('vm-intro-ask').getByTestId('claude-ask-chip');
+      await expect(chips).toHaveText(['Einfach erklären', 'Wann sage ich das?', 'Merkhilfe']);
+      expect(await layoutProblems(page)).toEqual([]);
+      await shot(page, 'h3-lernkarte');
+      await page.getByTestId('vm-intro-more').click();
+      await expect(page.getByTestId('vm-intro-more-body').getByTestId('vm-more-examples')).toBeVisible();
+      await page.getByTestId('vm-intro-more-body').scrollIntoViewIfNeeded();
+      expect(await layoutProblems(page)).toEqual([]);
+      await shot(page, 'h4-lernkarte-mehr');
+      await chips.first().click();
+      await expect(page.getByRole('log')).toContainText(/Zum Wort „.+“: Einfach erklären/);
+      // Die neue Frage steht im Fenster oben und bleibt dort, auch wenn der Verlauf erst danach lädt; darunter ist Platz für die Antwort.
+      await page.waitForTimeout(1500);
+      const log = (await page.getByTestId('chat-log').boundingBox())!;
+      const mine = (await page.getByTestId('chat-log').locator('[data-role="user"]').last().boundingBox())!;
+      expect(mine.y).toBeGreaterThanOrEqual(log.y - 1);
+      expect(mine.y).toBeLessThan(log.y + 40);
+      expect(log.height).toBeGreaterThan(200);
+      await shot(page, 'h5-claude');
+      expect(errors).toEqual([]);
+    });
+
     test('genau die Verwechslung getippt: kurzer Kontrast, dann die Einführung mit „Nicht verwechseln“', async ({ page }) => {
       const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/strait': { ...STRAIT, hidden: true } }) } });
       await screen(page, 'vlearn');

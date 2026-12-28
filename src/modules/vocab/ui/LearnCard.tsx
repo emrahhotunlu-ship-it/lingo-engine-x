@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Button,
+  ClaudeAskBox,
   dictLookup,
+  Disclosure,
   EnglishText,
   ExerciseShell,
   GradeButtons,
@@ -230,9 +232,53 @@ function ipaLine(t: T, card: CardModel): string | null {
  * eine reine Lernkarte ohne Eingabe – Wort groß mit Anhören, Lautschrift · Wortart, Bedeutung groß, englische Erklärung, Beispielsatz mit
  * markiertem Wort und Übersetzung, häufige Wortpartner. Abgefragt wird das Wort erst danach (Schritt A).
  */
-function IntroTeach({ card }: { card: CardModel }) {
-  if (card.meanings && (card.meanings.length >= 2 || card.newSense)) return <IntroSenses card={card} meanings={card.meanings} />;
-  return <IntroOne card={card} />;
+function IntroTeach({ card, more }: { card: CardModel; more: IntroMore }) {
+  const { t } = useT();
+  const senses = card.meanings && (card.meanings.length >= 2 || card.newSense) ? card.meanings : null;
+  return (
+    <div className="flex flex-col gap-4">
+      {senses ? <IntroSenses card={card} meanings={senses} /> : <IntroOne card={card} />}
+      {more.examples.length > 0 || more.alike.length > 0 ? (
+        <Disclosure label={t('exMoreWord')} testId="vm-intro-more">
+          <div className="lx-kintro" data-testid="vm-intro-more-body">
+            {more.alike.length > 0 && (
+              <div className="lx-kintro-sec" data-testid="vm-intro-alike">
+                <p className="lx-kintro-k">{t('vmIntroAlike')}</p>
+                <p className="m-0" lang="en">
+                  {more.alike.join(' · ')}
+                </p>
+              </div>
+            )}
+            {more.examples.length > 0 && <MoreExamples examples={more.examples} card={card} />}
+          </div>
+        </Disclosure>
+      ) : null}
+      <ClaudeAskBox key={card.path} task={card.head} after input={false} quick={[t('vmAskSimple'), t('vmAskWhen'), more.examples.length ? t('vmAskMemo') : t('vmAskExamples')]} testId="vm-intro-ask" />
+    </div>
+  );
+}
+/** „Mehr zum Wort“ auf der Lernkarte: weitere Beispielsätze und gleichwertige Wendungen aus dem Wort-Dokument (nur auf Tipp, der Abruf kommt danach). */
+type IntroMore = { examples: readonly Example[]; alike: readonly string[] };
+type Example = { en: string; de: string | null; mark: readonly [number, number] | null };
+
+/** Weitere echte Beispielsätze mit markiertem Wort und Übersetzung (Lernkarte und Wortkarte). */
+function MoreExamples({ examples, card }: { examples: readonly Example[]; card: CardModel }) {
+  const { t } = useT();
+  return (
+    <div className="lx-kintro-sec" data-testid="vm-more-examples">
+      <p className="lx-kintro-k">{t('kernMoreExamples')}</p>
+      {examples.map((x) => (
+        <div key={x.en} className="flex flex-col gap-0.5">
+          <EnglishText as="p" className="m-0" text={x.en} area="trainer" source={card.path} title={card.head} highlight={x.mark} />
+          {x.de ? (
+            <p className="lx-kintro-tr" lang="de">
+              {x.de}
+            </p>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 /**
@@ -245,7 +291,7 @@ function IntroSenses({ card, meanings }: { card: CardModel; meanings: readonly I
   const ipa = card.path.startsWith('chunk/') ? null : ipaOf(card.head);
   return (
     <div className="lx-kintro" data-testid="vm-intro">
-      <div className="lx-kintro-head">
+      <div className="lx-kintro-head" data-sheet-anchor="">
         <h2 className="lx-kword" lang="en" data-testid="vm-intro-word">
           {card.head}
         </h2>
@@ -328,7 +374,7 @@ function IntroOne({ card }: { card: CardModel }) {
         </p>
       )}
       {card.de && (
-        <p className="lx-kintro-de" lang="de" data-testid="vm-intro-de">
+        <p className="lx-kintro-de" lang="de" data-testid="vm-intro-de" data-sheet-anchor="">
           {card.de}
         </p>
       )}
@@ -385,7 +431,7 @@ function IntroOne({ card }: { card: CardModel }) {
  * englische Erklärung und Wortpartner – damit nach jeder Abfrage das ganze Wort im Blick ist, nicht nur die Lösung.
  * `bare` (Emrah 27.12.2026): das Wort steht schon groß als Lösung da – Anhören und Lautschrift sitzen dann dort, hier keine zweite große Zeile.
  */
-function WordSide({ card, bare, partners: fromCol, examples }: { card: CardModel; bare: boolean; partners: Band['partners']; examples: readonly { en: string; de: string | null; mark: readonly [number, number] | null }[] }) {
+function WordSide({ card, bare, partners: fromCol, examples }: { card: CardModel; bare: boolean; partners: Band['partners']; examples: readonly Example[] }) {
   const { t } = useT();
   const line = ipaLine(t, card);
   // K5 / Großpaket W1 (05.11.2026): nur echte Wortpartner aus dem Wort-Dokument (`col`). `teach.colloc` ist die FALSCH-Liste einer Falle
@@ -428,21 +474,7 @@ function WordSide({ card, bare, partners: fromCol, examples }: { card: CardModel
         </div>
       )}
       {/* K5: ein bis zwei weitere echte Beispielsätze aus dem Wort-Dokument (ohne den Satz der Karte); ohne weitere Sätze entfällt der Teil. */}
-      {examples.length > 0 && (
-        <div className="lx-kintro-sec" data-testid="vm-more-examples">
-          <p className="lx-kintro-k">{t('kernMoreExamples')}</p>
-          {examples.map((x) => (
-            <div key={x.en} className="flex flex-col gap-0.5">
-              <EnglishText as="p" className="lx-t-support m-0" text={x.en} area="trainer" source={card.path} title={card.head} highlight={x.mark} />
-              {x.de ? (
-                <p className="lx-kintro-tr" lang="de">
-                  {x.de}
-                </p>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      )}
+      {examples.length > 0 && <MoreExamples examples={examples} card={card} />}
     </div>
   );
 }
@@ -784,7 +816,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
     ) : null;
   const listen = parts ? <ListenButton key={band ? 'full' : 'pre'} parts={parts} testId="vm-listen" onSpent={band ? undefined : (ms) => (listenMs.current += ms)} /> : null;
   if (teachCard) {
-    prompt = <IntroTeach card={teachCard} />;
+    prompt = <IntroTeach card={teachCard} more={run.introMore(teachCard)} />;
   } else if (isFlip) {
     prompt = (
       <div className="flex flex-col gap-3">
@@ -885,7 +917,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       </div>
     );
   } else if (teaching) {
-    prompt = <IntroTeach card={card} />;
+    prompt = <IntroTeach card={card} more={run.introMore(card)} />;
   } else if (g && (card.mode === 'gap' || card.mode === 'intro' || card.mode === 'listen')) {
     prompt = (
       <div className="flex flex-col gap-3">
@@ -950,7 +982,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   const sideEmpty = headShown && band.band.tone === 'ok' && !card.def && !card.otherSenses?.length && !band.band.partners.length && !examples.length;
   const card0 = view.k === 'card' ? view : null;
   const secondary: ShellSecondary[] = [
-    ...(card0 && !teachCard && card0.kind === 'answer' && typedGap && !hear && !card0.tip && !card.firstLetters
+    // Auch die Vorfrage „Kennst du es schon?“ hat den Tipp (Emrah 28.12.2026); mit Tipp gilt das Wort nicht als sofort gewusst. Der Alltags-Check bleibt ohne.
+    ...(card0 && !teachCard && (card0.kind === 'answer' || (card0.kind === 'probe' && card0.task.why !== 'check')) && typedGap && !hear && !card0.tip && !card.firstLetters
       ? [{ id: 'hint', label: t('vmBtnTip'), onClick: () => run.tip(), testId: 'vm-tip-btn', variant: 'quiet' } as const]
       : []),
     ...(card0 && card0.kind !== 'intro' && !teachCard && !isFlip ? [{ id: 'dontKnow', label: t('vmBtnDunno'), onClick: () => check(true), testId: 'vm-dunno', variant: 'quiet' } as const] : []),
@@ -1033,8 +1066,9 @@ const backToday = (n: Band['next']): boolean => n.kind !== 'date' || n.day <= da
  * wie im alten Trainer). Nicht in der Einführung (dort ist ein Fehlversuch kein Fehler), nicht ohne Eingabe, nicht nach „Wusste ich“/„Später“.
  */
 function tutorOf(v: BandView, t: T, run: LearnRun): ReactNode {
-  // … und nicht nach der Vorfrage zu einem neuen Alltagswort: gleich danach kommt die Einführung.
-  if (v.kind === 'intro' || (v.kind === 'probe' && v.card.mode !== 'probe') || v.band.tone !== 'no' || !v.given.trim() || v.choice) return null;
+  // Auch nach der Vorfrage zu einem neuen Alltagswort (Emrah 28.12.2026: „Warum gibt es bei den neuen Wörtern nicht … Erläuterung, Frage Claude“);
+  // nur der Alltags-Check (20 Wörter am Stück) bleibt ohne, sonst wäre das Tageskontingent nach einer Runde verbraucht.
+  if (v.kind === 'intro' || v.task.why === 'check' || v.band.tone !== 'no' || !v.given.trim() || v.choice) return null;
   const g = gapText(v.card);
   // Bedeutungskarte (ux-reviewer W7 Nr. 2): Claude bekommt den ganzen Satz und die Frage nach der Bedeutung, nicht einen Lückensatz.
   const meaning = asksMeaning(v.card.mode);
@@ -1166,7 +1200,7 @@ export function nextText(t: T, next: Next, dateShort: (ms: number) => string): s
     case 'known':
       return t('vmNextKnown', { date: label(next.day) });
     case 'relearn':
-      return t(next.slow ? 'vmNextSlow' : 'vmNextRelearn');
+      return t(next.slow ? 'vmNextSlow' : next.help ? 'vmNextHelp' : 'vmNextRelearn');
     case 'queued':
       return t(next.slow ? 'vmNextQueuedSlow' : 'vmNextQueued');
   }

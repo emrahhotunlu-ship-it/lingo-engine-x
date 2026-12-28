@@ -325,6 +325,28 @@ describe('Runde', () => {
     run.next();
     expect(run.get()).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/candle' } });
   });
+  it('Tipp bei der Vorfrage: gewusst mit Hilfe ist nicht sofort gekonnt, es folgt die Lernkarte mit weiteren Beispielen und „Geht auch“', async () => {
+    const w = world({ src: source({ alltag: [entry(1, { syn: ['fruit'] }), ...list(20, 2)] }) });
+    const run = await w.round();
+    skipTo(run, isAsk);
+    run.tip();
+    run.check('apple', { ms: 5000, fk: 1000 });
+    expect(run.get()).toMatchObject({ k: 'band', band: { verdict: 'ok', next: { kind: 'relearn', help: true } } });
+    run.next();
+    const v = run.get();
+    expect(v).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/apple' } });
+    if (v.k !== 'card') throw new Error('Lernkarte');
+    const more = run.introMore(v.card);
+    expect(more.alike).toEqual(['fruit']);
+    expect(more.examples).toHaveLength(2);
+    // Nie der Satz, der schon auf der Karte steht; immer mit Übersetzung und markiertem Wort.
+    const shown = v.card.sentence!.gap.segs.map((s) => s.s).join('');
+    for (const x of more.examples) {
+      expect(x.en).not.toBe(shown);
+      expect(x.de).toMatch(/^Satz 1 /);
+      expect(x.en.slice(...x.mark!)).toBe('apple');
+    }
+  });
   it('höchstens acht solcher Fragen am Tag, auch über zwei Runden; danach normal lernen', async () => {
     const w = world({ src: src() });
     let asked = 0;

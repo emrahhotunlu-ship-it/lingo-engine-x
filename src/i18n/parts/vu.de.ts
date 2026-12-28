@@ -22,5 +22,7 @@ export const vuDe = {
   vuAskPlaceholder: 'Eigene Frage an Claude …',
   vuAskSend: 'Fragen',
   vuAskWrap: 'Zur Aufgabe „{task}“: {q}',
+  vuAskWord: 'Zum Wort „{task}“: {q}',
+  vuAskOwn: 'Eigene Frage',
   vuKeysClaude: 'Strg+E Claude erklärt',
 };

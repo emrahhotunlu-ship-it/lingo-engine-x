@@ -468,6 +468,15 @@ export class LearnRun {
       });
   }
 
+  /**
+   * „Mehr zum Wort“ auf der Lernkarte eines neuen Worts (Emrah 28.12.2026): weitere Beispiele mit Übersetzung und, was genauso richtig ist
+   * (`gr.var`). Bei mehreren Bedeutungen ohne `alike`: die Varianten gehören nur zur Hauptbedeutung.
+   */
+  introMore(card: CardModel): { examples: ReturnType<LearnRun['moreExamples']>; alike: string[] } {
+    const lex = this.cat?.get(card.path)?.lex;
+    return { examples: this.moreExamples(card), alike: card.meanings && card.meanings.length >= 2 ? [] : [...(lex?.gr?.var ?? [])].slice(0, 3) };
+  }
+
   /** Runde starten (einmal): Sperre prüfen, offene Entwürfe nachbuchen, Tagesplan einfrieren (Pflicht), erste Karte. */
   async start(s: LearnStart): Promise<void> {
     if (this.started) return;
@@ -1819,7 +1828,7 @@ export class LearnRun {
     // sofort, Prüfbefund 13.11.2026); bestanden: das Wort kommt am nächsten Lerntag als Lücke im Satz wieder (Benutzen-Kontrolle).
     const probeNext = (): Partial<Band> => {
       if (p.kind !== 'probe') return {};
-      if (p.result.lex.intro === null) return { next: { kind: this.kind === 'check' ? 'queued' : 'relearn', ...(probeRight(p.a) ? { slow: true } : {}) } };
+      if (p.result.lex.intro === null) return { next: { kind: this.kind === 'check' ? 'queued' : 'relearn', ...(probeRight(p.a) ? { slow: true } : p.kind === 'probe' && p.a.hint > 0 && (p.a.outcome === 'ok' || p.a.outcome === 'typo') ? { help: true } : {}) } };
       if (p.card.mode !== 'probe') return { next: { kind: 'known', day: dayKey(p.result.lex.u.due) } };
       const due = p.result.lex.b?.due;
       return due !== undefined ? { next: { kind: 'date', day: dayKey(due), extra: null } } : {};

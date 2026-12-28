@@ -115,6 +115,10 @@
           "Alltag": {
             "bytes": 2200,
             "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 40759 B Korrekturrunde 28.12.2026 (drei Prüfungen) gemessen 41233 B"
+          },
+          "Hilfen neue Karten": {
+            "bytes": 500,
+            "freigabe": "Hauptsitzung 28.12.2026: Hilfen auf neuen Karten (Emrah: „Warum gibt es bei den neuen Wörtern nicht die Basis Funktionen der anderen Karten“) – Tipp, Claude-Erklärung, Mehr zum Wort, Frag Claude; gemessen 41818 B"
           }
         }
       },
@@ -257,6 +261,10 @@
           "Alltag": {
             "bytes": 600,
             "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 84310 B"
+          },
+          "Hilfen neue Karten": {
+            "bytes": 200,
+            "freigabe": "Hauptsitzung 28.12.2026: Hilfen auf neuen Karten (Emrah: „Warum gibt es bei den neuen Wörtern nicht die Basis Funktionen der anderen Karten“) – Tipp, Claude-Erklärung, Mehr zum Wort, Frag Claude; gemessen 84624 B"
           }
         },
         "paket": "Großpaket C: Englisch erst bei Bedarf"
