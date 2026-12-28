@@ -1330,3 +1330,5 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - Lernkarte „Neues Wort“: aufklappbar „Mehr zum Wort“ (weitere Beispiele mit Deutsch, „Geht auch: …“) und sichtbar „Frag Claude“ (Einfach erklären · Wann sage ich das? · Merkhilfe bzw. Mehr Beispiele · Eigene Frage).
 - Nebenbei behoben: Claude-Fenster am Handy auf der Lernkarte 280 → 594 px (`data-sheet-anchor`); die eigene Frage bleibt oben, wenn der Chat-Verlauf erst nach dem Senden lädt (`scroll.ts`).
 - Prüfung: 8.495 Unit, 88 E2E (alltag, companion*, introCard, senses, tutor*, uiStichprobe, vlearn, wordTutor), Lint, Typen, Plattform, Budget (LearnScreen +500 B, en +200 B eingetragen).
+- **Live** seit 28.12.2026: `JLL8…` v138 `1798488945-f87e` (Emrahs „Ja“, Rückweg v137 `1798486686-6393`).
+- **Neue Vorgabe (Emrah, 28.12.2026):** „Ich will dass die wortkarten bitte immer gleich aufgebaut sind mit gleichen Funktionen“ → alle Kartenarten der Wörter-App angleichen (Auswahl, Hören, Alltags-Check, Vorkarte), dann Test-Link.
