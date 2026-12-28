@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { bootAt, layoutProblems, MIGRATED, openSettings, SEED_EVENING, screen } from './fixtures';
-import { typeInGap } from './learnHelpers';
+import { retypeIfAsked, typeInGap } from './learnHelpers';
 import { dump } from './trainerHelpers';
 
 // „Alltag zuerst“ (Emrah 28.12.2026): neues Alltagswort schon gekannt → zählt nicht, das nächste rückt nach · Pausieren / Wieder üben · Karte
@@ -55,6 +55,26 @@ for (const vp of [
 ])
   test.describe(vp.name, () => {
     test.use(vp.use);
+
+    test('80 % Alltagswörter: der Start sagt es, der Plan hält es, ein neues Alltagswort kommt als zweite Karte', async ({ page }) => {
+      const old = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`vocab/strait${i}`, { ...STRAIT, id: `strait${i}`, word: `strait${'abcdefghij'[i % 10]!}${'klmnop'[Math.floor(i / 10)]!}` }]));
+      const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, theme: THEME, fake: { patch: patch(old) } });
+      await expect(page.getByTestId('vm-start-everyday')).toHaveText('Rund 80 % der Zeit gehören Alltagswörtern bis B2. Ältere Wörter kommen seltener dran.');
+      await expect(page.getByTestId('vm-start-tempo')).toHaveCount(0);
+      await expect(page.getByTestId('vm-start-why')).not.toContainText('heute weniger');
+      await shot(page, '0-start');
+      expect(await layoutProblems(page)).toEqual([]);
+      const day = (await dump(page))['vmod/day'] as { plan: string[][]; due: number; fresh: number; sp?: unknown };
+      expect(day.due).toBeLessThanOrEqual(12);
+      expect(day.fresh).toBeGreaterThanOrEqual(5);
+      expect(day.sp).toBeUndefined();
+      await page.getByTestId('vm-start-go').click();
+      await page.getByTestId('vm-dunno').first().click();
+      await retypeIfAsked(page);
+      await page.getByTestId('vm-next').first().click();
+      await expect(page.getByText('Wie sagst du das auf Englisch? Tippe es.').first()).toBeVisible();
+      expect(errors).toEqual([]);
+    });
 
     test('neues Alltagswort: schon gekannt → rückt nach', async ({ page }) => {
       const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/strait': { ...STRAIT, hidden: true } }) } });
@@ -198,7 +218,7 @@ for (const vp of [
       await expect(page.getByTestId('vm-done')).toContainText('3 von 20 sofort gewusst');
       await expect(page.getByTestId('vm-done-known')).toContainText(known[0]!.w);
       await expect(page.getByTestId('vm-done-known')).toContainText('Kontrolle in etwa 2 Wochen');
-      await expect(page.getByTestId('vm-done-missed')).toContainText('Das lernst du in den nächsten Tagen, etwa 4 am Tag');
+      await expect(page.getByTestId('vm-done-missed')).toContainText('Das lernst du in den nächsten Tagen, etwa 5 am Tag');
       await expect(page.getByTestId('vm-ck-list').locator('li')).toHaveCount(17);
       await expect(page.getByTestId('vm-ck-list').locator('li').first()).toContainText(missed[0]!.w);
       await expect(page.getByTestId('vm-done-min')).toContainText('Extra');

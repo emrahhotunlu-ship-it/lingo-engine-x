@@ -954,3 +954,10 @@ Emrah: „die meist gebrauchten Wörter … kenn ich entweder nicht oder bin mir
 - **Tempo:** Tagesziel bleibt 25 Minuten, etwa 5 neue Wörter am Tag.
 - **Seltene Wörter pausieren** (nichts löschen, einzeln zurückholbar). Zur ersten Liste (106) sagte Emrah „Ne mach bitte so dass ich bis B2 fest werde“: maßgeblich ist das Niveau. Gebräuchliche Wörter bis B2 bleiben, Pause nur für darüber, selten oder doppelt (87).
 - **Ziel:** etwa 2.000 Wörter und 300 Verbindungen bis B2 in Portionen zu 400, Fortschritt nach A2/B1/B2, freiwilliger Alltags-Check zum schnellen Aussortieren.
+
+## 28.12.2026, abends – 80 % der Wörter-Zeit für die Alltagswörter (Emrah: „Fokus 80 % auf die Basis Alltagswörter wie besprochen“)
+- **Regel:** Im Minuten-Modus mit „Alltag zuerst“ gehören mindestens 80 % der Wörter-Zeit den Alltagswörtern (neue und ihre Wiederholungen). Ältere Wörter und höchstens ein neues Wort aus Stunden oder eigenen Funden teilen sich den Rest. Ersetzt für diesen Modus „25 Min., etwa 5 Wörter“ (bis zu 10 neue am Tag, gebremst nur vom eigenen Rückstand der Alltagswörter) und „jedes fünfte neue Wort ein eigener Fund“.
+- **Preis, Emrah gesagt:** Der ältere Bestand wartet länger, ein Teil davon wird verblassen und muss später aufgefrischt werden. Er bremst die Alltagswörter nicht und erscheint nicht mehr als „verteilt bis …“.
+- **Ausnahmen:** kurzer Tag, Tagesziel in Wörtern, „Alles gemischt“ (alte Regeln).
+- **Zahlen (Simulation, 25 Minuten, 60 Lerntage):** 79–84 % der Zeit für Alltagswörter, am ersten Tag 8–9 neue, später 4–6; dazu gut eins am Tag, das er sofort kann.
+- **„Sag den Satz“** (Sprechübung): Emrah „Ne“, jetzt nicht.

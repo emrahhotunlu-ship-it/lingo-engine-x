@@ -822,6 +822,7 @@ export class LearnRun {
       }
     }
     const sp = Array.isArray(plan.sp) && plan.sp.length ? plan.sp : null;
+    const everyday = !cfg.short && !((cfg.cnt ?? 0) > 0) && everydayRuns(cat, cfg, today);
     return {
       // K12 (Nachprüfung 05.11.2026): füllt die Runde die Wörter-Zeit (Planer passt sie an, Entscheidung „A“), steht hier dieselbe Zahl wie auf Heute
       // (`cfg.min` = Schritt 1); nur eine deutlich kürzere Runde nennt ihre eigene Dauer.
@@ -829,12 +830,13 @@ export class LearnRun {
       due: plan.due,
       ahead: plan.ahead,
       fresh: plan.fresh,
-      fewer: plan.fresh < cfg.newPerDay && plan.due > 0,
+      fewer: !everyday && plan.fresh < cfg.newPerDay && plan.due > 0,
       back: !!last && daysBetween(last, today) >= BACK_DAYS,
       today,
       sp,
-      everyday: !cfg.short && !((cfg.cnt ?? 0) > 0) && everydayRuns(cat, cfg, today),
-      tempo: this.tempo,
+      everyday,
+      // „Alltag zuerst“: die Zahl der neuen kommt aus der Zeit; ein Satz genügt, solange das Behalten noch nichts dazu sagt.
+      tempo: everyday && (this.tempo?.why === 'start' || this.tempo?.why === 'few') ? null : this.tempo,
     };
   }
 
@@ -2182,7 +2184,8 @@ export class LearnRun {
             check: {
               n: this.n,
               known: this.known.size,
-              perDay: Math.max(1, cfg.newPerDay - OTHERS_PER_DAY),
+              // Auf Dauer (domain/day.ts `newTarget` ohne den Anlauf der ersten Tage): lieber eins zu wenig versprochen.
+              perDay: Math.max(1, Math.min(cfg.newPerDay - OTHERS_PER_DAY, newTarget(cfg.min))),
               list: [...this.missed]
                 .sort((a, b) => Number(a.slow) - Number(b.slow))
                 .map((x) => {
