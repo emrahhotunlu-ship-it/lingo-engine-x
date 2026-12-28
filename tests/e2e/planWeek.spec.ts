@@ -27,12 +27,10 @@ async function planOf(page: Page, day: string): Promise<Plan> {
 test.describe('Handy', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  // Seit UX-Neuanfang C (Emrah 02.11.2026) hat jeder Tag denselben Tagesweg: Wörter · Grammatik · Anwenden. Die Format-Tage (Plan 3.0, P23)
+  // Jeder Tag hat denselben Tagesweg: Wörter · Grammatik, auch sonntags („Anwenden“ und Wochen-Check sind seit 28.12.2026 freiwillig). Die Format-Tage (Plan 3.0, P23)
   // gibt es in der Pflicht nicht mehr; Satzbau und „Fehler korrigieren“ sind freiwillig. Planversion bleibt 1, das Planfeld `tw` = 1 sagt es.
-  // Sonntag: Wochen-Check statt Anwenden (Emrah 02.11.2026).
   for (const [wd, now] of DAYS) {
-    const sun = wd === 'So';
-    test(`${wd}: Tagesweg Wörter · Grammatik · ${sun ? 'Wochen-Check' : 'Anwenden'}; Planversion bleibt 1`, async ({ page }) => {
+    test(`${wd}: Tagesweg Wörter · Grammatik; Planversion bleibt 1`, async ({ page }) => {
       const { errors } = await boot(page, { migrated: true, now });
       const day = now.slice(0, 10);
       const plan = await planOf(page, day);
@@ -40,14 +38,12 @@ test.describe('Handy', () => {
       expect(plan.u.v).toBe(1);
       expect(plan.u.rv).toBe(2);
       expect((plan.u as Doc)['tw']).toBe(1);
-      expect(plan.duty).toEqual(['review', 'ch:u-focus', sun ? 'ch:u-check' : 'ch:u-task']);
+      expect(plan.duty).toEqual(['review', 'ch:u-focus']);
       expect(plan.u.b.map(([n, k]) => [n, k])).toEqual([
         [1, 'review'],
         [2, 'grammar'],
-        [3, sun ? 'task.check' : 'task.apply'],
       ]);
       expect(plan.u.b.every((x) => x[3] === undefined || !('mode' in x[3]))).toBe(true);
-      if (!sun) await expect(page.locator('[data-testid="duty"][data-duty="ch:u-task"]')).toContainText('Anwenden');
       expect(plan.u.nx === undefined || /^[a-z0-9]{1,24}$/.test(plan.u.nx)).toBe(true);
       expect(errors).toEqual([]);
     });

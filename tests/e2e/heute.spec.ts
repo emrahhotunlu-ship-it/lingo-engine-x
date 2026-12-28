@@ -6,7 +6,7 @@ import { MON, MON_9, NO_GRAMMAR_ERRORS, SUN_9, TUE_9, TW_DUTY, WEEK_W39, profile
 import { FOCUS2 } from './ruht';
 
 // P1 (plan.md §4.2): Heute mit Tageskarte, Tageseinheit mit Ersatzblöcken, Wochenthema.
-// Seit UX-Neuanfang C (02.11.2026) jeden Tag drei Pflicht-Schritte: Wörter · Grammatik · Anwenden. Tests mit gespeichertem
+// Seit 28.12.2026 jeden Tag zwei Pflicht-Schritte: Wörter · Grammatik. Tests mit gespeichertem
 // Plan der alten Blockfolge (vgPlan: Wortschatz · Grammatik · Satzbau · Fehler korrigieren) prüfen, dass ein schon gespeicherter Tag
 // unverändert weiterläuft. Paketkriterien: Morgen-Journey mit 1 Tipp bis zur ersten Aufgabe; Blöcke bis „Fertig“ und Serie +1;
 // Neuladen in Block 3 setzt dort fort; ohne KI erfüllbar.
@@ -17,24 +17,24 @@ type Doc = Record<string, unknown>;
 const SAY_REPAIR_T = Date.parse('2026-09-17T08:30:00+02:00');
 const SAY_REPAIR = { id: 'rh01', wrong: 'Please send me the actual version of the contract.', right: 'Please send me the current version of the contract.', why: '„actual“ heißt „tatsächlich“.', src: 'say', t: SAY_REPAIR_T, box: 0, due: SAY_REPAIR_T + 86_400_000 };
 
-test('Morgen-Journey: Tagesweg mit 3 Schritten (Wörter · Grammatik · Anwenden), ein Tipp bis zur ersten Aufgabe', async ({ page }) => {
+test('Morgen-Journey: Tagesweg mit 2 Schritten (Wörter · Grammatik), Anwenden freiwillig, ein Tipp bis zur ersten Aufgabe', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { errors, external } = await boot(page, { migrated: true, now: TUE_9, fake: { patch: { ...WEEK_W39 } } });
   await screen(page, 'today');
   const { done, total } = await unitStatus(page);
   expect(done).toBe(0);
-  expect(total).toBe(3);
-  // UX-Neuanfang C (Emrah 02.11.2026): jeden Tag genau drei Pflicht-Schritte; Satzbau und „Fehler korrigieren“ sind freiwillig.
-  await expect(page.getByTestId('duty')).toHaveCount(3);
+  expect(total).toBe(2);
+  // Emrah 28.12.2026: jeden Tag genau zwei Pflicht-Schritte; „Anwenden“ und alles andere sind freiwillig.
+  await expect(page.getByTestId('duty')).toHaveCount(2);
   expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-duty')))).toEqual(TW_DUTY);
   await expect(page.locator('[data-testid="duty"][data-duty="ch:u-focus"]')).toContainText('Grammatik');
-  await expect(page.locator('[data-testid="duty"][data-duty="ch:u-task"]')).toContainText('Anwenden');
+  await expect(page.locator('[id$="more-apply"]')).toContainText('Anwenden');
   await expect(page.getByTestId('duty').first()).toHaveAttribute('data-now', 'true');
-  // Tagesziel 25 → Wörter 18, Grammatik 5 (70/20/10), Anwenden 3 = zwei Brücken-Sätze (Großpaket P, P4, nicht das 10-%-Budget).
-  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-min')))).toEqual(['18', '5', '3']);
-  // Kern e (03.11.2026): Kopf der Pflicht-Karte „Pflicht: 0 von 3 erledigt“, ein Balken je Schritt (statt Minutenbalken).
-  await expect(page.getByTestId('today-title')).toHaveText('Pflicht: 0 von 3 erledigt');
-  await expect(page.getByTestId('day-segs')).toHaveAttribute('data-fills', '0,0,0');
+  // Tagesziel 25 → Wörter 20 (80 %), Grammatik 5 (20 %).
+  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-min')))).toEqual(['20', '5']);
+  // Kern e (03.11.2026): Kopf der Pflicht-Karte „Pflicht: 0 von 2 erledigt“, ein Balken je Schritt (statt Minutenbalken).
+  await expect(page.getByTestId('today-title')).toHaveText('Pflicht: 0 von 2 erledigt');
+  await expect(page.getByTestId('day-segs')).toHaveAttribute('data-fills', '0,0');
   await expect(page.getByTestId('today-theme')).toHaveCount(0);
   await expect(page.getByTestId('start')).toBeInViewport();
   await expect(page.getByTestId('start')).toContainText('Los:');
@@ -48,7 +48,6 @@ test('Morgen-Journey: Tagesweg mit 3 Schritten (Wörter · Grammatik · Anwenden
   expect(plan.u.b.map(([n, kind]) => [n, kind])).toEqual([
     [1, 'review'],
     [2, 'grammar'],
-    [3, 'task.apply'],
   ]);
   // Ein Tipp → erste Aufgabe (Wiederholen im Trainer), Zeile unter dem Balken nennt Pflicht.
   await page.getByTestId('start').click();
@@ -122,21 +121,26 @@ test('Neuladen in Block 3 (Satzbau): Heute führt direkt zurück in Block 3', as
   expect(errors).toEqual([]);
 });
 
-test('Sonntag: Tagesweg mit 3 Schritten, Wochen-Check statt Anwenden (Emrah 02.11.2026)', async ({ page }) => {
+test('Sonntag: dieselben 2 Schritte; der Wochen-Check steht als freiwillige Kachel da und startet (Emrah 28.12.2026)', async ({ page }) => {
   await boot(page, { migrated: true, now: SUN_9, fake: { patch: { 'app/week': { v: 1, cur: { wk: '2026-W39', theme: 't01', by: 'auto', at: 1 } } } } });
   await screen(page, 'today');
-  await expect(page.getByTestId('duty')).toHaveCount(3);
-  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-duty')))).toEqual(['review', 'ch:u-focus', 'ch:u-check']);
-  await page.close();
+  await expect(page.getByTestId('duty')).toHaveCount(2);
+  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-duty')))).toEqual(TW_DUTY);
+  const tile = page.locator('[id$="more-check"]');
+  await expect(tile).toContainText('Wochen-Check');
+  await expect(tile).toContainText('12 Aufgaben');
+  await tile.click();
+  await screen(page, 'check');
+  await expect(page.getByTestId('check-item')).toBeVisible();
 });
 
-test('Kurz-Einheit (Tagesziel 15): 3 Schritte, Wörter mindestens 10 Min.', async ({ page }) => {
+test('Kurz-Einheit (Tagesziel 15): 2 Schritte, Wörter mindestens 10 Min.', async ({ page }) => {
   await boot(page, { migrated: true, now: TUE_9, fake: { patch: { ...WEEK_W39, 'app/profile': { goalMin: 15 } } } });
   await screen(page, 'today');
-  await expect(page.getByTestId('duty')).toHaveCount(3);
+  await expect(page.getByTestId('duty')).toHaveCount(2);
   expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-duty')))).toEqual(TW_DUTY);
-  // 15 Min. → Wörter 11 (70 %), Grammatik 3 (Untergrenzen; Emrah 12.11.2026: 70/20/10); Anwenden 3 = zwei Brücken-Sätze (Großpaket P, P4).
-  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-min')))).toEqual(['11', '3', '3']);
+  // 15 Min. → Wörter 12 (80 %), Grammatik 3 (20 %).
+  expect(await page.getByTestId('duty').evaluateAll((els) => els.map((e) => e.getAttribute('data-min')))).toEqual(['12', '3']);
 });
 
 test('Kein Wochenthema mehr auf Heute: keine Themenzeile, keine Bestätigungskarte, app/week bleibt unberührt', async ({ page }) => {
@@ -269,18 +273,18 @@ test('Wiedereinstieg: nach 3–6 Tagen Pause ein ruhiges Band, nach 7+ ein läng
   expect(errors).toEqual([]);
 });
 
-// Lernplattform 2.0 P7 (§2.2), seit UX-Neuanfang B (Vorschau `5Zwv5noCiNwzrzzfQsfzXy`): Kopf mit Datum und Serie, „Schritt 1 von 3“, der
+// Lernplattform 2.0 P7 (§2.2), seit UX-Neuanfang B (Vorschau `5Zwv5noCiNwzrzzfQsfzXy`): Kopf mit Datum und Serie, „Schritt 1 von 2“, der
 // Tagesweg als Liste mit einem Punkt je Pflichtschritt und ein Balken in Minuten; darunter getrennt „Freiwillig“ (höchstens drei Zeilen, nie Pflicht).
-test('P7/B Heute offen: Datum, „Schritt 1 von 3“, Tagesweg mit 3 Punkten und Balken, darunter höchstens drei freiwillige Zeilen', async ({ page }) => {
+test('P7/B Heute offen: Datum, „Pflicht: 0 von 2“, Tagesweg mit 2 Punkten und Balken, darunter höchstens drei freiwillige Zeilen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const { errors } = await boot(page, { migrated: true, now: TUE_9, fake: { patch: { ...WEEK_W39 } } });
   await screen(page, 'today');
   await expect(page.getByTestId('hello-date')).toContainText('22. September');
-  await expect(page.getByTestId('today-title')).toHaveText(/^Pflicht: 0 von 3/);
-  await expect(page.getByTestId('duties').getByTestId('duty')).toHaveCount(3);
+  await expect(page.getByTestId('today-title')).toHaveText(/^Pflicht: 0 von 2/);
+  await expect(page.getByTestId('duties').getByTestId('duty')).toHaveCount(2);
   await expect(page.locator('[data-testid="duty"][data-state="done"]')).toHaveCount(0);
   const bar = page.getByTestId('day-segs');
-  await expect(bar).toHaveAttribute('data-fills', '0,0,0');
+  await expect(bar).toHaveAttribute('data-fills', '0,0');
   // „Heute“ steht im Inhalt höchstens einmal (die Reiterleiste zählt nicht).
   const heute = await page.locator('main').evaluate((m) => ((m as HTMLElement).innerText.match(/\bHeute\b/g) ?? []).length);
   expect(heute).toBeLessThanOrEqual(1);
@@ -289,7 +293,7 @@ test('P7/B Heute offen: Datum, „Schritt 1 von 3“, Tagesweg mit 3 Punkten und
   await expect(page.locator('[data-testid="more-rows"], [data-testid="ctx-more-rows"]')).toBeVisible();
   expect(await page.getByTestId('more-row').count()).toBeLessThanOrEqual(3);
   await expect(page.locator('[data-testid="duties"] [data-testid="more-row"]')).toHaveCount(0);
-  await expect(bar).toHaveAttribute('data-fills', '0,0,0');
+  await expect(bar).toHaveAttribute('data-fills', '0,0');
   expect(errors).toEqual([]);
 });
 

@@ -46,8 +46,6 @@ import { recordProfileFields } from '../progress/persist';
 import { chosenChapterOf, programStartedOf, readC1 } from '../../domain/c1/c1doc';
 import { chapterPlanInput } from '../../domain/c1/cursor';
 import { nextDeskForm } from '../../domain/c1/check/select';
-import { applyOfDay } from '../../modules/apply/registry';
-import { bridgeMinutesOf } from '../../domain/apply/bridgeTime';
 
 // Tagesplan = Tageseinheit (plan.md §1.5, N10/N12): einmal je Lerntag festgelegt und in
 // app/profile.plan gespeichert, nie neu gewürfelt (Kap. 15). Ein schon gespeicherter Plan von heute
@@ -210,7 +208,7 @@ export function buildTodayPlan(today: string, nowMs: number): StoredPlan {
   const vocabOn = vocabModuleOn(profile);
   // Wiedereinstieg: die Neustart-Woche steht schon vor dem Plan fest (nur die Pause zählt), der Kurz-Plan nach 7–13 Tagen erst mit dem Überfälligen.
   const restart = restartActive(profile, today);
-  // UX-Neuanfang C (Emrah 02.11.2026): Tagesweg mit drei Schritten (Wörter → Grammatik → Anwenden), Minuten aus `dayMinutes`.
+  // Tagesweg (Emrah 28.12.2026): Pflicht sind Wörter (80 %) und Grammatik (20 %), Minuten aus `dayMinutes`; „Anwenden“ ist freiwillig.
   const draft = unitDraft({ day: today, week: null, goalMin, tw: 1, ...(restart ? { comeback: 'restart' as const } : {}) });
   let review: ReviewGoal = { goal: 0, due: 0, fresh: 0, repairs: 0 };
   let facts: { ov: number; sure: number } | null = null;
@@ -256,7 +254,6 @@ export function buildTodayPlan(today: string, nowMs: number): StoredPlan {
   const c1doc = c1raw;
   const c1 = checkPlanned(today, draft.shape, { programStarted: programStartedOf(c1doc), lastCheck: lastCheckDay(c1doc), formAvailable: flags.c1check && nextDeskForm(readC1(c1doc).checks) !== null }) ? ('check' as const) : undefined;
   const goal = fest ? nextGoal({ festUnits: fest.units, vocabFest: fest.vocab, history: profile?.history, today }) : null;
-  const applyMin = bridgeMinutesOf(profile);
   const stored = buildUnitStored({
     day: today,
     nowMs,
@@ -272,10 +269,6 @@ export function buildTodayPlan(today: string, nowMs: number): StoredPlan {
     ...(step3 && !mode ? { step3 } : {}),
     ...(c1 && !mode ? { c1 } : {}),
     ...(goal ? { nx: goal.id } : {}),
-    // Fokus 2.0 F3: Disziplin von Schritt 3 aus dem Zähler erledigter Anwenden-Tage, mit dem Plan eingefroren (nie neu gewürfelt).
-    ap: applyOfDay(profile),
-    // Großpaket P, P4: Minuten von Schritt 3 aus den gemessenen Brücken-Sätzen (`app/profile.abm`), sobald genug gemessen sind; sonst Standard.
-    ...(applyMin !== undefined ? { applyMin } : {}),
   });
   // Neue Wörter-App an (V3 Schritt 4b): Block 1 = die gewählte Wörter-Zeit (F5), wie der Start der Runde sie nennt.
   return vocabOn ? withReviewMinutes(stored, vocabCfg(profile).min) : stored;

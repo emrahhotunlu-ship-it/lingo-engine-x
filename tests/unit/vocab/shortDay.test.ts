@@ -30,12 +30,12 @@ describe('shrinkDayPlan (Wörter)', () => {
 });
 
 describe('Wörter-Minuten am kurzen Tag', () => {
-  it('ein neu eingefrorener Wörter-Plan plant am kurzen Tag 5 Minuten, sonst wie das Tagesziel', () => {
+  it('ein neu eingefrorener Wörter-Plan plant am kurzen Tag 7 Minuten, sonst wie das Tagesziel', () => {
     const now = new Date('2026-11-04T10:00:00+01:00').getTime();
     expect(SHORT_DAY_WORDS_MIN).toBe(SHORT_DAY_MIN);
-    expect(wordsMinutes({ goalMin: 25, kt: { '2026-11-04': 1 } }, now)).toBe(5);
-    expect(wordsMinutes({ goalMin: 25, kt: { '2026-11-03': 1 } }, now)).toBe(18);
-    expect(wordsMinutes({ goalMin: 40 }, now)).toBe(28);
+    expect(wordsMinutes({ goalMin: 25, kt: { '2026-11-04': 1 } }, now)).toBe(7);
+    expect(wordsMinutes({ goalMin: 25, kt: { '2026-11-03': 1 } }, now)).toBe(20);
+    expect(wordsMinutes({ goalMin: 40 }, now)).toBe(32);
   });
   it('höchstens 2 neue Wörter am kurzen Tag, sonst die Einstellung', () => {
     const day = (ms: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date(ms - 4 * 3_600_000));

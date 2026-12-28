@@ -37,17 +37,17 @@ function lex(lv: number, o: { day?: string | null; own?: number } = {}): Doc {
   };
 }
 
-/** Tagesweg-Plan vom Dienstag: Schritt 3 „Anwenden“ mit 3 Minuten; Grammatik-Thema des Tages = Bedingungssätze, Muster „third conditional“. */
+/** Tagesweg-Plan vom Dienstag (Wörter, Grammatik); Grammatik-Thema des Tages = Bedingungssätze, Muster „third conditional“. */
 function twPlan(over: Doc = {}): Doc {
   return {
     d: TUE, v: 1, ids: [], why: [], duty: TW_DUTY, goal: { review: 2, due: 2, new: 0, ahead: 0 }, lesson: null, at: 1,
-    u: { v: 1, shape: 'full', goalMin: 25, theme: '', min: 26, rv: 2, tw: 1, ap: 'combo', gt: { intro: null, pats: ['cn.third'], topics: ['conditionals'] }, b: [[1, 'review', 18, { repairs: 0 }], [2, 'grammar', 5, { errs: 0 }], [3, 'task.apply', 3]], ...over },
+    u: { v: 1, shape: 'full', goalMin: 25, theme: '', min: 25, rv: 2, tw: 1, gt: { intro: null, pats: ['cn.third'], topics: ['conditionals'] }, b: [[1, 'review', 20, { repairs: 0 }], [2, 'grammar', 5, { errs: 0 }]], ...over },
   };
 }
 
 /**
  * Wie bei Emrah: Wörter-App an; ein Wort wird gerade gelernt (Stufe 3, heute geübt), eines sitzt (Stufe 6, ein eigener Satz); ein sicheres Muster.
- * Schritt 1 und 2 sind erledigt: Schritt 3 ist der letzte, danach geht es zu Heute (Politur P1: ein offener Schritt würde direkt starten).
+ * Die Pflicht (Wörter, Grammatik) ist erledigt; „Anwenden“ ist seit 28.12.2026 freiwillig.
  */
 /** O4: „third conditional“ steht schon auf Stufe 4 (eigener Satz); die Stufen davor prüft ein eigener Test. */
 const OWN: Doc = { ap: { 'cn.third': { s: 4, k: 0, w: 0, d: '2026-09-21' } } };
@@ -69,20 +69,21 @@ const S1_BAD = 'If we had called them earlier, we would have achieved our sales 
 const S1_FIXED = 'If we had called them earlier, we would have achieved our sales target.';
 // Eigener Satzanfang (nicht der vorgeschlagene „Their buyer told me that …“): nur dann zählt das Muster als „frei verwendet“ (Prüfbefund 13.11.2026).
 const S2_OK = 'The client’s buyer told me that the delay would affect the budget.';
+const S2_BAD = 'The client’s buyer told me that the delay would affect the budget zzpat.';
 
 test.describe('Handy 375 × 700 (Außendisplay)', () => {
   test.use({ viewport: { width: 375, height: 700 }, hasTouch: true });
 
-  test('Schritt 3: zwei Brücken-Sätze aus dem Lernstand; Vorgabe mit „steht im Satz“, Urteil je Element, erst selbst nochmal, Rückfluss, Schritt erledigt', async ({ page }) => {
+  test('Freiwillig: zwei Brücken-Sätze aus dem Lernstand; Vorgabe mit „steht im Satz“, Urteil je Element, erst selbst nochmal, Rückfluss, zählt nie zur Pflicht', async ({ page }) => {
     const { errors, external } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    // Seite Anwenden: Pflicht = zwei eigene Sätze mit den Minuten aus dem Plan; Mails und Zusammenfassung freiwillig mit ehrlicher Zeit.
+    // Seite Anwenden (Emrah 28.12.2026: alles freiwillig): zwei eigene Sätze, Mails und Zusammenfassung mit ehrlicher Zeit.
+    await expect(page.getByTestId('ax-today')).toHaveCount(0);
     await expect(page.getByTestId('apply-hub')).toHaveAttribute('data-v', '3');
-    await expect(page.getByTestId('ax-today-start')).toHaveAttribute('data-kind', 'bridge');
-    await expect(page.getByTestId('ax-today-start')).toContainText('Zwei eigene Sätze');
-    await expect(page.getByTestId('ax-today-start')).toContainText('ca. 3 Min.');
-    await expect(page.getByTestId('hub-combo-own')).toHaveCount(0);
+    await expect(page.getByTestId('hub-combo-own')).toHaveAttribute('data-kind', 'bridge');
+    await expect(page.getByTestId('hub-combo-own')).toContainText('Zwei eigene Sätze');
+    await expect(page.getByTestId('hub-combo-own')).toContainText('ca. 3 Min.');
     for (const id of ['ax-row-reply', 'ax-row-write', 'ax-row-summary']) {
       await expect(page.getByTestId(id)).toBeEnabled();
       await expect(page.getByTestId(id)).toContainText('6–9 Min.');
@@ -90,9 +91,9 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(await layoutProblems(page)).toEqual([]);
     expect(await axe(page)).toEqual([]);
 
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
-    await expect(page.getByTestId('bridge')).toHaveAttribute('data-mode', 'duty');
+    await expect(page.getByTestId('bridge')).toHaveAttribute('data-mode', 'free');
     // Satz 1: das gerade gelernte Wort (heute geübt) + das Muster des heutigen Grammatik-Schritts, mit Bedeutung, Formel, Situation und Satzanfang.
     const task = page.getByTestId('bx-task');
     await expect(task).toHaveAttribute('data-word', 'achieve');
@@ -180,10 +181,12 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await expect(page.getByTestId('bx-pat-counted')).toBeVisible();
     await expect(page.getByTestId('bx-next')).toHaveText('Fertig');
     await page.getByTestId('bx-next').click();
-    // Politur P1: ein Abschluss je Schritt – nach dem letzten Schritt des Tages direkt zu Heute, keine Zwischenkarte.
-    await screen(page, 'today');
+    // Schlussseite der freiwilligen Runde, „Fertig“ führt zurück auf „Anwenden“.
+    await expect(page.getByTestId('session-end-next')).toHaveText('Fertig');
+    await page.getByTestId('session-end-next').click();
+    await screen(page, 'apply');
 
-    // Gespeichert: zwei Ergebnisse (Art bridge) mit Wort-Kennung und Schreibzeit; Schritt 3 erledigt, Anwenden-Tag gezählt.
+    // Gespeichert: zwei Ergebnisse (Art bridge) mit Wort-Kennung und Schreibzeit; zur Pflicht zählt nichts (weder Schritt noch Anwenden-Tag).
     expect(await calls(page)).toEqual(['apply-bridge:default', 'apply-bridge:default']);
     const items = await bridgeItems(page);
     expect(items.map((i) => [i.theme, i.ok, (i.fb as Doc).w, (i.fb as Doc).p, (i.fb as Doc).pat])).toEqual([
@@ -192,8 +195,8 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     ]);
     expect(items.every((i) => typeof i.ms === 'number' && i.d === TUE)).toBe(true);
     const profile = await doc(page, 'app/profile');
-    await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
-    await expect.poll(async () => (await doc(page, 'app/profile')).apc).toEqual({ n: 5, d: TUE });
+    expect((profile.act as Record<string, Doc>)[TUE]?.['u-task']).toBeUndefined();
+    expect(profile.apc).toEqual({ n: 4, d: '2026-09-21' });
     // Sätze unter 10 Sekunden sind keine Messung: der Zeit-Mittelwert bleibt unberührt.
     expect(profile.abm).toBeUndefined();
     // Fehlersatz mit Muster, Situation und korrigierter Fassung.
@@ -223,7 +226,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors, external } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     const task = page.getByTestId('bx-task');
     await expect(task).toHaveAttribute('data-pat', 'cn.third');
@@ -306,7 +309,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: { ...emrah({ apc: { n: 4, d: '2026-09-21' } }, twPlan(), {}), 'grammar/conditionals': { pats: { 'cn.third': { n: 0, c: 0, h: 0, r: 0, k: 0, dd: [], i: '2026-09-21' } } } } } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     // Stufe 1: ansehen, in Alltagssprache; kein Fachwort ohne Erklärung.
     await expect(page.getByTestId('bx-look')).toHaveAttribute('data-pat', 'cn.third');
@@ -360,11 +363,8 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const wait = page.getByTestId('bx-next-wait').or(page.getByTestId('bx-next'));
     await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
     await wait.click();
-    if (await page.getByTestId('late-results').isVisible().catch(() => false)) {
-      await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'ok');
-      await page.getByTestId('session-end-next').click();
-      await screen(page, 'apply');
-    } else await screen(page, 'today');
+    await page.getByTestId('session-end-next').click();
+    await screen(page, 'apply');
     await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
     await expect.poll(async () => (((await doc(page, 'grammar/reported')).ap as Record<string, Doc> | undefined)?.['rs.backshift'])?.k).toBe(1);
     expect(errors).toEqual([]);
@@ -374,7 +374,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await page.getByTestId('bx-input').fill(S1_BAD);
     await page.getByTestId('bx-check').click();
@@ -382,36 +382,36 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await page.getByTestId('round-close').click();
     await screen(page, 'apply');
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'affect');
     expect((await bridgeItems(page)).length).toBe(1);
     expect(errors).toEqual([]);
   });
 
-  test('Nahtstelle: „Weiter, ohne zu warten“ beim letzten Satz zählt Schritt 3 sofort; nach ✕ bleibt das Ergebnis auf „Anwenden“, bis es gesehen ist', async ({ page }) => {
-    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 3000, patch: emrah({ apc: { n: 4, d: '2026-09-21' }, kt: { [TUE]: 1 } }) } });
+  test('Nahtstelle: „Weiter, ohne zu warten“ beim letzten Satz; nach ✕ bleibt das Ergebnis auf „Anwenden“, bis es gesehen ist', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 3000, patch: emrah({ apc: { n: 4, d: '2026-09-21' }}) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
-    await page.getByTestId('bx-input').fill(S1_BAD);
+    // Satz 2 überspringen geht nicht vor Satz 1: erst den ersten überspringen, dann den letzten abgeben.
+    await page.getByTestId('bx-skip').click();
+    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'affect');
+    await page.getByTestId('bx-input').fill(S2_BAD);
     await page.getByTestId('bx-check').click();
     await expect(page.getByTestId('bx-next-wait')).toBeVisible();
     await page.waitForTimeout(500); // Doppeltipp-Schutz (400 ms)
     await page.getByTestId('bx-next-wait').click();
-    // Schlussseite: der Satz wird noch geprüft, der Schritt ist schon gebucht – auch wenn Emrah jetzt schließt.
+    // Schlussseite: der Satz wird noch geprüft.
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-state', 'open');
-    await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
-    expect(await page.getByTestId('late-item').getAttribute('data-state')).toBe('open');
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
-    await expect(page.getByTestId('late-item')).toContainText('Besser: If we had called them earlier');
+    await expect(page.getByTestId('late-item')).toContainText('Besser:');
     expect(await layoutProblems(page)).toEqual([]);
     expect(await axe(page)).toEqual([]);
     await page.screenshot({ path: 'test-results/naht-schlussseite.png', fullPage: true });
     await page.getByTestId('round-close').click();
     await screen(page, 'apply');
-    await expect(page.getByTestId('ax-today-done')).toContainText('Erledigt');
     await expect(page.getByTestId('late-item')).toHaveAttribute('data-verdict', 'wrong');
     await page.getByTestId('late-seen').click();
     await expect(page.getByTestId('late-results')).toHaveCount(0);
@@ -420,9 +420,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
 
   test('Nahtstelle: freie Runde nach ✕ wieder geöffnet → die Schlussseite kennt beide Sätze, auch einen schon gesehenen', async ({ page }) => {
     const patch = emrah({ apc: { n: 4, d: '2026-09-21' } });
-    const profile = patch['app/profile']!;
-    const act = profile.act as Record<string, Doc>;
-    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 1500, patch: { ...patch, 'app/profile': { ...profile, act: { ...act, [TUE]: { ...act[TUE], 'u-task': 1 } } } } } });
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleDelayMs: 1500, patch } });
     await screen(page, 'today');
     await openTab(page, 'apply');
     await page.getByTestId('hub-combo-own').click();
@@ -472,7 +470,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { sampleGranted: true, capabilities: { permissions: true }, sampleDelayMs: 400, patch: emrah({ apc: { n: 4, d: '2026-09-21' } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await expect(page.getByTestId('bx-goal-wait')).toBeVisible();
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-src', 'claude');
@@ -485,7 +483,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
       (window as unknown as { __LINGO_FAKE__: { setSampleDelay(n: number): void } }).__LINGO_FAKE__.setSampleDelay(60_000);
       for (const k of Object.keys(localStorage)) if (k.startsWith('lx:bridge:')) localStorage.removeItem(k);
     });
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await expect(page.getByTestId('bx-goal-wait')).toBeVisible();
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-src', 'frame');
     expect(errors).toEqual([]);
@@ -503,7 +501,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }, twPlan(), { ap: { 'cn.third': { s: 2, k: 0, w: 0, d: '2026-09-21' } } }) } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await expect(page.getByTestId('bx-step')).toBeVisible();
     await page.getByTestId('gap-input').first().click();
@@ -523,7 +521,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 4, d: '2026-09-21' } }), sampleFail: { 'apply-bridge-help': 'not_granted' } } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await page.getByTestId('bx-hilfe').click();
     await page.getByTestId('bx-help-ask').click();
@@ -532,20 +530,23 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Kurzer Tag: ein eigener Satz; überspringen erledigt den Schritt, zählt aber nicht als Anwenden-Tag', async ({ page }) => {
-    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 2, d: '2026-09-21' }, kt: { [TUE]: 1 } }) } });
+  test('Kachel „Anwenden“ auf Heute (freiwillig): startet zwei eigene Sätze, zählt nicht zur Pflicht; „Fertig“ führt zurück zu Heute', async ({ page }) => {
+    const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: emrah({ apc: { n: 2, d: '2026-09-21' } }) } });
     await screen(page, 'today');
-    await openTab(page, 'apply');
-    await expect(page.getByTestId('ax-today-start')).toContainText('Kurzer Tag');
-    await page.getByTestId('ax-today-start').click();
+    const tile = page.locator('[id$="more-apply"]');
+    await expect(tile).toContainText('Anwenden');
+    await expect(tile).toContainText('2 eigene Sätze, 3 Min.');
+    await tile.click();
     await screen(page, 'applyBridge');
-    await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'achieve');
-    await expect(page.getByTestId('exercise')).toContainText('Satz 1 von 1');
+    await expect(page.getByTestId('exercise')).toContainText('Satz 1 von 2');
     await page.getByTestId('bx-skip').click();
+    await page.getByTestId('bx-input').fill(S2_OK);
+    await page.getByTestId('bx-check').click();
+    await page.getByTestId('bx-next').click();
+    await page.getByTestId('session-end-next').click();
     await screen(page, 'today');
-    await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
+    expect(((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBeUndefined();
     expect((await doc(page, 'app/profile')).apc).toEqual({ n: 2, d: '2026-09-21' });
-    expect(await bridgeItems(page)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
@@ -558,7 +559,7 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
     const { errors } = await boot(page, { migrated: false, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch } });
     await screen(page, 'today');
     await openTab(page, 'apply');
-    await page.getByTestId('ax-today-start').click();
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     // „achieve“ war vor 7 Tagen dran: jetzt das andere gelernte Wort (gestern geübt).
     await expect(page.getByTestId('bx-task')).toHaveAttribute('data-word', 'handle');
@@ -580,11 +581,11 @@ test.describe('Handy 375 × 700 (Außendisplay)', () => {
 test.describe('Laptop 1440 × 900', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('Ohne Wörter-App (alter Weg) über den Start-Knopf von Heute; nach der Pflicht eine freie Zusatzrunde mit anderen Wörtern', async ({ page }) => {
+  test('Ohne Wörter-App (alter Weg) über „Anwenden“; danach eine zweite Runde mit anderen Wörtern', async ({ page }) => {
     const { errors } = await boot(page, { migrated: true, now: TUE_9, localStorage: { 'lx:input': 'keys' }, fake: { patch: { ...profileWith(TUE, twPlan(), ['u-focus']), ...reviewedLog(TUE), 'grammar/conditionals': { ...OWN } } } });
     await screen(page, 'today');
-    await expect(page.getByTestId('start')).toHaveAttribute('data-duty', 'ch:u-task');
-    await page.getByTestId('start').click();
+    await openTab(page, 'apply');
+    await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     const task = page.getByTestId('bx-task');
     // Rückfall: Wörter aus dem alten Wortschatz (Grundform ohne „to“), Muster von heute aus dem Plan.
@@ -604,15 +605,10 @@ test.describe('Laptop 1440 × 900', () => {
     const second = (await task.getAttribute('data-word')) ?? '';
     expect(second).not.toBe(first);
     await page.getByTestId('bx-skip').click();
-    // Politur P1: nach dem letzten Schritt direkt zu Heute (kein zweites Rundenende).
-    await screen(page, 'today');
-    await expect.poll(async () => ((await doc(page, 'app/profile')).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
+    await page.getByTestId('session-end-next').click();
+    await screen(page, 'apply');
     await expect.poll(async () => (await bridgeItems(page)).length).toBe(1);
 
-    // Pflicht erledigt: die Seite zeigt den Zustand und bietet zwei weitere eigene Sätze an (freiwillig, andere Wörter).
-    await openTab(page, 'apply');
-    await expect(page.getByTestId('ax-today-done')).toContainText('Erledigt');
-    await expect(page.getByTestId('hub-combo-own')).toContainText('Noch zwei eigene Sätze');
     await page.getByTestId('hub-combo-own').click();
     await screen(page, 'applyBridge');
     await expect(page.getByTestId('bridge')).toHaveAttribute('data-mode', 'free');
@@ -621,14 +617,15 @@ test.describe('Laptop 1440 × 900', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Ohne Claude: Seite sperrt mit Grund; Schritt 3 läuft als Satzbau', async ({ page }) => {
+  test('Ohne Claude: Seite sperrt mit Grund, auf Heute keine Kachel „Anwenden“', async ({ page }) => {
     const { errors } = await boot(page, { migrated: true, now: TUE_9, fake: { capabilities: { sample: false }, patch: { ...profileWith(TUE, twPlan(), ['u-focus']), ...reviewedLog(TUE) } } });
     await screen(page, 'today');
+    await expect(page.locator('[id$="more-apply"]')).toHaveCount(0);
     await openTab(page, 'apply');
-    await expect(page.getByTestId('ax-row-reply')).toBeDisabled();
-    await expect(page.getByTestId('ax-row-reply')).toContainText('Braucht Claude');
-    await page.getByTestId('ax-today-start').click();
-    await screen(page, 'drill');
+    for (const id of ['hub-combo-own', 'ax-row-reply']) {
+      await expect(page.getByTestId(id)).toBeDisabled();
+      await expect(page.getByTestId(id)).toContainText('Braucht Claude');
+    }
     expect(errors).toEqual([]);
   });
 });

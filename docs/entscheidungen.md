@@ -961,3 +961,11 @@ Emrah: „die meist gebrauchten Wörter … kenn ich entweder nicht oder bin mir
 - **Ausnahmen:** kurzer Tag, Tagesziel in Wörtern, „Alles gemischt“ (alte Regeln).
 - **Zahlen (Simulation, 25 Minuten, 60 Lerntage):** 79–84 % der Zeit für Alltagswörter, am ersten Tag 8–9 neue, später 4–6; dazu gut eins am Tag, das er sofort kann.
 - **„Sag den Satz“** (Sprechübung): Emrah „Ne“, jetzt nicht.
+
+## 28.12.2026 (Nacht) – Pflicht nur noch Wörter 80 % und Grammatik 20 %, „Anwenden“ freiwillig
+- **Emrah wörtlich:** „Dann mach anwenden lieber optional. Pflicht ist Wörter jeden Tag 80% und 20% grammer.“ (Antwort auf die Frage, ob das Tagesziel auf 40 Minuten soll.)
+- **Regel:** Der Tagesweg hat jeden Tag, auch samstags und sonntags, genau zwei Pflicht-Schritte: Wörter (80 % des Tagesziels, mindestens 10 Minuten) und Grammatik (der Rest, mindestens 3 Minuten). 30 Minuten = 24 + 6. Ersetzt 70/20/10 (12.11.2026) und „drei Schritte“ (02.11.2026).
+- **Freiwillig, zählt nie zu Pflicht oder Serie:** „Anwenden“ (zwei eigene Sätze) als Kachel auf Heute; der Wochen-Check sonntags (montags zum Nachholen), bisher sonntags Pflicht.
+- **Kurzer Tag:** 7 Minuten Wörter + 3 Minuten Grammatik (vorher 5 + 3 + 3).
+- **Sofort gültig:** Trägt der Plan von heute noch den alten Schritt 3, wird er nicht mehr gezeigt und nicht mehr verlangt (`domain/plan/retire`); der gespeicherte Plan bleibt unverändert.
+- **Tagesziel** bleibt bei den 30 Minuten, die Emrah selbst eingestellt hat.

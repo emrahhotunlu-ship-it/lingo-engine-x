@@ -159,9 +159,38 @@ function kennScreens(cases: Record<string, unknown>): Record<string, unknown> {
  * Kern e (03.11.2026): Zeile „Dein Fortschritt“ (`stand`) neu zusammengesetzt, siehe unten.
  */
 const RETIRED_TODAY = 'today-ring';
+/**
+ * Emrah 28.12.2026 („mach anwenden lieber optional. Pflicht ist Wörter jeden Tag 80% und 20% grammer“): aus drei Pflichtschritten werden zwei, die
+ * Wörter bekommen 80 statt 70 % der Zeit. Nur in Fällen, in denen die Datei „von 3“ und der jetzige Lauf „von 2“ zeigt, gilt: Status, Ring und Zähler
+ * der Erledigt-Karte nennen genau einen Schritt weniger, und die Restminuten weichen höchstens um den entfallenen Schritt ab (3, sonntags 5).
+ */
+const was3now2 = (was: unknown, cur: unknown): boolean => {
+  const has = (k: unknown, n: number): boolean => Array.isArray(k) && k.some((l) => typeof l === 'string' && l.startsWith('today-status ') && l.endsWith(` total=${n}`));
+  return has(was, 3) && has(cur, 2);
+};
+const lessOne = (l: string): string =>
+  l.startsWith('today-status ')
+    ? l.replace(/done=(\d) total=3$/, (_, d: string) => `done=${Number(d) > 1 ? Number(d) - 1 : Number(d)} total=2`)
+    : l.startsWith('today-ring ')
+      ? l.replace('segments=3', 'segments=2').replace(/filled=([23])/, (_, d: string) => `filled=${Number(d) - 1}`).replace(/fills=([\d.]+),[\d.]+,([\d.]+)/, 'fills=$1,$2')
+      : l.startsWith('odometer ')
+        ? l.replace('value=3', 'value=2')
+        : l;
+/** Wörter-Rückstand auf „Grammatik/Wörter“-Seiten: mit mehr Wörter-Zeit passen mehr Karten in den Tag (`planned` nur nach oben, sonst alles gleich). */
+function moreWords(was: Record<string, unknown>, cur: Record<string, unknown> | undefined): Record<string, unknown> {
+  if (!cur || !Array.isArray(was.vocab) || !Array.isArray(cur.vocab)) return was;
+  const split = (l: string): [string, number] => [l.replace(/ planned=\d+/, ''), Number(/ planned=(\d+)/.exec(l)?.[1] ?? -1)];
+  const vocab = (was.vocab as string[]).map((l) => {
+    const [base, n] = split(l);
+    const hit = (cur.vocab as string[]).find((c) => split(c)[0] === base && split(c)[1] >= n);
+    return l.startsWith('ws-behind ') && hit !== undefined ? hit : l;
+  });
+  return { ...was, vocab };
+}
 const shows = (k: unknown, id: string): boolean => Array.isArray(k) && k.some((l) => typeof l === 'string' && l.split(' ')[0] === id);
 function retire(section: 'today' | 'screens' | 'extra', a: unknown, now: Record<string, unknown>): unknown {
-  if (section === 'screens' || !a || typeof a !== 'object') return a;
+  if (!a || typeof a !== 'object') return a;
+  if (section === 'screens') return Object.fromEntries(Object.entries(a as Record<string, Record<string, unknown>>).map(([key, raw]) => [key, moreWords(raw, now[key] as Record<string, unknown> | undefined)]));
   const out: Record<string, unknown> = {};
   for (const [key, raw] of Object.entries(a as Record<string, Record<string, unknown>>)) {
     const cur = now[key] as Record<string, unknown> | undefined;
@@ -175,6 +204,17 @@ function retire(section: 'today' | 'screens' | 'extra', a: unknown, now: Record<
     for (const f of ['min', 'restart'] as const) {
       const was = e[f];
       if (cur && typeof was === 'string' && /^\d+$/.test(was) && cur[f] === String(Number(was) + 1)) e = { ...e, [f]: cur[f] };
+    }
+    // Neustart-Woche (`restart`, ohne Statuszeile): dieselbe Kürzung, die Restminuten sinken um höchstens den entfallenen Schritt.
+    if (cur && typeof e.restart === 'string' && typeof cur.restart === 'string' && Number(e.restart) > Number(cur.restart) && Number(e.restart) - Number(cur.restart) <= 3) e = { ...e, restart: cur.restart };
+    if (cur && was3now2(e.k, cur.k)) {
+      e = { ...e, k: (e.k as string[]).map(lessOne) };
+      for (const f of ['min', 'restart'] as const) {
+        const [was, is] = [e[f], cur[f]];
+        if (typeof was === 'string' && typeof is === 'string' && /^\d+$/.test(was) && /^\d+$/.test(is) && Math.abs(Number(is) - Number(was)) <= 5) e = { ...e, [f]: is };
+      }
+      // „Wörter x/y“ (ältere Wörter-Ansicht): mit mehr Zeit passen mehr Karten in die Runde.
+      if (typeof e.rev === 'string' && typeof cur.rev === 'string' && /^\d+ \d+$/.test(e.rev) && /^\d+ \d+$/.test(cur.rev) && Number(cur.rev.split(' ')[1]) >= Number(e.rev.split(' ')[1])) e = { ...e, rev: cur.rev };
     }
     // Kern e (Emrah 03.11.2026 „Kern zuerst“, Vorschau `Main`/`Monitor-Heute`): „Dein Fortschritt“ steht jetzt auf jeder Breite und zeigt Serie ·
     // Wörter fest · Minuten der Woche statt Wörter fest · Kapitelstand (der Kapitelstand steht weiter auf „Grammatik“). Der neue Stand wird nur
@@ -352,7 +392,8 @@ function renderToday(set: Data, day: string, lang: Lang, v: Variant, o: { now?: 
   const allDone = v === 'fertig' || v === 'bilanz';
   store.useTodayPlan.setState({ day, plan, status: 'ready', exhausted: v === 'zwei' || allDone ? day : null });
   if (v === 'zwei') {
-    const ch = plan.duty.find((d) => d !== 'review');
+    // „zwei“ = alles bis auf den letzten Schritt: seit 28.12.2026 (nur noch zwei Pflichtschritte) sind das nur die Wörter.
+    const ch = plan.duty.length > 2 ? plan.duty.find((d) => d !== 'review') : undefined;
     if (ch?.startsWith('ch:')) useUnitMarks.setState({ done: { [day]: [ch.slice(3)] } });
   }
   if (allDone) useUnitMarks.setState({ done: { [day]: plan.duty.filter((d) => d.startsWith('ch:')).map((d) => d.slice(3)) } });

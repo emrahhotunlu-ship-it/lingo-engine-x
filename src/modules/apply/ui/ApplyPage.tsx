@@ -1,17 +1,14 @@
 import { useMemo } from 'react';
 import { fehlersaetzeDue, fixToday, Row, RowList, TabTitle, useAiAvailable, useClock, useInputProfile, useLive, useNav, useT, useToday, useTodayPlan, type IconName, type MessageKey } from '../sharedUi';
 import { BRIDGE_MIN, BRIDGE_STAT_MIN, bridgeMinutes, readBridgeStat } from '../shared';
-import { isShortDayOf, type WriteKind } from '../domain/count';
+import type { WriteKind } from '../domain/count';
 import { LateResults } from './LateResults';
-import { applyStepRoute } from './route';
 
-// Seite „Anwenden“ (F3, anwenden-plan.md „Seite Anwenden“; ersetzt unter Fokus 2.0 den Praxis-Hub):
-// 1. „Heute dran“: die Pflicht von Schritt 3. Seit Großpaket P, P4 (Entscheidung E2 vom 13.11.2026) sind das täglich zwei eigene Sätze mit einem
-//    Wort und einem Grammatik-Muster (am kurzen Tag einer). Erledigt = Zustand, kein Knopf (Kap. 2.2).
-// 2. „Frei üben“ (Extra, zählt nie zur Pflicht): Mail beantworten, Mail schreiben, Artikel zusammenfassen in voller Länge (ehrliche Zeitangabe),
-//    der Text mit eigenen Wörtern, und – sobald die Pflicht erledigt ist – zwei weitere eigene Sätze. Solange „Heute dran“ offen ist, stehen die
-//    eigenen Sätze dort nicht noch einmal (nichts doppelt, Kap. 2 Nr. 6 und Kap. 15; der einzige Weg zur Pflicht ist Schritt 3).
-// 3. „Fehler korrigieren“: fällige Fehlersätze, freiwillig.
+// Seite „Anwenden“ (F3, anwenden-plan.md „Seite Anwenden“; ersetzt unter Fokus 2.0 den Praxis-Hub). Seit 28.12.2026 (Emrah: „mach anwenden lieber
+// optional“) ist hier alles freiwillig, nichts zählt zur Pflicht:
+// 1. „Frei üben“: zwei eigene Sätze mit einem Wort und einem Grammatik-Muster, Mail beantworten, Mail schreiben, Artikel zusammenfassen in voller
+//    Länge (ehrliche Zeitangabe) und der Text mit eigenen Wörtern.
+// 2. „Fehler korrigieren“: fällige Fehlersätze.
 // Test-Kennungen `apply-hub`, `hub-combo-own` und `hub-repair-round` bleiben wie im bisherigen Hub.
 
 const KINDS: readonly WriteKind[] = ['reply', 'write', 'summary'];
@@ -35,7 +32,6 @@ export function ApplyPage() {
   const grammar = useLive((s) => s.collections.grammar);
   const repairDoc = useLive((s) => s.docs['app/repair']);
   const plan = useTodayPlan((s) => (s.plan && s.plan.d === today ? s.plan : null));
-  const step = useToday((s) => s.duties.items.find((d) => d.id === 'ch:u-task') ?? null);
   const fixOpen = useToday((s) => s.duties.items.some((d) => d.id === 'ch:u-again' && d.state === 'open'));
 
   // „Fehler korrigieren“: nur, was nach dem Pflichtschritt von heute noch fällig ist (nie dieselben Sätze zweimal anbieten).
@@ -44,21 +40,9 @@ export function ApplyPage() {
     return fixOpen ? Math.max(0, due - fixToday({ plan, fixDue: due })) : due;
   }, [grammar, repairDoc, now, today, plan, fixOpen]);
 
-  const hasStep = !!plan?.u?.b.some(([, kind]) => kind === 'task.apply');
-  const short = isShortDayOf(profile, today);
-  const stepDone = step?.state === 'done';
-  // Prüfbefund L4: Minuten von Schritt 3 aus dem eingefrorenen Plan (dieselbe Zahl wie Startkarte und Heute; am kurzen Tag die verkleinerten).
-  const planMin = plan?.u?.b.find(([, kind]) => kind === 'task.apply')?.[2];
-  // Freie Zusatzrunde: die gemessene Zeit, sobald genug eigene Sätze gemessen sind; sonst der Standard.
+  // Zwei eigene Sätze: die gemessene Zeit, sobald genug eigene Sätze gemessen sind; sonst der Standard.
   const stat = readBridgeStat(profile);
   const freeMin = stat && stat.n >= BRIDGE_STAT_MIN ? bridgeMinutes(stat.ms) : BRIDGE_MIN;
-
-  const startToday = (): void => {
-    const r = applyStepRoute({ ap: plan?.u?.ap, short, ai, day: today, block: 3 });
-    if (r) go(r);
-  };
-  // Die eigenen Sätze zählen nur über Schritt 3; solange er offen ist, stehen sie nicht noch einmal unter „Frei üben“.
-  const stepOpen = hasStep && !stepDone;
 
   return (
     <div className="lx-ax mx-auto flex w-full max-w-[47.5rem] flex-col gap-6 pt-2 pb-6" data-testid="apply-hub" data-v="3" data-profile={device}>
@@ -66,39 +50,18 @@ export function ApplyPage() {
 
       <LateResults />
 
-      {hasStep && (
-        <RowList title={t('axToday')} testId="ax-today">
-          {stepDone ? (
-            <Row icon="check" channel="speak" title={t('axTodayDone', { what: t('axBTitle') })} sub={t('axTodayDoneSub')} testId="ax-today-done" data={{ 'data-kind': 'bridge' }} />
-          ) : (
-            <Row
-              icon="sparkle"
-              channel="speak"
-              title={t(short ? 'axKindBridgeOne' : 'axKindBridge')}
-              sub={`${t('axMin', { n: typeof planMin === 'number' ? planMin : BRIDGE_MIN })} · ${t('axTodaySub', { why: t('axWhyBridge') })}`}
-              chevron
-              onClick={startToday}
-              testId="ax-today-start"
-              data={{ 'data-kind': 'bridge' }}
-            />
-          )}
-        </RowList>
-      )}
-
       <RowList title={t('axAll')} testId="ax-all">
-        {!stepOpen && (
-          <Row
-            icon="sparkle"
-            channel="speak"
-            title={t(hasStep ? 'axBFree' : 'axKindBridge')}
-            sub={!ai ? t('axNeedsAi') : `${t('axMin', { n: freeMin })} · ${t(hasStep ? 'axBFreeSub' : 'axWhyBridge')}`}
-            chevron
-            onClick={() => go({ name: 'applyBridge' })}
-            disabled={!ai}
-            testId="hub-combo-own"
-            data={{ 'data-kind': 'bridge' }}
-          />
-        )}
+        <Row
+          icon="sparkle"
+          channel="speak"
+          title={t('axKindBridge')}
+          sub={!ai ? t('axNeedsAi') : `${t('axMin', { n: freeMin })} · ${t('axWhyBridge')}`}
+          chevron
+          onClick={() => go({ name: 'applyBridge' })}
+          disabled={!ai}
+          testId="hub-combo-own"
+          data={{ 'data-kind': 'bridge' }}
+        />
         {KINDS.map((kind) => (
           <Row
             key={kind}

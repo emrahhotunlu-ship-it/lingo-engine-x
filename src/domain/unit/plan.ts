@@ -2,6 +2,7 @@ import { REPAIR_MAX } from './block1';
 import { fixLimitFor, GRAMMAR_N, unitPlanFor } from './planFor';
 import type { ComebackMode, UnitBlock, UnitBlockKind, UnitChannel, UnitPlan, UnitPrefs } from './types';
 import { ERRORS_PER_ROUND } from '../grammar/tasks';
+import { forFocus } from '../plan/retire';
 import { AGAIN_OLD } from '../repair/unit';
 import type { ApplyDiscipline, DutyId, GrammarDay, PatState, Step3Fmt, Step3Mode, StoredPlan, UnitMeta, UnitMetaBlock } from '../plan/types';
 
@@ -44,12 +45,10 @@ export type UnitBuildInput = {
   step3?: { mode: Step3Mode; fmt?: Step3Fmt } | null;
   c1?: 'check';
   nx?: string;
-  /** Tagesweg (UX-Neuanfang C): drei Schritte mit Minuten aus `dayMinutes`. */
+  /** Tagesweg: Wörter und Grammatik mit Minuten aus `dayMinutes`. */
   tw?: 1;
   /** Fokus 2.0 F3: Disziplin von Schritt 3 (nur gespeichert, wenn der Plan einen Schritt „Anwenden“ hat). */
   ap?: ApplyDiscipline;
-  /** Großpaket P, P4: gemessene Minuten der Brücken-Sätze (Schritt 3), beim Anlegen in die Blockminuten eingefroren; fehlt = Standard. */
-  applyMin?: number;
 };
 
 /** Plan-Vorstufe ohne Block-1-Umfang: liefert das Budget für die Berechnung von `goal.review`. */
@@ -57,9 +56,8 @@ export function unitDraft(i: Omit<UnitBuildInput, 'nowMs' | 'review'>): UnitPlan
   return unitPlanFor(i.day, i.week, prefsOf(i));
 }
 
-function prefsOf(i: { goalMin: number; fixDue?: number; comeback?: ComebackMode; rv?: 1 | 2; step3?: UnitPrefs['step3']; tw?: 1; applyMin?: number }, reviewCount?: number, reviewMin?: number): UnitPrefs {
+function prefsOf(i: { goalMin: number; fixDue?: number; comeback?: ComebackMode; rv?: 1 | 2; step3?: UnitPrefs['step3']; tw?: 1 }, reviewCount?: number, reviewMin?: number): UnitPrefs {
   const p: UnitPrefs = { goalMin: i.goalMin };
-  if (i.applyMin !== undefined) p.applyMin = i.applyMin;
   if (i.rv === 2) p.rv = 2;
   if (i.tw === 1) p.tw = 1;
   if (i.fixDue !== undefined) p.fixDue = i.fixDue;
@@ -174,7 +172,9 @@ function storedUnitPlan(p: StoredPlan & { u: UnitMeta }, week: null | undefined)
 export const planRvOf = (plan: StoredPlan | null | undefined): 1 | 2 => (plan?.u?.rv === 2 ? 2 : 1);
 
 /** Grammatikrunde des Plans: Zahl der Hauptaufgaben und der Fehlersätze darin (rv 2: keine; sonst `ERRORS_PER_ROUND`). */
-export function unitGrammarArgs(plan: StoredPlan | null | undefined): { n: number; errs: number } {
+export function unitGrammarArgs(raw: StoredPlan | null | undefined): { n: number; errs: number } {
+  // Ohne entfallene Schritte: ein Plan, der heute noch „Anwenden“ trägt, hat dieselbe Rundengröße wie auf der Tageskarte.
+  const plan = raw ? forFocus(raw) : raw;
   if (!plan?.u) return { n: GRAMMAR_N.full, errs: ERRORS_PER_ROUND };
   const stored = plan.u.b.find(([block]) => block === 2)?.[3];
   const n = unitPlanOf(plan as StoredPlan & { u: UnitMeta }, null).blocks.find((b) => b.block === 2)?.opts.n ?? GRAMMAR_N.full;

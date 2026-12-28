@@ -576,7 +576,7 @@ export const vmEn = {
   vmSetCntTime: 'By time',
   vmSetMinHint: 'Minutes per day. The app spreads reviews so each day is about this long.',
   vmSetMinCap: 'Exactly {cnt} words a day, at most {n} min – the rest comes tomorrow.',
-  vmSetMinAuto: 'As many words as fit into your {n} min (70% of your daily goal).',
+  vmSetMinAuto: 'As many words as fit into your {n} min (80% of your daily goal).',
   vmSetMore: 'Advanced',
   vmSetFocus: 'New words',
   vmSetFocusAlltag: 'Everyday first',

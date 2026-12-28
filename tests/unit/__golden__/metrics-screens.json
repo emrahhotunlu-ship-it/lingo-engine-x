@@ -4,7 +4,7 @@
    "quota left=2 per-day=5"
   ],
   "vocab": {
-   "n": "2 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 3 2 152 25 0 0 0 0 0 6.780 6.337 443 1",
+   "n": "2 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 3 2 152 25 0 0 0 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=2 new=2 learning=0 due=0",
@@ -511,7 +511,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "8 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 5 152 25 3 0 0 3 0 6.780 6.337 443 1",
+   "n": "8 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 5 152 25 3 0 0 3 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=8 new=5 learning=3 due=0",
@@ -659,7 +659,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "46 2 46 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 37 9 0 37 3 6.780 6.337 443 1",
+   "n": "46 2 46 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 37 9 0 37 3 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=51 new=5 learning=37 due=9",
@@ -808,7 +808,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "85 84 2 84 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 64 21 0 64 9 6.780 6.337 443 1",
+   "n": "85 84 2 84 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 64 21 0 64 9 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=90 new=5 learning=64 due=21",
@@ -1312,7 +1312,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "100 2 101 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 35 0 65 16 6.780 6.337 443 1",
+   "n": "100 2 101 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 35 0 65 16 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=105 new=5 learning=65 due=35",
@@ -1460,7 +1460,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "105 2 107 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 40 0 65 20 6.780 6.337 443 1",
+   "n": "105 2 107 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 40 0 65 20 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=110 new=5 learning=65 due=40",
@@ -1608,11 +1608,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "115 114 2 114 18 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 50 0 65 22 6.780 6.337 443 1",
+   "n": "115 2 117 20 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 50 0 65 22 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=120 new=5 learning=65 due=50",
-    "ws-behind n=114 due=115 planned=114",
+    "ws-behind n=114 due=115 planned=117",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -2112,11 +2112,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "121 72 2 72 11 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 56 0 65 24 6.780 6.337 443 1",
+   "n": "121 77 2 77 12 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 56 0 65 24 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=126 new=5 learning=65 due=56",
-    "ws-behind n=120 due=121 planned=72",
+    "ws-behind n=120 due=121 planned=77",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -2260,11 +2260,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "122 72 2 72 11 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 57 0 65 24 6.780 6.337 443 1",
+   "n": "122 77 2 77 12 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 57 0 65 24 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=127 new=5 learning=65 due=57",
-    "ws-behind n=122 due=122 planned=72",
+    "ws-behind n=122 due=122 planned=77",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -2408,11 +2408,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "123 72 2 72 11 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 58 0 65 24 6.780 6.337 443 1",
+   "n": "123 77 2 77 12 1 6.415 8.000 1 4.500 30. 2026 0 1 4.500 2 152 25 65 58 0 65 24 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=128 new=5 learning=65 due=58",
-    "ws-behind n=123 due=123 planned=72",
+    "ws-behind n=123 due=123 planned=77",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -2911,11 +2911,11 @@
    "quota left=0 per-day=5"
   ],
   "vocab": {
-   "n": "299 135 2 135 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 0 8 2 1.430 160 239 60 0 239 23 6.780 6.337 443 1",
+   "n": "299 150 2 150 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 0 8 2 1.430 160 239 60 0 239 23 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=299 new=0 learning=239 due=60",
-    "ws-behind n=214 due=299 planned=135",
+    "ws-behind n=214 due=299 planned=150",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -3419,11 +3419,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "589 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 434 155 0 434 67 6.780 6.337 443 1",
+   "n": "589 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 434 155 0 434 67 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=594 new=5 learning=434 due=155",
-    "ws-behind n=489 due=589 planned=128",
+    "ws-behind n=489 due=589 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -3568,11 +3568,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "867 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 597 270 0 597 124 6.780 6.337 443 1",
+   "n": "867 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 597 270 0 597 124 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=872 new=5 learning=597 due=270",
-    "ws-behind n=779 due=867 planned=128",
+    "ws-behind n=779 due=867 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -3717,11 +3717,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.023 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 649 374 0 649 175 6.780 6.337 443 1",
+   "n": "1.023 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 649 374 0 649 175 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1028 new=5 learning=649 due=374",
-    "ws-behind n=982 due=1023 planned=128",
+    "ws-behind n=982 due=1023 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -4221,11 +4221,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.107 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 457 0 650 209 6.780 6.337 443 1",
+   "n": "1.107 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 457 0 650 209 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1112 new=5 learning=650 due=457",
-    "ws-behind n=1084 due=1107 planned=128",
+    "ws-behind n=1084 due=1107 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -4369,11 +4369,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.167 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 517 0 650 228 6.780 6.337 443 1",
+   "n": "1.167 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 517 0 650 228 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1172 new=5 learning=650 due=517",
-    "ws-behind n=1148 due=1167 planned=128",
+    "ws-behind n=1148 due=1167 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -4517,11 +4517,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.207 128 2 128 18 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 557 0 650 237 6.780 6.337 443 1",
+   "n": "1.207 143 2 143 20 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 557 0 650 237 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1212 new=5 learning=650 due=557",
-    "ws-behind n=1198 due=1207 planned=128",
+    "ws-behind n=1198 due=1207 planned=143",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -5021,11 +5021,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.225 76 2 76 11 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 575 0 650 240 6.780 6.337 443 1",
+   "n": "1.225 83 2 83 12 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 575 0 650 240 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1230 new=5 learning=650 due=575",
-    "ws-behind n=1221 due=1225 planned=76",
+    "ws-behind n=1221 due=1225 planned=83",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -5169,11 +5169,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.233 76 2 76 11 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 583 0 650 240 6.780 6.337 443 1",
+   "n": "1.233 83 2 83 12 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 583 0 650 240 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1238 new=5 learning=650 due=583",
-    "ws-behind n=1231 due=1233 planned=76",
+    "ws-behind n=1231 due=1233 planned=83",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -5317,11 +5317,11 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "1.244 76 2 76 11 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 594 0 650 246 6.780 6.337 443 1",
+   "n": "1.244 83 2 83 12 1 6.550 8.000 1 4.500 30. 2026 0 1 4.500 2 1.430 160 650 594 0 650 246 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=1249 new=5 learning=650 due=594",
-    "ws-behind n=1241 due=1244 planned=76",
+    "ws-behind n=1241 due=1244 planned=83",
     "ws-mode-hint mode=auto",
     "size=lg ws-review",
     "ws-goal tone=default",
@@ -5820,7 +5820,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -6279,7 +6279,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -6407,7 +6407,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -6535,7 +6535,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -6994,7 +6994,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -7122,7 +7122,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -7250,7 +7250,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -7709,7 +7709,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -7837,7 +7837,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -7965,7 +7965,7 @@
    "quota left=5 per-day=undefined"
   ],
   "vocab": {
-   "n": "5 18 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
+   "n": "5 20 1 0 8.000 1 4.500 0 5 40 40 0 0 6.780 6.337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=5 new=5 learning=0 due=0",
@@ -8424,7 +8424,7 @@
    "quota left=5 per-day=5"
   ],
   "vocab": {
-   "n": "46 2 46 18 1 6,415 8,000 1 4,500 30, 2026 0 1 4,500 27 2 152 25 37 9 0 37 3 6,780 6,337 443 1",
+   "n": "46 2 46 20 1 6,415 8,000 1 4,500 30, 2026 0 1 4,500 27 2 152 25 37 9 0 37 3 6,780 6,337 443 1",
    "s": [
     "ws-due tone=default",
     "ws-counts total=51 new=5 learning=37 due=9",

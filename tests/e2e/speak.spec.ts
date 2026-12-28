@@ -127,9 +127,9 @@ test('Gespräch: 4 Züge, Analysen der Reihe nach, drei Schichten, Wort-Antippen
   // Heute: Das Gespräch zählt nicht als „Wiederholen“; Angebote erst nach der Pflicht (Kap. 2.1).
   await page.getByTestId('report-home').click();
   await screen(page, 'today');
-  // Tagesweg (UX-Neuanfang C): drei Schritte; das Gespräch zählt in keinen. Die Minuten stehen je Schritt und im Kopf „Schritt 1 von 3 · ca. … Min.“.
-  await expect(page.getByTestId('today-status')).toHaveText('Schritte: 0 von 3 erledigt');
-  await expect(page.getByTestId('today-title')).toHaveText(/^Pflicht: 0 von 3 erledigt$/);
+  // Tagesweg (UX-Neuanfang C): zwei Schritte; das Gespräch zählt in keinen. Die Minuten stehen je Schritt und im Kopf „Pflicht: 0 von 2 · ca. … Min.“.
+  await expect(page.getByTestId('today-status')).toHaveText('Schritte: 0 von 2 erledigt');
+  await expect(page.getByTestId('today-title')).toHaveText(/^Pflicht: 0 von 2 erledigt$/);
   // Keine Restzeit doppelt: kein zweites „noch ca. … Min.“ auf der Karte.
   await expect(page.getByTestId('today-card')).not.toContainText('noch ca.');
   await expect(page.locator('[data-testid="duty"][data-duty="review"]')).toHaveAttribute('data-state', 'open');

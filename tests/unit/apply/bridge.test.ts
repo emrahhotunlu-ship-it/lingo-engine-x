@@ -5,7 +5,6 @@ import { BRIDGE_MIN, bridgeMinutes, bridgeMinutesOf, bridgeStatPatch, readBridge
 import { patternById, topicsWithPatterns } from '../../../src/domain/grammar/patterns';
 import { freeUseOf, freeUsePatch, freeUsesOf, readFreeUse } from '../../../src/domain/grammar/freeUse';
 import { patPush, topicStateFromPatterns } from '../../../src/domain/metrics/pattern';
-import { applyStepMinutes, unitPlanFor } from '../../../src/domain/unit/planFor';
 import { todayPatternOf } from '../../../src/features/apply/todayPattern';
 import { bridgeOutItem, bridgeRepair, bridgeVerdict, fixSpans, flowbackOn, hasFix, patMark, realError, reportsWord, wordMark, type BridgeRun } from '../../../src/modules/apply/domain/bridgeResult';
 import { applyOfDay } from '../../../src/modules/apply/domain/count';
@@ -245,21 +244,6 @@ describe('ehrliche Minuten von Schritt 3', () => {
     expect(bridgeStatPatch({}, [1_000])).toBeNull();
     // Unerwarteter Aufbau wird nie überschrieben.
     expect(bridgeStatPatch({ abm: { n: 'viele' } }, [90_000])).toBeNull();
-  });
-
-  it('Tagesplan: Schritt 3 nennt die Minuten der zwei Sätze (nicht das 10-%-Budget); Sonntag bleibt der Wochen-Check', () => {
-    expect(applyStepMinutes(undefined)).toBe(3);
-    expect(applyStepMinutes(4.4)).toBe(4);
-    expect(applyStepMinutes(40)).toBe(6);
-    const p25 = unitPlanFor('2026-11-03', null, { goalMin: 25, tw: 1, reviewCount: 20 });
-    expect(p25.blocks.map((b) => [b.kind, b.min])).toEqual([['review', 18], ['grammar', 5], ['task.apply', 3]]);
-    const p60 = unitPlanFor('2026-11-03', null, { goalMin: 60, tw: 1, reviewCount: 20 });
-    expect(p60.blocks[2]).toMatchObject({ kind: 'task.apply', min: 3 });
-    const measured = unitPlanFor('2026-11-03', null, { goalMin: 25, tw: 1, reviewCount: 20, applyMin: 5 });
-    expect(measured.blocks[2]!.min).toBe(5);
-    expect(measured.minutes).toBe(28);
-    const sun = unitPlanFor('2026-11-08', null, { goalMin: 25, tw: 1, reviewCount: 20, applyMin: 5 });
-    expect(sun.blocks[2]).toMatchObject({ kind: 'task.check', min: 5 });
   });
 
   it('Schritt 3 = Brücken-Sätze: zwei am vollen Tag, einer am kurzen Tag, ohne Claude Satzbau; die alte Disziplin steuert nichts mehr', () => {

@@ -339,7 +339,7 @@ export function swapEntry(p: DayPlan, from: string, to: string | null): DayPlan 
 export const planAge = (p: DayPlan, nowMs: number): number => daysBetween(p.d, dayKey(nowMs));
 
 /** Kurzer Tag (Emrahs Entscheidung 2A, 04.11.2026): Wörter-Minuten des verkürzten Tagesplans. */
-export const SHORT_DAY_MIN = 5;
+export const SHORT_DAY_MIN = 7;
 /** Kurzer Tag: höchstens so viele neue Wörter bleiben beim Verkleinern. */
 export const SHORT_NEW = 2;
 

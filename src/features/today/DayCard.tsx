@@ -325,7 +325,7 @@ export function StartCard({ doc }: { doc: TodayDoc }) {
   );
 }
 
-/** Platzhalter von Heute (Kern e): Datum, „Dein Tag“, Pflicht-Karte mit drei Schritten, der erste mit Knopf – derselbe Aufbau wie die Karte. */
+/** Platzhalter von Heute (Kern e): Datum, „Dein Tag“, Pflicht-Karte mit zwei Schritten (Wörter, Grammatik), der erste mit Knopf – derselbe Aufbau wie die Karte. */
 export function TodaySkeletonCard() {
   const step = (now: boolean, i: number) => (
     <div key={i} className="lx-kh-st" data-st={now ? 'now' : 'open'}>
@@ -355,7 +355,7 @@ export function TodaySkeletonCard() {
             <div className="lx-v-sk lx-vh-sk-meta" />
           </div>
         </div>
-        <div className="lx-kh-steps">{[true, false, false].map((n, i) => step(n, i))}</div>
+        <div className="lx-kh-steps">{[true, false].map((n, i) => step(n, i))}</div>
       </section>
     </div>
   );

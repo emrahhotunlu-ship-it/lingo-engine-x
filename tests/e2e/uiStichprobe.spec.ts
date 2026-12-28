@@ -186,8 +186,8 @@ for (const d of DEVICES) {
       if (d.touch) await link.tap();
       else await link.click();
       await screen(page, 'apply');
-      // Großpaket P, P4: Pflicht sind die Brücken-Sätze; die Aufgabe öffnet ebenso ohne Tastatur.
-      await press(page, d, 'ax-today-start');
+      // Zwei eigene Sätze (freiwillig): die Aufgabe öffnet ebenso ohne Tastatur.
+      await press(page, d, 'hub-combo-own');
       await screen(page, 'applyBridge');
       // O4: ein neues Muster beginnt beim Ansehen bzw. Ergänzen, ein sicheres beim eigenen Satz – jede Stufe öffnet ohne Tastatur.
       await expect(page.locator('[data-testid="bx-look"], [data-testid="bx-step"], [data-testid="bx-item"]').first()).toBeVisible();

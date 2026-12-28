@@ -77,7 +77,7 @@ for (const vp of [
     });
 
     // Kurzer Tag (Emrahs Entscheidung 2A, 04.11.2026): nur solange heute nichts angefasst ist, höchstens zweimal je Woche; Pflicht und
-    // Serie bleiben (dieselben Schritte, kleiner). Seed-Lerntag 20.09.2026 (Sonntag: Schritt 3 ist der Wochen-Check und behält 5 Minuten).
+    // Serie bleiben (dieselben Schritte, kleiner). Seed-Lerntag 20.09.2026 (Sonntag).
     test('Kurzer Tag: einmal antippen → Tagesweg ca. 10 Minuten, kt im Profil, Wörter-Plan kleiner, Link danach weg', async ({ page }) => {
       // Wie bei Emrah: die Wörter-App schaltet sich selbst ein; erst danach tippen (sie übernimmt die Karten einige Sekunden nach dem Start).
       const { errors } = await boot(page, { migrated: true, vocabAuto: true, fake: { patch: { 'app/profile': UNTOUCHED } } });
@@ -95,10 +95,10 @@ for (const vp of [
       const prof = d['app/profile'] as { kt?: Record<string, number>; plan?: { u?: { min?: number; goalMin?: number; b?: unknown[][] } } };
       expect(prof.kt).toEqual({ '2026-09-20': 1 });
       expect(prof.plan?.u?.goalMin).toBe(10);
-      expect(prof.plan?.u?.b?.map((b) => b[2])).toEqual([5, 3, 5]);
-      // Die Wörter-Runde friert den heutigen Wörter-Plan mit ca. 5 Minuten ein (statt 10).
+      expect(prof.plan?.u?.b?.map((b) => b[2])).toEqual([7, 3]);
+      // Die Wörter-Runde friert den heutigen Wörter-Plan mit ca. 7 Minuten ein.
       await page.getByTestId('start').click();
-      await expect.poll(async () => ((await dump(page))['vmod/day'] as { min?: number } | undefined)?.min ?? 99, { timeout: 15_000 }).toBeLessThanOrEqual(7);
+      await expect.poll(async () => ((await dump(page))['vmod/day'] as { min?: number } | undefined)?.min ?? 99, { timeout: 15_000 }).toBeLessThanOrEqual(9);
       expect(errors).toEqual([]);
     });
 

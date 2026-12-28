@@ -181,7 +181,7 @@ export function ApplyBridgeScreen({ route }: ScreenProps<'applyBridge'>) {
             </Button>
           ) : (
             <Button variant="secondary" className="self-start" onClick={close} data-testid="bx-back">
-              {t('axBBack')}
+              {t('axBack')}
             </Button>
           )}
         </div>
@@ -317,7 +317,7 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
 
   if (over || !cur || !pat) {
     const here = results.filter(hasResult);
-    // Ohne laufenden Tagesweg (gestartet auf „Anwenden“) führt der Knopf dorthin zurück; gezählt ist der Schritt schon.
+    // Freiwillige Runde: „Fertig“ führt dorthin zurück, wo sie begann (Kachel auf Heute oder Seite „Anwenden“).
     const step3 = unit && ids.length ? stepNextLabel(t) : null;
     // Solange Claude noch prüft, steht keine Zahl da (sonst „0 von 2 richtig“, das gleich darauf umspringt); „Claude prüft …“ steht beim Satz.
     const waits = here.some((r) => 'id' in r && checks.some((c) => c.id === r.id && c.state !== 'done'));
@@ -334,7 +334,7 @@ function Round({ targets: given, unit, saveKey, stored, onClose }: RoundProps) {
           title={t('axBEndTitle')}
           {...(ids.length ? { lead: <LateResults ids={ids} /> } : {})}
           next={{
-            label: step3 ?? t('axBBack'),
+            label: step3 ?? t('axDone'),
             run: () => {
               local.remove(saveKey);
               seen.current = ids;

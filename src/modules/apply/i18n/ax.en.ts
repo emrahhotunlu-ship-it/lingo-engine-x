@@ -5,11 +5,6 @@ import type { axDe } from './ax.de';
 export const axEn: Record<keyof typeof axDe, string> = {
   axTitle: 'Apply',
   axLead: 'Put your words and grammar to work – in sentences, emails and summaries.',
-  axToday: 'Up today',
-  axTodayDone: 'Done: {what}',
-  axTodayDoneSub: 'Counts toward your daily goal.',
-  axTodayShort: 'Short day: one sentence of your own',
-  axTodaySub: 'Required · {why}',
   axAll: 'Practice freely',
   axUseTitle: 'A text with your words',
   axUseSub: 'A short text with 3–5 words you already know well – this makes them active.',
@@ -169,10 +164,7 @@ export const axEn: Record<keyof typeof axDe, string> = {
 
   axBTitle: 'Your own sentences',
   axKindBridge: 'Two sentences of your own: word + grammar',
-  axKindBridgeOne: 'Short day: one sentence of your own',
   axWhyBridge: 'You use a word and a grammar pattern you are learning right now in your own sentence – that makes them active.',
-  axBFree: 'Two more sentences of your own',
-  axBFreeSub: 'Optional: different words and a different pattern than in your required step.',
   axMinRange: '{a}–{b} min',
   axBTask: 'Say it in one English sentence.',
   axBPurpose: 'Only your own sentence shows whether the word and the pattern have really stuck.',
@@ -245,7 +237,6 @@ export const axEn: Record<keyof typeof axDe, string> = {
   axBNone: 'There are no suitable words or grammar patterns for your own sentences right now.',
   axBUnavailable: 'Claude checks your own sentences, and Claude is not available right now.',
   axBOrderInstead: 'Practice sentence building instead',
-  axBBack: 'Back to Apply',
   axBEndTitle: 'Your own sentences are done',
 
   axGist: 'In short',

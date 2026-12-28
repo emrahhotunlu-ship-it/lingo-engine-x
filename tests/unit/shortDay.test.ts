@@ -8,32 +8,27 @@ const raw = (over: Record<string, unknown> = {}) => ({
   v: 1,
   ids: [],
   why: [],
-  duty: ['review', 'ch:u-focus', 'ch:u-task'],
+  duty: ['review', 'ch:u-focus'],
   goal: { review: 40, due: 30, new: 5, ahead: 0 },
   lesson: null,
   at: 7,
   extra: 'bleibt',
-  u: { v: 1, shape: 'unit', goalMin: 25, theme: '', min: 25, rv: 2, tw: 1, b: [[1, 'review', 10, { repairs: 0 }], [2, 'grammar', 10, { n: 8, errs: 2 }], [3, 'task.apply', 5]], gt: { ch: 1 }, ...over },
+  u: { v: 1, shape: 'unit', goalMin: 25, theme: '', min: 25, rv: 2, tw: 1, b: [[1, 'review', 20, { repairs: 0 }], [2, 'grammar', 5, { n: 8, errs: 2 }]], gt: { ch: 1 }, ...over },
 });
 
 describe('shortDayPlan', () => {
-  it('verkleinert die drei Schritte, setzt goalMin 10, behält Pflicht, Themen und Unbekanntes (keine Markierung im Plan)', () => {
+  it('verkleinert Wörter und Grammatik auf zusammen 10 Minuten, setzt goalMin 10, behält Pflicht, Themen und Unbekanntes (keine Markierung im Plan)', () => {
     const p = shortDayPlan(raw())!;
     const u = p.u as Record<string, unknown>;
-    expect(u.b).toEqual([[1, 'review', 5, { repairs: 0 }], [2, 'grammar', 3, { n: 8, errs: 1 }], [3, 'task.apply', 3]]);
+    expect(u.b).toEqual([[1, 'review', 7, { repairs: 0 }], [2, 'grammar', 3, { n: 8, errs: 1 }]]);
     expect(u.goalMin).toBe(10);
-    expect(u.min).toBe(11);
+    expect(u.min).toBe(10);
     expect(u.kt).toBeUndefined();
     expect(u.gt).toEqual({ ch: 1 });
-    expect(p.duty).toEqual(['review', 'ch:u-focus', 'ch:u-task']);
+    expect(p.duty).toEqual(['review', 'ch:u-focus']);
     expect(p.extra).toBe('bleibt');
-    expect((p.goal as Record<string, number>).review).toBe(20);
-    expect(readPlan(p, '2026-11-04')?.u?.min).toBe(11);
-  });
-  it('der Wochen-Check am Sonntag behält seine Minuten', () => {
-    const p = shortDayPlan(raw({ b: [[1, 'review', 10], [2, 'grammar', 10], [3, 'task.check', 5]] }))!;
-    expect((p.u as Record<string, unknown>).b).toEqual([[1, 'review', 5], [2, 'grammar', 3], [3, 'task.check', 5]]);
-    expect((p.u as Record<string, unknown>).min).toBe(13);
+    expect((p.goal as Record<string, number>).review).toBe(14);
+    expect(readPlan(p, '2026-11-04')?.u?.min).toBe(10);
   });
   it('ohne Tageseinheit: null', () => {
     expect(shortDayPlan({ d: '2026-11-04' })).toBeNull();

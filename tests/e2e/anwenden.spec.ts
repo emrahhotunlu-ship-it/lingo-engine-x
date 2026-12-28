@@ -64,14 +64,14 @@ const within = (page: Page, id: string, h: number): Promise<boolean> =>
     return r.top >= -1 && r.bottom <= max + 1 && r.height > 0;
   }, h);
 
-/** Tagesweg-Plan vom Dienstag mit eingefrorener Disziplin (`u.ap`). */
+/** Tagesweg-Plan vom Dienstag, wie ihn Versionen bis 28.12.2026 einfroren: mit Schritt 3 „Anwenden“ und seiner Disziplin (`u.ap`). */
 function twPlan(ap: string): Doc {
   return {
     d: TUE,
     v: 1,
     ids: [],
     why: [],
-    duty: TW_DUTY,
+    duty: [...TW_DUTY, 'ch:u-task'],
     goal: { review: 2, due: 2, new: 0, ahead: 0 },
     lesson: null,
     at: 1,
@@ -82,18 +82,17 @@ function twPlan(ap: string): Doc {
 test.describe('Handy 390 px', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('Seite: Pflicht sind die eigenen Sätze (auch beim Zähler 1, früher „Antworten“); Mails frei mit ehrlicher Zeit; Antwort mit einem Feld je Pflichtpunkt, erst selbst verbessern, dann Lösung; frei geübt zählt nicht zur Pflicht', async ({ page }) => {
+  test('Seite: alles freiwillig (eigene Sätze, Mails, Zusammenfassung) mit ehrlicher Zeit; Antwort mit einem Feld je Pflichtpunkt, erst selbst verbessern, dann Lösung; frei geübt zählt nicht zur Pflicht', async ({ page }) => {
     const { errors, external } = await boot(page, { migrated: true, now: TUE_9, localStorage: { 'lx:input': 'touch' }, fake: { patch: { 'app/profile': { apc: { n: 1, d: '2026-09-21' } } } } });
     await screen(page, 'today');
-    // Großpaket P, P4 (E2): neue Pläne frieren immer den eigenen Satz ein; der Zähler `apc` bleibt lesbar, steuert aber nicht mehr die Disziplin.
-    await expect.poll(async () => ((await profile(page)).plan as { u?: { ap?: string } } | undefined)?.u?.ap).toBe('combo');
+    // Emrah 28.12.2026 („mach anwenden lieber optional“): der Plan trägt nur Wörter und Grammatik.
+    await expect.poll(async () => ((await profile(page)).plan as { duty?: string[] } | undefined)?.duty).toEqual(TW_DUTY);
     await openTab(page, 'apply');
     await expect(page.getByTestId('apply-hub')).toHaveAttribute('data-v', '3');
-    await expect(page.getByTestId('ax-today-start')).toHaveAttribute('data-kind', 'bridge');
-    await expect(page.getByTestId('ax-today-start')).toContainText('ca. 3 Min.');
-    // Die eigenen Sätze stehen nicht noch einmal unter „Frei üben“ (der einzige Weg zur Pflicht ist Schritt 3); Mails und Zusammenfassung frei.
-    await expect(page.getByTestId('ax-all').locator('button')).toHaveCount(3);
-    await expect(page.getByTestId('hub-combo-own')).toHaveCount(0);
+    await expect(page.getByTestId('ax-today')).toHaveCount(0);
+    await expect(page.getByTestId('ax-all').locator('button')).toHaveCount(4);
+    await expect(page.getByTestId('hub-combo-own')).toHaveAttribute('data-kind', 'bridge');
+    await expect(page.getByTestId('hub-combo-own')).toContainText('ca. 3 Min.');
     for (const id of ['ax-row-reply', 'ax-row-write', 'ax-row-summary']) {
       await expect(page.getByTestId(id)).toBeEnabled();
       await expect(page.getByTestId(id)).toContainText('6–9 Min.');
@@ -209,10 +208,10 @@ test.describe('Handy 390 px', () => {
     expect(reps.length).toBeLessThanOrEqual(3);
     expect(reps.every((r) => typeof r.ctx === 'string' && r.ctx.length > 0)).toBe(true);
 
-    // Frei geübt: zurück auf die Seite Anwenden; Schritt 3 bleibt offen, der Zähler der Anwenden-Tage unverändert.
+    // Frei geübt: zurück auf die Seite Anwenden; nichts davon zählt zur Pflicht, der Zähler der Anwenden-Tage bleibt.
     await page.getByTestId('ax-done').click();
     await screen(page, 'apply');
-    await expect(page.getByTestId('ax-today-start')).toBeVisible();
+    await expect(page.getByTestId('hub-combo-own')).toBeVisible();
     expect(((await profile(page)).act as Record<string, Doc> | undefined)?.[TUE]?.['u-task']).toBeUndefined();
     expect((await profile(page)).apc).toEqual({ n: 1, d: '2026-09-21' });
     expect(errors).toEqual([]);
@@ -250,28 +249,18 @@ test.describe('Handy 390 px', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Kurzer Tag mit älterem Plan (eingefroren „Mail schreiben“): Schritt 3 ist ein eigener Satz mit EINEM Satz; der Zähler zählt nicht', async ({ page }) => {
+  test('Älterer Plan von heute mit Schritt 3 (eingefroren „Mail schreiben“): Heute zeigt nur Wörter und Grammatik, mit beiden ist der Tag geschafft', async ({ page }) => {
     const { errors } = await boot(page, {
       migrated: true,
       now: TUE_9,
       localStorage: { 'lx:input': 'touch' },
-      fake: { patch: { ...profileWith(TUE, twPlan('write'), ['u-focus'], { apc: { n: 2, d: '2026-09-21' }, kt: { [TUE]: 1 } }), ...reviewedLog(TUE), ...OWN_STAGE } },
+      fake: { patch: { ...profileWith(TUE, twPlan('write'), ['u-focus']), ...reviewedLog(TUE), ...OWN_STAGE } },
     });
     await screen(page, 'today');
-    await openTab(page, 'apply');
-    // Großpaket P, P4: der ältere Plan bleibt lesbar (`ap: 'write'` steht weiter darin), Schritt 3 startet trotzdem die Brücken-Sätze.
-    await expect(page.getByTestId('ax-today-start')).toHaveAttribute('data-kind', 'bridge');
-    await expect(page.getByTestId('ax-today-start')).toContainText('Kurzer Tag');
-    expect(((await profile(page)).plan as { u?: { ap?: string } }).u?.ap).toBe('write');
-    await page.getByTestId('ax-today-start').click();
-    await screen(page, 'applyBridge');
-    await expect(page.getByTestId('bx-item')).toBeVisible();
-    await expect(page.getByTestId('exercise')).toContainText('Satz 1 von 1');
-    await page.getByTestId('bx-skip').click();
-    // Politur P1: keine Zwischenkarte mehr – außerhalb der Kette geht es zu Heute.
-    await screen(page, 'today');
-    await expect.poll(async () => ((await profile(page)).act as Record<string, Doc>)[TUE]?.['u-task']).toBe(1);
-    expect((await profile(page)).apc).toEqual({ n: 2, d: '2026-09-21' });
+    // Der gespeicherte Plan bleibt, wie er ist; Anzeige, Pflicht und Serie rechnen ohne Schritt 3 (domain/plan/retire).
+    await expect(page.getByTestId('today-status')).toHaveAttribute('data-status', 'allDone');
+    await expect.poll(async () => ((await profile(page)).pflicht as Doc | undefined)?.[TUE]).toBe(1);
+    expect(((await profile(page)).plan as { duty: string[] }).duty).toHaveLength(3);
     expect(errors).toEqual([]);
   });
 
@@ -343,9 +332,8 @@ test.describe('Laptop 1440 px', () => {
     expect(await axe(page)).toEqual([]);
     await page.getByTestId('ax-done').click();
     await screen(page, 'apply');
-    // Frei geübt: kein Anwenden-Tag gezählt, Schritt 3 bleibt offen (die Pflicht sind die eigenen Sätze).
+    // Frei geübt: kein Anwenden-Tag gezählt.
     expect((await profile(page)).apc).toBeUndefined();
-    await expect(page.getByTestId('ax-today-start')).toHaveAttribute('data-kind', 'bridge');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
   });

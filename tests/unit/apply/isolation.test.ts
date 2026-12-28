@@ -144,8 +144,8 @@ describe('Anwenden-Modul: Isolation', () => {
       }
     expect(bad).toEqual([]);
     // Wächst diese Liste, hängt ein weiteres Fremdfile am Modul: bewusst entscheiden.
-    // areas: Bereich und Seite (index), Schritt 3 (registry: kurzer Tag); Texte (registry); Heute friert die Disziplin ein, der Tagesweg zählt erledigte Anwenden-Tage (registry).
-    expect([...touching].sort()).toEqual(['src/areas/anwenden.tsx', 'src/areas/index.ts', 'src/features/today/store.ts', 'src/features/unit/run.ts', 'src/i18n/de.ts', 'src/i18n/en.ts']);
+    // areas: Bereich und Seite (index), Schritt 3 (registry: kurzer Tag); Texte (registry); der Tagesweg zählt erledigte Anwenden-Tage (registry).
+    expect([...touching].sort()).toEqual(['src/areas/anwenden.tsx', 'src/areas/index.ts', 'src/features/unit/run.ts', 'src/i18n/de.ts', 'src/i18n/en.ts']);
   });
 });
 

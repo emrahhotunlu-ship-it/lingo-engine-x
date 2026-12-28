@@ -155,7 +155,7 @@ async function simulate(seed: number, o: { good?: number; profile?: Doc } = {}):
 }
 
 describe('Simulation 30 Lerntage (Politur P2)', () => {
-  it('18 Wörter-Minuten: Wiederholungen tragen die Zeit, neue Wörter 2–10 am Tag, Rückstand bleibt klein', async () => {
+  it('20 Wörter-Minuten: Wiederholungen tragen die Zeit, neue Wörter 2–10 am Tag, Rückstand bleibt klein', async () => {
     const days = await simulate(20261113);
     const late = days.slice(7);
     const avg = (xs: number[]) => Math.round((xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)) * 10) / 10;
@@ -175,7 +175,7 @@ describe('Simulation 30 Lerntage (Politur P2)', () => {
     // Ergebnis für den Bericht (vitest --silent=false): eine Zeile.
     console.warn(`P2-SIM ${JSON.stringify(summary)}`);
     // Zeit: die Runde hält die Wörter-Zeit (Zeitdeckel), nie deutlich darüber.
-    for (const x of days) expect(x.minutes, `Tag ${x.day}`).toBeLessThanOrEqual(18 + 2);
+    for (const x of days) expect(x.minutes, `Tag ${x.day}`).toBeLessThanOrEqual(20 + 2);
     // Wiederholungen zuerst (≥ 60 % der Wörter-Zeit, sobald es Wiederholungen gibt).
     // Offensive O1 (23.12.2026): gemessen 58,5 % (vorher 64,2 %). Kein Verdrängen: der Rückstand ist kleiner als vorher (höchstens 10 statt 13 Wörter),
     // es ist an manchen Tagen nur weniger fällig, und neue Wörter füllen den Rest. Deshalb hier 55 und dafür die Grenze für den Rückstand an JEDEM Tag.

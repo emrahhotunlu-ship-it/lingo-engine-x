@@ -142,7 +142,7 @@ export const CHECK_SIZE = 20;
 export type VocabCfg = { min: number; ret: number; newPerDay: number; mod: 0 | 1; restDow: number | null; /** Tagesziel in Wörtern (Großpaket WT); 0/fehlt = nach Minuten. */ cnt?: number; retY?: number | null; anki?: boolean; pre?: boolean; w?: { col: number; job: number; own: number; band: number }; /** Woher neue Wörter kommen (Emrah 28.12.2026, `app/profile.newFocus`): fehlt = „Alltag zuerst“, `mix` = alles gemischt. */ focus?: 'mix'; /** Kurzer Tag (2A): Rückstand höchstens ein Budget, nichts verschieben, nichts vorziehen. */ short?: boolean };
 // Emrah 08.11.2026 (Wörter-Tempo „A“): Standard 10 neue Wörter pro Tag.
 export const DEFAULT_CFG: VocabCfg = { min: 15, ret: 0.9, newPerDay: 10, mod: 0, restDow: null };
-/** Standard-Tagesziel in Wörtern: 0 = nach der Wörter-Zeit (Emrah 12.11.2026: „50 Wörter sind doch zu viel“, 70 % Wörter der Tageszeit). Zahl nur auf eigene Wahl. */
+/** Standard-Tagesziel in Wörtern: 0 = nach der Wörter-Zeit (Emrah 12.11.2026: „50 Wörter sind doch zu viel“, seit 28.12.2026 80 % Wörter der Tageszeit). Zahl nur auf eigene Wahl. */
 export const WORDS_PER_DAY = 0;
 /** Großpaket WT (Emrah 10.11.2026: „oben drücken: 10, 20 oder 30 Wörter üben“): Größe der freien Runde je Art (Schlüssel = `SessionKind`). */
 export const FREE_KINDS: Readonly<Partial<Record<string, number>>> = { free10: 10, free20: 20, free30: 30 };

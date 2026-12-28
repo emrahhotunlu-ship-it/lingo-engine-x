@@ -250,6 +250,14 @@ describe('Schreiben (W1, N1, N2)', () => {
     expect(todayWrites()).toHaveLength(1);
   });
 
+  it('Schlüssel von gestern im gespeicherten Plan (`update` mischt: `u.ap`) hindern das Startbild nicht', async () => {
+    const p = unitPlan(D);
+    setup({ 'app/profile': profile(p) });
+    ready(D, p);
+    useLive.setState({ docs: { 'app/profile': profile({ ...p, u: { ...p.u!, ap: 'combo' } }) } });
+    expect(await startDoc.syncTodayDoc(D, 'day')).toBe('created');
+  });
+
   it('Tarek S5: Sammel-Puffer mit fehlgeschlagenem Speichern → skipped (kein optimistischer Stand)', async () => {
     const p = unitPlan(D);
     setup({ 'app/profile': profile(p) });

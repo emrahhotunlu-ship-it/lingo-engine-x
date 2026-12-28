@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendCheck, CHECKS_MAX, checkDoneThisWeek, checkPct, checkRecord, compareLast, readChecks, readFeed, toStored, type ResultItem } from '../../src/domain/check/record';
+import { appendCheck, checkDayFor, CHECKS_MAX, checkDoneThisWeek, checkPct, checkRecord, compareLast, readChecks, readFeed, toStored, type ResultItem } from '../../src/domain/check/record';
 import { checkExercise, selectCheck } from '../../src/domain/check/select';
 import { addDays, dayKey, learningDayEnd } from '../../src/domain/date';
 import { computeStreak, weekStrip, type StreakInput } from '../../src/domain/streak';
@@ -65,6 +65,16 @@ describe('Wochen-Check: Ergebnis im alten Format anhängen', () => {
   it('zählt je Bereich wie die alte App und nennt Themen und Wörter nur einmal', () => {
     expect(rec).toMatchObject({ d: SEED_ANCHOR, n: 6, ok: 3, vocab: { ok: 1, n: 2 }, colloc: { ok: 1, n: 1 }, gram: { ok: 1, n: 3 }, topics: ['passive'], words: ['achieve'] });
     expect(toStored(rec)).toEqual({ d: SEED_ANCHOR, t: nowMs, n: 6, ok: 3, vocab: [1, 2], colloc: [1, 1], gram: [1, 3], topics: ['passive'], words: ['achieve'] });
+  });
+
+  it('montags nachgeholt zählt für die Vorwoche: der nächste Check am Sonntag darauf bleibt möglich', () => {
+    const one = (d: string) => [{ ...rec, d }];
+    // Montag 28.12.2026, Vorwoche ohne Check → Eintrag für Sonntag 27.12.; danach ist die neue Woche noch offen.
+    expect(checkDayFor([], '2026-12-28', dayKey)).toBe('2026-12-27');
+    expect(checkDoneThisWeek(one('2026-12-27'), '2027-01-03', dayKey)).toBe(false);
+    // Vorwoche schon gemacht oder ein anderer Wochentag → der Tag selbst.
+    expect(checkDayFor(one('2026-12-27'), '2026-12-28', dayKey)).toBe('2026-12-28');
+    expect(checkDayFor([], '2027-01-03', dayKey)).toBe('2027-01-03');
   });
 
   it('hängt an, ohne bestehende Einträge zu verändern (auch unbekannte Felder bleiben)', () => {

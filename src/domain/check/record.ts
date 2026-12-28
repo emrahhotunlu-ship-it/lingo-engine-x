@@ -1,4 +1,4 @@
-import { isDayKey, isoWeek } from '../date';
+import { addDays, isDayKey, isoWeek } from '../date';
 
 // Wochen-Check (Funktionsabgleich M10): Ergebnisse stehen wie in der alten App in
 // `app/profile.checks[]` (höchstens 20, älteste fallen heraus – Regel der alten App, `saveCheck`):
@@ -69,6 +69,15 @@ function weekOf(c: CheckRecord, dayOfMs: (ms: number) => string): string {
 export function checkDoneThisWeek(checks: readonly CheckRecord[], today: string, dayOfMs: (ms: number) => string): boolean {
   const w = isoWeek(today);
   return checks.some((c) => weekOf(c, dayOfMs) === w);
+}
+
+/**
+ * Lerntag, für den ein Check gespeichert wird: heute – am Montag, solange die Vorwoche keinen hat, der Sonntag davor. Das Nachholen zählt so zur
+ * Vorwoche; sonst gälte die neue Woche schon als erledigt und der Check am nächsten Sonntag fehlte.
+ */
+export function checkDayFor(checks: readonly CheckRecord[], today: string, dayOfMs: (ms: number) => string): string {
+  const prev = addDays(today, -1);
+  return isoWeek(prev) !== isoWeek(today) && !checkDoneThisWeek(checks, prev, dayOfMs) ? prev : today;
 }
 
 export type ResultItem =

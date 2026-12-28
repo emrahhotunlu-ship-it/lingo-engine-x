@@ -63,8 +63,8 @@ test('Plan wird einmal je Lerntag gespeichert und nach dem Neuladen nicht neu ge
   const { errors } = await boot(page, { migrated: true, fake: { persist: true } });
   await screen(page, 'today');
   const status = page.getByTestId('today-status');
-  // Tagesweg (UX-Neuanfang C, 02.11.2026): Wörter → Grammatik → Anwenden; am Sonntag (Stichtag) Wochen-Check statt Anwenden; Fehlersätze sind freiwillig.
-  await expect(status).toHaveAttribute('data-total', '3');
+  // Tagesweg (Emrah 28.12.2026): Wörter → Grammatik, auch am Sonntag (Stichtag); „Anwenden“ und Wochen-Check sind freiwillig.
+  await expect(status).toHaveAttribute('data-total', '2');
   await expect.poll(async () => ((await dump(page))['app/profile']?.plan as { v?: number } | undefined)?.v).toBe(1);
   type Plan = {
     d: string;
@@ -78,14 +78,14 @@ test('Plan wird einmal je Lerntag gespeichert und nach dem Neuladen nicht neu ge
   };
   const plan = (await dump(page))['app/profile']?.plan as Plan;
   expect(plan.d).toBe(DAY);
-  expect(plan.duty).toEqual(['review', 'ch:u-focus', 'ch:u-check']);
+  expect(plan.duty).toEqual(['review', 'ch:u-focus']);
   expect(plan.u.shape).toBe('full');
   expect(plan.lesson).toBeNull();
   expect(plan.goal.review).toBeGreaterThan(0);
   expect(plan.goal.due + plan.goal.new + plan.goal.ahead).toBeLessThanOrEqual(plan.goal.review);
   expect(plan.at).toBe(Date.parse(SEED_EVENING));
   const text = await status.innerText();
-  await expect(page.getByTestId('duty')).toHaveCount(3);
+  await expect(page.getByTestId('duty')).toHaveCount(2);
   expect((await writes(page)).filter((w) => w.path === 'app/profile').length).toBeGreaterThanOrEqual(1);
   await page.reload();
   await screen(page, 'today');

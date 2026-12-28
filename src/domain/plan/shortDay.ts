@@ -3,15 +3,15 @@ import type { StoredPlan } from './types';
 
 // Kurzer Tag (Emrahs Entscheidung 2A, 04.11.2026): An einem vollen Tag lässt sich der Tagesweg von heute EINMAL auf ca. 10 Minuten verkürzen –
 // nur solange an diesem Tag noch nichts erledigt ist (danach steht er fest, Kap. 15: kein springender Zähler), höchstens zweimal je
-// Kalenderwoche. Die Pflichtschritte bleiben dieselben (Wörter · Grammatik · Anwenden bzw. Wochen-Check), nur ihre Größe sinkt; die Serie hält,
+// Kalenderwoche. Die Pflichtschritte bleiben dieselben (Wörter · Grammatik), nur ihre Größe sinkt; die Serie hält,
 // sobald der kurze Tagesweg erledigt ist (dieselbe Pflicht-Regel). Nicht zwei Tage hintereinander, nicht in der Neustart-Woche. Rein; der Aufrufer schreibt.
 
 type Raw = Record<string, unknown>;
 
 export const SHORT_DAY_GOAL = 10;
 export const SHORT_WEEK_MAX = 2;
-/** Minuten je Schritt am kurzen Tag (Wörter, Grammatik, Anwenden). Der Wochen-Check behält seine Minuten. */
-export const SHORT_MIN = { 1: 5, 2: 3, 3: 3 } as const;
+/** Minuten je Schritt am kurzen Tag (Wörter, Grammatik) = die genannten 10 Minuten; bis 28.12.2026 waren es 5 · 3 · 3 mit „Anwenden“. */
+export const SHORT_MIN = { 1: 7, 2: 3 } as const;
 /** Höchstens so viele eigene Fehlersätze in der kleinen Grammatik-Runde, damit das Thema des Tages drankommt (learning-scientist 2). */
 export const SHORT_ERRS = 1;
 
@@ -37,7 +37,7 @@ export function isShortToday(kt: unknown, today: string): boolean {
   return !!kt && typeof kt === 'object' && !Array.isArray(kt) && (kt as Raw)[today] === 1;
 }
 
-/** Darf der Tagesweg von heute verkürzt werden? Nur ein Tagesweg-Plan (drei Schritte), noch nicht kurz, unberührt, Wochengrenze.
+/** Darf der Tagesweg von heute verkürzt werden? Nur ein Tagesweg-Plan, noch nicht kurz, unberührt, Wochengrenze.
  *  Ein Check-Tag (`u.c1`) sperrt nicht mehr: der C1-Check ersetzt seit 26.11.2026 keine Schritte (nur noch freiwillig auf Heute). */
 export function shortDayAllowed(c: ShortDayCheck): boolean {
   const u = c.plan?.u;
@@ -53,7 +53,7 @@ export function shortDayAllowed(c: ShortDayCheck): boolean {
 export const shortDaysLeft = (kt: unknown, today: string): number => Math.max(0, SHORT_WEEK_MAX - shortDaysInWeek(kt, today));
 
 /**
- * Neuer roher Plan: Minuten der drei Schritte verkleinert (`u.b`), `u.goalMin` = 10 (daraus folgt die kleinste Grammatik-Runde), `u.min`
+ * Neuer roher Plan: Minuten der Schritte verkleinert (`u.b`), `u.goalMin` = 10 (daraus folgt die kleinste Grammatik-Runde), `u.min`
  * neu; die Wortzahl des alten Wörter-Wegs (`goal.review`) im selben Verhältnis. Pflichtschritte, Themen, Muster und unbekannte
  * Felder bleiben erhalten (Datenregel: nie strippen). `null`, wenn der Plan keine Tageseinheit hat.
  */
@@ -65,12 +65,11 @@ export function shortDayPlan<T extends Raw>(plan: T): T | null {
   const b = blocks.map((x): unknown => {
     if (!Array.isArray(x) || x.length < 3) return x;
     const arr = x as unknown[];
-    const [n, kind, m] = arr;
+    const [n, , m] = arr;
     if (n === 1 && typeof m === 'number') wordsWas = m;
-    const keep = kind === 'task.check';
-    const want = n === 1 || n === 2 || n === 3 ? SHORT_MIN[n] : null;
+    const want = n === 1 || n === 2 ? SHORT_MIN[n] : null;
     const next: unknown[] = [...arr];
-    if (!keep && want !== null && typeof m === 'number' && m > want) next[2] = want;
+    if (want !== null && typeof m === 'number' && m > want) next[2] = want;
     // Grammatik: höchstens ein eigener Fehlersatz in der kleinen Runde.
     const args = next[3];
     if (n === 2 && args && typeof args === 'object' && !Array.isArray(args) && typeof (args as Raw).errs === 'number' && ((args as Raw).errs as number) > SHORT_ERRS) {

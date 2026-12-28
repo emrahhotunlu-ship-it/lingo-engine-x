@@ -32,7 +32,7 @@ export function KernHello() {
   );
 }
 
-/** Ein Balken je Pflichtschritt (Vorschau: drei Balken, der laufende anteilig gefüllt). Rein schmückend, die Zahl steht daneben. */
+/** Ein Balken je Pflichtschritt (der laufende anteilig gefüllt). Rein schmückend, die Zahl steht daneben. */
 function Segs({ fills }: { fills: readonly number[] }) {
   return (
     <div

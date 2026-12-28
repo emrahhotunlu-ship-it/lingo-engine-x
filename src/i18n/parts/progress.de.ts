@@ -196,7 +196,7 @@ export const progressDe = {
   setNewPerDay: 'Neue Wörter pro Tag',
   setNewPerDayHint: 'Höchstens so viele. Ist viel zu wiederholen, kommen weniger neue Wörter, mindestens 2 am Tag.',
   setGoalMin: 'Tagesziel in Minuten',
-  setGoalMinHint: 'Bestimmt, wie viel der Tagesplan einplant – ab dem nächsten Plan.',
+  setGoalMinHint: 'Bestimmt, wie viel der Tagesplan einplant: 80 % Wörter, 20 % Grammatik. Gilt ab dem nächsten Plan.',
   setSoundTitle: 'Ton',
   setSound: 'Töne bei richtig und falsch',
   setSoundNone: 'Dieses Gerät spielt keine Töne ab.',

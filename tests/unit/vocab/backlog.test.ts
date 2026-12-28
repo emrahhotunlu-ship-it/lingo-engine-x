@@ -17,9 +17,9 @@ describe('Aufholplan über drei Wochen (Simulation)', () => {
       expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(5);
     }
     expect(s.karten).toBeGreaterThanOrEqual(40);
-    // Die Wörter-Zeit (18 Minuten) wird gefüllt, aber nicht überzogen.
+    // Die Wörter-Zeit (20 Minuten, 80 % von 25) wird gefüllt, aber nicht überzogen.
     expect(s.min).toBeGreaterThan(15);
-    for (const d of x.days) expect(d.min).toBeLessThanOrEqual(20);
+    for (const d of x.days) expect(d.min).toBeLessThanOrEqual(22);
   }, 120_000);
   it.concurrent('Tagesziel 15: mindestens 25 Karten und 2 neue Wörter je Tag, der Rückstand schrumpft deutlich', async () => {
     const x = await simulateBacklog({ goalMin: 15, seed: 7, days: 21, cards: seedCards(), seedDocs: pace });
@@ -55,7 +55,7 @@ describe(`Alltag zuerst über ${SIM_DAYS} Lerntage (Simulation)`, () => {
     const out = { minuten: weeks((d) => d.min), alltag: weeks((d) => (100 * d.evMin) / d.min), neu: weeks((d) => d.fresh), gekannt: weeks((d) => d.known), rueckstand: at, davonAlltag: x.days.filter((d) => d.d % 10 === 0 || d.d === 1).map((d) => d.evDue), sekNeu: weeks((d) => d.perNew), sekWdh: weeks((d) => d.perReview), summeNeu: x.days.reduce((a, d) => a + d.fresh, 0), behalten: x.keep };
     console.warn(`ALLTAG-SIM ${name} ${JSON.stringify(out)}`);
     for (const d of x.days) {
-      expect(d.min, `Tag ${d.d}`).toBeLessThanOrEqual(19.5);
+      expect(d.min, `Tag ${d.d}`).toBeLessThanOrEqual(21.5);
       expect(d.fresh, `Tag ${d.d}`).toBeGreaterThanOrEqual(2);
       expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(10);
       expect(d.known, `Tag ${d.d}`).toBeLessThanOrEqual(8);

@@ -3,11 +3,6 @@
 export const axDe = {
   axTitle: 'Anwenden',
   axLead: 'Wörter und Grammatik selbst benutzen – in Sätzen, Mails und Zusammenfassungen.',
-  axToday: 'Heute dran',
-  axTodayDone: 'Erledigt: {what}',
-  axTodayDoneSub: 'Zählt zu deinem Tagesziel.',
-  axTodayShort: 'Kurzer Tag: ein eigener Satz',
-  axTodaySub: 'Pflicht · {why}',
   axAll: 'Frei üben',
   // Emrah 07.11.2026 („Text“ A): die Schreibaufgabe mit gut bekannten Wörtern kommt nicht mehr im Wörter-Teil, sondern hier.
   axUseTitle: 'Text mit deinen Wörtern',
@@ -169,10 +164,7 @@ export const axDe = {
   // Großpaket P „Politur“, P4 (13.11.2026): täglich zwei eigene Sätze mit einem Wort und einem Grammatik-Muster (Pflicht); Mails und Zusammenfassung freiwillig.
   axBTitle: 'Eigene Sätze',
   axKindBridge: 'Zwei eigene Sätze: Wort + Grammatik',
-  axKindBridgeOne: 'Kurzer Tag: ein eigener Satz',
   axWhyBridge: 'Du benutzt ein Wort und ein Grammatik-Muster, die du gerade lernst, in deinem eigenen Satz – so werden sie aktiv.',
-  axBFree: 'Noch zwei eigene Sätze',
-  axBFreeSub: 'Freiwillig: andere Wörter und ein anderes Muster als in der Pflicht.',
   axMinRange: '{a}–{b} Min.',
   axBTask: 'Sag es in einem englischen Satz.',
   axBPurpose: 'Erst im eigenen Satz zeigt sich, ob Wort und Muster wirklich sitzen.',
@@ -246,7 +238,6 @@ export const axDe = {
   axBNone: 'Für eigene Sätze fehlen gerade passende Wörter oder ein Grammatik-Muster.',
   axBUnavailable: 'Deine eigenen Sätze prüft Claude, und Claude ist gerade nicht verfügbar.',
   axBOrderInstead: 'Stattdessen Satzbau üben',
-  axBBack: 'Zurück zu Anwenden',
   axBEndTitle: 'Eigene Sätze geschafft',
 
   // Mail-Vorlagen @3: Kurzurteil überall, höchstens drei Fehlerkarten offen.

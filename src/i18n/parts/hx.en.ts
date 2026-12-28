@@ -24,6 +24,7 @@ export const hxEn = {
   hxExtraSpeakSub: 'Use the mic key on your keyboard, or type.',
   hxExtraCheck: 'Catch up on the weekly check',
   hxExtraCheckSub: '12 tasks on last week',
+  hxExtraCheckSunSub: '12 tasks on this week',
   hxWsDutyBtn: 'Required: {n} cards · {min} min',
   hxWsAllBtn: 'All due: {n}',
   hxWsSource: 'Passive estimate (test of {date}) · actively firm {fest}',

@@ -24,6 +24,7 @@ export const hxDe = {
   hxExtraSpeakSub: 'Mit der Mikrofon-Taste der Tastatur oder getippt.',
   hxExtraCheck: 'Wochen-Check nachholen',
   hxExtraCheckSub: '12 Aufgaben zur letzten Woche',
+  hxExtraCheckSunSub: '12 Aufgaben zu dieser Woche',
   hxWsDutyBtn: 'Pflicht: {n} Karten · {min} Min.',
   hxWsAllBtn: 'Alle fälligen: {n}',
   hxWsSource: 'Passiv geschätzt (Test vom {date}) · aktiv fest {fest}',

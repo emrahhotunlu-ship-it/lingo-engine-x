@@ -579,7 +579,7 @@ export const vmDe = {
   vmSetCntTime: 'Nach Zeit',
   vmSetMinHint: 'Minuten am Tag. Die App verteilt Wiederholungen so, dass es jeden Tag ungefähr so viel ist.',
   vmSetMinCap: 'Genau {cnt} Wörter am Tag, höchstens {n} Min. – der Rest kommt morgen.',
-  vmSetMinAuto: 'So viele Wörter, wie in deine {n} Min. passen (70 % deines Tagesziels).',
+  vmSetMinAuto: 'So viele Wörter, wie in deine {n} Min. passen (80 % deines Tagesziels).',
   vmSetMore: 'Erweitert',
   vmSetFocus: 'Neue Wörter',
   vmSetFocusAlltag: 'Alltag zuerst',

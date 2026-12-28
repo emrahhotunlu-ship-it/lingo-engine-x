@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { comebackBand, comebackGap, lastReturn, RESTART_DAYS, RESTART_GAP } from '../../domain/plan/comeback';
+import { normGoalMin } from '../../domain/progress/settings';
 import { dowOf, unitPlanFor } from '../../domain/unit/planFor';
 import { armShared } from '../../engine/shared';
 import { useClock } from '../../app/clock';
@@ -399,23 +400,24 @@ export function TodayScreen() {
   const sum = useMemo(() => todaySummary({ plan, items: view.duties.items }), [plan, view.duties.items]);
 
   // „Morgen: …“ aus dem Wochenplan von morgen (rein, ohne `env`). `topic` allein (R5): für die eine Zeile mit der Lernzeit.
+  // Tagesziel aus den Einstellungen, nicht aus dem Plan von heute: nach einem kurzen Tag stünde sonst auch morgen eine kurze Zeit.
+  const goalMin = normGoalMin((profile as { goalMin?: unknown } | undefined)?.goalMin);
   const tomorrow = useMemo((): { line: string; topic: string } => {
     const next = addDays(today, 1);
     // Tagesweg (UX M1): morgen nach derselben Regel wie heute, sonst stünde dort ein Schritt, den es nicht mehr gibt (Satzbau).
-    const p = unitPlanFor(next, null, { goalMin: unit?.u.goalMin, ...(unit?.u.tw === 1 ? { tw: 1 as const } : {}) });
-    const task = p.blocks.find((b) => b.block === 3);
+    const p = unitPlanFor(next, null, { goalMin, ...(unit?.u.tw === 1 ? { tw: 1 as const } : {}) });
     if (p.shape === 'sun') {
       const sun = `${t('nbHeuteBlock_check')} · ${t('nbHeuteWhy_check')}`;
       return { line: sun, topic: sun };
     }
-    if (!task) return { line: '', topic: '' };
+    if (!p.blocks.length) return { line: '', topic: '' };
     // Politur P1 (Kap. 2 Nr. 2): „Morgen: Drei eigene Sätze mit deinen Wörtern und einer Regel“ nannte nur Schritt 3 – als wäre das der ganze
-    // Tag. Jetzt stehen die Schritte von morgen und ihre Zeit da („Wörter, Grammatik, Anwenden · ca. 25 Min.“), aus demselben Plan.
+    // Tag. Jetzt stehen die Schritte von morgen und ihre Zeit da („Wörter, Grammatik · ca. 25 Min.“), aus demselben Plan.
     const names = [...new Set(p.blocks.map((b) => blockName(b.kind, b.block, t, b.args?.mode === 'format' ? b.args.fmt : undefined)))];
     const min = Math.round(p.blocks.reduce((a, b) => a + b.min, 0));
-    const what = names.length ? t('nbHeuteTomorrowDay', { steps: names.join(', '), min }) : blockWhy(task, t);
+    const what = t('nbHeuteTomorrowDay', { steps: names.join(', '), min });
     return { line: t('nbHeuteTomorrow', { what }), topic: what };
-  }, [today, unit, t]);
+  }, [today, unit, goalMin, t]);
 
   const ok = ready && dayLoaded;
   // U2: Erste Heute-Ansicht nach dem Start (Datum und Skelett standen schon da) bzw. Karte ersetzt ein Skelett: ohne Ein-Animation.

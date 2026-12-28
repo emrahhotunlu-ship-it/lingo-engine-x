@@ -19,8 +19,8 @@ test.describe('Handy 390', () => {
     // Seit UX-Neuanfang C hat der Schritt „Wörter“ feste Minuten aus dem Tagesziel (Emrah 02.11.2026: „mindestens 10 Minuten und immer 40 %“),
     // er wächst nicht mehr mit dem Rückstand; die Zeile sagt in Worten, dass die Wörter zur Zeit passen (keine Kartenzahl mehr auf Heute).
     await expect(first.getByTestId('reason')).toContainText('passend zu deiner Zeit');
-    // Tagesziel 25 → Wörter 18 Minuten (70 % aufgerundet, Tagesaufteilung 70/20/10 vom 12.11.2026), auch bei Rückstand.
-    await expect(first).toHaveAttribute('data-min', '18');
+    // Tagesziel 25 → Wörter 20 Minuten (80 %, Emrah 28.12.2026), auch bei Rückstand.
+    await expect(first).toHaveAttribute('data-min', '20');
 
     await openTab(page, 'vocab');
     await expect(page.getByTestId('ws-behind')).toHaveAttribute('data-n', '40');

@@ -82,12 +82,14 @@ const dayLoaded = (day: string): boolean => {
 /**
  * Ist der verwendete Plan schon gespeichert, d. h. steht in `app/profile.plan` (Live-Store) für `day` genau dieser Plan? Sonst zeigte das
  * Startbild einen Plan, den die Datenbank (noch) nicht kennt – etwa direkt nach dem Bau, bevor das Speichern zurückkommt (data-guard Soll 3).
- * Beide Seiten gehen durch `readPlan` (gleiche Normalform).
+ * Beide Seiten gehen durch `readPlan` (gleiche Normalform). Verglichen wird, was den Plan ausmacht: `update({ plan })` mischt verschachtelte Felder,
+ * deshalb können in `u` Schlüssel von gestern liegen bleiben (z. B. `ap`, Muster in `ps`) – das ist derselbe Plan.
  */
+const planCore = (p: StoredPlan): unknown => ({ at: p.at, duty: p.duty, goal: p.goal, b: p.u?.b, min: p.u?.goalMin, topics: p.u?.gt?.topics });
 const planStored = (day: string, plan: StoredPlan): boolean => {
   const stored = readPlan(useLive.getState().docs['app/profile']?.plan, day);
   const mine = readPlan(plan, day);
-  return !!stored && !!mine && jsonEqual(stored, mine);
+  return !!stored && !!mine && jsonEqual(planCore(stored), planCore(mine));
 };
 
 /** Bedingungen, unter denen das Startbild für `day` geschrieben werden darf (ohne Schreiber und ohne Fehlerstand des Sammel-Puffers). */

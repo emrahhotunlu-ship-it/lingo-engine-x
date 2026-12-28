@@ -40,7 +40,7 @@ export function isShortDay(profile: Doc | null | undefined, nowMs: number = Date
 export const SHORT_DAY_NEW = 2;
 
 /** Wörter-Minuten am kurzen Tag (gleich `SHORT_DAY_MIN` in domain/day.ts, geprüft in tests/unit/shortDay.test.ts). */
-export const SHORT_DAY_WORDS_MIN = 5;
+export const SHORT_DAY_WORDS_MIN = 7;
 
 /** Einstellungen aus `app/profile` (vcfg + newPerDay), tolerant: Ungültiges fällt auf den Standard zurück. `min` = Wörter-Minuten aus dem Tagesziel. */
 export function vocabCfg(profile: Doc | null | undefined): VocabCfg {

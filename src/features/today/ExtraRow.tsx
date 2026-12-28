@@ -2,7 +2,9 @@ import { FOCUS2 } from '../../app/focus';
 import { useEffect, useMemo, useState } from 'react';
 import { useClock } from '../../app/clock';
 import { useNav } from '../../app/nav';
+import { useAiAvailable } from '../../ai/scope';
 import { useLive } from '../../data/live';
+import { BRIDGE_MIN, bridgeMinutesOf } from '../../domain/apply/bridgeTime';
 import { addDays } from '../../domain/date';
 import { counts, wrongToday } from '../../domain/metrics';
 import { useHiddenInput } from '../../engine/HiddenInput';
@@ -20,7 +22,8 @@ import { logError } from '../../platform/diagnostics';
 
 // „Wenn du mehr willst“ (Relaunch Teil 1c, D2 V-HEUTE; Vorschau H1/L1 `moreRows`, screens.js:91–104): Trennzeile, höchstens DREI Zeilen,
 // dann „Alles anzeigen“ (Blatt mit allen Angeboten). Nichts davon zählt für Ring oder Serie (Kap. 2 Nr. 6, Kap. 15); die Unterzeilen sagen es.
-// Angebote wie bisher (Lernplattform 2.0 §2.2): „Am Laptop vertiefen“ bzw. „Heute falsch – noch einmal“, „Sprechen“, montags der Wochen-Check.
+// Angebote: „Fehlwörter“ bzw. „Heute falsch – noch einmal“, sonntags der Wochen-Check (montags nachholen) und „Anwenden“ (zwei eigene Sätze). Beide
+// waren bis 28.12.2026 Schritt 3 der Pflicht (Emrah: „mach anwenden lieber optional“).
 // Neu nach der Pflicht und an erster Stelle (Vorschau, Vokabeltrainer §1): „Wörter üben“ mit der Zahl der fälligen Karten.
 
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -40,6 +43,7 @@ export function useExtraLines(today: string, done: boolean, before: () => void =
   const go = useNav((s) => s.go);
   const appProfile = useLive((s) => s.docs['app/profile']);
   const now = useClock((s) => s.now);
+  const ai = useAiAvailable();
   // Großpaket B2 (alte Wege abklemmen): mit der neuen Wörter-App führen „Wörter üben“ und „Fehlwörter“ in ihre Runden `free` und `mistakes`,
   // nie mehr in den alten Trainer. Die Zahl der Fehlwörter rechnet wie der Wörter-Reiter (einmal je Lerntag gelesen).
   const vmod = vocabModuleOn(appProfile);
@@ -86,8 +90,7 @@ export function useExtraLines(today: string, done: boolean, before: () => void =
         });
       }
     }
-    // Lehrer-Prüfung 02.11.2026: „Am Laptop vertiefen“ war derselbe Satz-Schreiben-Schritt wie Schritt 3 (Anwenden) – entfällt. Auf jedem Gerät
-    // steht stattdessen „Heute falsch“ (falls es heute falsche Antworten gab).
+    // Auf jedem Gerät „Heute falsch“ (falls es heute falsche Antworten gab).
     const wrong = vmod ? [] : wrongToday(cards, today);
     if (vmod && mistakes > 0) {
       out.push({
@@ -139,13 +142,16 @@ export function useExtraLines(today: string, done: boolean, before: () => void =
         go({ name: 'read' });
       },
     });
-    if (dowOf(today) === 1 && checkAvailable(appProfile, addDays(today, -1)) && Number(obj(appProfile).answers ?? 0) >= 40) {
+    // Wochen-Check: sonntags für diese Woche, montags zum Nachholen; nie mehr Pflicht (Emrah 28.12.2026).
+    const dow = dowOf(today);
+    const sunday = dow === 7;
+    if ((sunday || dow === 1) && checkAvailable(appProfile, sunday ? today : addDays(today, -1)) && Number(obj(appProfile).answers ?? 0) >= 40) {
       out.push({
         id: 'check',
         icon: 'target',
-        label: t('hxExtraCheck'),
-        sub: t('hxExtraCheckSub'),
-        tile: [t('kernTileCheck'), t('kernTileCheckSub')],
+        label: t(sunday ? 'kernTileCheck' : 'hxExtraCheck'),
+        sub: t(sunday ? 'hxExtraCheckSunSub' : 'hxExtraCheckSub'),
+        tile: [t('kernTileCheck'), t(sunday ? 'kernTileCheckSunSub' : 'kernTileCheckSub')],
         run: () => {
           unlockSpeech();
           before();
@@ -159,9 +165,24 @@ export function useExtraLines(today: string, done: boolean, before: () => void =
         },
       });
     }
+    // „Anwenden“: zwei eigene Sätze mit einem Wort und einem Grammatik-Muster (Claude prüft sie; ohne Claude keine Kachel).
+    if (FOCUS2 && ai) {
+      const min = bridgeMinutesOf(obj(appProfile)) ?? BRIDGE_MIN;
+      out.push({
+        id: 'apply',
+        icon: 'sparkle',
+        label: t('axKindBridge'),
+        sub: t('axMin', { n: min }),
+        tile: [t('axTitle'), t('kernTileApplySub', { n: min })],
+        run: () => {
+          before();
+          go({ name: 'applyBridge' });
+        },
+      });
+    }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, cards, today, appProfile, now, t, vmod, mistakes]);
+  }, [done, cards, today, appProfile, now, t, vmod, mistakes, ai]);
 }
 
 /** Blatt „Alles anzeigen“: alle Angebote von heute (Kennungen wie das frühere Blatt „Extra“). */
@@ -215,7 +236,7 @@ export function MoreRows({ today, done, idp = '', tiles = false }: { today: stri
             {t('vhMoreAll')}
           </button>
         )}
-        {/* Polierrunde 2 (ux-reviewer): „Mehr schreiben üben“ ohne „Anwenden –“ davor – Schritt 3 heißt schon „Anwenden“ (sonst zweimal auf Heute). */}
+        {/* „Mehr schreiben üben“ ohne „Anwenden –“ davor: die Kachel heißt schon „Anwenden“ (sonst zweimal auf Heute). */}
         <button type="button" className="lx-vh-link" onClick={() => go({ name: 'apply' })} data-testid={`${idp}today-practice`}>
           {t(FOCUS2 ? 'vhApplyAll' : 'vhPracticeAll')}
         </button>

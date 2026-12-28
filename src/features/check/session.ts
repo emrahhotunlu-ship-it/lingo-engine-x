@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { useClock } from '../../app/clock';
 import { useSettings } from '../../app/settings';
 import { invalidIdsOf, useLive } from '../../data/live';
-import { appendCheck, CHECK_MIN_SAVE, checkDoneThisWeek, checkRecord, readChecks, type CheckRecord, type ResultItem } from '../../domain/check/record';
+import { appendCheck, CHECK_MIN_SAVE, checkDayFor, checkDoneThisWeek, checkRecord, readChecks, type CheckRecord, type ResultItem } from '../../domain/check/record';
 import { selectCheck, type CheckItem } from '../../domain/check/select';
 import { dayKey, learningDayEnd } from '../../domain/date';
 import type { GrammarAnswer } from '../../domain/learn/types';
@@ -209,7 +209,7 @@ async function finish(aborted: boolean): Promise<void> {
   const activeMs = Math.max(0, performance.now() - s.startedAt);
   void recordRoundEnd({ day: s.day, act: 'check', partial: aborted && s.pos < s.items.length, n, right: s.results.filter((r) => r.ok).length, activeMs: Math.min(activeMs, 30 * 60_000) });
   if (n < CHECK_MIN_SAVE) return;
-  const rec = checkRecord(s.results, s.day, Date.now());
+  const rec = checkRecord(s.results, checkDayFor(liveChecks(), s.day, dayKey), Date.now());
   useCheck.setState({ record: rec, saved: 'saving' });
   const out: { skip: string | null } = { skip: null };
   const ok = await recordProfileFields('check:save', (cur) => {

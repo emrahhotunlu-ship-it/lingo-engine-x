@@ -12,6 +12,12 @@ const RETIRED_DUTY = new Set<string>(['lesson', 'ch:u-in', 'ch:say', 'ch:dictate
 /** Blockarten, die ein neuer Plan erzeugt (oder die ältere Pläne mit weiter vorhandener Übung tragen). */
 const LIVE_KINDS = new Set<string>(['review', 'grammar', 'focus', 'task.order', 'task.apply', 'task.check', 'again']);
 
+/**
+ * Seit 28.12.2026 (Emrah: Pflicht sind nur noch Wörter und Grammatik) freiwillig: Schritt 3 des Tageswegs, „Anwenden“ bzw. sonntags der Wochen-Check.
+ * Ein Tagesweg-Plan (`tw`), der ihn noch trägt, zeigt ihn nicht mehr – so gilt die neue Pflicht auch an dem Tag, an dem die neue Version ankommt.
+ */
+const VOLUNTARY_STEP = new Set<string>(['task.apply', 'task.check']);
+
 /** Gibt es diesen Pflichtpunkt nach dem Umbau nicht mehr? */
 export const isRetiredDuty = (id: DutyId): boolean => RETIRED_DUTY.has(id);
 
@@ -40,7 +46,7 @@ export function forFocus(plan: StoredPlan): StoredPlan {
   const u = plan.u;
   let view = plan;
   if (u && u.b.length === plan.duty.length) {
-    const keep = u.b.map(([, kind], k) => !isRetiredKind(kind) && !isRetiredDuty(plan.duty[k] as DutyId));
+    const keep = u.b.map(([, kind], k) => !isRetiredKind(kind) && !isRetiredDuty(plan.duty[k] as DutyId) && !(u.tw === 1 && VOLUNTARY_STEP.has(kind)));
     if (keep.some((x) => !x)) {
       const b = u.b.filter((_, k) => keep[k]);
       view = { ...plan, duty: plan.duty.filter((_, k) => keep[k]), u: { ...u, b, min: b.reduce((s, x) => s + x[2], 0) } };

@@ -100,7 +100,7 @@ export type UnitPlan = {
   minutes: number;
   /** Regelversion (Lernplattform 2.0 §2.3): `2` = Schritt 1 ohne Reparatur-Sätze, Grammatik ohne Fehlersätze, Schritt 4 mit `limit`. Fehlt = alte Regel. */
   rv?: 2;
-  /** Tagesweg (UX-Neuanfang C, 02.11.2026): `1` = drei Schritte Wörter · Grammatik · Anwenden, Minuten aus `dayMinutes`. */
+  /** Tagesweg: `1` = die Pflicht-Schritte Wörter · Grammatik, Minuten aus `dayMinutes` (Pläne bis 28.12.2026 trugen dazu Schritt 3 „Anwenden“). */
   tw?: 1;
   /** Wiedereinstieg (Gesamtkonzept 3.2): `reduced` = nur 3 Grammatikaufgaben, Satzbau pausiert; `restart` = Neustart-Woche (kleiner Plan). */
   comeback?: ComebackMode;
@@ -124,12 +124,10 @@ export type UnitPrefs = {
   comeback?: ComebackMode;
   /** Regelversion; `2` schaltet Plan v2 ein (§2.3). Nur die Koordination stellt `PLAN_RV` um. */
   rv?: 1 | 2;
-  /** Tagesweg (UX-Neuanfang C): drei Schritte, Minuten aus `dayMinutes`; Satzbau und „Fehler korrigieren“ sind dann freiwillig. */
+  /** Tagesweg: Wörter und Grammatik, Minuten aus `dayMinutes`; alles andere ist freiwillig. */
   tw?: 1;
   /** Plan 3.0 (P23): Format von Schritt 3 (nur volle Tage, nur Regelversion 2); fehlt = Satzbau. */
   step3?: { mode: Step3Mode; fmt?: Step3Fmt } | null;
-  /** Großpaket P, P4: gemessene Minuten der Brücken-Sätze von Schritt 3 (`domain/apply/bridgeTime.ts`); fehlt = Standard (3). */
-  applyMin?: number;
 };
 
 /**
