@@ -16,8 +16,9 @@ export { FREE_KINDS } from './types';
 // (`planned: false`, N2), außer es ist ein Lernschritt. So holt kein Weg der App ein Wort am Planer vorbei.
 
 // Großpaket B3 (03.11.2026): `use` = Anwenden frei gestartet (Wörter-Reiter „Anwenden“): dieselbe Anwenden-Aufgabe wie am Ende der Pflicht.
-export type SessionKind = 'pflicht' | 'more5' | 'new5' | 'free' | 'free10' | 'free20' | 'free30' | 'evening' | 'week' | 'word' | 'mistakes' | 'use';
-export const SESSION_KINDS: readonly SessionKind[] = ['pflicht', 'more5', 'new5', 'free', 'free10', 'free20', 'free30', 'evening', 'week', 'word', 'mistakes', 'use'];
+export type SessionKind = 'pflicht' | 'more5' | 'new5' | 'free' | 'free10' | 'free20' | 'free30' | 'evening' | 'week' | 'word' | 'mistakes' | 'use' | 'check';
+/** `check` = Alltags-Check (Emrah 28.12.2026): `CHECK_SIZE` Alltagswörter am Stück, freiwillig; die Karten kommen als `paths`. */
+export const SESSION_KINDS: readonly SessionKind[] = ['pflicht', 'more5', 'new5', 'free', 'free10', 'free20', 'free30', 'evening', 'week', 'word', 'mistakes', 'use', 'check'];
 /** „Noch 5 neue Wörter“ (Emrah 08.11.2026, Wörter-Tempo „A“): Extra-Runde nur mit neuen Wörtern, über das Tageskontingent hinaus. */
 export const NEW5_SIZE = 5;
 export const EVENING_MAX = 8;
@@ -81,6 +82,11 @@ export class SessionRun {
   private build(nowMs: number): void {
     const day = this.day;
     const items = this.cat.items();
+    // Alltags-Check: nur die übergebenen neuen Wörter, nichts anderes dazwischen.
+    if (this.kind === 'check') {
+      this.queue = (this.opts.paths ?? []).filter((p) => this.lex(p)?.intro === null).map((path) => ({ path, form: 'intro', step: 0, intro: true, why: 'check' }));
+      return;
+    }
     // Offene Lernschritte dieses Lerntags gehen in die nächste Runde (§4.3), in jeder Art außer „Dieses Wort“.
     if (this.kind !== 'word' && this.kind !== 'use')
       for (const it of items) if (this.stepToday(it.lex) && it.lex.intro !== null) this.pending.push(this.stepSlot(it.path, it.lex, 0, nowMs, true));

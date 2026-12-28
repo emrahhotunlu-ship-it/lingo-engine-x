@@ -150,6 +150,51 @@ for (const vp of [
       expect(errors).toEqual([]);
     });
 
+    test('Alltags-Check: 20 Wörter am Stück, am Ende steht, was gefehlt hat; Gewusstes zählt sofort als sicher', async ({ page }) => {
+      test.setTimeout(90_000);
+      const { errors } = await bootAt(page, { name: 'vocab' }, { migrated: false, theme: THEME, fake: { patch: patch() } });
+      await screen(page, 'vocab');
+      await page.getByTestId('vw-alltag-check').click();
+      await screen(page, 'vlearn');
+      const known: Entry[] = [];
+      const missed: Entry[] = [];
+      for (let i = 0; i < 20; i++) {
+        await expect(page.getByTestId('vm-progress')).toHaveText(`${i + 1} von 20`);
+        const cue = (await page.getByTestId('vm-cue').innerText()).trim();
+        const text = await page.getByTestId('vlearn').innerText();
+        // Eintrag über Bedeutung und Satz (dieselbe Bedeutung haben auch andere Wörter).
+        const e = LIST.find((x) => cue.endsWith(`: ${x.d}`) && x.s.some((s) => text.replace(/\s+/g, ' ').includes(s.x.split('[')[0]!.trim())))!;
+        if (i === 0) {
+          expect(await layoutProblems(page)).toEqual([]);
+          await shot(page, '9-check');
+        }
+        await page.clock.setFixedTime(new Date(NOW + (i + 1) * 5000));
+        if (i < 3) {
+          await typeInGap(page, /\[([^\]]+)\]/.exec(e.s[0]!.x)![1]!);
+          await page.getByTestId('vm-check').click();
+          known.push(e);
+        } else {
+          await page.getByTestId('vm-dunno').click();
+          missed.push(e);
+        }
+        await expect(page.getByTestId('vm-why')).toHaveCount(0);
+      }
+      await expect(page.getByTestId('vm-done')).toContainText('3 von 20 kannst du schon');
+      await expect(page.getByTestId('vm-ck-list').locator('li')).toHaveCount(17);
+      await expect(page.getByTestId('vm-ck-list').locator('li').first()).toContainText(missed[0]!.w);
+      await expect(page.getByTestId('vm-done-min')).toContainText('Extra');
+      // Kein zweiter Satz mit anderer Zahl (Kap. 2 Nr. 2).
+      await expect(page.getByTestId('vm-done')).not.toContainText('abgefragt');
+      expect(await layoutProblems(page)).toEqual([]);
+      await shot(page, '10-check-ende');
+      await expect.poll(async () => ((await dump(page))['app/profile']!.alltag as { up?: number[] } | undefined)?.up).toEqual(missed.map((e) => e.r));
+      await page.getByTestId('vm-back').click();
+      await screen(page, 'vocab');
+      const safe = await page.locator('[data-testid^="vw-alltag-"][data-safe]').evaluateAll((l) => l.reduce((a, x) => a + Number(x.getAttribute('data-safe')), 0));
+      expect(safe).toBe(known.length);
+      expect(errors).toEqual([]);
+    });
+
     test('Einstellung „Neue Wörter“: Alltag zuerst ist Standard, „Alles gemischt“ bleibt gespeichert', async ({ page }) => {
       const { errors } = await bootAt(page, { name: 'today' }, { migrated: false, theme: THEME, fake: { patch: patch() } });
       await openSettings(page);

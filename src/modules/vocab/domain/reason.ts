@@ -16,6 +16,8 @@ const part = (key: string, vars: Record<string, string> = {}): ReasonPart => ({ 
 /** Hauptgrund aus `task.why` (session.ts) und dem Lexem vor der Antwort. */
 function mainOf(task: Task, lex: Lex | null, day: string): ReasonPart {
   switch (task.why) {
+    case 'check':
+      return part('vmRsCheck');
     case 'new':
       return part('vmRsNew');
     case 'due': {

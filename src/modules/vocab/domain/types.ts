@@ -131,6 +131,9 @@ export const FORMS: readonly Form[] = [
 
 export type Grade = 1 | 2 | 3 | 4;
 
+/** Alltags-Check: so viele Alltagswörter am Stück. */
+export const CHECK_SIZE = 20;
+
 /**
  * Einstellungen (app/profile.vcfg + newPerDay). `retY` (Großpaket A S6, Emrahs Wahl „Junge Wörter früher“): Ziel-Behaltensrate für junge
  * Wörter (Stufe ≤ 4), solange ihre echte Rate deutlich unter dem Ziel liegt; steht je Lerntag fest in `vmod/day.ry`. Fehlt sie: `ret`.

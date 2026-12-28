@@ -21,6 +21,14 @@ Emrah, 28.12.2026: „Alltag zuerst“, und er will bis B2 fest werden. Der ganz
 
 Verstehen kann er die Wörter meist, abrufen nicht. Deshalb fragt die Vorfrage hier auf Englisch (Satz mit Lücke, deutscher Hinweis), höchstens acht am Tag. Richtig (kleiner Tippfehler zählt) und zügig (nach höchstens 8 s angefangen, nach 25 s fertig) = gekonnt: Stufe 5, eine Kontrolle nach 12–16 Tagen, zählt nicht als neues Wort (`learnedOn`), im eingefrorenen Plan rückt das nächste nach. Sonst folgt gleich die Einführung.
 
+## Alltags-Check (freiwillig)
+
+Knopf in der Karte „Alltagswörter bis B2“ (Runde `vlearn`, Art `check`, zählt als Extra): die nächsten 20 Wörter der Liste, die er hier noch nicht kennengelernt hat – ohne pausierte, ohne die neuen des heutigen Plans und ohne schon Gefehltes. Sätze mit Lücke wie bei „Kennst du es schon?“, keine Erklärung dazwischen, am Ende die Liste.
+
+- Richtig und zügig = gekonnt wie oben; erst dann entsteht die Karte, mit `alltag.c = 1` (zählt nicht als Vorfrage des Tages).
+- Falsch, „Weiß ich nicht“ oder richtig, aber langsam: nur der Listenplatz kommt nach `app/profile.alltag.up` (erst Falsches, dann Langsames). Diese Wörter kommen ab dem nächsten Tagesplan bzw. bei „Noch 5“ zuerst und ohne Vorfrage; die Sinngruppen-Regel gilt weiter. Eingeführtes fällt beim nächsten Check aus dem Merker.
+- Wer mittendrin geht, behält alles bis dahin.
+
 ## Menge
 
 Ab 17 Wörter-Minuten (Tagesziel 25) fünf neue am Tag, nie unter zwei: weniger bei Rückstand ab vier, fünf, sechs Tagen Arbeit (`BACKLOG_STEPS`, `domain/day.ts`) oder wenn er unter 60 % der neuen Wörter am nächsten Tag noch weiß (`domain/tempo.ts`). Simulation: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false`.

@@ -2,7 +2,7 @@ import { addDays, dayKey, dayStartOf, daysBetween, logError, logWarn } from '../
 import { teachOf } from '../content';
 import { lexOf } from '../data/lex';
 import { vocabModuleMarkSchema } from '../data/schemas';
-import { addLater, dropLater, freezeDay, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeOwnLate, writeProbe, writeShown, writeUse, writeVlog } from '../data/store';
+import { addLater, dropLater, freezeDay, keepKnown, markLife, replayDraft, type UseDoc, readUseDoc, type VocabDeps, writeAnswer, writeIntro, writeOwnLate, writeProbe, writeShown, writeUp, writeUse, writeVlog } from '../data/store';
 import type { UseLater } from '../data/schemas';
 import type { LateItem } from '../aiPort';
 import { type OwnLate, ownInput, type OwnMeta, ownResult, release } from './ownLate';
@@ -109,6 +109,8 @@ export type DoneSummary = {
   slips: { n: number; list: { w: string; day: string }[]; days?: Record<string, number> };
   tomorrow: { min: number; due: number; fresh: number } | null;
   today: string;
+  /** Alltags-Check: so viele von `n` sofort gewusst; der Rest mit Bedeutung (`slow` = richtig, aber nicht flott) kommt als Nächstes dran. */
+  check?: { n: number; known: number; list: { w: string; de: string; slow: boolean }[] };
 };
 
 /**
@@ -366,6 +368,9 @@ export class LearnRun {
   private asks = 0;
   /** In dieser Runde sofort gewusst (zählt nicht als neues Wort). */
   private readonly known = new Set<string>();
+  /** Alltags-Check: nicht (oder nicht flott) gewusst, in dieser Reihenfolge; `missedSaved` = so viele davon stehen schon im Merker. */
+  private readonly missed: { path: string; slow: boolean }[] = [];
+  private missedSaved = 0;
 
   constructor(private readonly env: LearnEnv) {}
 
@@ -480,7 +485,8 @@ export class LearnRun {
           this.priorMs += track === 'n' ? newCostMs(this.med) : formMs(form, this.med);
         }
       }
-      this.run = new SessionRun(s.kind, cat, plan, nowMs, { cfg, pending, ...(s.paths ? { paths: s.paths } : {}) });
+      const paths = s.kind === 'check' ? await this.checkCards(new Map(s.docs), cat, pending, nowMs) : s.paths;
+      this.run = new SessionRun(s.kind, cat, plan, nowMs, { cfg, pending, ...(paths ? { paths } : {}) });
       this.kind = s.kind;
       // Sätze von heute, deren Prüfung noch läuft: nicht noch einmal nach demselben Wort fragen.
       for (const p of this.env.ai?.late?.openPaths(dayKey(nowMs)) ?? []) {
@@ -545,7 +551,7 @@ export class LearnRun {
     const pending = s.kind === 'pflicht' ? [] : pendingOf(cur, dayKey(dayNow));
     const reserved = s.kind === 'new5' ? pending : [];
     // „Noch 5 neue Wörter“ (Emrah 08.11.2026): fehlen Kandidaten, legt das Nachfüllen bis zu 5 an (sonst bliebe die Runde nach ein paar Tagen leer).
-    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && openCount(items, dayKey(dayNow), reserved, !cfg.focus) < NEW5_SIZE);
+    const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && (this.up.length > 0 || openCount(items, dayKey(dayNow), reserved, !cfg.focus) < NEW5_SIZE));
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_FREE_FROM && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
     if (refillNow && this.env.loadSources) {
@@ -603,6 +609,18 @@ export class LearnRun {
       // Polierrunde 2 Punkt 9: neue Karte ohne nutzbaren Satz wartet höchstens 2 Tage auf die Pflege (domain/cardCheck.ts `waitsForSentence`).
       ...(isNewLex(lex) && waitsForSentence(doc, headOf(path, doc), { pv: lex.k === 'pv', nowMs, sbGate: this.sbGate }) ? { wait: true } : {}),
     };
+  }
+
+  /** Alltags-Check: die nächsten Wörter der Liste in den Bestand DIESER Runde holen (gespeichert wird nur, was gewusst war). */
+  private async checkCards(docs: ReadonlyMap<string, Doc>, cat: Catalog, pending: readonly string[], nowMs: number): Promise<string[]> {
+    if (!this.env.alltag) return [];
+    const { checkWords } = await import('../data/refill');
+    const list = await checkWords(this.env.alltag, { docs, up: this.up, skip: new Set(pending), nowMs });
+    for (const [path, doc] of list) {
+      const it = this.itemOf(path, doc, this.docs.size, nowMs);
+      if (it) cat.add(it);
+    }
+    return list.map(([path]) => path);
   }
 
   /** Nachfüllen (S7): Quellen per dynamischem Import, Einstufung aus `vmod/place`; jeder Fehler lässt den Tag mit dem Bestand laufen. */
@@ -1440,8 +1458,10 @@ export class LearnRun {
   private sayCard(task: Task): CardModel | null {
     const it = this.cat?.get(task.path);
     const tag = tagOf(this.docs.get(task.path));
-    if (!it || it.src !== 'alltag' || !tag || this.up.includes(tag.r) || this.asks >= KNOW_ASKS) return null;
-    this.asks++;
+    if (this.kind !== 'check') {
+      if (!it || it.src !== 'alltag' || !tag || this.up.includes(tag.r) || this.asks >= KNOW_ASKS) return null;
+      this.asks++;
+    }
     return this.cardFor({ ...task, form: 'gap', intro: false, step: 1, cue: true });
   }
 
@@ -1598,7 +1618,8 @@ export class LearnRun {
     this.pending = p;
     if (v.card.sentence) this.lastSent.set(v.task.path, v.card.sentence.sent.key);
     // Alltagswort nicht gewusst („Weiß ich nicht“): gleich die Einführung, sie zeigt alles – kein Band dazwischen.
-    if (v.kind === 'probe' && v.card.mode !== 'probe' && c.outcome === 'dunno') this.next();
+    // Im Alltags-Check kommt immer gleich das nächste Wort; die Lösungen stehen am Ende.
+    if (this.kind === 'check' || (v.kind === 'probe' && v.card.mode !== 'probe' && c.outcome === 'dunno')) this.next();
     else this.showBand(v.n, v.left);
   }
 
@@ -1848,7 +1869,9 @@ export class LearnRun {
     const run = this.run;
     const cat = this.cat;
     if (!p || !run || !cat) return;
-    this.book(p);
+    const inCheck = this.kind === 'check';
+    if (inCheck) this.bookCheck(p);
+    else this.book(p);
     this.pending = null;
     const now = this.env.now();
     if (this.shownAt !== null) {
@@ -1864,12 +1887,12 @@ export class LearnRun {
     const failedProbe = p.kind === 'probe' && p.result.lex.intro === null;
     const known = p.kind === 'probe' && !failedProbe && p.card.mode !== 'probe';
     // Nicht bestandene Probe und die folgende Einführung sind eine Karte (Zähler und Fortschritt zählen sie einmal; UX-Prüfung V3 Nr. 7).
-    if (!failedProbe) this.n += 1;
+    if (!failedProbe || inCheck) this.n += 1;
     // Eine als unfair gemeldete Abfrage hat nicht stattgefunden: sie zählt im Abschluss weder als Wiederholung noch als Übung.
     if (known) this.known.add(p.card.path);
-    else if (p.check.outcome !== 'unfair') (p.kind !== 'answer' ? this.tally.fresh : p.task.planned ? this.tally.review : this.tally.extra).add(p.card.path);
+    else if (!inCheck && p.check.outcome !== 'unfair') (p.kind !== 'answer' ? this.tally.fresh : p.task.planned ? this.tally.review : this.tally.extra).add(p.card.path);
     // Probe nicht bestanden: das Wort wird jetzt normal eingeführt (ohne zweite Probe).
-    if (failedProbe) {
+    if (failedProbe && !inCheck) {
       const card = this.cardFor(p.task);
       if (card) {
         this.set({ k: 'card', card, task: p.task, kind: 'intro', n: this.n, left: run.remaining() + 1, canProbe: false, tip: false });
@@ -1877,7 +1900,7 @@ export class LearnRun {
       }
     }
     run.done(p.task, this.env.now());
-    if (known) this.replaceKnown(p.card.path);
+    if (known && !inCheck) this.replaceKnown(p.card.path);
     // Zeitdeckel (Emrah 07.11.2026, Wahl „A“): Ist die Wörter-Zeit der Pflicht um, endet die Runde nach dieser Karte; der Rest kommt morgen.
     if (this.kind === 'pflicht' && this.dayPlan && this.cfg && this.capped === null && this.priorMs + this.activeMs >= this.cfg.min * 60_000 && run.remaining() > 0) {
       void this.capNow();
@@ -1899,6 +1922,46 @@ export class LearnRun {
     if (!card?.meanings || card.meanings.length < 2) return false;
     this.set({ k: 'card', card, task, kind: 'intro', n: this.n, left: this.run?.remaining() ?? 0, canProbe: false, tip: false, again: true, look: true });
     return true;
+  }
+
+  /**
+   * Alltags-Check: sofort gewusst → Karte (falls neu) und Buchung wie bei „Kennst du es schon?“; sonst nur gemerkt – das Wort rückt nach vorn und wird
+   * später ganz normal eingeführt.
+   */
+  private bookCheck(p: Pending): void {
+    const path = p.card.path;
+    const doc = this.docs.get(path);
+    if (p.result.lex.intro === null || !doc) {
+      this.missed.push({ path, slow: p.check.outcome === 'ok' || p.check.outcome === 'typo' });
+      return;
+    }
+    this.right += 1;
+    const writer = this.env.deps.writer;
+    this.chain = this.chain.then(async () => {
+      try {
+        await keepKnown(writer, path, doc);
+      } catch (err) {
+        logError('vocab:check-known', err, path);
+      }
+    });
+    this.book(p);
+  }
+
+  /** Was im Check gefehlt hat, in den gemeinsamen Merker (erst Falsches, dann Langsames); einmal je Stand. */
+  private flushMissed(): void {
+    if (this.missed.length === this.missedSaved) return;
+    this.missedSaved = this.missed.length;
+    const at = (slow: boolean): number[] => this.missed.filter((x) => x.slow === slow).flatMap((x) => tagOf(this.docs.get(x.path))?.r ?? []);
+    const add = [...at(false), ...at(true)];
+    const gone = new Set((this.cat?.items() ?? []).filter((it) => !isNewLex(it.lex)).flatMap((it) => tagOf(this.docs.get(it.path))?.r ?? []));
+    const writer = this.env.deps.writer;
+    this.chain = this.chain.then(async () => {
+      try {
+        await writeUp(writer, add, gone);
+      } catch (err) {
+        logError('vocab:check-up', err);
+      }
+    });
   }
 
   /** Sofort gewusst: das Wort zählt nicht als neu, das nächste rückt in Runde und Tagesplan an seine Stelle (dieselbe Auswahl wie der Plan). */
@@ -2051,6 +2114,20 @@ export class LearnRun {
       slips: { n: slipList.length, list: slipList.slice(0, SLIP_MAX), days: slipList.reduce<Record<string, number>>((m, x) => ({ ...m, [x.day]: (m[x.day] ?? 0) + 1 }), {}) },
       tomorrow,
       today,
+      ...(this.kind === 'check'
+        ? {
+            check: {
+              n: this.n,
+              known: this.known.size,
+              list: [...this.missed]
+                .sort((a, b) => Number(a.slow) - Number(b.slow))
+                .map((x) => {
+                  const de = this.docs.get(x.path)?.de;
+                  return { w: this.head(x.path), de: typeof de === 'string' ? de : '', slow: x.slow };
+                }),
+            },
+          }
+        : {}),
     };
   }
 
@@ -2072,6 +2149,7 @@ export class LearnRun {
 
   /** Rundenende melden (höchstens einmal, siehe `report`) und an den Empfänger geben. */
   end(partial: boolean): void {
+    this.flushMissed();
     this.flushHealth();
     const r = this.report(partial);
     if (!r || !this.endFn) return;
@@ -2095,6 +2173,7 @@ export class LearnRun {
     }
     if (abort) this.freeOwn();
     if (this.pending) this.book(this.pending);
+    this.flushMissed();
     this.flushHealth();
     return this.chain;
   }

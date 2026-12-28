@@ -528,7 +528,7 @@ function taskKey(v: CardView | BandView): MessageKey {
   if (v.kind === 'intro') return 'vmTask_intro';
   // Politur P2: die Probe nach „Kennst du es schon?“ fragt die Bedeutung (das Wort stand auf der Vorkarte schon da).
   // Alltagswörter (28.12.2026) fragt sie auf Englisch.
-  if (v.kind === 'probe') return v.card.mode === 'probe' ? 'vmTask_probe_meaning' : 'vmTask_probe_say';
+  if (v.kind === 'probe') return v.card.mode === 'probe' ? 'vmTask_probe_meaning' : v.task.why === 'check' ? 'vmTask_check' : 'vmTask_probe_say';
   if (v.card.form === 'contrast') return 'vmTask_contrast';
   if (v.card.form === 'family' && v.card.fam) return 'vmTask_family';
   if (v.card.mode === 'tone_mean') return 'vmTask_tone_mean';
@@ -546,7 +546,7 @@ const wozuKey = (k: MessageKey): MessageKey => k.replace('vmTask_', 'vmWozu_') a
 function kindLabel(t: T, v: CardView | BandView, introToday: boolean, refreshed = false): string {
   if (v.k === 'card' && v.again) return t('vmKindIntroAgain');
   if (v.kind === 'intro') return t('vmKindNew');
-  if (v.kind === 'probe') return t(v.card.mode === 'probe' ? 'vmKindProbe' : 'vmKindSay');
+  if (v.kind === 'probe') return t(v.card.mode === 'probe' ? 'vmKindProbe' : v.task.why === 'check' ? 'vmAlCheck' : 'vmKindSay');
   if (v.card.form === 'contrast') return t(v.card.contrast?.ff ? 'vmKindContrastFf' : 'vmKindContrast');
   if (v.task.step === 1) return t('vmKindRecall1');
   if (v.task.step === 2) return t('vmKindRecall2');
@@ -978,7 +978,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
       ? { label: t('vmBtnReveal'), onClick: flipOpen, testId: 'vm-flip-reveal' }
       : band
         ? { label: t('vmBtnNext'), onClick: next, testId: 'vm-next', arrow: true, disabled: blocked, ...(blocked ? { onLocked: () => retypeField.current?.focus() } : {}) }
-        : { label: t(introEmpty ? 'vmBtnReveal' : 'vmBtnCheck'), onClick: () => check(introEmpty), testId: 'vm-check' };
+        : { label: t(introEmpty ? 'vmBtnReveal' : view.task.why === 'check' ? 'vmBtnNext' : 'vmBtnCheck'), onClick: () => check(introEmpty), testId: 'vm-check' };
   const grades = flip ? (
     <GradeButtons
       options={flip.opts.map((o) => {

@@ -30,6 +30,9 @@ export function upOf(profile: Doc | null | undefined): number[] {
   return isObj(a) && Array.isArray(a.up) ? [...new Set(a.up.filter((r): r is number => typeof r === 'number' && Number.isInteger(r) && r > 0))] : [];
 }
 
+/** Merker nach dem Alltags-Check ergänzen (`add` in dieser Reihenfolge hinten an, nichts doppelt); schon Eingeführtes (`gone`) fällt heraus. */
+export const upAfter = (up: readonly number[], add: readonly number[], gone: ReadonlySet<number>): number[] => [...new Set([...up, ...add])].filter((r) => !gone.has(r));
+
 /** Reihenfolge eines Alltagsworts: erst, was im Check gefehlt hat, dann nach Listenplatz. */
 export const orderOf = (r: number, up: readonly number[]): number => {
   const i = up.indexOf(r);

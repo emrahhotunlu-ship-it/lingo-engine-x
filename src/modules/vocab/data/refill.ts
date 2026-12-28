@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import { dayKey, loadAtlasText, loadColCharge, loadWtBank, logError, logWarn, type Writer } from '../shared';
-import { orderOf } from '../domain/alltag';
+import { filesFor, orderOf, tagOf } from '../domain/alltag';
 import { exDeKey, locateGap } from '../domain/card';
 export { loadAlltag, tagExisting } from './alltag';
-import type { Item } from '../domain/catalog';
+import { type AlltagSource, readAlltag } from './alltag';
+import { lexOf } from './lex';
+import { CHECK_SIZE } from '../domain/types';
+import { isNewLex, type Item } from '../domain/catalog';
 import { openStock } from '../domain/fresh';
 import { headwordOf } from '../domain/dupes';
 import { emptyLex } from '../domain/planner';
@@ -164,7 +167,12 @@ export async function refillFresh(
   const { stock, taken } = openStock(o.items, dayKey(o.nowMs), o.reserved);
   // Schneller Ausgang ohne Laden: genug Bestand für jede Quelle (Obergrenze = gesamtes Kontingent).
   const roughNeed = refillNeed(o.quota, stock, { alltag: o.quota, col: o.quota, job: o.quota, band: o.quota }, o.w);
-  if (roughNeed.alltag + roughNeed.col + roughNeed.job + roughNeed.band === 0) return [];
+  // Was im Alltags-Check gefehlt hat, kommt zuerst: dafür entsteht die Karte auch bei vollem Vorrat (höchstens so viele, wie heute kommen können).
+  const up = o.up ?? [];
+  const made = new Set([...o.docs.values()].map((d) => tagOf(d)?.r));
+  const waiting = o.items.filter((it) => it.src === 'alltag' && it.order < 0 && isNewLex(it.lex)).length;
+  const upNeed = Math.max(0, Math.min(o.quota, waiting + up.filter((r) => !made.has(r)).length) - waiting);
+  if (roughNeed.alltag + roughNeed.col + roughNeed.job + roughNeed.band + upNeed === 0) return [];
   let data: SourceData;
   try {
     data = await o.load();
@@ -203,7 +211,6 @@ export async function refillFresh(
     }
     return out;
   };
-  const up = o.up ?? [];
   const pools = {
     // Zuerst, was im Alltags-Check gefehlt hat, dann in Listenreihenfolge.
     alltag: usable([...alltagPool(data.alltag ?? [], have)].sort((a, b) => orderOf(a.r!, up) - orderOf(b.r!, up))),
@@ -216,6 +223,7 @@ export async function refillFresh(
     ]),
   };
   const need = refillNeed(o.quota, stock, { alltag: pools.alltag.length, col: pools.col.length, job: pools.job.length, band: pools.band.length }, o.w);
+  need.alltag = Math.max(need.alltag, Math.min(upNeed, pools.alltag.length));
   const out: [string, Doc][] = [];
   let order = o.nowMs;
   for (const s of ['alltag', 'col', 'job', 'band'] as const) {
@@ -238,6 +246,39 @@ export async function refillFresh(
       if (doc) out.push([nd.path, doc]);
       room--;
     }
+  }
+  return out;
+}
+
+/**
+ * Alltags-Check: die nächsten Wörter der Liste, die Emrah hier noch nicht kennengelernt hat – ohne pausierte, ohne `up` (schon gefehlt) und ohne
+ * `skip` (kommen heute ohnehin dran). Eine wartende Karte wird benutzt, sonst ein Entwurf nur im Speicher: gespeichert wird er erst, wenn das Wort
+ * gewusst war (`data/store.ts` `keepKnown`).
+ */
+export async function checkWords(src: AlltagSource, o: { docs: ReadonlyMap<string, Doc>; up: readonly number[]; skip: ReadonlySet<string>; nowMs: number }): Promise<[string, Doc][]> {
+  const have = new Map<string, [string, Doc]>();
+  const gone = new Set(o.up);
+  for (const [path, d] of o.docs) {
+    const lex = lexOf(d);
+    const head = path.startsWith('chunk/') ? d.en : d.word;
+    if (typeof head === 'string') have.set(headwordOf(head), [path, d]);
+    const tag = tagOf(d);
+    if (tag && (!lex || lex.intro !== null || d.hidden === true || o.skip.has(path))) gone.add(tag.r);
+  }
+  const list = (await Promise.all(filesFor(src.index, gone).map((f) => src.load(f)))).flatMap(readAlltag);
+  let room = REFILL_DOC_CAP - o.docs.size;
+  const out: [string, Doc][] = [];
+  for (const f of alltagPool(list, new Set())) {
+    if (out.length >= CHECK_SIZE) break;
+    if (gone.has(f.r!)) continue;
+    const old = have.get(headwordOf(f.word));
+    if (old) {
+      const lex = lexOf(old[1]);
+      if (lex && !lex.of && lex.intro === null && old[1].hidden !== true && !o.skip.has(old[0])) out.push([old[0], { ...old[1], alltag: { r: f.r, lvl: f.lvl } }]);
+      continue;
+    }
+    const nd = freshDoc(f, o.nowMs, 0);
+    if (nd && !o.docs.has(nd.path) && room-- > 0) out.push([nd.path, nd.doc]);
   }
   return out;
 }

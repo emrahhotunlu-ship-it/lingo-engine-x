@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { ALLTAG_INDEX } from '../shared';
-import { useLive, useT } from '../sharedUi';
+import { useLive, useT, VButton } from '../sharedUi';
 import { lexOf } from '../data/lex';
 import { type AlltagIndex, levelStats } from '../domain/alltag';
+import { CHECK_SIZE } from '../domain/types';
 
 // „Alltagswörter bis B2“ im Reiter Wörter (Emrah 28.12.2026: „so dass ich bis B2 fest werde“): je Niveau ein schmaler Balken „sicher von gesamt“.
 // Die Gesamtzahl kommt aus dem kleinen Verzeichnis der Portionen, „sicher“ aus den Karten (Stufe 5–7, wie überall).
@@ -10,7 +11,8 @@ import { type AlltagIndex, levelStats } from '../domain/alltag';
 const INDEX = ALLTAG_INDEX as AlltagIndex;
 const NONE = new Map<string, Record<string, unknown>>();
 
-export function AlltagCard() {
+/** `onCheck` startet den freiwilligen Alltags-Check (zählt als Extra). */
+export function AlltagCard({ onCheck }: { onCheck: () => void }) {
   const { t } = useT();
   const vocab = useLive((s) => s.collections.vocab) ?? NONE;
   const chunk = useLive((s) => s.collections.chunk) ?? NONE;
@@ -41,6 +43,12 @@ export function AlltagCard() {
           </li>
         ))}
       </ul>
+      <div className="lx-vw-al-c">
+        <VButton size="sm" onClick={onCheck} data-testid="vw-alltag-check">
+          {t('vmAlCheck')}
+        </VButton>
+        <span>{t('vmAlCheckSub', { n: CHECK_SIZE })}</span>
+      </div>
     </section>
   );
 }

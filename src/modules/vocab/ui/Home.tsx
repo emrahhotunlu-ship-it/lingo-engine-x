@@ -210,7 +210,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
         </div>
       </section>
 
-      <AlltagCard />
+      <AlltagCard onCheck={() => onRound('check')} />
 
       <div className="lx-vw-search">
         <Icon name="search" size={18} />

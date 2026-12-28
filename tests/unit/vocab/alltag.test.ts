@@ -13,7 +13,7 @@ import { pickFresh } from '../../../src/modules/vocab/domain/fresh';
 import { learnedOn } from '../../../src/modules/vocab/domain/ladder';
 import { applyAnswer, emptyLex, KNEW_START_MS, KNEW_TOTAL_MS, knewNow, knownNow, KNOWN_CHECK, type PlanCtx } from '../../../src/modules/vocab/domain/planner';
 import { whyOf } from '../../../src/modules/vocab/domain/band';
-import { DEFAULT_CFG, type Lex } from '../../../src/modules/vocab/domain/types';
+import { CHECK_SIZE, DEFAULT_CFG, type Lex } from '../../../src/modules/vocab/domain/types';
 import { vocabCfg } from '../../../src/modules/vocab/api';
 import { KNOW_ASKS } from '../../../src/modules/vocab/ui/learnRun';
 import { D, entry, isAsk, list, PROFILE, skipTo, source, T0, world } from './alltagWorld';
@@ -209,6 +209,7 @@ describe('„Kennst du es schon?“ auf Englisch', () => {
 
 describe('Runde', () => {
   const src = () => source({ alltag: list(30), 'alltag-2': list(30, 31) });
+  const ITEM = (w: string) => list(60).find((e) => e.w === w)!;
   it('Plan mit fünf neuen: vier aus dem Alltag, ein Fund; angelegt nur, was bald drankommt, Business wartet', async () => {
     const own = Object.fromEntries(['quiver', 'tundra', 'marsh', 'plume'].map((w, i) => [`vocab/${w}`, { word: w, de: `Fund${'abcd'[i]}`, ex: `We saw the ${w} today.`, src: i < 2 ? 'lookup' : 'v5:band', order: i, lex: emptyLex('w', 'edge', T0) }]));
     const w = world({ src: src(), seed: own });
@@ -295,6 +296,66 @@ describe('Runde', () => {
     const w = world({ seed: own, src: { index: source({ alltag: list(3) }).index, load: () => Promise.reject(new Error('weg')) } });
     await w.round();
     expect(w.plan()).toEqual(['quiver', 'tundra', 'marsh']);
+  });
+  it('Alltags-Check: 20 am Stück ohne Erklärung; Gewusstes wird angelegt, Gefehltes nur gemerkt; am Ende die Liste; am nächsten Tag kommt es zuerst', async () => {
+    const w = world({ src: src() });
+    await w.round();
+    const plan = w.plan();
+    const cards = new Set(w.cards().map(([p]) => p));
+    const run = await w.round('check');
+    const asked: string[] = [];
+    for (let i = 0; i < CHECK_SIZE; i++) {
+      const v = run.get();
+      if (v.k !== 'card') throw new Error(v.k);
+      expect(v).toMatchObject({ kind: 'probe', task: { why: 'check' }, card: { mode: 'gap' } });
+      expect(run.progress()).toEqual({ n: i + 1, total: CHECK_SIZE });
+      asked.push(v.card.head);
+      // Der Reihe nach: gewusst, falsch, „Weiß ich nicht“, richtig aber langsam.
+      if (i % 4 === 0) run.check(v.card.answer, { ms: 5000, fk: 1000 });
+      else if (i % 4 === 1) run.check('nonsense', { ms: 5000, fk: 1000 });
+      else if (i % 4 === 2) run.check('', { ms: 2000, fk: 0 }, true);
+      else run.check(v.card.answer, { ms: 40_000, fk: 20_000 });
+    }
+    expect(new Set(asked).size).toBe(CHECK_SIZE);
+    expect(asked.filter((x) => plan.includes(x))).toEqual([]);
+    const end = run.get();
+    expect(end).toMatchObject({ k: 'done', fresh: 0, review: 0, sum: { duty: false, learned: [], check: { n: 20, known: 5 } } });
+    const list = end.k === 'done' ? end.sum!.check!.list : [];
+    expect(list.map((x) => x.slow)).toEqual([...Array<boolean>(10).fill(false), ...Array<boolean>(5).fill(true)]);
+    expect(list[0]).toEqual({ w: asked[1], de: ITEM(asked[1]!).d, slow: false });
+    run.end(false);
+    await run.settled();
+    const d = w.h.dump();
+    // Gewusst: Stufe 5, zählt nicht als neu und nicht als Vorfrage. Gefehlt: kein Dokument je Wort, nur der gemeinsame Merker.
+    expect(d[`vocab/${asked[0]}`]).toMatchObject({ alltag: { r: ITEM(asked[0]!).r, c: 1 }, lex: { lv: 5, intro: DAY } });
+    expect(w.plan()).toEqual(plan);
+    const fresh = asked.filter((x, i) => i % 4 === 0 && !cards.has(`vocab/${x}`)).length;
+    expect(w.cards()).toHaveLength(cards.size + fresh);
+    expect(fresh).toBeGreaterThan(0);
+    expect(upOf(d['app/profile'])).toEqual(list.map((x) => ITEM(x.w).r));
+    expect({ ...d['app/profile'], alltag: undefined }).toEqual({ ...PROFILE, alltag: undefined });
+    // Zweiter Check: andere Wörter, was schon gefehlt hat, bleibt vorn.
+    const two = await w.round('check');
+    const v2 = two.get();
+    expect(v2.k === 'card' && !asked.includes(v2.card.head)).toBe(true);
+    // Morgen: zuerst, was gefehlt hat – ohne Vorfrage, gleich die Einführung.
+    w.setNow(T0 + D);
+    const next = await w.round();
+    const want = list.map((x) => x.w).filter((x) => !plan.includes(x)).slice(0, 4);
+    expect(w.plan()).toEqual(expect.arrayContaining(want));
+    const first = skipTo(next, (v) => v.k === 'card' && w.lex(v.task.path.slice(6)).intro === null);
+    expect(first).toMatchObject({ k: 'card', kind: 'intro' });
+  });
+  it('Alltags-Check mitten drin verlassen: was gefehlt hat, ist trotzdem gemerkt, einmal', async () => {
+    const w = world({ src: src() });
+    const run = await w.round('check');
+    run.check('', { ms: 2000, fk: 0 }, true);
+    await run.leave();
+    run.check('', { ms: 2000, fk: 0 }, true);
+    run.end(true);
+    await run.settled();
+    expect(upOf(w.h.dump()['app/profile'])).toEqual([1, 2]);
+    expect(w.cards()).toEqual([]);
   });
   it('was im Check gefehlt hat, kommt zuerst und wird nicht noch einmal gefragt', async () => {
     const w = world({ src: src(), profile: { ...PROFILE, alltag: { up: [20, 45] } } });
