@@ -1,0 +1,170 @@
+{
+ "hinweis": "Geprüfte Einträge aus Portion 1, nach der Lehrer-Prüfung nach Portion 2 verschoben (r wird dort vergeben).",
+ "items": [
+  {
+   "w": "stubborn",
+   "k": "w",
+   "p": "adjective",
+   "d": "stur, dickköpfig",
+   "g": "not willing to change your mind",
+   "s": [
+    {
+     "x": "My dad is so [stubborn].",
+     "xd": "Mein Vater ist so stur."
+    },
+    {
+     "x": "Don't be so [stubborn], just ask for help.",
+     "xd": "Sei nicht so dickköpfig, bitte einfach um Hilfe."
+    },
+    {
+     "x": "He's too [stubborn] to change the plan.",
+     "xd": "Er ist zu stur, um den Plan zu ändern."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "w": "loose",
+   "k": "w",
+   "p": "adjective",
+   "d": "locker, lose, weit (Kleidung)",
+   "g": "not tight",
+   "s": [
+    {
+     "x": "This button is a little [loose].",
+     "xd": "Dieser Knopf ist etwas locker."
+    },
+    {
+     "x": "I like to wear [loose] shirts in the summer.",
+     "xd": "Im Sommer trage ich gern weite Hemden."
+    },
+    {
+     "x": "One of the screws on my chair is [loose].",
+     "xd": "Eine Schraube an meinem Stuhl ist locker."
+    }
+   ],
+   "syn": [],
+   "trap": [
+    {
+     "w": "lose",
+     "de": "lose = verlieren. Locker = loose (mit zwei o)."
+    },
+    {
+     "w": "wide",
+     "de": "wide = breit. Weite Kleidung = loose."
+    }
+   ],
+   "lvl": "A2"
+  },
+  {
+   "w": "behave",
+   "k": "w",
+   "p": "verb",
+   "d": "sich benehmen, sich verhalten",
+   "g": "to act in a certain way",
+   "s": [
+    {
+     "x": "The kids [behaved] really well at dinner.",
+     "xd": "Die Kinder haben sich beim Abendessen echt gut benommen."
+    },
+    {
+     "x": "Our dog doesn't [behave] when we have guests.",
+     "xd": "Unser Hund benimmt sich nicht, wenn wir Besuch haben."
+    },
+    {
+     "x": "That's no way to [behave] in a meeting.",
+     "xd": "So benimmt man sich nicht in einem Meeting."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "w": "hide",
+   "k": "w",
+   "p": "verb",
+   "d": "verstecken, sich verstecken, verheimlichen",
+   "g": "to put something where others can't see it",
+   "s": [
+    {
+     "x": "Where did you [hide] the chocolate?",
+     "xd": "Wo hast du die Schokolade versteckt?"
+    },
+    {
+     "x": "The cat always [hides] under the bed.",
+     "xd": "Die Katze versteckt sich immer unter dem Bett."
+    },
+    {
+     "x": "You can't [hide] this mistake from the boss.",
+     "xd": "Du kannst diesen Fehler nicht vor dem Chef verheimlichen."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "A2"
+  },
+  {
+   "w": "gross",
+   "k": "w",
+   "p": "adjective",
+   "d": "eklig, widerlich",
+   "g": "very unpleasant; making you feel a little sick",
+   "s": [
+    {
+     "x": "Ew, this milk smells really [gross].",
+     "xd": "Igitt, die Milch riecht echt eklig."
+    },
+    {
+     "x": "There's something [gross] in the office fridge.",
+     "xd": "Im Bürokühlschrank ist etwas Ekliges."
+    },
+    {
+     "x": "That's [gross], wash your hands first.",
+     "xd": "Das ist eklig, wasch dir erst die Hände."
+    }
+   ],
+   "syn": [
+    "disgusting"
+   ],
+   "trap": [
+    {
+     "w": "big",
+     "de": "gross hat nichts mit „groß“ zu tun. Groß = big."
+    }
+   ],
+   "lvl": "B2"
+  },
+  {
+   "w": "tight",
+   "k": "w",
+   "p": "adjective",
+   "d": "eng, fest, knapp (Zeit)",
+   "g": "close to the body, or with no extra room or time",
+   "s": [
+    {
+     "x": "These shoes are too [tight] for me.",
+     "xd": "Diese Schuhe sind mir zu eng."
+    },
+    {
+     "x": "My schedule is really [tight] this week.",
+     "xd": "Mein Zeitplan ist diese Woche echt eng."
+    },
+    {
+     "x": "The lid is so [tight] that I can't open it.",
+     "xd": "Der Deckel sitzt so fest, dass ich ihn nicht aufkriege."
+    }
+   ],
+   "syn": [],
+   "trap": [
+    {
+     "w": "narrow",
+     "de": "narrow = schmal (Straße, Tür). Eng sitzende Kleidung = tight."
+    }
+   ],
+   "lvl": "B1"
+  }
+ ]
+}

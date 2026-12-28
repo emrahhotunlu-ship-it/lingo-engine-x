@@ -1,0 +1,2288 @@
+r	w	k	p	lvl	freq	portion	hinweis
+1	by the way	ch	phrase	A2	105	1	
+2	remind	w	verb	A2	1754	1	
+3	at least	ch	phrase	A2	405	1	
+4	borrow	w	verb	A2	3106	1	
+5	embarrassing	w	adjective	A2	4619	1	
+6	cancel	w	verb	B1	2149	1	
+7	in case	ch	phrase	B1	221	1	
+8	it takes me	ch	phrase	A2	673	1	
+9	pretend	w	verb	A2	2338	1	
+10	confusing	w	adjective	B1	5489	1	
+11	as soon as	ch	phrase	B1	497	1	
+12	run into	ch	phrase	B1	228	1	
+13	meanwhile	w	adverb	B1	2846	1	
+14	recommend	w	verb	B1	1367	1	
+15	change your mind	ch	phrase	B1	358	1	
+16	leave	w	verb	A2	144	1	
+17	I guess	ch	phrase	A2	699	1	
+18	catch	w	verb	B1	638	1	
+19	kind of	ch	phrase	A2	336	1	
+20	blame	w	verb	A2	1708	1	
+21	rude	w	adjective	A2	3999	1	
+22	doubt	w	verb	B2	1211	1	
+23	the thing is	ch	phrase	B1	109	1	
+24	overwhelmed	w	adjective	B2	6578	1	
+25	make it	ch	phrase	B1	44	1	
+26	fit	w	verb	B1	832	1	
+27	can't stand	ch	phrase	B1	377	1	
+28	distracted	w	adjective	B2	6578	1	
+29	get off	ch	phrase	A2	130	1	
+30	sensitive	w	adjective	B2	2941	1	
+31	waste of time	ch	phrase	B1	1193	1	
+32	exaggerate	w	verb	B2	6335	1	
+33	even though	ch	phrase	B1	337	1	
+34	actually	w	adverb	A2	345	1	
+35	stay up	ch	phrase	B1	359	1	
+36	realize	w	verb	A2	949	1	
+37	insist on	ch	phrase	B2	2813	1	
+38	probably	w	adverb	A2	482	1	
+39	it depends	ch	phrase	A2	2575	1	
+40	wonder	w	verb	A2	778	1	
+41	by	w	preposition	A2	24	1	
+42	do you mind	ch	phrase	B1	358	1	
+43	let me know	ch	phrase	A2	175	1	
+44	instead	w	adverb	A2	659	1	
+45	weird	w	adjective	B1	1585	1	
+46	turn down	ch	phrase	B2	260	1	
+47	it doesn't matter	ch	phrase	A2	365	1	
+48	appreciate	w	verb	B1	1490	1	
+49	stuck	w	adjective	B1	2010	1	
+50	make sure	ch	phrase	B1	219	1	
+51	look forward to	ch	phrase	A2	793	1	
+52	unless	w	conjunction	B1	1189	1	
+53	worry	w	verb	A2	1336	1	
+54	end up	ch	phrase	B1	171	1	
+55	be supposed to	ch	phrase	B1	1241	1	
+56	suggest	w	verb	A2	742	1	
+57	exhausted	w	adjective	B1	5071	1	
+58	have no idea	ch	phrase	A2	362	1	
+59	anyway	w	adverb	A2	1219	1	
+60	claim	w	verb	B1	498	1	
+61	hang on	ch	phrase	B1	1614	1	
+62	miss	w	verb	A2	476	1	
+63	to be honest	ch	phrase	B1	1889	1	
+64	lend	w	verb	A2	3000	1	
+65	make sense	ch	phrase	B1	673	1	
+66	expect	w	verb	A2	829	1	
+67	works for me	ch	phrase	B1	557	1	
+68	spend	w	verb	A2	436	1	
+69	so far	ch	phrase	B1	333	1	
+70	annoying	w	adjective	A2	3211	1	
+71	appointment	w	noun	A2	2314	1	
+72	hopefully	w	adverb	B1	2474	1	
+73	apologize	w	verb	A2	3454	1	
+74	otherwise	w	adverb	B1	1451	1	
+75	pick up	ch	phrase	A2	520	1	
+76	disappointed	w	adjective	A2	3114	1	
+77	feel like	ch	phrase	B1	159	1	
+78	available	w	adjective	B1	610	1	
+79	as long as	ch	phrase	B1	140	1	
+80	manage	w	verb	B1	904	1	
+81	until	w	preposition	A2	256	1	
+82	right away	ch	phrase	B1	252	1	
+83	advice	w	noun	A2	1440	1	
+84	on purpose	ch	phrase	B1	1063	1	
+85	upset	w	adjective	A2	2076	1	
+86	imagine	w	verb	A2	1132	1	
+87	definitely	w	adverb	B1	1230	1	
+88	get rid of	ch	phrase	B2	1473	1	
+89	especially	w	adverb	A2	705	1	
+90	awkward	w	adjective	B1	3752	1	
+91	though	w	adverb	B2	337	1	
+92	never mind	ch	phrase	B1	358	1	
+93	unfortunately	w	adverb	A2	2259	1	
+94	turn out	ch	phrase	B2	260	1	
+95	complicated	w	adjective	B1	2886	1	
+96	used to	ch	phrase	B1	168	1	
+97	guess	w	verb	A2	699	1	
+98	I'd rather	ch	phrase	B1	542	1	
+99	proud	w	adjective	B1	1718	1	
+100	no wonder	ch	phrase	B1	778	1	
+101	fix	w	verb	B1	1489	1	
+102	recently	w	adverb	A2	1095	1	
+103	take care of	ch	phrase	A2	294	1	
+104	on time	ch	phrase	A2	64	1	
+105	seem	w	verb	A2	297	1	
+106	similar	w	adjective	A2	707	1	
+107	it's up to you	ch	phrase	B1	48	1	
+108	promise	w	verb	B1	1022	1	
+109	what if	ch	phrase	B1	46	1	
+110	bother	w	verb	A2	2713	1	
+111	excited about	ch	phrase	A2	1862	1	
+112	drop	w	verb	A2	595	1	
+113	that's why	ch	phrase	A2	131	1	
+114	prefer	w	verb	A2	1615	1	
+115	pretty	w	adverb	A2	479	1	
+116	relieved	w	adjective	B2	6066	1	
+117	be about to	ch	phrase	B1	47	1	
+118	ignore	w	verb	B1	1668	1	
+119	get along	ch	phrase	B1	477	1	
+120	during	w	preposition	A2	198	1	
+121	habit	w	noun	A2	2640	1	
+122	I'm not sure yet	ch	phrase	A2	311	1	
+123	take a break	ch	phrase	A2	277	1	
+124	share	w	verb	A2	369	1	
+125	scared	w	adjective	B1	2321	1	
+126	at all	ch	phrase	B1	33	1	
+127	improve	w	verb	A2	1242	1	
+128	basically	w	adverb	B1	2213	1	
+129	hurry	w	verb	A2	4317	1	
+130	do someone a favor	ch	phrase	B1	1958	1	
+131	convenient	w	adjective	B1	4616	1	
+132	quit	w	verb	A2	2231	1	
+133	suddenly	w	adverb	B1	2017	1	
+134	show up	ch	phrase	B1	142	1	
+135	find out	ch	phrase	A2	107	1	
+136	belong	w	verb	A2	1690	1	
+137	bored	w	adjective	A2	4277	1	
+138	for now	ch	phrase	B1	81	1	
+139	receipt	w	noun	A2	4791	1	
+140	pay attention	ch	phrase	B1	878	1	
+141	solve	w	verb	A2	1960	1	
+142	the other day	ch	phrase	B1	92	1	
+143	honest	w	adjective	B1	1889	1	
+144	calm down	ch	phrase	B1	2282	1	
+145	save	w	verb	A2	576	1	
+146	put off	ch	phrase	B2	187	1	
+147	seriously	w	adverb	A2	1291	1	
+148	last	w	verb	B1	149	1	
+149	work out	ch	phrase	B1	98	1	
+150	interrupt	w	verb	B1	4595	1	
+151	how come	ch	phrase	B1	84	1	
+152	jealous	w	adjective	B1	4044	1	
+153	by accident	ch	phrase	B1	1631	1	
+154	except	w	preposition	A2	1085	1	
+155	each other	ch	phrase	A2	211	1	
+156	lie	w	verb	A2	817	1	
+157	get back to	ch	phrase	B1	104	1	
+158	reasonable	w	adjective	B1	2362	1	
+159	warn	w	verb	B1	2167	1	
+160	hardly ever	ch	phrase	B1	2619	1	
+161	grab	w	verb	B1	1830	1	
+162	excuse	w	noun	B1	2048	1	
+163	earn	w	verb	A2	1285	1	
+164	just kidding	ch	phrase	B1	4237	1	
+165	mad	w	adjective	A2	1849	1	
+166	stop by	ch	phrase	B1	232	1	
+167	quite	w	adverb	A2	592	1	
+168	can't wait	ch	phrase	A2	299	1	
+169	messy	w	adjective	B1	6702	1	
+170	offer	w	verb	A2	396	1	
+171	keep in mind	ch	phrase	B2	358	1	
+172	curious	w	adjective	B1	2969	1	
+173	compare	w	verb	A2	872	1	
+174	in advance	ch	phrase	B1	1665	1	
+175	text	w	verb	A2	853	1	
+176	guilty	w	adjective	B1	2285	1	
+177	skip	w	verb	B2	2907	1	
+178	lazy	w	adjective	A2	4046	1	
+179	no big deal	ch	phrase	B1	378	1	
+180	be sick of	ch	phrase	B2	1431	1	
+181	hurt	w	verb	A2	969	1	
+182	familiar	w	adjective	A2	2284	1	
+183	drop off	ch	phrase	B1	595	1	
+184	sounds good	ch	phrase	A2	1081	1	
+185	although	w	conjunction	A2	571	1	
+186	hire	w	verb	B1	1530	1	
+187	while	w	conjunction	A2	154	1	
+188	as usual	ch	phrase	A2	2260	1	
+189	ridiculous	w	adjective	B1	2940	1	
+190	mess up	ch	phrase	B2	1847	1	
+191	prove	w	verb	B1	1038	1	
+192	selfish	w	adjective	B1	4888	1	
+193	focus	w	verb	B1	651	1	
+194	my bad	ch	phrase	B1	315	1	
+195	grateful	w	adjective	A2	3470	1	
+196	take your time	ch	phrase	A2	73	1	
+197	shy	w	adjective	A2	4515	1	
+198	allow	w	verb	A2	363	1	
+199	go ahead	ch	phrase	B1	1114	1	
+200	honestly	w	adverb	B1	2013	1	
+201	hang out	ch	phrase	B1	1614	1	
+202	deliver	w	verb	B1	1175	1	
+203	grow up	ch	phrase	A2	604	1	
+204	introduce	w	verb	A2	1176	1	
+205	schedule	w	noun	A2	1786	1	
+206	fill out	ch	phrase	B1	1122	1	
+207	polite	w	adjective	A2	6308	1	
+208	besides	w	adverb	A2	2214	1	
+209	return	w	verb	A2	368	1	
+210	urgent	w	adjective	B1	4637	1	
+211	forward	w	verb	B1	793	1	
+212	patient	w	adjective	B1	788	1	
+213	steal	w	verb	A2	1247	1	
+214	me neither	ch	phrase	A2	1775	1	
+215	lock	w	verb	B1	1354	1	
+216	tip	w	noun	A2	1362	1	
+217	fall asleep	ch	phrase	A2	3406	1	
+218	deny	w	verb	B1	1684	1	
+219	empty	w	adjective	A2	2204	1	
+220	somehow	w	adverb	B1	2626	1	
+221	clean up	ch	phrase	A2	869	1	
+222	disagree	w	verb	A2	3969	1	
+223	groceries	w	noun	B1	8774	1	
+224	get over	ch	phrase	B2	99	1	
+225	spill	w	verb	A2	4253	1	
+226	tough	w	adjective	B2	1602	1	
+227	my turn	ch	phrase	A2	260	1	
+228	recipe	w	noun	A2	3081	1	
+229	whenever	w	conjunction	B1	2226	1	
+230	charge	w	verb	B1	537	1	
+231	break down	ch	phrase	B1	277	1	
+232	decent	w	adjective	B2	3220	1	
+233	for free	ch	phrase	A2	237	1	
+234	forgive	w	verb	B1	3531	1	
+235	stranger	w	noun	A2	2649	1	
+236	throw away	ch	phrase	A2	717	1	
+237	at most	ch	phrase	B1	116	1	
+238	force	w	verb	B2	309	1	
+239	twice	w	adverb	A2	1573	1	
+240	look up	ch	phrase	A2	87	1	
+241	protect	w	verb	B1	804	1	
+242	in person	ch	phrase	B1	270	1	
+243	frustrated	w	adjective	B1	5073	1	
+244	in a row	ch	phrase	B2	1938	1	
+245	knock	w	verb	B1	1940	1	
+246	sign up	ch	phrase	B1	425	1	
+247	ruin	w	verb	A2	1877	1	
+248	watch out	ch	phrase	A2	274	1	
+249	fancy	w	adjective	A2	3246	1	
+250	describe	w	verb	A2	641	1	
+251	calm	w	adjective	B1	2282	1	
+252	coworker	w	noun	B1	14778	1	
+253	once in a while	ch	phrase	B1	318	1	
+254	sore	w	adjective	B1	5391	1	
+255	burn	w	verb	B1	1464	1	
+256	do the laundry	ch	phrase	A2	5214	1	
+257	luckily	w	adverb	A2	6300	1	
+258	cheat	w	verb	B2	2327	1	
+259	picky	w	adjective	B2	13889	1	
+260	wrap	w	verb	B1	2538	1	
+261	due	w	adjective	B1	499	1	
+262	try on	ch	phrase	A2	146	1	
+263	trash	w	noun	B1	2946	1	
+264	impress	w	verb	A2	5548	1	
+265	stand in line	ch	phrase	A2	377	1	
+266	sensible	w	adjective	B2	5844	1	
+267	spread	w	verb	B2	1309	1	
+268	sooner or later	ch	phrase	B1	3946	1	
+269	sleep in	ch	phrase	B1	665	1	
+270	celebrate	w	verb	A2	1576	1	
+271	spicy	w	adjective	B1	7383	1	
+272	break up	ch	phrase	B1	277	1	
+273	constantly	w	adverb	B1	2616	1	
+274	get lost	ch	phrase	A2	409	1	
+275	lift	w	verb	B1	1703	1	
+276	silly	w	adjective	A2	3278	1	
+277	from scratch	ch	phrase	B2	3310	1	
+278	whisper	w	verb	B2	4409	1	
+279	take over	ch	phrase	B2	99	1	
+280	leftovers	w	noun	B1	13124	1	
+281	bite	w	verb	B1	437	1	
+282	mostly	w	adverb	A2	1594	1	
+283	cozy	w	adjective	B2	9146	1	
+284	stare	w	verb	B1	6397	1	
+285	on the other hand	ch	phrase	B1	239	1	
+286	set up	ch	phrase	B1	236	1	
+287	dizzy	w	adjective	A2	11214	1	
+288	hug	w	verb	A2	3400	1	
+289	run errands	ch	phrase	B2	14611	1	
+290	smooth	w	adjective	A2	2875	1	
+291	make fun of	ch	phrase	B1	572	1	
+292	lean	w	verb	B2	3091	1	
+293	every other day	ch	phrase	B1	173	1	
+294	wipe	w	verb	B2	3386	1	
+295	give someone a ride	ch	phrase	B1	1536	1	
+296	swallow	w	verb	A2	4318	1	
+297	roughly	w	adverb	A2	3422	1	
+298	ashamed	w	adjective	B1	5189	1	
+299	slow down	ch	phrase	A2	1203	1	
+300	currently	w	adverb	B1	958	1	
+301	reply	w	verb	B1	1675	1	
+302	common	w	adjective	A2	662	1	
+303	turn off	ch	phrase	A2	260	1	
+304	fail	w	verb	A2	777	1	
+305	bill	w	noun	A2	629	1	
+306	sneeze	w	verb	B2	10191	1	
+307	awful	w	adjective	A2	2928	1	
+308	so that	ch	phrase	A2	32	1	
+309	accept	w	verb	A2	808	1	
+310	give it a try	ch	phrase	B1	146	1	
+311	sour	w	adjective	B1	6343	1	
+312	if I were you	ch	phrase	B1	58	1	
+313	confident	w	adjective	A2	3061	1	
+314	completely	w	adverb	B1	1140	1	
+315	noise	w	noun	A2	2276	1	
+316	attach	w	verb	B1	6105	1	
+317	come over	ch	phrase	B1	99	1	
+318	breathe	w	verb	B1	3928	1	
+319	useless	w	adjective	B1	4178	1	
+320	make a decision	ch	phrase	A2	653	1	
+321	lonely	w	adjective	A2	3992	1	
+322	effort	w	noun	A2	795	1	
+323	pronounce	w	verb	A2	4067	1	
+324	delayed	w	adjective	B1	4237	1	
+325	eat out	ch	phrase	A2	448	1	
+326	sharp	w	adjective	B1	2660	1	
+327	split	w	verb	B2	1873	1	
+328	everywhere	w	adverb	A2	2107	1	
+329	back then	ch	phrase	B1	104	1	
+330	mean	w	adjective	A2	243	1	
+331	cheer up	ch	phrase	B1	2604	1	
+332	trip	w	verb	B2	1113	1	
+333	take off	ch	phrase	A2	130	1	
+334	scratch	w	verb	B2	3310	1	
+335	opportunity	w	noun	A2	874	1	
+336	vacuum	w	verb	B1	5031	1	
+337	chilly	w	adjective	B1	11104	1	
+338	boil	w	verb	A2	4667	1	
+339	give someone a hand	ch	phrase	B1	239	1	
+340	strict	w	adjective	A2	3791	1	
+341	abroad	w	adverb	A2	3258	1	
+342	make up	ch	phrase	B2	48	1	
+343	relatives	w	noun	A2	4237	1	
+344	these days	ch	phrase	B1	227	1	
+345	pass	w	verb	A2	426	1	
+346	awake	w	adjective	A2	4671	1	
+347	let someone down	ch	phrase	B2	231	1	
+348	slippery	w	adjective	B1	9602	1	
+349	weigh	w	verb	A2	2998	1	
+350	generous	w	adjective	B1	4286	1	
+351	at the latest	ch	phrase	B1	1344	1	
+352	fold	w	verb	B1	3164	1	
+353	handy	w	adjective	B1	5898	1	
+354	I could use	ch	phrase	B1	164	1	
+355	temporary	w	adjective	B1	2857	1	
+356	spoil	w	verb	B1	3669	1	
+357	shortcut	w	noun	B1	13711	1	
+358	hang up	ch	phrase	B1	1614	1	
+359	landlord	w	noun	B1	5117	1	
+360	nod	w	verb	B2	4014	1	
+361	allergic	w	adjective	B1	7508	1	
+362	keep an eye on	ch	phrase	B2	399	1	
+363	originally	w	adverb	B2	2015	1	
+364	get around to	ch	phrase	B2	179	1	
+365	thick	w	adjective	A2	2657	1	
+366	cough	w	verb	B1	4709	1	
+367	bossy	w	adjective	B2	23028	1	
+368	tease	w	verb	B2	4834	1	
+369	take turns	ch	phrase	A2	1727	1	
+370	tear	w	verb	B1	1457	1	
+371	prescription	w	noun	B1	4911	1	
+372	chop	w	verb	B2	3868	1	
+373	move out	ch	phrase	A2	291	1	
+374	spare	w	adjective	B2	3188	1	
+375	there's no point in	ch	phrase	B1	186	1	
+376	oversleep	w	verb	B1	22354	1	
+377	chores	w	noun	B1	10495	1	
+378	raw	w	adjective	A2	2624	1	
+379	go off	ch	phrase	B1	130	1	
+380	retire	w	verb	A2	3614	1	
+381	freezing	w	adjective	B1	5281	1	
+382	occasionally	w	adverb	B1	3272	1	
+383	by heart	ch	phrase	B1	485	1	
+384	clumsy	w	adjective	B2	12039	1	
+385	keep your fingers crossed	ch	phrase	B2	3417	1	
+386	slip	w	verb	B1	2352	1	
+387	nowhere	w	adverb	B1	3227	1	
+388	stir	w	verb	B1	3974	1	
+389	outgoing	w	adjective	B1	9872	1	
+390	throw up	ch	phrase	B2	717	1	
+391	steep	w	adjective	B1	5039	1	
+392	outlet	w	noun	B2	3690	1	
+393	halfway	w	adverb	B1	5206	1	
+394	sticky	w	adjective	B1	7384	1	
+395	snore	w	verb	B2	13188	1	
+396	humid	w	adjective	B1	11139	1	
+397	itch	w	verb	B2	8515	1	
+398	sweep	w	verb	B2	3906	1	
+399	peel	w	verb	B2	5390	1	
+400	melt	w	verb	B1	3309	1	
+401	I mean	ch	phrase	A2	243	2	
+402	out of	ch	phrase	A2	49	2	
+403	even	w	adverb	A2	119	2	
+404	such	w	adjective	A2	158	2	
+405	instead of	ch	phrase	A2	659	2	
+406	since	w	preposition	A2	189	2	
+407	ever	w	adverb	A2	223	2	
+408	lose	w	verb	A2	225	2	
+409	might	w	verb	A2	227	2	
+410	still	w	adverb	A2	134	2	noch, immer noch
+411	first of all	ch	phrase	A2	93	2	
+412	include	w	verb	A2	300	2	
+413	because of	ch	phrase	B1	110	2	
+414	enough	w	adjective	A2	310	2	
+415	far	w	adverb	A2	333	2	
+416	fall	w	verb	A2	335	2	
+417	be in a hurry	ch	phrase	A2	4317	2	
+418	become	w	verb	A2	200	2	werden
+419	support	w	noun	A2	222	2	
+420	continue	w	verb	A2	353	2	
+421	change	w	noun	A2	162	2	Wechselgeld
+422	hand	w	verb	B1	239	2	reichen, geben
+423	on my way	ch	phrase	A2	105	2	
+424	cost	w	verb	A2	414	2	
+425	book	w	verb	A2	244	2	buchen
+426	bring	w	verb	A2	247	2	mitbringen
+427	next to	ch	phrase	A2	208	2	
+428	whole	w	adjective	A2	376	2	
+429	be good at	ch	phrase	A2	90	2	
+430	watch	w	verb	A2	274	2	aufpassen auf
+431	single	w	adjective	A2	380	2	
+432	already	w	adverb	A2	307	2	schon, bereits
+433	yet	w	adverb	A2	311	2	schon (in Fragen), noch (nicht)
+434	decide	w	verb	A2	539	2	
+435	close	w	adjective	A2	320	2	nah, eng
+436	be used to	ch	phrase	B1	168	2	
+437	order	w	noun	A2	242	2	Bestellung, Reihenfolge
+438	few	w	adjective	A2	250	2	
+439	kind	w	adjective	A2	336	2	nett, freundlich
+440	deal	w	noun	A2	378	2	
+441	mind	w	verb	B1	358	2	etwas dagegen haben
+442	make a mistake	ch	phrase	A2	1445	2	
+443	cause	w	verb	A2	284	2	
+444	sign	w	verb	B1	425	2	unterschreiben
+445	type	w	verb	A2	427	2	tippen
+446	less	w	adjective	A2	332	2	
+447	light	w	adjective	A2	435	2	leicht, hell
+448	hit	w	verb	A2	341	2	
+449	take a look	ch	phrase	A2	87	2	
+450	experience	w	noun	A2	487	2	
+451	pull	w	verb	A2	769	2	
+452	apply	w	verb	A2	770	2	
+453	kind	w	noun	A2	336	2	Art, Sorte
+454	almost	w	adverb	A2	464	2	fast, beinahe
+455	got it	ch	phrase	A2	131	2	
+456	exactly	w	adverb	A2	800	2	
+457	last minute	ch	phrase	B2	361	2	
+458	whatever	w	adjective	A2	818	2	
+459	deep	w	adverb	A2	819	2	
+460	create	w	verb	A2	384	2	
+461	report	w	noun	A2	246	2	
+462	be allowed to	ch	phrase	A2	1002	2	
+463	stubborn	w	adjective	B1	7787	2	Sätze fertig (portion-2-vorrat.json)
+464	receive	w	verb	A2	391	2	
+465	increase	w	verb	A2	398	2	
+466	room	w	noun	B1	390	2	Platz (genug Raum)
+467	lead	w	verb	B1	322	2	
+468	least	w	adjective	A2	405	2	
+469	in the end	ch	phrase	B1	171	2	
+470	power	w	noun	A2	262	2	
+471	including	w	preposition	B1	328	2	
+472	act	w	verb	B1	331	2	
+473	provide	w	verb	A2	417	2	
+474	interest	w	noun	A2	598	2	
+475	wear	w	verb	A2	554	2	anhaben, tragen
+476	after all	ch	phrase	B1	94	2	
+477	issue	w	noun	A2	278	2	
+478	simply	w	adverb	A2	964	2	
+479	serve	w	verb	B1	562	2	bedienen, servieren
+480	sign	w	noun	A2	425	2	Schild, Zeichen
+481	member	w	noun	A2	283	2	
+482	sound	w	verb	A2	444	2	
+483	as well	ch	phrase	A2	108	2	
+484	law	w	noun	A2	288	2	
+485	count	w	verb	A2	991	2	
+486	public	w	noun	A2	286	2	
+487	match	w	verb	B1	584	2	zusammenpassen
+488	carry	w	verb	A2	597	2	tragen (mit sich)
+489	several	w	adjective	A2	467	2	
+490	on my own	ch	phrase	A2	170	2	
+491	sense	w	noun	A2	673	2	
+492	safe	w	adjective	A2	847	2	
+493	rest	w	verb	B1	625	2	sich ausruhen
+494	loose	w	adjective	A2	2786	2	Sätze fertig (portion-2-vorrat.json)
+495	search	w	verb	B1	871	2	
+496	choose	w	verb	A2	637	2	auswählen
+497	for sure	ch	phrase	A2	219	2	
+498	ahead	w	adverb	A2	1114	2	
+499	nearly	w	adverb	A2	1146	2	
+500	release	w	verb	B1	415	2	
+501	choice	w	noun	A2	757	2	
+502	measure	w	verb	B1	952	2	
+503	fact	w	noun	A2	344	2	
+504	destroy	w	verb	A2	1205	2	
+505	a couple of	ch	phrase	A2	607	2	
+506	worth	w	adjective	B1	775	2	
+507	suppose	w	verb	B1	972	2	
+508	daily	w	adjective	A2	973	2	
+509	throw	w	verb	A2	717	2	werfen
+510	stuff	w	noun	A2	792	2	
+511	discover	w	verb	A2	1240	2	
+512	deal with	ch	phrase	B1	378	2	
+513	behave	w	verb	B1	3859	2	Sätze fertig (portion-2-vorrat.json)
+514	anymore	w	adverb	A2	1287	2	
+515	missing	w	adjective	A2	1030	2	
+516	wide	w	adjective	A2	1041	2	
+517	train	w	verb	B1	760	2	trainieren, ausbilden
+518	fine	w	noun	B1	578	2	Geldstrafe
+519	move on	ch	phrase	B1	291	2	
+520	death	w	noun	A2	382	2	
+521	demand	w	verb	B1	1064	2	
+522	married	w	adjective	A2	1073	2	
+523	working	w	adjective	B1	387	2	
+524	season	w	noun	B1	313	2	
+525	attention	w	noun	A2	878	2	
+526	easily	w	adverb	A2	1374	2	
+527	at first	ch	phrase	A2	93	2	
+528	staff	w	noun	A2	884	2	
+529	damage	w	verb	B1	1125	2	
+530	response	w	noun	A2	901	2	
+531	fully	w	adverb	A2	1416	2	
+532	involved	w	adjective	B1	910	2	
+533	produce	w	verb	A2	643	2	
+534	same here	ch	phrase	B1	166	2	
+535	across	w	preposition	A2	644	2	
+536	rest	w	noun	A2	625	2	Rest, Übriges
+537	tie	w	verb	B1	1160	2	
+538	able	w	adjective	B1	418	2	
+539	absolutely	w	adverb	B1	1183	2	
+540	immediately	w	adverb	B1	1187	2	
+541	make up your mind	ch	phrase	B1	358	2	
+542	success	w	noun	A2	954	2	
+543	waste	w	verb	B1	1193	2	
+544	hide	w	verb	A2	1133	2	Sätze fertig (portion-2-vorrat.json)
+545	toward	w	preposition	A2	681	2	
+546	connect	w	verb	B1	1212	2	
+547	shut	w	verb	A2	1522	2	
+548	weight	w	noun	A2	977	2	
+549	be worried about	ch	phrase	A2	2227	2	
+550	benefit	w	noun	B1	789	2	
+551	push	w	verb	A2	897	2	drücken, schieben
+552	particularly	w	adverb	B1	1234	2	
+553	fear	w	noun	A2	988	2	
+554	research	w	noun	A2	445	2	
+555	view	w	noun	A2	446	2	
+556	be tired of	ch	phrase	B1	1952	2	
+557	pressure	w	noun	A2	1001	2	
+558	huge	w	adjective	B1	1006	2	
+559	risk	w	noun	B1	805	2	
+560	complete	w	adjective	A2	570	2	
+561	mark	w	verb	A2	713	2	
+562	explain	w	verb	A2	714	2	
+563	record	w	noun	B1	367	2	
+564	no matter what	ch	phrase	B2	365	2	
+565	opinion	w	noun	A2	1023	2	
+566	invite	w	verb	A2	1618	2	
+567	somebody	w	pronoun	A2	1629	2	
+568	related	w	adjective	B2	914	2	
+569	account	w	noun	A2	473	2	
+570	none	w	pronoun	B1	1317	2	
+571	fair enough	ch	phrase	B1	1108	2	
+572	enter	w	verb	A2	741	2	
+573	worst	w	adjective	A2	1320	2	
+574	purpose	w	noun	A2	1063	2	
+575	according to	ch	phrase	B1	609	2	
+576	finally	w	adverb	A2	762	2	
+577	gross	w	adjective	B2	2747	2	Sätze fertig (portion-2-vorrat.json)
+578	secret	w	noun	A2	1098	2	
+579	be into	ch	phrase	B1	96	2	
+580	attack	w	noun	A2	496	2	
+581	necessary	w	adjective	A2	1378	2	
+582	apart	w	adverb	A2	1743	2	
+583	customer	w	noun	A2	1118	2	
+584	bet	w	verb	B1	1407	2	
+585	solution	w	noun	A2	1129	2	
+586	possibly	w	adverb	A2	1777	2	
+587	be done with	ch	phrase	B1	281	2	
+588	straight	w	adverb	B1	1037	2	geradeaus, direkt
+589	perform	w	verb	A2	816	2	
+590	forever	w	adverb	A2	1863	2	
+591	cheap	w	adjective	A2	1491	2	
+592	somewhere	w	adverb	A2	1868	2	
+593	shot	w	noun	A2	546	2	
+594	in time	ch	phrase	B1	64	2	
+595	supply	w	noun	B1	976	2	
+596	tight	w	adjective	B1	2274	2	Sätze fertig (portion-2-vorrat.json)
+597	knowledge	w	noun	A2	1233	2	
+598	anywhere	w	adverb	A2	1944	2	
+599	cross	w	verb	A2	879	2	
+600	pain	w	noun	B1	1002	2	
+601	value	w	noun	A2	564	2	
+602	at the same time	ch	phrase	A2	166	2	
+603	hate	w	verb	A2	888	2	
+604	average	w	adjective	A2	711	2	
+605	trade	w	noun	A2	569	2	
+606	escape	w	verb	B1	1581	2	
+607	literally	w	adverb	B2	1377	2	
+608	flight	w	noun	A2	1269	2	
+609	stupid	w	adjective	B1	1270	2	
+610	get back	ch	phrase	A2	104	2	
+611	joke	w	noun	A2	1277	2	
+612	totally	w	adverb	B1	1597	2	
+613	heat	w	noun	A2	1284	2	
+614	health care	w	noun	B2	403	2	
+615	inspire	w	verb	B1	1612	2	
+616	hang	w	verb	B1	1614	2	
+617	means	w	noun	B2	406	2	
+618	hold on to	ch	phrase	B1	233	2	
+619	next door	ch	phrase	B1	735	2	
+620	repair	w	verb	A2	2054	2	
+621	community	w	noun	B2	412	2	
+622	ring	w	verb	A2	1215	2	klingeln
+623	awesome	w	adjective	B1	1341	2	
+624	obviously	w	adverb	B1	1680	2	
+625	have trouble with	ch	phrase	B1	1352	2	
+626	education	w	noun	A2	606	2	
+627	couple	w	noun	A2	607	2	
+628	trouble	w	noun	A2	1352	2	
+629	lay	w	verb	B1	1691	2	
+630	beat	w	verb	B1	766	2	
+631	subject	w	noun	B1	929	2	Thema, Betreff
+632	dangerous	w	adjective	A2	1710	2	
+633	take a day off	ch	phrase	B1	130	2	
+634	heart attack	w	noun	B1	496	2	
+635	explore	w	verb	A2	2158	2	
+636	crash	w	verb	B1	1732	2	
+637	meaning	w	noun	A2	1408	2	
+638	condition	w	noun	A2	636	2	
+639	broke	w	adjective	B1	1286	2	pleite
+640	development	w	noun	B1	510	2	
+641	plenty of	ch	phrase	B1	1922	2	
+642	slowly	w	adverb	A2	2225	2	
+643	point of view	w	noun	B2	446	2	
+644	iron	w	verb	B1	1799	2	
+645	main	w	adjective	B1	650	2	
+646	responsible	w	adjective	B1	1452	2	
+647	remove	w	verb	B1	824	2	
+648	perfectly	w	adverb	A2	2290	2	
+649	even if	ch	phrase	B1	119	2	
+650	mainly	w	adverb	A2	2319	2	
+651	wedding	w	noun	A2	1494	2	
+652	advantage	w	noun	A2	1497	2	
+653	skin	w	noun	B1	1200	2	
+654	suit	w	verb	B1	1364	2	jemandem stehen, passen
+655	refer	w	verb	A2	1057	2	
+656	safety	w	noun	B1	1207	2	
+657	be over	ch	phrase	A2	99	2	
+658	lawyer	w	noun	A2	1517	2	
+659	rob	w	verb	A2	2377	2	
+660	freeze	w	verb	A2	2385	2	
+661	simple	w	adjective	A2	865	2	
+662	traffic	w	noun	A2	1539	2	
+663	useful	w	adjective	A2	1925	2	
+664	soft	w	adjective	A2	1930	2	
+665	have fun	ch	phrase	A2	572	2	
+666	harm	w	verb	A2	2415	2	
+667	range	w	noun	A2	696	2	
+668	rush	w	verb	B1	1939	2	
+669	reduce	w	verb	B1	876	2	
+670	society	w	noun	A2	701	2	
+671	strength	w	noun	A2	1559	2	
+672	stick	w	verb	B1	877	2	
+673	what do you mean	ch	phrase	A2	243	2	
+674	announce	w	verb	B1	883	2	
+675	exist	w	verb	A2	1106	2	
+676	policy	w	noun	B1	574	2	
+677	illegal	w	adjective	A2	2002	2	
+678	certainly	w	adverb	A2	1139	2	
+679	insurance	w	noun	B1	1283	2	
+680	bury	w	verb	A2	2509	2	
+681	what's going on	ch	phrase	A2	124	2	
+682	fee	w	noun	A2	1616	2	
+683	scream	w	verb	B1	2022	2	
+684	swear	w	verb	B1	2026	2	
+685	accident	w	noun	A2	1631	2	
+686	neither	w	conjunction	B2	1775	2	
+687	surprised	w	adjective	A2	2042	2	
+688	argument	w	noun	A2	1641	2	
+689	let me see	ch	phrase	A2	175	2	
+690	situation	w	noun	A2	743	2	
+691	jam	w	noun	A2	754	2	
+692	comfortable	w	adjective	A2	2103	2	
+693	employee	w	noun	B2	1171	2	
+694	advise	w	verb	A2	2631	2	
+695	injury	w	noun	B1	1358	2	
+696	voice	w	noun	A2	764	2	
+697	too bad	ch	phrase	A2	315	2	
+698	path	w	noun	A2	1706	2	
+699	regularly	w	adverb	A2	2676	2	
+700	tax	w	noun	B1	619	2	
+701	department	w	noun	B1	620	2	
+702	bend	w	verb	A2	2697	2	
+703	rare	w	adjective	B1	1727	2	
+704	marry	w	verb	A2	2703	2	
+705	how about	ch	phrase	A2	74	2	
+706	stretch	w	verb	B1	2169	2	
+707	among	w	preposition	A2	555	2	
+708	crowd	w	noun	A2	1758	2	
+709	print	w	verb	A2	1239	2	
+710	connection	w	noun	B1	1410	2	
+711	fairly	w	adverb	A2	2759	2	
+712	reject	w	verb	B1	2210	2	
+713	I'm afraid	ch	phrase	B1	1973	2	
+714	storm	w	noun	A2	1784	2	
+715	victim	w	noun	B1	1442	2	
+716	usual	w	adjective	A2	2260	2	
+717	security	w	noun	B1	652	2	
+718	estimate	w	verb	B1	2266	2	
+719	rate	w	noun	A2	821	2	
+720	behavior	w	noun	A2	1827	2	
+721	be afraid of	ch	phrase	A2	1973	2	
+722	plate	w	noun	A2	1832	2	
+723	launch	w	verb	B1	1033	2	
+724	chase	w	verb	B2	1998	2	
+725	thought	w	noun	A2	1841	2	
+726	emergency	w	noun	A2	1846	2	
+727	specific	w	adjective	A2	1040	2	
+728	strongly	w	adverb	A2	2903	2	
+729	be mad at	ch	phrase	B1	1849	2	
+730	recent	w	adjective	A2	1050	2	
+731	common sense	w	noun	B1	673	2	
+732	apartment	w	noun	A2	1870	2	
+733	aside	w	adverb	B1	2340	2	
+734	comment	w	noun	B1	674	2	
+735	tap	w	verb	B2	2052	2	
+736	edge	w	noun	B1	1511	2	
+737	run late	ch	phrase	B1	517	2	
+738	error	w	noun	A2	1901	2	
+739	delay	w	noun	A2	1908	2	
+740	clearly	w	adverb	A2	1342	2	
+741	election	w	noun	B1	689	2	
+742	amount	w	noun	B1	690	2	
+743	various	w	adjective	B1	863	2	
+744	quick	w	adjective	A2	1081	2	
+745	get ready	ch	phrase	A2	605	2	
+746	traffic jam	w	noun	B1	1539	2	
+747	drag	w	verb	B1	2411	2	
+748	fake	w	adjective	B1	1929	2	
+749	badly	w	adverb	A2	3016	2	
+750	deeply	w	adverb	A2	3019	2	
+751	gate	w	noun	A2	1934	2	
+752	progress	w	noun	B1	1550	2	
+753	take a nap	ch	phrase	B1	6089	2	
+754	criminal	w	noun	B1	1551	2	
+755	normally	w	adverb	B1	2435	2	
+756	personally	w	adverb	B1	2438	2	
+757	weekly	w	adjective	A2	2444	2	
+758	wet	w	adjective	A2	2456	2	
+759	frequently	w	adverb	B1	2473	2	
+760	journey	w	noun	A2	1986	2	
+761	adult	w	adjective	A2	1120	2	
+762	do the dishes	ch	phrase	A2	4693	2	
+763	wise	w	adjective	A2	2489	2	
+764	fault	w	noun	A2	1994	2	
+765	writing	w	noun	A2	899	2	
+766	credit	w	noun	A2	900	2	
+767	delete	w	verb	B1	2501	2	
+768	brilliant	w	adjective	A2	2512	2	
+769	surely	w	adverb	B1	2525	2	
+770	what a shame	ch	phrase	B1	2325	2	
+771	beg	w	verb	A2	3158	2	
+772	desire	w	noun	B1	1617	2	
+773	trick	w	noun	A2	2037	2	
+774	seed	w	noun	A2	2045	2	
+775	bake	w	verb	A2	3202	2	
+776	lane	w	noun	A2	2058	2	
+777	downtown	w	adverb	A2	3221	2	
+778	in fact	ch	phrase	B1	344	2	
+779	danger	w	noun	A2	2072	2	
+780	therefore	w	adverb	A2	1482	2	
+781	detail	w	noun	A2	941	2	
+782	attractive	w	adjective	A2	2614	2	
+783	trap	w	noun	A2	2095	2	
+784	separate	w	adjective	A2	1179	2	
+785	spin	w	verb	B2	2280	2	
+786	from time to time	ch	phrase	A2	64	2	
+787	shoot	w	verb	A2	1485	2	
+788	failure	w	noun	B1	1698	2	
+789	express	w	verb	B1	1198	2	
+790	salt	w	noun	A2	2131	2	
+791	loss	w	noun	B1	771	2	
+792	major	w	adjective	A2	551	2	
+793	further	w	adjective	A2	552	2	
+794	regular	w	adjective	A2	1225	2	
+795	by myself	ch	phrase	A2	556	2	
+796	manner	w	noun	A2	2191	2	
+797	truth	w	noun	A2	987	2	
+798	term	w	noun	B1	360	2	
+799	praise	w	verb	B2	2398	2	
+800	senior	w	adjective	A2	1241	2	
+801	speed	w	noun	A2	995	3	
+802	threat	w	noun	B1	1779	3	
+803	ask for	ch	phrase	A2	195	3	
+804	debt	w	noun	B1	1783	3	
+805	threaten	w	verb	B2	2424	3	
+806	loud	w	adjective	B1	2237	3	
+807	fire station	w	noun	B1	806	3	
+808	chest	w	noun	A2	2244	3	
+809	association	w	noun	A2	1011	3	
+810	survive	w	verb	A2	1580	3	
+811	care about	ch	phrase	B1	294	3	
+812	rip	w	verb	B2	2449	3	
+813	tiny	w	adjective	B1	2256	3	
+814	disturb	w	verb	A2	3527	3	
+815	drunk	w	adjective	B1	2265	3	
+816	dare	w	verb	B1	2832	3	
+817	visitor	w	noun	A2	2267	3	
+818	roof	w	noun	A2	2268	3	
+819	count on	ch	phrase	B2	991	3	
+820	exit	w	verb	B1	2835	3	
+821	shout	w	verb	B1	2836	3	
+822	target	w	noun	A2	1024	3	
+823	naturally	w	adverb	B1	2847	3	
+824	method	w	noun	A2	1034	3	
+825	mess	w	noun	B1	1847	3	
+826	confused	w	adjective	A2	2887	3	
+827	invent	w	verb	A2	3615	3	
+828	think over	ch	phrase	B1	99	3	
+829	leak	w	verb	B2	2534	3	
+830	blind	w	adjective	B1	2332	3	
+831	relax	w	verb	A2	3670	3	
+832	addition	w	noun	A2	1061	3	
+833	client	w	noun	B2	1643	3	
+834	sweat	w	verb	A2	3692	3	
+835	ability	w	noun	A2	1068	3	
+836	turn on	ch	phrase	A2	260	3	
+837	highway	w	noun	A2	2378	3	
+838	unusual	w	adjective	A2	2986	3	
+839	latest	w	adjective	A2	1344	3	
+840	satisfy	w	verb	A2	3743	3	
+841	difficulty	w	noun	A2	2414	3	
+842	odd	w	adjective	B2	2101	3	
+843	package	w	noun	B1	1935	3	
+844	put on	ch	phrase	A2	187	3	
+845	wound	w	noun	B1	1937	3	
+846	criticize	w	verb	A2	3784	3	
+847	pleased	w	adjective	A2	3031	3	
+848	retired	w	adjective	A2	3032	3	
+849	extremely	w	adverb	A2	1712	3	
+850	indeed	w	adverb	A2	1713	3	
+851	brave	w	adjective	A2	3049	3	
+852	beginning	w	noun	A2	1099	3	
+853	try out	ch	phrase	B1	146	3	
+854	prepare	w	verb	A2	1720	3	
+855	possibility	w	noun	B1	1957	3	
+856	helpful	w	adjective	A2	3065	3	
+857	friendly	w	adjective	B2	2137	3	
+858	admire	w	verb	A2	3848	3	
+859	whoever	w	pronoun	B1	3079	3	
+860	lip	w	noun	A2	2466	3	
+861	write down	ch	phrase	A2	296	3	
+862	directly	w	adverb	B1	1395	3	
+863	pregnant	w	adjective	B1	2480	3	
+864	afterwards	w	adverb	B1	3109	3	
+865	improvement	w	noun	B1	1991	3	
+866	dressed	w	adjective	A2	3115	3	
+867	impact	w	noun	A2	1126	3	
+868	nervous	w	adjective	A2	3130	3	
+869	highly	w	adverb	B1	1417	3	
+870	give back	ch	phrase	A2	104	3	
+871	nearby	w	adjective	B1	2522	3	
+872	worse	w	adjective	A2	1422	3	
+873	square	w	adjective	A2	1426	3	
+874	leading	w	adjective	B1	1145	3	
+875	screw	w	noun	A2	2554	3	
+876	anniversary	w	noun	A2	2565	3	
+877	plain	w	adjective	B1	2568	3	
+878	come up	ch	phrase	B1	84	3	
+879	fool	w	noun	A2	2593	3	
+880	rid	w	verb	B1	1473	3	
+881	necessarily	w	adverb	B2	2848	3	
+882	flow	w	verb	B1	1480	3	
+883	explanation	w	noun	A2	2653	3	
+884	pot	w	noun	B1	2128	3	
+885	suitable	w	adjective	A2	3330	3	
+886	come along	ch	phrase	B1	477	3	
+887	warning	w	noun	B1	2132	3	
+888	engaged	w	adjective	B1	2669	3	
+889	twist	w	verb	B1	3338	3	
+890	confidence	w	noun	B1	2139	3	
+891	adopt	w	verb	B1	3345	3	
+892	belt	w	noun	A2	2680	3	
+893	switch	w	verb	B1	1509	3	
+894	involve	w	verb	B1	1525	3	
+895	get in touch	ch	phrase	B1	895	3	
+896	permission	w	noun	A2	2689	3	
+897	crack	w	noun	B2	1874	3	
+898	correctly	w	adverb	A2	4213	3	
+899	rough	w	adjective	B1	2698	3	
+900	childhood	w	noun	A2	2699	3	
+901	respond	w	verb	B1	1543	3	
+902	wire	w	noun	B1	2174	3	
+903	keep in touch	ch	phrase	B1	895	3	
+904	wood	w	noun	A2	1224	3	
+905	asleep	w	adjective	A2	3406	3	
+906	powerful	w	adjective	A2	1534	3	
+907	delivery	w	noun	B1	2185	3	
+908	dumb	w	adjective	B2	2380	3	
+909	pride	w	noun	A2	2737	3	
+910	movement	w	noun	B1	989	3	
+911	rent	w	noun	A2	1881	3	Miete
+912	go wrong	ch	phrase	B1	457	3	
+913	roast	w	verb	A2	4327	3	
+914	moving	w	adjective	B2	1092	3	
+915	suffer	w	verb	B1	1575	3	
+916	muscle	w	noun	B1	2240	3	
+917	wild	w	adjective	A2	1578	3	
+918	treatment	w	noun	B1	1010	3	
+919	heal	w	verb	B1	3512	3	
+920	get sick	ch	phrase	A2	1431	3	
+921	rapidly	w	adverb	B1	3524	3	
+922	trail	w	noun	B1	2273	3	
+923	sadly	w	adverb	A2	4440	3	
+924	annual	w	adjective	B1	1281	3	
+925	independent	w	adjective	B1	1282	3	
+926	practical	w	adjective	B1	2850	3	
+927	tire	w	verb	B1	3578	3	
+928	neighborhood	w	noun	B1	2300	3	
+929	get married	ch	phrase	A2	1073	3	
+930	innocent	w	adjective	B1	2877	3	
+931	load	w	noun	A2	1299	3	
+932	establish	w	verb	A2	928	3	
+933	shame	w	noun	B1	2325	3	
+934	operate	w	verb	A2	930	3	
+935	dust	w	noun	A2	2927	3	
+936	shade	w	noun	A2	2947	3	
+937	at the moment	ch	phrase	A2	525	3	
+938	bounce	w	verb	B1	3684	3	
+939	negative	w	adjective	A2	1660	3	
+940	contract	w	noun	B2	925	3	
+941	exam	w	noun	A2	2963	3	
+942	quietly	w	adverb	A2	4633	3	
+943	bunch	w	noun	B1	2382	3	
+944	seize	w	verb	B1	3729	3	
+945	smash	w	verb	B2	3243	3	
+946	in the middle of	ch	phrase	A2	748	3	
+947	silent	w	adjective	B1	2984	3	
+948	guard	w	noun	A2	1349	3	
+949	bit	w	noun	A2	3011	3	
+950	happiness	w	noun	A2	3021	3	
+951	horrible	w	adjective	B1	3023	3	
+952	aim	w	verb	B2	1484	3	
+953	stomach	w	noun	A2	3036	3	
+954	in general	ch	phrase	B1	354	3	
+955	disease	w	noun	B1	1102	3	
+956	potential	w	noun	B1	1103	3	
+957	naked	w	adjective	B1	3069	3	
+958	resign	w	verb	B2	3346	3	
+959	nor	w	conjunction	B1	1752	3	
+960	impossible	w	adjective	A2	1747	3	
+961	duck	w	noun	A2	3108	3	
+962	wherever	w	conjunction	B1	3896	3	
+963	in a way	ch	phrase	B1	105	3	
+964	happily	w	adverb	A2	4871	3	
+965	bus station	w	noun	A2	1403	3	
+966	bus stop	w	noun	A2	1403	3	
+967	bump	w	verb	B1	3899	3	
+968	dozen	w	noun	B1	2497	3	
+969	nowadays	w	adverb	A2	4878	3	
+970	location	w	noun	B1	1124	3	
+971	on sale	ch	phrase	A2	559	3	
+972	bleed	w	verb	B1	3911	3	
+973	sew	w	verb	A2	4894	3	
+974	ordinary	w	adjective	B1	3133	3	
+975	resume	w	verb	B2	3434	3	
+976	determine	w	verb	B1	1798	3	
+977	fry	w	verb	B1	3957	3	
+978	intention	w	noun	B1	2541	3	
+979	freedom	w	noun	A2	1433	3	
+980	out of order	ch	phrase	B1	242	3	
+981	enormous	w	adjective	A2	3987	3	
+982	tend	w	verb	B1	1797	3	
+983	fashion	w	noun	A2	1439	3	
+984	alive	w	adjective	A2	1804	3	
+985	suck	w	verb	B2	1574	3	
+986	holy	w	adjective	B1	1450	3	
+987	weak	w	adjective	A2	1813	3	
+988	insane	w	adjective	B1	3224	3	
+989	sold out	ch	phrase	B1	1081	3	
+990	insult	w	verb	B2	3505	3	
+991	assistant	w	adjective	A2	1815	3	
+992	achievement	w	noun	B1	2595	3	
+993	nail	w	noun	B1	2605	3	
+994	previously	w	adverb	B2	1595	3	
+995	toss	w	verb	B1	4082	3	
+996	shave	w	verb	B1	4136	3	
+997	be out of	ch	phrase	B1	49	3	
+998	accidentally	w	adverb	B1	4143	3	
+999	participate	w	verb	B1	1885	3	
+1000	plug	w	verb	B2	3620	3	
+1001	pleasant	w	adjective	A2	4168	3	
+1002	disappear	w	verb	A2	2346	3	
+1003	safely	w	adverb	B1	4171	3	
+1004	native	w	adjective	A2	1880	3	
+1005	walking	w	noun	A2	1506	3	
+1006	make a difference	ch	phrase	B1	833	3	
+1007	entirely	w	adverb	B1	1917	3	
+1008	scary	w	adjective	B1	3375	3	
+1009	opening	w	noun	B1	1220	3	
+1010	electric	w	adjective	A2	1909	3	
+1011	flash	w	noun	B2	2370	3	
+1012	buddy	w	noun	B1	2729	3	
+1013	breast	w	noun	B1	2732	3	
+1014	rub	w	verb	B2	3720	3	
+1015	make an effort	ch	phrase	B1	795	3	
+1016	ceremony	w	noun	B1	2751	3	
+1017	discussion	w	noun	A2	1553	3	
+1018	advanced	w	adjective	A2	1943	3	
+1019	gorgeous	w	adjective	B1	3469	3	
+1020	passion	w	noun	B1	2777	3	
+1021	marriage	w	noun	B1	1254	3	
+1022	edit	w	verb	B2	1707	3	
+1023	make friends	ch	phrase	A2	404	3	
+1024	pile	w	noun	A2	3491	3	
+1025	uncomfortable	w	adjective	A2	4383	3	
+1026	pill	w	noun	A2	3511	3	
+1027	limit	w	noun	B1	1267	3	
+1028	infection	w	noun	B1	2818	3	
+1029	reputation	w	noun	B1	2822	3	
+1030	cure	w	noun	B1	2833	3	
+1031	illness	w	noun	B1	2834	3	
+1032	have in common	ch	phrase	B1	662	3	
+1033	majority	w	noun	B1	1278	3	
+1034	ancient	w	adjective	A2	2000	3	
+1035	unnecessary	w	adjective	A2	4451	3	
+1036	relief	w	noun	B2	2485	3	
+1037	curse	w	noun	A2	3573	3	
+1038	unfair	w	adjective	A2	4511	3	
+1039	highlight	w	verb	B1	2031	3	
+1040	have a point	ch	phrase	B2	186	3	
+1041	abandon	w	verb	B1	4522	3	
+1042	parking	w	noun	B1	2899	3	
+1043	anger	w	noun	B1	2908	3	
+1044	sample	w	noun	A2	1637	3	
+1045	background	w	noun	A2	1640	3	
+1046	idiot	w	noun	B2	2545	3	
+1047	heavily	w	adverb	A2	2577	3	
+1048	employer	w	noun	B2	2550	3	
+1049	have a hard time	ch	phrase	B2	271	3	
+1050	elderly	w	adjective	A2	4618	3	
+1051	forest	w	noun	A2	1667	3	
+1052	talented	w	adjective	B1	3714	3	
+1053	hardly	w	adverb	A2	2619	3	
+1054	suspect	w	verb	B2	1824	3	
+1055	airline	w	noun	B1	2990	3	
+1056	slice	w	noun	A2	3739	3	
+1057	giant	w	adjective	B1	1692	3	
+1058	you never know	ch	phrase	B1	139	3	
+1059	disabled	w	adjective	B1	3762	3	
+1060	furniture	w	noun	A2	3768	3	
+1061	automatically	w	adverb	A2	2665	3	
+1062	fascinating	w	adjective	A2	4739	3	
+1063	brake	w	noun	A2	3793	3	
+1064	protest	w	verb	B2	1860	3	
+1065	observe	w	verb	B1	2172	3	
+1066	appearance	w	noun	A2	1723	3	
+1067	I can't help it	ch	phrase	B2	148	3	
+1068	shipping	w	noun	B2	2677	3	
+1069	pepper	w	noun	A2	3852	3	
+1070	spirit	w	noun	B1	1387	3	
+1071	tongue	w	noun	B1	3083	3	
+1072	distance	w	noun	B1	1390	3	
+1073	challenging	w	adjective	B1	3874	3	
+1074	aware	w	adjective	B1	1744	3	
+1075	none of your business	ch	phrase	B1	1317	3	
+1076	shocked	w	adjective	B1	3893	3	
+1077	frame	w	noun	A2	1757	3	
+1078	ad	w	noun	B1	1409	3	
+1079	backward	w	adverb	B2	4255	3	
+1080	slim	w	adjective	A2	4895	3	
+1081	distract	w	verb	B2	4258	3	
+1082	steer	w	verb	B2	4267	3	
+1083	offend	w	verb	B2	4268	3	
+1084	help yourself	ch	phrase	B1	557	3	
+1085	homeless	w	adjective	B1	3940	3	
+1086	beauty	w	noun	A2	1785	3	
+1087	stain	w	verb	B2	4320	3	
+1088	sob	w	verb	B2	4322	3	
+1089	salary	w	noun	B2	2772	3	
+1090	nut	w	noun	B2	2773	3	
+1091	funeral	w	noun	B1	3193	3	
+1092	anxious	w	adjective	A2	4998	3	
+1093	make yourself at home	ch	phrase	B1	557	3	
+1094	lecture	w	noun	B1	3199	3	
+1095	setting	w	noun	B1	1447	3	
+1096	surprisingly	w	adverb	B1	5026	3	
+1097	practically	w	adverb	B2	4371	3	
+1098	branch	w	noun	A2	1811	3	
+1099	largely	w	adverb	B1	2288	3	
+1100	chapter	w	noun	A2	1816	3	
+1101	take it easy	ch	phrase	A2	588	3	
+1102	taste	w	noun	B1	1456	3	
+1103	impressed	w	adjective	B2	3520	3	
+1104	reference	w	noun	B2	1275	3	
+1105	underneath	w	preposition	B1	5101	3	
+1106	blonde	w	adjective	A2	5108	3	
+1107	disgusting	w	adjective	B1	4100	3	
+1108	understanding	w	adjective	B2	1607	3	
+1109	presentation	w	noun	B1	3287	3	
+1110	go for it	ch	phrase	B1	45	3	
+1111	mortgage	w	noun	B2	2865	3	
+1112	shine	w	verb	A2	2906	3	
+1113	soap	w	noun	A2	4138	3	
+1114	bitter	w	adjective	B1	4139	3	
+1115	clothing	w	noun	B2	2885	3	
+1116	prepared	w	adjective	B1	1867	3	
+1117	nasty	w	adjective	B1	4166	3	
+1118	elsewhere	w	adverb	A2	2933	3	
+1119	good point	ch	phrase	B1	186	3	
+1120	tail	w	noun	B2	2905	3	
+1121	rely	w	verb	B1	2351	3	
+1122	lamp	w	noun	A2	4180	3	
+1123	wallet	w	noun	A2	4185	3	
+1124	blanket	w	noun	A2	4188	3	
+1125	hearing	w	noun	B1	1510	3	
+1126	border	w	noun	B1	1512	3	
+1127	colleague	w	noun	B2	2922	3	
+1128	good for you	ch	phrase	B1	90	3	
+1129	duty	w	noun	B1	1513	3	
+1130	insect	w	noun	A2	4205	3	
+1131	inch	w	noun	A2	1897	3	
+1132	employ	w	verb	B2	2085	3	
+1133	massive	w	adjective	B1	1921	3	
+1134	upper	w	adjective	B1	1910	3	
+1135	parking lot	w	noun	A2	2899	3	Parkplatz (Fläche)
+1136	bargain	w	noun	A2	4265	3	
+1137	you're kidding	ch	phrase	B1	4237	3	
+1138	loan	w	noun	B2	1350	3	
+1139	privacy	w	noun	B1	3421	3	
+1140	provided	w	conjunction	B1	1094	3	
+1141	vacation	w	noun	A2	2921	3	Urlaub
+1142	absence	w	noun	B1	3428	3	
+1143	soft drink	w	noun	A2	1930	3	
+1144	equal	w	adjective	B1	1933	3	
+1145	what's the point	ch	phrase	B1	186	3	
+1146	learning	w	noun	B2	1345	3	
+1147	upstairs	w	adverb	A2	6733	3	
+1148	responsibility	w	noun	B1	1552	3	
+1149	ending	w	noun	A2	1941	3	
+1150	cheek	w	noun	A2	4316	3	
+1151	stair	w	noun	A2	4323	3	
+1152	specifically	w	adverb	B2	2144	3	
+1153	unlike	w	adjective	A2	2443	3	
+1154	who cares	ch	phrase	B1	3174	3	
+1155	develop	w	verb	A2	1389	3	
+1156	favor	w	noun	A2	1958	3	
+1157	stumble	w	verb	B1	5467	3	
+1158	forbid	w	verb	A2	6853	3	
+1159	sigh	w	verb	B2	4776	3	
+1160	balance	w	noun	B1	1583	3	
+1161	bride	w	noun	A2	4400	3	
+1162	communicate	w	verb	A2	3094	3	
+1163	that's fine with me	ch	phrase	B1	578	3	
+1164	weakness	w	noun	B1	3529	3	
+1165	bare	w	adjective	B1	4415	3	
+1166	stressed	w	adjective	B1	4445	3	
+1167	crawl	w	verb	B2	4839	3	
+1168	drawing	w	noun	A2	2006	3	
+1169	relation	w	noun	B1	1606	3	
+1170	fork	w	noun	A2	4475	3	
+1171	concentrate	w	verb	A2	3155	3	
+1172	it's worth it	ch	phrase	B1	775	3	
+1173	discourage	w	verb	B1	5615	3	
+1174	courage	w	noun	B1	3595	3	
+1175	arrange	w	verb	B1	2537	3	
+1176	sock	w	noun	A2	4514	3	
+1177	basket	w	noun	A2	4525	3	
+1178	hammer	w	noun	B1	3623	3	
+1179	lemon	w	noun	A2	4529	3	
+1180	kindly	w	adjective	A2	5672	3	
+1181	it's about time	ch	phrase	B1	64	3	
+1182	occur	w	verb	B1	1162	3	
+1183	variety	w	noun	B1	1639	3	
+1184	unknown	w	adjective	A2	2561	3	
+1185	strike	w	verb	B1	1165	3	
+1186	restore	w	verb	B1	2566	3	
+1187	throughout	w	preposition	B1	1167	3	
+1188	technically	w	adverb	B2	4968	3	
+1189	finger	w	noun	B1	1661	3	
+1190	long story short	ch	phrase	B2	460	3	
+1191	van	w	noun	B1	1663	3	
+1192	closely	w	adverb	B1	2615	3	
+1193	indicate	w	verb	A2	1487	3	
+1194	mild	w	adjective	B1	4653	3	
+1195	divorce	w	noun	B2	3241	3	
+1196	belly	w	noun	A2	4662	3	
+1197	passenger	w	noun	A2	2098	3	
+1198	speaking of	ch	phrase	B2	1241	3	
+1199	gently	w	adverb	B2	5075	3	
+1200	depressed	w	adjective	B1	4675	3	
+1201	emotional	w	adjective	B1	2105	4	
+1202	decrease	w	verb	B1	2632	4	
+1203	forecast	w	noun	B1	3749	4	
+1204	weather forecast	w	noun	B1	3749	4	
+1205	onion	w	noun	A2	4705	4	
+1206	nicely	w	adverb	B2	5146	4	
+1207	all of a sudden	ch	phrase	B1	3233	4	
+1208	outfit	w	noun	B2	3294	4	
+1209	adventure	w	noun	A2	2134	4	
+1210	ingredient	w	noun	B1	3800	4	
+1211	bin	w	noun	B1	3802	4	
+1212	loudly	w	adverb	A2	7458	4	
+1213	beside	w	preposition	A2	4340	4	neben
+1214	transfer	w	verb	B1	1227	4	
+1215	purchase	w	verb	B2	1067	4	
+1216	more or less	ch	phrase	B1	332	4	
+1217	cruel	w	adjective	B1	4801	4	
+1218	jar	w	noun	B1	3854	4	
+1219	expression	w	noun	A2	2168	4	
+1220	adapt	w	verb	B1	2727	4	
+1221	bless	w	verb	B1	2728	4	
+1222	bang	w	verb	B1	2730	4	
+1223	frankly	w	adverb	B2	5280	4	
+1224	flood	w	noun	A2	2189	4	
+1225	over and over	ch	phrase	B1	99	4	
+1226	surround	w	verb	B1	2740	4	
+1227	wealthy	w	adjective	B2	4246	4	
+1228	carpet	w	noun	B1	3908	4	
+1229	incredible	w	adjective	B1	2199	4	
+1230	chew	w	verb	B2	5316	4	
+1231	oven	w	noun	A2	4893	4	
+1232	aged	w	adjective	A2	2754	4	
+1233	apology	w	noun	B1	3917	4	
+1234	at the last minute	ch	phrase	B1	361	4	
+1235	breath	w	noun	B1	1782	4	
+1236	drain	w	noun	B2	3342	4	Abfluss
+1237	developed	w	adjective	A2	1256	4	
+1238	generally	w	adverb	B1	1257	4	
+1239	willing	w	adjective	B2	1926	4	
+1240	experienced	w	adjective	B1	2217	4	
+1241	throat	w	noun	B2	3433	4	
+1242	weed	w	noun	B2	3444	4	
+1243	ahead of time	ch	phrase	B2	1114	4	
+1244	shocking	w	adjective	B1	4965	4	
+1245	brief	w	adjective	B1	2235	4	
+1246	teaching	w	noun	B1	1792	4	
+1247	ankle	w	noun	A2	4980	4	
+1248	delighted	w	adjective	B1	5004	4	
+1249	punch	w	verb	B2	2455	4	
+1250	translate	w	verb	B1	2831	4	
+1251	dirt	w	noun	B1	4035	4	
+1252	now and then	ch	phrase	B1	102	4	
+1253	fixed	w	adjective	B2	1978	4	
+1254	extend	w	verb	B1	1297	4	
+1255	capable	w	adjective	B1	2283	4	
+1256	pale	w	adjective	B1	5091	4	
+1257	unable	w	adjective	B1	2292	4	
+1258	divide	w	verb	A2	3588	4	
+1259	float	w	verb	B1	2873	4	
+1260	shadow	w	noun	A2	2304	4	
+1261	one by one	ch	phrase	B1	38	4	
+1262	miserable	w	adjective	B1	5140	4	
+1263	saving	w	noun	B2	1613	4	
+1264	guarantee	w	noun	B1	1856	4	
+1265	shortly	w	adverb	B1	2902	4	
+1266	toe	w	noun	A2	5162	4	
+1267	nightmare	w	noun	B2	3617	4	
+1268	lightning	w	noun	B1	4164	4	
+1269	locate	w	verb	B1	1331	4	
+1270	in public	ch	phrase	B1	286	4	
+1271	slide	w	verb	B2	2547	4	
+1272	mirror	w	noun	A2	2348	4	
+1273	stack	w	noun	B2	3630	4	
+1274	partly	w	adverb	A2	3708	4	
+1275	reverse	w	verb	B2	2557	4	
+1276	violent	w	adjective	A2	2942	4	
+1277	invitation	w	noun	B1	4191	4	
+1278	singing	w	noun	A2	2365	4	
+1279	in trouble	ch	phrase	B1	1352	4	
+1280	disadvantage	w	noun	A2	5256	4	
+1281	structure	w	noun	A2	1078	4	
+1282	embarrassed	w	adjective	B1	5277	4	
+1283	significantly	w	adverb	B2	2582	4	
+1284	proof	w	noun	B1	1905	4	
+1285	tune	w	noun	A2	2396	4	
+1286	basement	w	noun	B1	4266	4	
+1287	on vacation	ch	phrase	A2	2921	4	
+1288	limited	w	adjective	B1	1091	4	
+1289	beard	w	noun	B1	4270	4	
+1290	grip	w	noun	B2	3728	4	
+1291	remains	w	noun	B2	1681	4	
+1292	fridge	w	noun	A2	5386	4	
+1293	prize	w	noun	B1	1942	4	
+1294	swing	w	verb	B2	2661	4	
+1295	humor	w	noun	B1	4357	4	
+1296	on a diet	ch	phrase	B1	2160	4	
+1297	flexible	w	adjective	B2	4740	4	
+1298	pie	w	noun	B1	4369	4	
+1299	dump	w	verb	B1	3075	4	
+1300	promote	w	verb	B1	1401	4	
+1301	giggle	w	verb	B1	6856	4	
+1302	importance	w	noun	A2	2475	4	
+1303	urge	w	verb	B2	2695	4	
+1304	alright	w	adjective	A2	3110	4	
+1305	in a good mood	ch	phrase	B1	2864	4	
+1306	spoon	w	noun	A2	5534	4	
+1307	blink	w	verb	B2	6017	4	
+1308	congratulate	w	verb	B1	6931	4	
+1309	worrying	w	adjective	B2	4829	4	
+1310	contrast	w	noun	A2	2500	4	
+1311	newly	w	adverb	B1	3131	4	
+1312	thumb	w	noun	B1	4455	4	
+1313	compliment	w	noun	B1	4457	4	
+1314	plug in	ch	phrase	B1	3620	4	
+1315	pause	w	noun	B1	4458	4	
+1316	thunder	w	noun	B1	4459	4	
+1317	entertaining	w	adjective	B2	4866	4	
+1318	previous	w	adjective	B1	1147	4	
+1319	dull	w	adjective	B1	5621	4	
+1320	remote	w	adjective	A2	3178	4	
+1321	needle	w	noun	B1	4526	4	
+1322	flour	w	noun	A2	5659	4	
+1323	warm up	ch	phrase	A2	1476	4	
+1324	height	w	noun	B1	2047	4	
+1325	access	w	noun	B1	931	4	
+1326	snap	w	verb	B2	2783	4	
+1327	calculate	w	verb	B1	3240	4	
+1328	ceiling	w	noun	B2	3972	4	
+1329	sleeve	w	noun	B1	4588	4	
+1330	sudden	w	adjective	A2	3233	4	
+1331	candle	w	noun	B1	4599	4	
+1332	lie down	ch	phrase	A2	817	4	
+1333	estimated	w	adjective	B2	2250	4	
+1334	combine	w	verb	B1	1471	4	
+1335	belief	w	noun	B1	2073	4	
+1336	backup	w	noun	B2	4016	4	
+1337	dentist	w	noun	A2	5785	4	
+1338	reward	w	noun	B1	2094	4	
+1339	differently	w	adverb	A2	4099	4	
+1340	improved	w	adjective	B2	2286	4	
+1341	leave out	ch	phrase	B1	144	4	
+1342	freak	w	verb	B2	2863	4	
+1343	silence	w	noun	A2	2636	4	
+1344	define	w	verb	B1	1499	4	
+1345	shock	w	noun	A2	2639	4	
+1346	cherry	w	noun	B2	4084	4	
+1347	oppose	w	verb	A2	1879	4	
+1348	exact	w	adjective	B1	2655	4	
+1349	incredibly	w	adverb	B1	3322	4	
+1350	leave me alone	ch	phrase	A2	781	4	
+1351	unpleasant	w	adjective	A2	7392	4	
+1352	guilt	w	noun	B1	4743	4	
+1353	mud	w	noun	B1	4752	4	
+1354	punish	w	verb	B1	3354	4	
+1355	liar	w	noun	B1	4781	4	
+1356	fever	w	noun	A2	4078	4	Fieber
+1357	suicide	w	noun	B1	2155	4	
+1358	merely	w	adverb	B1	3369	4	
+1359	let go of	ch	phrase	B1	175	4	
+1360	influence	w	noun	A2	1226	4	
+1361	sue	w	verb	B2	2943	4	
+1362	annoyed	w	adjective	B1	6028	4	
+1363	collar	w	noun	B1	4841	4	
+1364	wander	w	verb	A2	4260	4	
+1365	alongside	w	preposition	B2	2967	4	
+1366	climate change	w	noun	B2	1900	4	
+1367	monthly	w	adjective	B1	2765	4	
+1368	move in	ch	phrase	A2	291	4	
+1369	dessert	w	noun	A2	6093	4	
+1370	opposite	w	noun	B1	2198	4	
+1371	alert	w	verb	B2	2997	4	
+1372	wrist	w	noun	B1	4904	4	
+1373	justify	w	verb	B2	3003	4	
+1374	creepy	w	adjective	B2	5344	4	
+1375	terrified	w	adjective	B1	6156	4	
+1376	polish	w	verb	B2	3013	4	
+1377	drawer	w	noun	A2	6167	4	
+1378	sort out	ch	phrase	B1	898	4	
+1379	ought to	ch	phrase	B1	3475	4	
+1380	laughter	w	noun	B1	4947	4	
+1381	occasion	w	noun	B1	2229	4	
+1382	creature	w	noun	A2	2787	4	
+1383	rush hour	w	noun	B2	1939	4	
+1384	wage	w	noun	B2	1959	4	
+1385	donate	w	verb	B2	3048	4	
+1386	ladder	w	noun	B1	4987	4	
+1387	pay back	ch	phrase	B1	224	4	
+1388	nephew	w	noun	B1	4992	4	
+1389	thankful	w	adjective	B1	6242	4	
+1390	tone	w	noun	A2	2809	4	
+1391	ensure	w	verb	B1	1600	4	
+1392	instant	w	adjective	A2	3521	4	
+1393	landscape	w	noun	A2	2824	4	
+1394	greedy	w	adjective	A2	7855	4	
+1395	garlic	w	noun	A2	6287	4	
+1396	give in	ch	phrase	B2	100	4	
+1397	bug	w	noun	A2	2830	4	
+1398	pillow	w	noun	B1	5036	4	
+1399	depth	w	noun	B1	2269	4	
+1400	dismiss	w	verb	B2	3086	4	
+1401	flip	w	verb	B2	3088	4	
+1402	particular	w	adjective	B2	1123	4	
+1403	sunset	w	noun	B1	5053	4	
+1404	amazed	w	adjective	B1	6349	4	
+1405	give away	ch	phrase	B1	252	4	
+1406	wooden	w	adjective	A2	3572	4	
+1407	supporter	w	noun	B1	2295	4	
+1408	treasure	w	noun	A2	2874	4	
+1409	curtain	w	noun	B1	5118	4	
+1410	recording	w	noun	B1	2306	4	
+1411	breeze	w	noun	A2	6416	4	
+1412	graduation	w	noun	B1	5133	4	
+1413	sheet	w	noun	B1	2310	4	
+1414	go through	ch	phrase	B2	150	4	
+1415	ease	w	verb	B2	3139	4	
+1416	impressive	w	adjective	B1	2895	4	
+1417	goods	w	noun	B1	2317	4	
+1418	upside down	ch	phrase	B2	5610	4	
+1419	fog	w	noun	A2	6454	4	
+1420	scale	w	noun	A2	1321	4	
+1421	fur	w	noun	B1	5167	4	
+1422	grin	w	verb	B2	7022	4	
+1423	go over	ch	phrase	B1	99	4	
+1424	friendship	w	noun	A2	2913	4	
+1425	offensive	w	adjective	B1	2915	4	
+1426	alarm clock	w	noun	A2	2916	4	
+1427	alarm	w	noun	A2	2916	4	
+1428	relaxing	w	adjective	B1	6489	4	
+1429	select	w	adjective	B1	1329	4	
+1430	contribute	w	verb	B1	1664	4	
+1431	growth	w	noun	B1	1065	4	
+1432	get through	ch	phrase	B2	150	4	
+1433	authority	w	noun	B1	1066	4	
+1434	burst	w	verb	B1	3668	4	
+1435	qualified	w	adjective	B1	2939	4	
+1436	bucket	w	noun	B1	4469	4	Eimer
+1437	rapid	w	adjective	B1	2956	4	
+1438	cooking	w	noun	A2	2968	4	
+1439	resource	w	noun	B1	1084	4	
+1440	gap	w	noun	B1	2391	4	
+1441	get in	ch	phrase	B1	34	4	
+1442	bully	w	verb	B2	3251	4	
+1443	exclude	w	verb	B2	3286	4	
+1444	stressful	w	adjective	B1	6652	4	
+1445	fade	w	verb	B1	3744	4	
+1446	bald	w	adjective	B1	6665	4	
+1447	temper	w	noun	B1	5393	4	
+1448	entrance	w	noun	A2	3052	4	
+1449	settle	w	verb	B1	1736	4	
+1450	get out of	ch	phrase	B1	49	4	
+1451	custom	w	noun	A2	3062	4	
+1452	depression	w	noun	B1	2450	4	
+1453	attached	w	adjective	B2	2664	4	
+1454	peaceful	w	adjective	A2	3837	4	
+1455	inspiration	w	noun	A2	3074	4	
+1456	surprising	w	adjective	A2	3843	4	
+1457	twin	w	noun	B1	2462	4	
+1458	breed	w	verb	B1	3847	4	
+1459	get fired	ch	phrase	B1	2125	4	
+1460	employment	w	noun	B1	2472	4	
+1461	expand	w	verb	B1	1756	4	
+1462	rainbow	w	noun	B2	4785	4	
+1463	renew	w	verb	B1	3871	4	
+1464	sink	w	noun	A2	3103	4	
+1465	tricky	w	adjective	B2	5998	4	
+1466	perspective	w	noun	B2	2162	4	
+1467	expected	w	adjective	B2	1231	4	
+1468	get worse	ch	phrase	A2	1422	4	
+1469	onto	w	preposition	B1	1776	4	
+1470	fed up	ch	phrase	B2	2719	4	
+1471	angle	w	noun	B1	2510	4	
+1472	portion	w	noun	B2	2186	4	
+1473	declare	w	verb	B1	1788	4	
+1474	hook	w	noun	B2	2190	4	
+1475	trunk	w	noun	B1	4774	4	Kofferraum
+1476	tasty	w	adjective	B1	7005	4	
+1477	sake	w	noun	A2	3160	4	
+1478	get dressed	ch	phrase	A2	3115	4	
+1479	spray	w	verb	B2	3435	4	
+1480	counter	w	noun	B2	2202	4	
+1481	charity	w	noun	B1	2533	4	
+1482	depressing	w	adjective	B1	7050	4	
+1483	dramatic	w	adjective	B1	3174	4	
+1484	introduction	w	noun	B1	2540	4	
+1485	pipe	w	noun	B1	2544	4	
+1486	risky	w	adjective	B2	6145	4	
+1487	fall in love	ch	phrase	A2	335	4	
+1488	thrilled	w	adjective	B2	6157	4	
+1489	towel	w	noun	A2	4833	4	Handtuch
+1490	runner	w	noun	A2	3245	4	
+1491	growing	w	adjective	B2	1289	4	
+1492	damaged	w	adjective	B1	3263	4	
+1493	construction	w	noun	B1	1190	4	
+1494	rotten	w	adjective	B1	7288	4	
+1495	comfort	w	noun	B1	2630	4	
+1496	fall over	ch	phrase	A2	335	4	
+1497	slam	w	verb	B2	3579	4	
+1498	elbow	w	noun	B1	5862	4	
+1499	booking	w	noun	B1	5868	4	
+1500	dive	w	verb	B1	4128	4	
+1501	discovery	w	noun	B1	2642	4	
+1502	drown	w	verb	B1	4129	4	
+1503	lab	w	noun	B1	2654	4	
+1504	briefly	w	adverb	B1	4151	4	
+1505	fall apart	ch	phrase	B2	1743	4	
+1506	divided	w	adjective	B2	2888	4	
+1507	generate	w	verb	B1	1911	4	
+1508	dip	w	verb	B2	3667	4	
+1509	pharmacy	w	noun	B1	6020	4	
+1510	deposit	w	noun	B1	2711	4	
+1511	secure	w	adjective	B1	1546	4	
+1512	cease	w	verb	B2	3740	4	
+1513	nap	w	noun	B1	6089	4	
+1514	check on	ch	phrase	B1	379	4	
+1515	coal	w	noun	B1	2742	4	
+1516	leather	w	noun	A2	3429	4	
+1517	promotion	w	noun	B1	2748	4	
+1518	strawberry	w	noun	B1	6107	4	
+1519	mentally	w	adverb	B1	4294	4	
+1520	invest	w	verb	B1	1963	4	
+1521	expose	w	verb	B1	1964	4	
+1522	overnight	w	adverb	B1	4367	4	
+1523	call back	ch	phrase	A2	128	4	
+1524	damp	w	adjective	B1	7695	4	
+1525	gentle	w	adjective	A2	4329	4	
+1526	inform	w	verb	B1	1970	4	
+1527	celebrity	w	noun	B1	2775	4	
+1528	gossip	w	noun	B1	6182	4	
+1529	expectation	w	noun	B2	2421	4	
+1530	mall	w	noun	A2	3492	4	
+1531	critical	w	adjective	B1	1590	4	
+1532	call off	ch	phrase	B2	130	4	
+1533	overall	w	adjective	B2	1384	4	
+1534	fulfill	w	verb	B2	3813	4	
+1535	calendar	w	noun	A2	3509	4	
+1536	affair	w	noun	A2	1603	4	
+1537	arrival	w	noun	B1	2825	4	
+1538	clue	w	noun	A2	3533	4	
+1539	lifestyle	w	noun	A2	3538	4	
+1540	disaster	w	noun	B1	2837	4	
+1541	panic	w	verb	B2	3861	4	
+1542	turn around	ch	phrase	A2	260	4	
+1543	sore throat	w	noun	A2	5391	4	Halsschmerzen
+1544	sail	w	verb	B2	3869	4	
+1545	precious	w	adjective	B1	3562	4	
+1546	appetite	w	noun	B1	6345	4	
+1547	device	w	noun	B1	1301	4	
+1548	upgrade	w	noun	B2	2490	4	
+1549	task	w	noun	A2	1628	4	
+1550	conduct	w	noun	B1	1303	4	
+1551	turn into	ch	phrase	B1	260	4	
+1552	sack	w	verb	B2	3901	4	
+1553	knot	w	noun	B2	5551	4	
+1554	aggressive	w	adjective	B1	3591	4	
+1555	splash	w	verb	A2	5616	4	
+1556	anxiety	w	noun	B1	2879	4	
+1557	mysterious	w	adjective	A2	4499	4	
+1558	painful	w	adjective	B1	3606	4	
+1559	immigration	w	noun	B1	2894	4	
+1560	put away	ch	phrase	A2	252	4	
+1561	acquire	w	verb	B1	2059	4	
+1562	unlikely	w	adjective	B1	3665	4	
+1563	dim	w	adjective	B2	7027	4	
+1564	widely	w	adverb	A2	2583	4	
+1565	worldwide	w	adverb	A2	2584	4	
+1566	explode	w	verb	B2	3958	4	
+1567	sketch	w	verb	B2	3965	4	
+1568	midnight	w	noun	A2	3653	4	
+1569	put together	ch	phrase	B1	375	4	
+1570	curve	w	noun	B1	2925	4	
+1571	sometime	w	adverb	B1	4576	4	
+1572	convinced	w	adjective	B2	3216	4	
+1573	steady	w	adjective	B1	3663	4	
+1574	forehead	w	noun	B1	6521	4	
+1575	niece	w	noun	B1	6522	4	
+1576	poverty	w	noun	B1	2938	4	
+1577	scatter	w	verb	B1	4594	4	
+1578	put down	ch	phrase	B1	187	4	
+1579	slap	w	verb	B2	4004	4	
+1580	frequency	w	noun	B1	2952	4	
+1581	install	w	verb	B1	2099	4	
+1582	collapse	w	noun	B1	2961	4	
+1583	starving	w	adjective	B1	7481	4	am Verhungern (sehr hungrig)
+1584	wisdom	w	noun	A2	3715	4	
+1585	pin	w	noun	B2	2587	4	
+1586	relatively	w	adverb	B1	2114	4	
+1587	demonstrate	w	verb	B1	2123	4	
+1588	put out	ch	phrase	B1	187	4	
+1589	sadness	w	noun	B1	6646	4	
+1590	description	w	noun	A2	1701	4	
+1591	debate	w	noun	A2	1702	4	
+1592	waist	w	noun	B2	5790	4	
+1593	await	w	verb	B2	4073	4	
+1594	awareness	w	noun	B1	3015	4	
+1595	choke	w	verb	B1	4713	4	
+1596	instantly	w	adverb	B2	4107	4	
+1597	run away	ch	phrase	A2	252	4	
+1598	bold	w	adjective	B1	3787	4	
+1599	labor	w	noun	A2	1722	4	
+1600	intersection	w	noun	B2	5860	4	
+1601	mosquito	w	noun	B1	6751	5	
+1602	tempt	w	verb	B1	4779	5	
+1603	electricity	w	noun	B1	3063	5	
+1604	cord	w	noun	B1	5807	5	Kabel
+1605	backpack	w	noun	B1	6835	5	
+1606	break in	ch	phrase	B1	277	5	
+1607	pinch	w	verb	B2	7768	5	kneifen
+1608	unlock	w	verb	B2	4184	5	
+1609	prior	w	adjective	B2	1523	5	
+1610	mature	w	adjective	B2	3353	5	
+1611	glove	w	noun	A2	3862	5	
+1612	genuine	w	adjective	B2	3361	5	
+1613	accuse	w	verb	B1	2200	5	
+1614	actual	w	adjective	B2	1531	5	
+1615	break up with	ch	phrase	B1	277	5	
+1616	dedicate	w	verb	B1	2209	5	
+1617	behalf	w	noun	B1	3112	5	
+1618	overlook	w	verb	B2	4254	5	
+1619	earthquake	w	noun	A2	3918	5	
+1620	roommate	w	noun	B2	6086	5	
+1621	distraction	w	noun	B2	6091	5	
+1622	slight	w	adjective	B2	3430	5	
+1623	recommendation	w	noun	B2	2745	5	
+1624	buyer	w	noun	B1	3157	5	
+1625	drop out	ch	phrase	B2	595	5	
+1626	sidewalk	w	noun	B1	7025	5	
+1627	precisely	w	adverb	B2	4298	5	
+1628	rumor	w	noun	A2	3963	5	
+1629	thirsty	w	adjective	A2	8014	5	durstig
+1630	remote control	w	noun	B1	3178	5	
+1631	carve	w	verb	B2	4330	5	
+1632	outer	w	adjective	B1	3994	5	
+1633	bruise	w	noun	B2	6180	5	
+1634	pass out	ch	phrase	B2	426	5	
+1635	imagination	w	noun	A2	4011	5	
+1636	replacement	w	noun	B2	2792	5	
+1637	protection	w	noun	B1	1462	5	
+1638	concerned	w	adjective	B1	1835	5	
+1639	walker	w	noun	B2	2816	5	
+1640	sunrise	w	noun	B1	7204	5	
+1641	sneak	w	verb	B2	4405	5	
+1642	relate	w	verb	B1	2308	5	
+1643	pass away	ch	phrase	B2	426	5	
+1644	permanently	w	adverb	B1	5092	5	
+1645	educational	w	adjective	A2	2316	5	
+1646	pumpkin	w	noun	B2	6327	5	
+1647	tutor	w	noun	B2	6339	5	
+1648	investigate	w	verb	B2	2032	5	
+1649	outdoor	w	adjective	B1	4113	5	
+1650	unexpected	w	adjective	B1	4119	5	
+1651	punishment	w	noun	B1	3296	5	
+1652	pay off	ch	phrase	B2	224	5	
+1653	translation	w	noun	B2	2868	5	
+1654	compromise	w	noun	B1	3301	5	
+1655	poison	w	noun	B1	3302	5	
+1656	destination	w	noun	B1	3303	5	
+1657	entertain	w	verb	B1	5169	5	
+1658	examine	w	verb	B1	2350	5	
+1659	salty	w	adjective	B2	7998	5	
+1660	luggage	w	noun	B1	7360	5	
+1661	underground	w	adjective	B2	3611	5	
+1662	stick to	ch	phrase	B1	877	5	
+1663	magical	w	adjective	B1	4165	5	
+1664	engage	w	verb	B1	2368	5	
+1665	dash	w	verb	B2	4532	5	
+1666	luxury	w	noun	B1	3349	5	
+1667	unhappy	w	adjective	A2	5237	5	
+1668	diary	w	noun	A2	4190	5	
+1669	neglect	w	verb	B2	4607	5	
+1670	successfully	w	adverb	A2	2985	5	
+1671	stick around	ch	phrase	B2	877	5	
+1672	packed	w	adjective	B2	3657	5	
+1673	pedestrian	w	noun	B2	6520	5	
+1674	survival	w	noun	B1	3377	5	
+1675	lid	w	noun	B2	6527	5	
+1676	backyard	w	noun	B2	6529	5	
+1677	signature	w	noun	B1	3384	5	
+1678	destruction	w	noun	B1	3411	5	
+1679	porch	w	noun	B2	6600	5	
+1680	stand out	ch	phrase	B2	377	5	
+1681	insight	w	noun	B1	3436	5	
+1682	lung	w	noun	B1	3437	5	
+1683	sleepy	w	adjective	A2	8689	5	schläfrig, müde
+1684	bubble	w	noun	B1	3442	5	
+1685	privilege	w	noun	B2	2994	5	
+1686	bloody	w	adjective	B2	3745	5	
+1687	survivor	w	noun	B1	3448	5	
+1688	boast	w	verb	B1	5388	5	
+1689	educated	w	adjective	B2	3764	5	
+1690	stand up for	ch	phrase	B2	377	5	
+1691	consumption	w	noun	B1	3464	5	
+1692	cave	w	noun	B1	3486	5	
+1693	negotiation	w	noun	B1	3493	5	
+1694	landing	w	noun	B2	3040	5	
+1695	headline	w	noun	B1	3510	5	
+1696	decorate	w	verb	B2	4786	5	
+1697	considering	w	conjunction	B2	2176	5	
+1698	whistle	w	verb	B2	4789	5	
+1699	settle down	ch	phrase	B2	1736	5	
+1700	vary	w	verb	B1	2504	5	
+1701	length	w	noun	B1	1604	5	
+1702	welfare	w	noun	B2	3073	5	
+1703	planning	w	noun	B2	1398	5	
+1704	heating	w	noun	A2	4430	5	
+1705	soaked	w	adjective	B2	8953	5	klatschnass
+1706	baggage	w	noun	B1	7931	5	
+1707	powder	w	noun	B1	3576	5	
+1708	shut up	ch	phrase	B1	1522	5	
+1709	relaxed	w	adjective	A2	5594	5	
+1710	secretly	w	adverb	B1	5596	5	
+1711	enroll	w	verb	B2	4922	5	
+1712	microwave	w	noun	B2	6942	5	
+1713	preserve	w	verb	B1	2555	5	
+1714	restriction	w	noun	B2	3146	5	
+1715	attraction	w	noun	B1	3618	5	
+1716	lifetime	w	noun	B2	3162	5	
+1717	minor	w	adjective	B1	2074	5	
+1718	save up	ch	phrase	B1	576	5	
+1719	payment	w	noun	B2	1446	5	
+1720	discipline	w	noun	B2	3192	5	
+1721	patch	w	noun	B2	3197	5	
+1722	relative	w	adjective	B1	2091	5	
+1723	engineering	w	noun	B1	1677	5	
+1724	convert	w	verb	B2	2279	5	
+1725	officially	w	adverb	B1	2622	5	
+1726	darkness	w	noun	B1	3698	5	
+1727	use up	ch	phrase	B1	164	5	
+1728	thoroughly	w	adverb	B2	5028	5	
+1729	kneel	w	verb	B2	9367	5	knien
+1730	lick	w	verb	B2	5042	5	
+1731	profit	w	noun	B2	1469	5	
+1732	existing	w	adjective	B2	1837	5	
+1733	pure	w	adjective	B1	2120	5	
+1734	companion	w	noun	B1	3741	5	
+1735	encouraging	w	adjective	B1	4680	5	
+1736	wear out	ch	phrase	B2	554	5	
+1737	separately	w	adverb	B2	5096	5	
+1738	toddler	w	noun	B2	7111	5	Kleinkind
+1739	overwhelm	w	verb	B1	5870	5	
+1740	essential	w	adjective	B1	2151	5	
+1741	assign	w	verb	B1	2701	5	
+1742	heel	w	noun	B1	3810	5	
+1743	limp	w	verb	B2	9638	5	humpeln
+1744	organized	w	adjective	A2	2723	5	
+1745	climbing	w	noun	A2	4799	5	
+1746	zip up	ch	phrase	B1	5334	5	
+1747	pension	w	noun	B2	3347	5	
+1748	temporarily	w	adverb	B2	5234	5	
+1749	remark	w	noun	B2	3352	5	
+1750	charm	w	noun	B1	3856	5	
+1751	resolve	w	verb	B1	2739	5	
+1752	unfortunate	w	adjective	B1	4826	5	
+1753	reaction	w	noun	B2	1527	5	
+1754	boost	w	verb	B2	2392	5	
+1755	take back	ch	phrase	B1	104	5	
+1756	inner	w	adjective	A2	2762	5	
+1757	lasting	w	adjective	B1	4873	5	
+1758	reception	w	noun	B1	3907	5	
+1759	flavor	w	noun	B1	3910	5	
+1760	accent	w	noun	B1	3916	5	
+1761	fate	w	noun	B2	3414	5	
+1762	humble	w	adjective	B2	4272	5	
+1763	softly	w	adverb	A2	7677	5	
+1764	take out	ch	phrase	A2	73	5	
+1765	cope	w	verb	B2	5343	5	
+1766	caring	w	adjective	B2	4278	5	
+1767	initially	w	adverb	B1	2802	5	
+1768	striking	w	adjective	B2	4301	5	
+1769	insist	w	verb	B1	2813	5	
+1770	hint	w	noun	B2	3446	5	
+1771	tender	w	adjective	B2	4311	5	
+1772	betray	w	verb	B2	5402	5	
+1773	advertisement	w	noun	A2	4974	5	
+1774	take up	ch	phrase	B2	73	5	
+1775	ambition	w	noun	A2	4981	5	
+1776	aspect	w	noun	B1	1814	5	
+1777	lyrics	w	noun	B2	3473	5	
+1778	confuse	w	verb	A2	7806	5	
+1779	greatly	w	adverb	A2	3555	5	
+1780	beautifully	w	adverb	B1	6269	5	
+1781	primarily	w	adverb	B1	2851	5	
+1782	swollen	w	adjective	B2	10164	5	geschwollen
+1783	take place	ch	phrase	B1	155	5	
+1784	deliberately	w	adverb	B2	5492	5	
+1785	severe	w	adjective	B1	2305	5	
+1786	outline	w	noun	B2	3532	5	
+1787	domestic	w	adjective	B2	2010	5	
+1788	regulation	w	noun	B1	1854	5	
+1789	blessing	w	noun	B1	4080	5	
+1790	unbelievable	w	adjective	B1	5100	5	
+1791	maximum	w	adjective	B1	2320	5	
+1792	take part in	ch	phrase	B1	152	5	
+1793	abuse	w	noun	B2	1619	5	
+1794	scar	w	noun	B2	3584	5	
+1795	semester	w	noun	A2	5168	5	
+1796	roar	w	verb	B2	5625	5	
+1797	organize	w	verb	A2	3685	5	
+1798	grocery store	w	noun	A2	5204	5	
+1799	unite	w	verb	B1	6508	5	
+1800	physically	w	adverb	A2	3710	5	
+1801	motivate	w	verb	B1	6599	5	
+1802	take for granted	ch	phrase	B2	2252	5	
+1803	teammate	w	noun	B1	4186	5	
+1804	elevator	w	noun	A2	5250	5	
+1805	filling	w	noun	B1	4201	5	
+1806	advance	w	noun	B2	1665	5	
+1807	qualify	w	verb	B1	2992	5	
+1808	tighten	w	verb	B1	6595	5	
+1809	accomplish	w	verb	B1	3006	5	
+1810	numb	w	adjective	B2	10719	5	taub (gefühllos)
+1811	take a shower	ch	phrase	A2	2234	5	
+1812	overseas	w	adverb	A2	3774	5	
+1813	convenience	w	noun	A2	5314	5	
+1814	commute	w	verb	B2	5781	5	
+1815	developing	w	adjective	B2	2104	5	
+1816	cabin	w	noun	B1	4263	5	
+1817	traveler	w	noun	A2	5333	5	
+1818	slope	w	noun	B1	4269	5	
+1819	permanent	w	adjective	B1	2437	5	
+1820	make a living	ch	phrase	B2	573	5	
+1821	guideline	w	noun	B2	3747	5	
+1822	demanding	w	adjective	B2	4737	5	
+1823	motivated	w	adjective	B2	4693	5	
+1824	upward	w	adjective	B1	5401	5	
+1825	obey	w	verb	B2	5872	5	
+1826	instance	w	noun	B1	1969	5	
+1827	junk	w	noun	A2	5424	5	
+1828	react	w	verb	B1	3082	5	
+1829	confusion	w	noun	B1	4348	5	
+1830	keep a secret	ch	phrase	B1	1098	5	
+1831	excitement	w	noun	B1	4353	5	
+1832	restrict	w	verb	B1	3095	5	
+1833	envelope	w	noun	A2	5456	5	
+1834	infected	w	adjective	B2	4747	5	
+1835	pad	w	noun	B2	3801	5	
+1836	gentleman	w	noun	B1	4392	5	
+1837	tent	w	noun	B1	4406	5	
+1838	determined	w	adjective	B2	2177	5	
+1839	look around	ch	phrase	A2	179	5	
+1840	reservation	w	noun	B1	4460	5	
+1841	revenge	w	noun	B2	3841	5	
+1842	textbook	w	noun	A2	5531	5	
+1843	central heating	w	noun	B1	4430	5	
+1844	consume	w	verb	B1	3154	5	
+1845	darling	w	adjective	B2	4847	5	
+1846	dental	w	adjective	B2	4864	5	
+1847	remaining	w	adjective	B2	2224	5	
+1848	mercy	w	noun	B2	3919	5	
+1849	look like	ch	phrase	A2	87	5	
+1850	overtime	w	adverb	B2	6137	5	
+1851	absolute	w	adjective	B1	2570	5	
+1852	ink	w	noun	B1	4528	5	
+1853	effectively	w	adverb	B2	2798	5	
+1854	supervise	w	verb	B2	6178	5	
+1855	paradise	w	noun	B1	4567	5	
+1856	pity	w	noun	A2	5713	5	
+1857	selection	w	noun	B1	2078	5	
+1858	look out for	ch	phrase	B1	87	5	
+1859	helmet	w	noun	B1	4583	5	
+1860	spice	w	noun	B1	4592	5	
+1861	draft	w	noun	B2	1817	5	
+1862	equally	w	adverb	B1	3265	5	
+1863	underestimate	w	verb	B2	6258	5	
+1864	vomit	w	verb	B2	6259	5	
+1865	passionate	w	adjective	B2	5019	5	
+1866	regardless	w	adverb	B2	2853	5	
+1867	apply for	ch	phrase	B1	770	5	
+1868	seller	w	noun	B2	4020	5	
+1869	suspicious	w	adjective	B2	5027	5	
+1870	enhance	w	verb	B2	2862	5	
+1871	strengthen	w	verb	B1	3292	5	
+1872	valuable	w	adjective	B1	2638	5	
+1873	motive	w	noun	B1	4644	5	
+1874	puzzle	w	noun	B1	4649	5	
+1875	penny	w	noun	B1	4652	5	
+1876	separation	w	noun	B1	4655	5	
+1877	hear from	ch	phrase	A2	298	5	
+1878	increasingly	w	adverb	B1	3321	5	
+1879	chuckle	w	verb	B1	7310	5	
+1880	reunion	w	noun	A2	5867	5	
+1881	immediate	w	adjective	B1	2673	5	
+1882	fortunate	w	adjective	B1	5892	5	
+1883	trim	w	noun	B1	4715	5	
+1884	definition	w	noun	B1	2147	5	
+1885	faint	w	adjective	B1	5933	5	
+1886	laugh at	ch	phrase	A2	997	5	
+1887	stable	w	adjective	B1	2702	5	
+1888	badge	w	noun	B2	4140	5	
+1889	countless	w	adjective	B1	5958	5	
+1890	sustain	w	verb	B2	2957	5	
+1891	stuffed	w	adjective	B1	5990	5	
+1892	appreciation	w	noun	B1	4793	5	
+1893	wealth	w	noun	A2	2726	5	
+1894	blur	w	verb	B2	6523	5	
+1895	charger	w	noun	B1	9101	5	Ladegerät
+1896	be close to	ch	phrase	B1	320	5	
+1897	lawsuit	w	noun	B2	4183	5	
+1898	flesh	w	noun	B2	4192	5	
+1899	ambitious	w	adjective	B1	6026	5	
+1900	babysit	w	verb	B1	12180	5	babysitten, auf Kinder aufpassen
+1901	lighter	w	noun	B1	4850	5	
+1902	suspend	w	verb	B2	3005	5	
+1903	outstanding	w	adjective	B1	2766	5	
+1904	goat	w	noun	B2	4251	5	
+1905	be in charge of	ch	phrase	B2	537	5	
+1906	incorrect	w	adjective	B1	6127	5	
+1907	negotiate	w	verb	B1	3495	5	
+1908	gesture	w	noun	B1	4921	5	
+1909	hunger	w	noun	B1	4942	5	
+1910	surrounding	w	adjective	B1	2808	5	
+1911	fiber	w	noun	B2	4307	5	
+1912	fabric	w	noun	B2	4309	5	
+1913	illustration	w	noun	B2	4315	5	
+1914	nickname	w	noun	B1	4973	5	
+1915	be jealous of	ch	phrase	B1	4044	5	
+1916	suburb	w	noun	B2	4326	5	
+1917	workplace	w	noun	B1	4978	5	
+1918	alter	w	verb	B2	3076	5	
+1919	ant	w	noun	B1	4982	5	
+1920	pond	w	noun	B1	4988	5	
+1921	suspicion	w	noun	B1	4990	5	
+1922	unclear	w	adjective	B1	6243	5	
+1923	tin	w	noun	B1	4995	5	
+1924	come true	ch	phrase	B1	447	5	
+1925	attendance	w	noun	B2	4395	5	
+1926	nerve	w	noun	B2	4365	5	
+1927	differ	w	verb	B1	3575	5	
+1928	essentially	w	adverb	B2	3119	5	
+1929	constant	w	adjective	B2	2498	5	
+1930	assess	w	verb	B2	3153	5	
+1931	invade	w	verb	A2	4534	5	
+1932	wheelchair	w	noun	A2	6412	5	
+1933	glow	w	noun	B2	4465	5	
+1934	come out	ch	phrase	B1	84	5	
+1935	recovery	w	noun	B1	2342	5	
+1936	disappointment	w	noun	B1	5180	5	
+1937	assistance	w	noun	B1	2355	5	
+1938	specialize	w	verb	B1	3687	5	
+1939	absorb	w	verb	B1	3694	5	
+1940	sweater	w	noun	A2	6518	5	
+1941	booth	w	noun	B2	4536	5	
+1942	broadcast	w	noun	B1	2373	5	
+1943	come down with	ch	phrase	B2	147	5	
+1944	comparison	w	noun	B1	2376	5	
+1945	similarly	w	adverb	B1	3713	5	
+1946	formal	w	adjective	B1	2973	5	
+1947	delight	w	noun	B1	5247	5	
+1948	peanut	w	noun	B1	5263	5	
+1949	grandson	w	noun	A2	6591	5	
+1950	envy	w	noun	A2	6671	5	
+1951	refresh	w	noun	B2	4597	5	
+1952	adjustment	w	noun	B2	4598	5	
+1953	come in handy	ch	phrase	B2	5898	5	
+1954	neat	w	adjective	B2	5754	5	
+1955	breakdown	w	noun	B2	4606	5	
+1956	potentially	w	adverb	B2	3274	5	
+1957	peak	w	noun	B2	2100	5	
+1958	frustration	w	noun	B1	5319	5	
+1959	shiny	w	adjective	B1	6650	5	
+1960	storage	w	noun	B1	2440	5	
+1961	vague	w	adjective	B1	6734	5	
+1962	lose weight	ch	phrase	A2	977	5	
+1963	bind	w	verb	B2	3334	5	
+1964	external	w	adjective	B2	2670	5	
+1965	publicly	w	adverb	B1	3840	5	
+1966	consult	w	verb	B2	3344	5	
+1967	jaw	w	noun	B2	4719	5	
+1968	pork	w	noun	B1	5438	5	
+1969	acceptable	w	adjective	A2	3872	5	
+1970	lottery	w	noun	B1	5458	5	
+1971	lose track of	ch	phrase	B2	698	5	
+1972	itchy	w	adjective	B1	13845	5	juckend
+1973	efficient	w	adjective	B1	3117	5	
+1974	possess	w	verb	B1	3897	5	
+1975	devastating	w	adjective	B1	6876	5	
+1976	detailed	w	adjective	B2	2718	5	
+1977	injured	w	adjective	B2	2720	5	
+1978	evaluate	w	verb	B2	3404	5	
+1979	circumstance	w	noun	B2	2184	5	
+1980	existence	w	noun	B1	2517	5	
+1981	lose your temper	ch	phrase	B2	5393	5	
+1982	maintenance	w	noun	B1	2520	5	
+1983	vegetarian	w	adjective	B1	6935	5	
+1984	injection	w	noun	B2	4843	5	
+1985	lame	w	adjective	B2	6055	5	
+1986	conclusion	w	noun	B1	2539	5	
+1987	sniff	w	verb	B2	7594	5	
+1988	arise	w	verb	B1	3975	5	
+1989	summary	w	noun	A2	3196	5	
+1990	gain weight	ch	phrase	B1	977	5	
+1991	rack	w	noun	B2	4901	5	
+1992	trace	w	noun	B1	2563	5	
+1993	violate	w	verb	B2	3497	5	
+1994	artificial	w	adjective	A2	4029	5	
+1995	beneath	w	preposition	B1	4030	5	
+1996	trigger	w	noun	B1	2586	5	
+1997	downward	w	adjective	B1	7126	5	
+1998	curiosity	w	noun	B1	5709	5	
+1999	sensation	w	noun	B1	5710	5	
+2000	catch a cold	ch	phrase	A2	1035	5	
+2001	accidental	w	adjective	B1	7141	6	
+2002	honesty	w	noun	B1	5744	6	
+2003	intense	w	adjective	B1	3269	6	
+2004	vocabulary	w	noun	A2	7212	6	
+2005	visible	w	adjective	B1	3281	6	
+2006	stove	w	noun	A2	7221	6	
+2007	runway	w	noun	B1	5789	6	
+2008	perceive	w	verb	B2	3577	6	
+2009	set the table	ch	phrase	A2	851	6	
+2010	freshman	w	noun	B1	5815	6	
+2011	fortune	w	noun	A2	3304	6	
+2012	shrug	w	verb	B2	7915	6	
+2013	penalty	w	noun	B2	2307	6	
+2014	anticipate	w	verb	B2	3619	6	
+2015	enforce	w	verb	B2	3622	6	
+2016	specify	w	verb	B2	3624	6	
+2017	allowance	w	noun	B1	5869	6	
+2018	creation	w	noun	B2	2328	6	
+2019	set an alarm	ch	phrase	A2	2916	6	
+2020	crisp	w	noun	A2	7406	6	
+2021	cautious	w	adjective	B1	7423	6	
+2022	misleading	w	adjective	B2	6477	6	
+2023	repeatedly	w	adverb	B1	4238	6	
+2024	laundry	w	noun	B2	5214	6	
+2025	resemble	w	verb	B1	4262	6	
+2026	extraordinary	w	adjective	B1	3413	6	
+2027	crib	w	noun	B2	11420	6	Kinderbett
+2028	change the subject	ch	phrase	B1	929	6	
+2029	scheduled	w	adjective	B2	2983	6	
+2030	rug	w	noun	B2	5262	6	
+2031	concrete	w	adjective	B2	3017	6	
+2032	pointless	w	adjective	B2	6643	6	
+2033	membership	w	noun	B1	2780	6	
+2034	priority	w	noun	B2	2425	6	
+2035	accountant	w	noun	B1	6165	6	
+2036	optimistic	w	adjective	B2	6712	6	
+2037	emphasize	w	verb	B1	4394	6	
+2038	tell the truth	ch	phrase	A2	987	6	
+2039	unacceptable	w	adjective	B2	6728	6	
+2040	unaware	w	adjective	B2	6729	6	
+2041	uncommon	w	adjective	B2	6730	6	
+2042	ginger	w	noun	B1	6205	6	
+2043	sincere	w	adjective	B2	6748	6	
+2044	possession	w	noun	B1	2829	6	
+2045	pessimistic	w	adjective	B2	15762	6	pessimistisch
+2046	necklace	w	noun	B1	6250	6	
+2047	manufacturing	w	noun	B2	2478	6	
+2048	tell the difference	ch	phrase	B1	833	6	
+2049	interpret	w	verb	B2	3900	6	
+2050	surrender	w	verb	B2	3902	6	
+2051	apparent	w	adjective	B1	3593	6	
+2052	vivid	w	adjective	B1	7913	6	
+2053	desperate	w	adjective	B1	3597	6	
+2054	criticism	w	noun	B2	2526	6	
+2055	annually	w	adverb	B1	4542	6	
+2056	phrase	w	noun	B1	2912	6	
+2057	watch your step	ch	phrase	B1	533	6	
+2058	exploit	w	verb	B2	3971	6	
+2059	reduction	w	noun	B1	2944	6	
+2060	thigh	w	noun	B2	5633	6	
+2061	moisture	w	noun	B1	6478	6	
+2062	coincidence	w	noun	B2	5634	6	
+2063	confront	w	verb	B2	4010	6	
+2064	abandoned	w	adjective	B2	3209	6	
+2065	preparation	w	noun	B1	2958	6	
+2066	volcano	w	noun	B1	6513	6	
+2067	mind your own business	ch	phrase	B1	358	6	
+2068	straightforward	w	adjective	B2	7106	6	
+2069	thoughtful	w	adjective	B2	7109	6	
+2070	formerly	w	adverb	B2	4040	6	
+2071	dependent	w	adjective	B1	3717	6	
+2072	retirement	w	noun	B2	2589	6	
+2073	scent	w	noun	B2	5707	6	
+2074	addicted	w	adjective	B2	7142	6	
+2075	logical	w	adjective	A2	4690	6	
+2076	long time no see	ch	phrase	B1	140	6	
+2077	deck	w	noun	B2	2611	6	
+2078	currency	w	noun	B1	3010	6	
+2079	worthless	w	adjective	B2	7217	6	
+2080	remarkable	w	adjective	B1	3777	6	
+2081	rim	w	noun	B2	5782	6	
+2082	worthy	w	adjective	B1	3781	6	
+2083	cube	w	noun	B2	5788	6	
+2084	vital	w	adjective	B2	3290	6	
+2085	vacancy	w	noun	B1	6667	6	
+2086	I owe you one	ch	phrase	B2	4755	6	
+2087	impression	w	noun	B1	3037	6	
+2088	precise	w	adjective	A2	4759	6	
+2089	valid	w	adjective	B2	3331	6	
+2090	madness	w	noun	B2	5907	6	
+2091	advertise	w	verb	B1	4831	6	
+2092	tuition	w	noun	B2	5926	6	
+2093	shelter	w	noun	B1	3098	6	
+2094	percentage	w	noun	B2	2696	6	
+2095	as far as I can tell	ch	phrase	B2	333	6	
+2096	harmless	w	adjective	B2	7444	6	
+2097	occupation	w	noun	A2	3898	6	
+2098	sorrow	w	noun	B1	6927	6	
+2099	disagreement	w	noun	B1	6943	6	
+2100	exception	w	noun	B2	2750	6	
+2101	severely	w	adverb	B1	4963	6	
+2102	educate	w	verb	B1	4970	6	
+2103	prediction	w	noun	A2	3976	6	
+2104	reinforce	w	verb	B2	4332	6	
+2105	if possible	ch	phrase	A2	493	6	
+2106	dislike	w	verb	B1	4986	6	
+2107	announcement	w	noun	B1	3198	6	
+2108	supervision	w	noun	B2	6152	6	
+2109	refusal	w	noun	B1	7099	6	
+2110	disability	w	noun	B1	3247	6	
+2111	consideration	w	noun	B1	3257	6	
+2112	moody	w	adjective	B2	7820	6	
+2113	casual	w	adjective	B1	4094	6	
+2114	if necessary	ch	phrase	B1	1378	6	
+2115	altogether	w	adverb	B1	5124	6	
+2116	proven	w	adjective	B2	3566	6	
+2117	withdraw	w	verb	B2	4471	6	
+2118	enjoyment	w	noun	B1	7252	6	
+2119	unreasonable	w	adjective	B2	7909	6	
+2120	unsure	w	adjective	B2	7910	6	
+2121	arrogant	w	adjective	B2	7929	6	
+2122	observation	w	noun	B1	3333	6	
+2123	recognition	w	noun	B2	2900	6	
+2124	so what	ch	phrase	B1	46	6	
+2125	productive	w	adjective	B1	4169	6	
+2126	confess	w	verb	B2	4535	6	
+2127	output	w	noun	B2	2910	6	
+2128	eyebrow	w	noun	B2	6422	6	
+2129	misunderstanding	w	noun	B1	7400	6	
+2130	warranty	w	noun	B1	7409	6	
+2131	strictly	w	adverb	B2	4577	6	
+2132	assignment	w	noun	B1	3438	6	
+2133	tension	w	noun	B1	3445	6	
+2134	better late than never	ch	phrase	B1	517	6	
+2135	obsess	w	verb	B2	4704	6	
+2136	eligible	w	adjective	B2	3765	6	
+2137	interfere	w	verb	B2	4708	6	
+2138	plead	w	verb	B2	4712	6	
+2139	distant	w	adjective	B1	4351	6	
+2140	litter	w	noun	B2	6672	6	
+2141	registration	w	noun	B1	3494	6	
+2142	diaper	w	noun	B1	7701	6	
+2143	back and forth	ch	phrase	B2	3222	6	
+2144	cushion	w	noun	B1	7705	6	
+2145	threatening	w	adjective	B1	4381	6	
+2146	widespread	w	adjective	B1	4384	6	
+2147	crucial	w	adjective	B2	3821	6	
+2148	accessible	w	adjective	B1	4412	6	
+2149	recycling	w	noun	B1	7775	6	
+2150	conscious	w	adjective	B1	4420	6	
+2151	endless	w	adjective	B1	4426	6	
+2152	dishwasher	w	noun	B1	14791	6	Spülmaschine
+2153	side by side	ch	phrase	B1	280	6	
+2154	utility	w	noun	B2	3097	6	
+2155	formally	w	adverb	B1	5573	6	
+2156	stake	w	noun	B2	3102	6	
+2157	substitute	w	noun	B1	3589	6	
+2158	openly	w	adverb	B2	4879	6	
+2159	partial	w	adjective	B1	4500	6	
+2160	inherit	w	verb	B2	4903	6	
+2161	prescribe	w	verb	B2	4905	6	
+2162	step by step	ch	phrase	A2	533	6	
+2163	invention	w	noun	A2	4524	6	
+2164	preference	w	noun	B1	3632	6	
+2165	genuinely	w	adverb	B2	4940	6	
+2166	deadly	w	adjective	B1	4547	6	
+2167	realistic	w	adjective	B1	4571	6	
+2168	conventional	w	adjective	B2	3983	6	
+2169	exhaust	w	noun	B2	7016	6	
+2170	simplify	w	verb	B1	5791	6	
+2171	admission	w	noun	B1	3723	6	
+2172	little by little	ch	phrase	B1	188	6	
+2173	puddle	w	noun	B1	15538	6	Pfütze
+2174	meaningful	w	adjective	B1	4692	6	
+2175	reflection	w	noun	B1	3782	6	
+2176	barrier	w	noun	B2	3293	6	
+2177	competitor	w	noun	B1	3798	6	
+2178	protective	w	adjective	B1	4760	6	
+2179	affordable	w	adjective	B2	4144	6	
+2180	pedal	w	noun	B2	7307	6	
+2181	quantity	w	noun	B1	3849	6	
+2182	on top of that	ch	phrase	B2	269	6	
+2183	occasional	w	adjective	B1	4818	6	
+2184	engagement	w	noun	B2	3380	6	
+2185	identical	w	adjective	B2	4226	6	
+2186	departure	w	noun	B1	3905	6	
+2187	surroundings	w	noun	B2	7484	6	
+2188	equality	w	noun	B1	3934	6	
+2189	donation	w	noun	B2	3447	6	
+2190	clerk	w	noun	A2	4991	6	
+2191	apart from that	ch	phrase	B2	1743	6	
+2192	reasonably	w	adverb	B2	5442	6	
+2193	excess	w	noun	B1	4017	6	
+2194	vanish	w	verb	B2	5460	6	
+2195	demonstration	w	noun	B1	4019	6	
+2196	accuracy	w	noun	B1	4027	6	
+2197	accumulate	w	verb	B2	5472	6	
+2198	balanced	w	adjective	B2	4414	6	
+2199	obligation	w	noun	B2	3539	6	
+2200	compensation	w	noun	B2	3545	6	
+2201	for good	ch	phrase	B2	90	6	
+2202	cooperate	w	verb	B2	5542	6	
+2203	gasp	w	noun	B2	7822	6	
+2204	anonymous	w	adjective	B2	4478	6	
+2205	profession	w	noun	B1	4125	6	
+2206	considerably	w	adverb	B2	5650	6	
+2207	unemployment	w	noun	B1	4176	6	
+2208	limitation	w	noun	B1	4196	6	
+2209	nonsense	w	noun	B1	4232	6	
+2210	in private	ch	phrase	B1	733	6	
+2211	involvement	w	noun	B2	3703	6	
+2212	confine	w	verb	B2	5792	6	
+2213	relieve	w	verb	B2	5793	6	
+2214	loyalty	w	noun	B1	4264	6	
+2215	keen	w	adjective	B2	4660	6	
+2216	inspect	w	verb	B2	5877	6	
+2217	supplement	w	noun	B2	3788	6	
+2218	prevention	w	noun	B2	3839	6	
+2219	excessive	w	adjective	B2	4808	6	
+2220	in the way	ch	phrase	B1	105	6	
+2221	determination	w	noun	B1	4461	6	
+2222	respected	w	adjective	B2	4886	6	
+2223	wrinkle	w	noun	B2	18911	6	Falte
+2224	acceptance	w	noun	B1	4541	6	
+2225	fatal	w	adjective	B2	4938	6	
+2226	unlimited	w	adjective	B2	4969	6	
+2227	satisfaction	w	noun	B1	4575	6	
+2228	remedy	w	noun	B1	4658	6	
+2229	popularity	w	noun	B2	4054	6	
+2230	on fire	ch	phrase	B1	401	6	
+2231	correction	w	noun	B1	4669	6	
+2232	completion	w	noun	B2	4076	6	
+2233	incentive	w	noun	B2	4123	6	
+2234	forbidden	w	adjective	B1	5968	6	
+2235	silverware	w	noun	B1	19962	6	Besteck
+2236	stroller	w	noun	B1	19976	6	Kinderwagen
+2237	faucet	w	noun	B1	20099	6	Wasserhahn
+2238	flaw	w	noun	B2	4199	6	
+2239	out of breath	ch	phrase	B2	1782	6	
+2240	accessory	w	noun	B1	4832	6	
+2241	uncertainty	w	noun	B1	4835	6	
+2242	calculation	w	noun	B1	4836	6	
+2243	tendency	w	noun	B1	4851	6	
+2244	identification	w	noun	B2	4333	6	
+2245	confirmation	w	noun	B1	4984	6	
+2246	reminder	w	noun	B2	4388	6	
+2247	adoption	w	noun	B2	4389	6	
+2248	closure	w	noun	B2	4402	6	
+2249	out of shape	ch	phrase	B2	1223	6	
+2250	rental	w	noun	B2	4404	6	
+2251	qualification	w	noun	B2	4410	6	
+2252	addiction	w	noun	B2	4462	6	
+2253	supplier	w	noun	B2	4464	6	
+2254	accommodation	w	noun	B2	4533	6	
+2255	shortage	w	noun	B1	5258	6	
+2256	withdrawal	w	noun	B2	4665	6	
+2257	devote	w	verb	B2	7299	6	
+2258	interval	w	noun	B1	5396	6	
+2259	out of nowhere	ch	phrase	B2	3227	6	
+2260	availability	w	noun	B2	4727	6	
+2261	applicant	w	noun	B2	4844	6	
+2262	band-aid	w	noun	B1	23641	6	Pflaster
+2263	grief	w	noun	B2	5077	6	
+2264	persistent	w	adjective	B2	6483	6	
+2265	base	w	noun	A2	229	6	
+2266	government	w	noun	A2	254	6	
+2267	court	w	noun	A2	370	6	
+2268	out of the question	ch	phrase	B2	276	6	
+2269	fund	w	verb	B1	628	6	
+2270	race	w	verb	B1	635	6	
+2271	county	w	noun	B1	655	6	
+2272	publish	w	verb	A2	730	6	
+2273	unit	w	noun	A2	745	6	
+2274	award	w	noun	A2	747	6	
+2275	attempt	w	noun	A2	765	6	
+2276	lower	w	verb	B2	786	6	
+2277	contain	w	verb	B1	843	6	
+2278	up to date	ch	phrase	B1	566	6	
+2279	represent	w	verb	A2	921	6	
+2280	remain	w	verb	A2	1054	6	
+2281	host	w	noun	A2	1062	6	
+2282	request	w	noun	A2	1100	6	
+2283	additional	w	adjective	A2	1184	6	
+2284	seek	w	verb	A2	1199	6	
+2285	arrest	w	verb	B1	1280	6	
+2286	assist	w	verb	B1	1851	6	
+2287	recall	w	verb	B1	2243	6	

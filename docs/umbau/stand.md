@@ -1302,3 +1302,13 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Rückweg Test-Link:** v126 `1798060414-2a73`.
 - **Offen:** *opt* ← decide, *deteriorate* ← worsen, *possibility* ← option zählen ohne Satz jetzt nicht mehr von selbst (Knopf „Meine Antwort passt auch“ hilft).
 - **Live** seit 27.12.2026: `JLL8…` v135 `1798398655-6c5f` (Emrahs „Live nehmen“, Rückweg v134 `1798069578-ebd2`, dessen Teil-Dateien bleiben eine Runde stehen). Keine Datenänderung.
+
+## 28.12.2026 – Alltag zuerst, fest bis B2 (Test-Link v128 `1798480374-1e77`, noch nicht live)
+- **Anlass:** Emrah: häufige A2–B2-Wörter fehlen aktiv, dadurch Stocken beim Reden; Lückentest im Chat. Entscheidungen in `docs/entscheidungen.md` (28.12.).
+- **Inhalt:** Portion 1 mit 400 Einträgen (`src/content/wt/alltag.json`, 1.200 Sätze, Verwechslungshinweise, gleichwertige Antworten), zwei Lehrer-Prüfungen und Nachprüfung, freigegeben. Auswahl für den ganzen Weg (2.287 Einträge, 6 Portionen) in `docs/umbau/alltag/` (`auswahl-b2.tsv`, `portion-2-vorrat.json`).
+- **App:** Quelle „Alltag“ (Standard, Schalter Einstellungen › Wortschatz), „Kennst du es schon?“ (tippen, ≤ 8/Tag), Alltags-Check (20 Wörter, Extra), Balken A2/B1/B2 (sicher/fast), 5 neue ab 25 Minuten mit Bremse bei Rückstand, Pausieren/Wieder üben, Pflege-Auftrag `rest` (`pflege.md` §7).
+- **Prüfer:** data-guard, learning-scientist, code-pruefer; alle Befunde behoben außer „Sag den Satz“ (eigener Schritt, Emrah fragen).
+- **Geprüft:** 8.487 Einzeltests, volle Klicktests vor der Korrekturrunde 1.111 grün/3 rot (geklärt), danach 271 betroffene + 16 Tempo-Tests grün, Lint, Typen, Plattform, Größe.
+- **Testdaten:** `vmod/care-pause` (27 Aufträge) auf dem Test-Link geschrieben. **Live-Schritt nach OK:** erst App, dann `vmod/care-pause` (87 Aufträge, Scratchpad `alltag/care-pause-live.json`) und `vmod/care.parts` ergänzen.
+- **Offen:** Portion 2 schreiben, *outlet*/*scratch* Alltagsbedeutung per Pflege, 6-Sekunden-Grenze nach 40 Antworten prüfen, „Sag den Satz“.
+- **Rückweg Test-Link:** v127 `1798398324-628b`.
