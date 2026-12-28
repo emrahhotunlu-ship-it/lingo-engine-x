@@ -62,16 +62,22 @@ export function filesFor(index: AlltagIndex, used: ReadonlySet<number>, up: read
   return out;
 }
 
-export type LevelStat = { lvl: Level; safe: number; total: number };
-/** „sicher von gesamt“ je Niveau. „Sicher“ wie überall Stufe 5–7; sofort Gewusstes steht dort von Anfang an. Auch pausierte zählen: gekonnt ist gekonnt. */
+export type LevelStat = { lvl: Level; safe: number; almost: number; total: number };
+/**
+ * „sicher“ und „fast sicher“ von gesamt je Niveau, dieselben Wörter wie überall (`tierOf`: Stufe 5–7 bzw. 4). Gezählt wird je Listenplatz einmal, auch
+ * wenn dasselbe Wort auf zwei Karten steht (die bessere zählt). Auch pausierte zählen: gekonnt ist gekonnt.
+ */
 export function levelStats(index: AlltagIndex, cards: Iterable<{ doc: Doc; lex: Pick<Lex, 'intro' | 'lv'> }>): LevelStat[] {
-  const safe: Record<Level, number> = { A2: 0, B1: 0, B2: 0 };
+  const best = new Map<number, { lvl: Level; lv: number }>();
   for (const { doc, lex } of cards) {
     const tag = tagOf(doc);
-    if (tag && lex.intro !== null && tierOf(lex.lv) === 'safe') safe[tag.lvl]++;
+    if (tag && lex.intro !== null && lex.lv > (best.get(tag.r)?.lv ?? 0)) best.set(tag.r, { lvl: tag.lvl, lv: lex.lv });
   }
+  const all = [...best.values()];
   return LEVELS.map((lvl) => {
     const total = index.files.reduce((a, x) => a + x.n[lvl], 0);
-    return { lvl, total, safe: Math.min(total, safe[lvl]) };
+    const n = (tier: 'safe' | 'almost') => all.filter((x) => x.lvl === lvl && tierOf(x.lv) === tier).length;
+    const safe = Math.min(total, n('safe'));
+    return { lvl, total, safe, almost: Math.min(total - safe, n('almost')) };
   }).filter((x) => x.total > 0);
 }

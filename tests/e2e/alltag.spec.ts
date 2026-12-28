@@ -79,7 +79,7 @@ for (const vp of [
       await expect.poll(async () => (await planOf(page)).includes(asked)).toBe(false);
       const after = await planOf(page);
       expect(after).toHaveLength(before.length);
-      expect(((await dump(page))[asked]!.lex as Doc).lv).toBe(5);
+      expect(((await dump(page))[asked]!.lex as Doc).lv).toBe(4);
       // Das nächste Wort: nicht gewusst → sofort die Einführung, mit Übersetzung.
       await toAsk(page);
       await page.getByTestId('vm-dunno').click();
@@ -136,6 +136,7 @@ for (const vp of [
       await page.getByTestId('tab-vocab').click();
       await screen(page, 'vocab');
       await expect(page.getByTestId('vw-alltag-B1')).toHaveAttribute('data-safe', '1');
+      await expect(page.getByTestId('vw-alltag-B1')).toContainText('1 sicher · 0 fast');
       expect(Number(await page.getByTestId('vw-alltag-B1').getAttribute('data-total'))).toBeGreaterThan(1);
       await expect(page.getByTestId('vw-alltag')).toHaveCount(1);
       expect(await layoutProblems(page)).toEqual([]);
@@ -150,7 +151,7 @@ for (const vp of [
       expect(errors).toEqual([]);
     });
 
-    test('Alltags-Check: 20 Wörter am Stück, am Ende steht, was gefehlt hat; Gewusstes zählt sofort als sicher', async ({ page }) => {
+    test('Alltags-Check: 20 Wörter am Stück; was fehlt, zeigt kurz die Rückmeldung; am Ende steht beides; Gewusstes ist „fast sicher“', async ({ page }) => {
       test.setTimeout(90_000);
       const { errors } = await bootAt(page, { name: 'vocab' }, { migrated: false, theme: THEME, fake: { patch: patch() } });
       await screen(page, 'vocab');
@@ -158,6 +159,7 @@ for (const vp of [
       await screen(page, 'vlearn');
       const known: Entry[] = [];
       const missed: Entry[] = [];
+      let trapped = false;
       for (let i = 0; i < 20; i++) {
         await expect(page.getByTestId('vm-progress')).toHaveText(`${i + 1} von 20`);
         const cue = (await page.getByTestId('vm-cue').innerText()).trim();
@@ -168,18 +170,35 @@ for (const vp of [
           expect(await layoutProblems(page)).toEqual([]);
           await shot(page, '9-check');
         }
-        await page.clock.setFixedTime(new Date(NOW + (i + 1) * 5000));
+        await page.clock.setFixedTime(new Date(NOW + (i + 1) * 4000));
         if (i < 3) {
           await typeInGap(page, /\[([^\]]+)\]/.exec(e.s[0]!.x)![1]!);
           await page.getByTestId('vm-check').click();
           known.push(e);
-        } else {
-          await page.getByTestId('vm-dunno').click();
-          missed.push(e);
+          // Sofort gewusst: gleich das nächste Wort, keine Rückmeldung.
+          await expect(page.getByTestId('vm-next')).toHaveCount(0);
+          continue;
         }
-        await expect(page.getByTestId('vm-why')).toHaveCount(0);
+        missed.push(e);
+        const trap = e.trap.find((y) => /^[a-z]+$/.test(y.w));
+        if (trap && !trapped) {
+          trapped = true;
+          await typeInGap(page, trap.w);
+          await page.getByTestId('vm-check').click();
+          await expect(page.getByTestId('vm-why')).toContainText(trap.de);
+          await shot(page, '9b-check-falsch');
+        } else await page.getByTestId('vm-dunno').click();
+        await expect(page.getByTestId('vlearn')).toContainText('Kommt in den nächsten Tagen dran.');
+        await expect(page.getByTestId('vm-retype')).toHaveCount(0);
+        if (i === 4) expect(await layoutProblems(page)).toEqual([]);
+        await page.getByTestId('vm-next').click();
+        await expect(page.getByTestId('vm-intro')).toHaveCount(0);
       }
-      await expect(page.getByTestId('vm-done')).toContainText('3 von 20 kannst du schon');
+      expect(trapped).toBe(true);
+      await expect(page.getByTestId('vm-done')).toContainText('3 von 20 sofort gewusst');
+      await expect(page.getByTestId('vm-done-known')).toContainText(known[0]!.w);
+      await expect(page.getByTestId('vm-done-known')).toContainText('Kontrolle in etwa 2 Wochen');
+      await expect(page.getByTestId('vm-done-missed')).toContainText('Das lernst du in den nächsten Tagen, etwa 4 am Tag');
       await expect(page.getByTestId('vm-ck-list').locator('li')).toHaveCount(17);
       await expect(page.getByTestId('vm-ck-list').locator('li').first()).toContainText(missed[0]!.w);
       await expect(page.getByTestId('vm-done-min')).toContainText('Extra');
@@ -190,8 +209,10 @@ for (const vp of [
       await expect.poll(async () => ((await dump(page))['app/profile']!.alltag as { up?: number[] } | undefined)?.up).toEqual(missed.map((e) => e.r));
       await page.getByTestId('vm-back').click();
       await screen(page, 'vocab');
-      const safe = await page.locator('[data-testid^="vw-alltag-"][data-safe]').evaluateAll((l) => l.reduce((a, x) => a + Number(x.getAttribute('data-safe')), 0));
-      expect(safe).toBe(known.length);
+      const sum = (attr: string) => page.locator('[data-testid^="vw-alltag-"][data-safe]').evaluateAll((l, a) => l.reduce((n, x) => n + Number(x.getAttribute(a)), 0), attr);
+      expect(await sum('data-safe')).toBe(0);
+      expect(await sum('data-almost')).toBe(known.length);
+      await shot(page, '11-balken-nach-check');
       expect(errors).toEqual([]);
     });
 

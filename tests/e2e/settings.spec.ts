@@ -180,13 +180,20 @@ test('ein ungültiges Profil wird gemeldet, angezeigt und beim Speichern nie ers
 
 test('Datenexport über downloads liefert alle Dokumente als JSON', async ({ page }) => {
   await boot(page, { migrated: true });
+  // Kurz nach dem Start legt die App noch drei Dokumente an (`app/today`, zwei Karten aus dem C1-Paket). Unter Last lief der Export vorher schon
+  // durch und hatte richtig, aber zu früh, drei weniger (28.12.2026): erst abwarten, dann sichern.
+  // 223 = die 221 der Sicherung und zwei Kurstexte.
+  await expect.poll(async () => Object.keys(await dump(page)).length).toBe(223);
   await openOverview(page);
   await openSettings(page);
+  const inDb = Object.keys(await dump(page));
   await page.getByRole('button', { name: 'Alle Daten als JSON sichern' }).click();
   await expect(page.getByText('Sicherung gespeichert.')).toBeVisible();
   const saved = await page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { saved: Array<{ data: string }> } }).__LINGO_FAKE__.saved[0]?.data ?? '{}');
   const json = JSON.parse(saved) as { documentCount: number; schemaVersion: number; documents: Record<string, unknown> };
   expect(json.documentCount).toBe(221); // inkl. act/2026-09 (Sammelakte der Aktivierungen), read/r-2026-09-20 (Routine-Dokument, Sicherung nimmt die letzten 14 Tage mit) und app/today (Relaunch P6)
+  // Kein Dokument fehlt; nur die Kurstexte der Routine gehören nicht zur Sicherung (data/snapshot.ts `loadLazyBackup`).
+  expect(inDb.filter((k) => !/^read\/c-/.test(k) && !(k in json.documents))).toEqual([]);
   expect(json.schemaVersion).toBe(1);
   expect(Object.keys(json.documents)).toContain('daily/2026-09-20');
 });

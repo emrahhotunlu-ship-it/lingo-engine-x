@@ -121,12 +121,18 @@ export function exerciseBalance(c: Pick<TrainCard, 'xs'> & Partial<Pick<TrainCar
 
 export type CardOp = { set: Doc } | { update: Doc } | null;
 
+/**
+ * Wer zuletzt pausiert (`on`) oder zurückgeholt hat: hier immer Emrah selbst. Jeder Weg, der `hidden` ändert, schreibt es mit – ein älterer
+ * Pflege-Auftrag `rest` überschreibt seine Wahl dann nicht (modules/vocab/domain/care.ts `restStep`, gleiche Form wie dort `restPatch`).
+ */
+export const userRest = (on: boolean, nowMs: number): { on: 0 | 1; t: number; by: 'user'; why: '' } => ({ on: on ? 1 : 0, t: nowMs, by: 'user', why: '' });
+
 /** Ausblenden bzw. wieder aufnehmen (`hidden`, nie löschen). Startvokabel ohne Dokument: angelegt. */
-export function hiddenOp(cur: Readonly<Doc> | undefined, path: string, seed: Readonly<Doc> | null, hidden: boolean): CardOp {
-  if (!cur) return seed && hidden ? { set: { ...seed, hidden: true } } : null;
+export function hiddenOp(cur: Readonly<Doc> | undefined, path: string, seed: Readonly<Doc> | null, hidden: boolean, nowMs: number): CardOp {
+  if (!cur) return seed && hidden ? { set: { ...seed, hidden: true, rest: userRest(true, nowMs) } } : null;
   if (!validateDoc(path, cur).ok) return null;
   if ((cur.hidden === true) === hidden) return null;
-  return { update: { hidden } };
+  return { update: { hidden, rest: userRest(hidden, nowMs) } };
 }
 
 /**

@@ -28,7 +28,7 @@ async function run(path: string, op: (cur: Readonly<Doc> | undefined) => CardOp,
   }
 }
 
-export const setHidden = (card: TrainCard, hidden: boolean): Promise<boolean> => run(card.path, (cur) => hiddenOp(cur, card.path, card.inDb ? null : { ...card.doc }, hidden), 'vocab:hide');
+export const setHidden = (card: TrainCard, hidden: boolean): Promise<boolean> => run(card.path, (cur) => hiddenOp(cur, card.path, card.inDb ? null : { ...card.doc }, hidden, Date.now()), 'vocab:hide');
 
 export const resetCard = (card: TrainCard): Promise<boolean> => run(card.path, (cur) => resetOp(cur, card.path, Date.now()), 'vocab:reset');
 

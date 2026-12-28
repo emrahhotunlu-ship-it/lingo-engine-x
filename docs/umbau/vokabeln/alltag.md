@@ -14,16 +14,18 @@ Emrah, 28.12.2026: „Alltag zuerst“, und er will bis B2 fest werden. Der ganz
 ## Welche neuen Wörter kommen (`domain/fresh.ts`)
 
 - Standard „Alltag zuerst“ (`app/profile.newFocus` fehlt): Unterricht höchstens die Hälfte, dazu vier Alltagswörter auf einen eigenen Fund (gerechnet über sieben Lerntage). `v5:band`, `v5:job`, `v5:col`, `pack` warten, auch schon angelegte. Kein Alltagswort mehr da: alte Mischung. `newFocus: 'mix'`: alle Quellen. Der tägliche Zulauf aus dem C1-Paket ruht im Standard; `wtq` wird nur bei „Alles gemischt“ gelesen.
-- Karten entstehen nur, wenn sie bald drankommen (Tagesmenge und Ersatz für schon Gekonntes, höchstens 18 im Vorrat). Eine vorhandene Karte mit einem Wort der Liste bekommt nur `alltag {r, lvl}`.
+- Karten entstehen nur, wenn sie bald drankommen: die Tagesmenge und Ersatz für jede noch mögliche Vorfrage (bei fünf neuen also 13). Eine vorhandene Karte mit einem Wort der Liste bekommt nur `alltag {r, lvl}`, und nur bei gleicher Bedeutung (`sameEntry`): *outlet* „Verkaufsstelle“ ist nicht „Steckdose“. So ein Wort bekommt keine zweite Karte; die Alltagsbedeutung kommt über die Pflege (`sense`) dazu.
 - Karte: erster Satz `ex` + `exDe`, die anderen beiden als `wx` (`pv: 'alltag@1'`), `syn` → `lex.gr.var` („passt auch“), `trap` → Kontrast, `alltag {r, lvl}`, `level`.
 
 ## „Kennst du es schon?“
 
-Verstehen kann er die Wörter meist, abrufen nicht. Deshalb fragt die Vorfrage hier auf Englisch (Satz mit Lücke, deutscher Hinweis), höchstens acht am Tag. Richtig (kleiner Tippfehler zählt) und zügig (nach höchstens 8 s angefangen, nach 25 s fertig) = gekonnt: Stufe 5, eine Kontrolle nach 12–16 Tagen, zählt nicht als neues Wort (`learnedOn`), im eingefrorenen Plan rückt das nächste nach. Sonst folgt gleich die Einführung.
+Verstehen kann er die Wörter meist, abrufen nicht. Deshalb fragt die Vorfrage hier auf Englisch (Satz mit Lücke, deutscher Hinweis), höchstens acht am Tag. Richtig (kleiner Tippfehler zählt) und zügig (nach höchstens 6 s angefangen, nach 25 s fertig) = gekonnt: Stufe 4 „fast sicher“, eine Kontrolle nach 12–16 Tagen – bestanden = Stufe 6 „sicher“, sonst Stufe 3. Zählt nicht als neues Wort (`learnedOn`), im eingefrorenen Plan rückt das nächste nach. Sonst folgt gleich die Einführung; war die Lösung heute schon zu sehen, kommt keine zweite Vorfrage.
+
+Gegenprobe zu den 6 s: Nach seinen ersten 40 richtigen Antworten prüfen. Fallen mehr als 25 % davon als „nicht flott“ heraus, zurück auf 8 s (`KNEW_START_MS`).
 
 ## Alltags-Check (freiwillig)
 
-Knopf in der Karte „Alltagswörter bis B2“ (Runde `vlearn`, Art `check`, zählt als Extra): die nächsten 20 Wörter der Liste, die er hier noch nicht kennengelernt hat – ohne pausierte, ohne die neuen des heutigen Plans und ohne schon Gefehltes. Sätze mit Lücke wie bei „Kennst du es schon?“, keine Erklärung dazwischen, am Ende die Liste.
+Knopf in der Karte „Alltagswörter bis B2“ (Runde `vlearn`, Art `check`, zählt als Extra): die nächsten 20 Wörter der Liste, die er hier noch nicht kennengelernt hat – ohne pausierte, ohne die neuen des heutigen Plans und ohne schon Gefehltes. Sätze mit Lücke wie bei „Kennst du es schon?“. Nach zügig Gewusstem kommt sofort das nächste Wort, sonst kurz die Rückmeldekarte (Du → Richtig, Verwechslung), ohne Nachtippen und ohne Einführung. Am Ende steht, was er konnte und was kommt.
 
 - Richtig und zügig = gekonnt wie oben; erst dann entsteht die Karte, mit `alltag.c = 1` (zählt nicht als Vorfrage des Tages).
 - Falsch, „Weiß ich nicht“ oder richtig, aber langsam: nur der Listenplatz kommt nach `app/profile.alltag.up` (erst Falsches, dann Langsames). Diese Wörter kommen ab dem nächsten Tagesplan bzw. bei „Noch 5“ zuerst und ohne Vorfrage; die Sinngruppen-Regel gilt weiter. Eingeführtes fällt beim nächsten Check aus dem Merker.
@@ -31,4 +33,4 @@ Knopf in der Karte „Alltagswörter bis B2“ (Runde `vlearn`, Art `check`, zä
 
 ## Menge
 
-Ab 17 Wörter-Minuten (Tagesziel 25) fünf neue am Tag, nie unter zwei: weniger bei Rückstand ab vier, fünf, sechs Tagen Arbeit (`BACKLOG_STEPS`, `domain/day.ts`) oder wenn er unter 60 % der neuen Wörter am nächsten Tag noch weiß (`domain/tempo.ts`). Simulation: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false`.
+Ab 17 Wörter-Minuten (Tagesziel 25) fünf neue am Tag, nie unter zwei: weniger bei Rückstand ab zwei, drei, vier Tagen Arbeit (`BACKLOG_STEPS`, `domain/day.ts`) oder wenn er unter 60 % der neuen Wörter am nächsten Tag noch weiß (`domain/tempo.ts`). Simulation: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false`.

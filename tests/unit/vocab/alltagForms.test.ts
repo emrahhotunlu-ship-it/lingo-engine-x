@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { readAlltag } from '../../../src/modules/vocab/data/alltag';
 import { freshDoc } from '../../../src/modules/vocab/data/refill';
 import { sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
-import { cardOf, type CardModel, checkMeaning, evaluate } from '../../../src/modules/vocab/domain/flow';
+import { cardOf, type CardModel, checkMeaning, evaluate, wordShown } from '../../../src/modules/vocab/domain/flow';
 import { alltagPool, plainEx } from '../../../src/modules/vocab/domain/sources';
 import { formsOf, toPattern, slotUse } from '../../../src/modules/vocab/domain/synForm';
+import { fairCheck } from '../../../src/modules/vocab/domain/twin';
 import type { Lex } from '../../../src/modules/vocab/domain/types';
 import { usedIn } from '../../../src/modules/vocab/domain/used';
 
@@ -40,6 +41,11 @@ describe('Alltagsliste: Lücke und Wort', () => {
   });
   it('das Stichwort wird im eigenen Satz erkannt (auch „changed my mind“, „was about to“)', () => {
     expect(DOCS.flatMap(({ e, doc }) => e.s.filter((s) => !usedIn(plainEx(s.x), e.w, (doc.lex as Lex).k)).map((s) => `${e.w}: ${plainEx(s.x)}`))).toEqual([]);
+  });
+  it('Wendungen mit „someone“ stehen auch beim eigenen Satz und beim Anwenden ganz da', () => {
+    expect(DOCS.filter(({ e }) => /someone/.test(e.w)).map(({ e, doc }) => wordShown(e.w, doc))).toEqual(ITEMS.filter((e) => /someone/.test(e.w)).map((e) => e.w));
+    // Andere Karten bleiben, wie sie sind (dort ist der Platzhalter kein Teil der Antwort).
+    expect(wordShown('to hold someone accountable', { src: 'lookup' })).toBe('hold accountable');
   });
   it('Klammern in der Bedeutung werden gezeigt, zählen aber nicht: mit oder ohne getippt richtig, allein falsch', () => {
     const bad: string[] = [];
@@ -83,12 +89,64 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(toPattern('did him a favor', 'do someone a favor')).toBe('did someone a favor');
     expect(toPattern('change my mind', 'change your mind')).toBe('change your mind');
     expect(toPattern('do a favor', 'do someone a favor')).toBe('do a favor');
-    expect(toPattern('do a favor', 'do someone a favor', true)).toBe('do someone a favor');
-    expect(toPattern('about to', 'be about to', true)).toBe('be about to');
+    expect(toPattern('do a favor', 'do someone a favor', { loose: true })).toBe('do someone a favor');
+    expect(toPattern('about to', 'be about to', { loose: true })).toBe('be about to');
     const { doc } = DOCS.find(({ e }) => e.w === 'give someone a hand')!;
     const m = cardOf({ task: { path: 'vocab/x', form: 'nosent', step: 0, intro: false, planned: true, why: '', sent: 'n', cue: false }, doc, lex: doc.lex as Lex, teach: {}, nowMs: T0, sbGate: null })!;
     expect(m.answer).toBe('give someone a hand');
-    for (const [g, o] of [['give someone a hand', 'ok'], ['give me a hand', 'ok'], ['give a hand', 'ok'], ['help someone', 'syn'], ['help him', 'syn'], ['gave me a hand', 'typo'], ['take a hand', 'other']] as const) expect([g, evaluate(m, g, dict).outcome]).toEqual([g, o]);
+    for (const [g, o] of [['give someone a hand', 'ok'], ['give me a hand', 'ok'], ['give a hand', 'ok'], ['help someone', 'syn'], ['help him', 'syn'], ['gave me a hand', 'typo'], ['take a hand', 'colloc']] as const) expect([g, evaluate(m, g, dict).outcome]).toEqual([g, o]);
+  });
+  it('ohne Satz: britisch und ein Tippfehler zählen wie in der Lücke, falsches Englisch nie als „passt auch“ (Code-Prüfung Nr. 4 und 6)', () => {
+    const bare = (word: string) => {
+      const { doc } = DOCS.find(({ e }) => e.w === word)!;
+      return cardOf({ task: { path: 'vocab/x', form: 'nosent', step: 0, intro: false, planned: true, why: '', sent: 'n', cue: false }, doc, lex: doc.lex as Lex, teach: {}, nowMs: T0, sbGate: null })!;
+    };
+    const uk = { ...dict, isWord: (w: string) => !/rride|mnid|donw/.test(w), toUS: (s: string) => s.replace(/favour/g, 'favor') };
+    const rows: [string, string, string][] = [
+      ['do someone a favor', 'do me a favour', 'ok'],
+      ['do someone a favor', 'make me a favor', 'colloc'],
+      ['give someone a ride', 'give me a rride', 'typo'],
+      ['give someone a ride', 'give my sister a ride', 'ok'],
+      ['give someone a ride', 'take her', 'syn'],
+      ['change your mind', 'change my mnid', 'typo'],
+      ['let someone down', 'let me donw', 'typo'],
+    ];
+    for (const [w, g, o] of rows) expect([w, g, evaluate(bare(w), g, uk).outcome]).toEqual([w, g, o]);
+    for (const g of ['take the bus', 'drive the car', 'take your time', 'take it']) expect([g, evaluate(bare('give someone a ride'), g, uk).outcome]).not.toEqual([g, 'syn']);
+    // „früher oder später“ ist eine Wendung, keine zwei Bedeutungen.
+    const senses = (h: string) => (({ earlier: [{ pos: 'adverb', de: 'früher' }], later: [{ pos: 'adverb', de: 'später' }] }) as Record<string, { pos: string; de: string }[]>)[h] ?? [];
+    for (const g of ['earlier', 'later']) expect(evaluate(bare('sooner or later'), g, { ...uk, senses }).outcome).not.toBe('syn');
+    expect(checkMeaning('früher', 'früher oder später').outcome).toBe('wrong');
+    expect(checkMeaning('früher oder später', 'früher oder später').outcome).toBe('ok');
+    expect(checkMeaning('Angebot', 'Angebot oder Offerte').outcome).toBe('ok');
+    // *mad* „sauer“: die eigene Karte *sour* nennt mad als Verwechslung – dann ist sour auch hier keine Antwort, und der Hinweis steht da.
+    const own = ['sour', 'mad', 'smooth', 'slippery'].map((x) => ({ path: `vocab/${x}`, doc: DOCS.find(({ e }) => e.w === x)!.doc })).map((x) => ({ ...x, lex: x.doc.lex as Lex }));
+    for (const [w, g] of [['mad', 'sour'], ['smooth', 'slippery'], ['sour', 'mad']] as const) {
+      const m = bare(w);
+      const d = { ...uk, senses: () => [{ pos: 'adjective', de: 'sauer; glatt' }] };
+      const c = fairCheck({ ...m, path: `vocab/${w}` }, g, evaluate(m, g, d), { own: () => own, dict: d });
+      expect([w, g, c.outcome, c.note]).toEqual([w, g, 'other', 'pair']);
+      expect(c.de).toContain(g);
+    }
+  });
+  it('fehlender Apostroph oder ein Buchstabe in der Kurzform ist ein Tippfehler, eine andere Kurzform nicht (Nr. 3)', () => {
+    const card = (w: string) => cardsOf(DOCS.find(({ e }) => e.w === w)!.doc)[0]!;
+    const d = { ...dict, isWord: (w: string) => !/dosnt|dosn't|yett/.test(w) };
+    for (const [w, g] of [["can't stand", 'cant stand'], ["can't wait", 'cant wait'], ["that's why", 'thats why'], ["it's up to you", 'its up to you'], ["it doesn't matter", 'it doesnt matter'], ["it doesn't matter", "it dosn't matter"], ["I'm not sure yet", 'im not sure yet'], ["there's no point in", 'theres no point in'], ["I'd rather", 'id rather']] as const)
+      expect([w, g, evaluate(card(w), g, d).outcome]).toEqual([w, g, 'typo']);
+    for (const g of ["i'm rather", 'i rather', "i'll rather"]) expect([g, ['ok', 'typo', 'syn'].includes(evaluate(card("I'd rather"), g, d).outcome)]).toEqual([g, false]);
+    expect(evaluate(card("it's up to you"), 'its your call', d).outcome).toBe('syn');
+  });
+  it('auch das Synonym der Lehrer-Liste und die -s-Form gegen die Vergangenheit folgen der Lücke (Nr. 5 und 7)', () => {
+    const { doc } = DOCS.find(({ e }) => e.w === 'make a decision')!;
+    const c = cardsOf(doc).find((x) => x.answer === 'made a decision')!;
+    const target = targetOf(doc.lex as Lex, c.answer, c.pos, { ...c.teach, syn: ['reach a decision'] }, c.sentence!.gap, 'make a decision');
+    expect(evaluate({ ...c, target }, 'reached a decision', dict).outcome).toBe('syn');
+    expect(evaluate({ ...c, target }, 'reach a decision', dict).outcome).not.toBe('syn');
+    const at = (w: string, answer: string) => cardsOf(DOCS.find(({ e }) => e.w === w)!.doc).find((x) => x.answer.toLowerCase() === answer)!;
+    expect(evaluate(at('it takes me', 'it took me'), 'It takes me', dict).outcome).toBe('infl');
+    expect(evaluate(at('take care of', 'takes care of'), 'took care of', dict).outcome).toBe('infl');
+    expect(evaluate(at('take care of', 'takes care of'), 'taking care of', dict).outcome).toBe('infl');
   });
   it('alle Einträge × alle Gleichwertigen × alle Sätze: passende Form zählt, die Grundform nur, wo sie passt', () => {
     const bad: string[] = [];

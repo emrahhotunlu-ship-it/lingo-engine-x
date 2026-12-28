@@ -92,8 +92,8 @@ test('Beispielsatz: „Deutsch“ übersetzt einmal per Claude, zeigt es und spe
   await expect(btn).toBeVisible();
   await btn.click();
   await expect(page.getByTestId('example-trans-text').first()).toBeVisible();
-  const doc = (await dump(page))['vocab/deserve'];
-  expect(Object.keys((doc?.exDe as Doc | undefined) ?? {}).length).toBeGreaterThanOrEqual(1);
+  // Die Übersetzung steht sofort da, gespeichert wird dahinter (unter Last einen Moment später).
+  await expect.poll(async () => Object.keys(((await dump(page))['vocab/deserve']?.exDe as Doc | undefined) ?? {}).length).toBeGreaterThanOrEqual(1);
 });
 
 // ------------------------------------------------------------------ Satzbau (Emrah 02.10.2026)

@@ -27,7 +27,7 @@ export const moO6En: Record<keyof typeof moO6De, string> = {
   moSTierSafe: 'Solid',
   moSTierAlmost: 'Almost solid',
   moSTierLearning: 'Learning',
-  moSExplainSafe: 'Solid means: known without help on at least three days, with growing gaps. A word only drops out through wrong answers, never through time. Very well learned words take several mistakes.',
+  moSExplainSafe: 'Solid means: known without help on at least three days, with growing gaps – or known right away and again about two weeks later. A word only drops out through wrong answers, never through time. Very well learned words take several mistakes.',
   moSExplainAlmost: 'Almost solid means: one level to go. Usually one more day without help or a bit more spacing is missing.',
   moSExplainLearning: 'These words come up more often right now.',
   moSNew7: 'New in the last 7 days',

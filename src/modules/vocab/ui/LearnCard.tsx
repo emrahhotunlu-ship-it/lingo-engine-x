@@ -1167,6 +1167,8 @@ export function nextText(t: T, next: Next, dateShort: (ms: number) => string): s
       return t('vmNextKnown', { date: label(next.day) });
     case 'relearn':
       return t(next.slow ? 'vmNextSlow' : 'vmNextRelearn');
+    case 'queued':
+      return t(next.slow ? 'vmNextQueuedSlow' : 'vmNextQueued');
   }
 }
 
@@ -1178,7 +1180,7 @@ function comeBack(t: T, b: Band, dateShort: (ms: number) => string): string {
   const next = b.next;
   if (next.kind === 'practice') return `${t('vmNextTitle')}: ${nextText(t, next, dateShort)}`;
   // Probe nicht bestanden: ein eigener Satz statt „Kommt gleich noch einmal …“ – die Einführung kommt sofort.
-  if (next.kind === 'relearn' || next.kind === 'known') return nextText(t, next, dateShort);
+  if (next.kind === 'relearn' || next.kind === 'known' || next.kind === 'queued') return nextText(t, next, dateShort);
   const today = dayKey(Date.now());
   let when: string;
   if (next.kind === 'step') {

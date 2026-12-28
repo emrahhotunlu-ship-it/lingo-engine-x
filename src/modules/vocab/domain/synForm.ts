@@ -4,10 +4,12 @@ import { pluralsOf, VERB_FORMS, type VerbForm, verbForms } from './wordForms';
 // someone*, *cross your fingers*). In der Lücke gilt nur die Form, die auch das Gesuchte dort hat: *turned down* → *declined*, *gave her a ride*
 // → *drove her*, *keeping my fingers crossed* → *crossing my fingers*. Rein, ohne Wörterbuch.
 
-const WHO = new Set(['me', 'you', 'him', 'her', 'us', 'them', 'it', 'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselves']);
+const WHO = new Set(['me', 'you', 'him', 'her', 'us', 'them', 'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselves']);
 const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
 /** Ohne Satz getippte Platzhalter. */
 const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
+/** Personen nach *the* und *my*, die ohne Satz für *someone* stehen dürfen (*give my sister a hand*) – sonst gälte *take the bus* als *take someone*. */
+const PEOPLE = new Set('team kids kid boss client clients guest guests family friend friends sister brother mom mother dad father parents son daughter children child neighbor neighbors colleague colleagues coworker coworkers husband wife customer customers guys girl boy man woman people group others baby teacher company'.split(' '));
 
 /** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht. */
 export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null };
@@ -87,24 +89,33 @@ export function formsOf(phrase: string, u: Use): string[] {
 
 /**
  * Ohne Satz: eingesetzte Personen und Besitzwörter wieder als Platzhalter schreiben (*did him a favor* → *did someone a favor*, *change my mind* →
- * *change your mind*). `loose`: *someone* und ein *be* am Anfang dürfen fehlen. Passt die Eingabe nicht zum Muster, bleibt sie, wie sie ist.
+ * *change your mind*). `loose` (gesuchte Wendung): *someone* und ein *be* am Anfang dürfen fehlen, und ein vertipptes oder anderes Wort bleibt einfach
+ * stehen (*give me a rride* → *give someone a rride*), damit die Prüfung den Fehler sieht und nicht die Person. Passt die Eingabe sonst nicht zum
+ * Muster, bleibt sie, wie sie ist. `us` = britische Schreibweise angleichen (nur zum Vergleichen).
  */
-export function toPattern(given: string, pattern: string, loose = false): string {
+export function toPattern(given: string, pattern: string, o: { loose?: boolean; us?: (s: string) => string } = {}): string {
+  const loose = !!o.loose;
+  const us = o.us ?? ((s: string) => s);
   const p = words(low(pattern));
   const g = words(low(given)).map((w) => w.replace(/[.,!?]+$/, ''));
   if (g[0] === 'to' && p[0] !== 'to') g.shift();
-  const step = (i: number, j: number): string[] | null => {
+  const step = (i: number, j: number, slip: boolean): string[] | null => {
     if (i === p.length) return j === g.length ? [] : null;
     const t = p[i]!;
     const x = g[j];
-    const go = (n: number, w: string): string[] | null => {
-      const r = step(i + 1, j + n);
+    const go = (n: number, w: string, left = slip): string[] | null => {
+      const r = step(i + 1, j + n, left);
       return r && [w, ...r];
     };
-    if (t === 'someone') return (x !== undefined && (WHO.has(x) || SOMEONE.has(x)) ? go(1, t) : null) ?? (x === 'the' || (x && POSS.has(x)) ? go(2, t) : null) ?? (loose ? go(0, t) : null);
+    if (t === 'someone')
+      return (
+        (x !== undefined && (WHO.has(x) || SOMEONE.has(x)) ? go(1, t) : null) ??
+        (x !== undefined && (x === 'the' || POSS.has(x)) && PEOPLE.has(g[j + 1] ?? '') ? go(2, t) : null) ??
+        (loose ? go(0, t) : null)
+      );
     if (t === 'your') return x && (POSS.has(x) || x === "one's") ? go(1, t) : null;
-    if (x !== undefined && (x === t || (i === 0 && VERB_FORMS.some((f) => verbForms(t)[f].includes(x))))) return go(1, x);
-    return loose && i === 0 && t === 'be' ? go(0, t) : null;
+    if (x !== undefined && (us(x) === us(t) || (i === 0 && VERB_FORMS.some((f) => verbForms(t)[f].includes(x))))) return go(1, x);
+    return (loose && i === 0 && t === 'be' ? go(0, t) : null) ?? (slip && x !== undefined ? go(1, x, false) : null);
   };
-  return step(0, 0)?.join(' ') ?? given;
+  return (step(0, 0, false) ?? (loose ? step(0, 0, true) : null))?.join(' ') ?? given;
 }

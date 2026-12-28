@@ -26,7 +26,7 @@ import { nextDayRecall, nextTempo, type Recall, startTempo, type Tempo, type Tem
 export type { TempoInfo } from '../domain/tempo';
 import type { VlogTuple } from '../domain/vlog';
 import type { Check, CheckDict } from '../domain/check';
-import { buildDayPlan, type DayPlan, MIN_NEW, minNewFor, newCostMs, newTarget, swapEntry } from '../domain/day';
+import { buildDayPlan, type DayPlan, MIN_NEW, NEW_LOW, newCostMs, newTarget, swapEntry } from '../domain/day';
 import { type Reason, reasonOf } from '../domain/reason';
 import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, senseTeachOf, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce, probeRight } from '../domain/planner';
@@ -45,7 +45,7 @@ import { type CardIssue, checkCard, waitsForSentence } from '../domain/cardCheck
 import { writeHealth } from '../data/health';
 import { NEW5_SIZE, type RoundReport, type SessionKind, SessionRun, type Task } from '../domain/session';
 import { groupOf } from '../domain/ladder';
-import { type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
+import { CHECK_SIZE, type FormStats, type Grade, type Lex, OS_TEXT_MAX, type VocabCfg } from '../domain/types';
 import { vocabCfg, wordsMinShown } from '../api';
 import { type ReadDoc, readVlogRecent } from '../data/history';
 import { retention, RET_WINDOW_DAYS, youngBoost } from '../domain/stats';
@@ -109,8 +109,11 @@ export type DoneSummary = {
   slips: { n: number; list: { w: string; day: string }[]; days?: Record<string, number> };
   tomorrow: { min: number; due: number; fresh: number } | null;
   today: string;
-  /** Alltags-Check: so viele von `n` sofort gewusst; der Rest mit Bedeutung (`slow` = richtig, aber nicht flott) kommt als Nächstes dran. */
-  check?: { n: number; known: number; list: { w: string; de: string; slow: boolean }[] };
+  /**
+   * Alltags-Check: so viele von `n` sofort gewusst; der Rest mit Bedeutung (`slow` = richtig, aber nicht flott) kommt in den nächsten Tagen dran, etwa
+   * `perDay` am Tag.
+   */
+  check?: { n: number; known: number; perDay: number; list: { w: string; de: string; slow: boolean }[] };
 };
 
 /**
@@ -249,6 +252,8 @@ type Pending = {
   a: Answer;
   result: AnswerResult;
   committed: boolean;
+  /** Schon gekonnt: das Wort, das im Tagesplan an seine Stelle gerückt ist (`undefined` = noch nicht getauscht). */
+  swap?: string | null;
 };
 
 const teacherCand = (path: string, doc: Doc): PickCand & { at: string } => ({ path, head: headOf(path, doc), de: typeof doc.de === 'string' ? doc.de : '', pos: null, at: typeof doc.added === 'string' ? doc.added : '' });
@@ -366,6 +371,8 @@ export class LearnRun {
   private up: number[] = [];
   /** So oft kam heute schon „Kennst du es schon?“ auf Englisch. */
   private asks = 0;
+  /** Heute schon gefragt und nicht (flott) gewusst: die Lösung war zu sehen. */
+  private readonly seenProbe = new Set<string>();
   /** In dieser Runde sofort gewusst (zählt nicht als neues Wort). */
   private readonly known = new Set<string>();
   /** Alltags-Check: nicht (oder nicht flott) gewusst, in dieser Reihenfolge; `missedSaved` = so viele davon stehen schon im Merker. */
@@ -554,16 +561,17 @@ export class LearnRun {
     const refillNow = (s.kind === 'pflicht' && !(cur && cur.d === dayKey(dayNow))) || (s.kind === 'new5' && (this.up.length > 0 || openCount(items, dayKey(dayNow), reserved, !cfg.focus) < NEW5_SIZE));
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_FREE_FROM && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
+    // Heute schon gefragt: jedes heute eingeführte Alltagswort kam zuerst als Frage (im freiwilligen Check Gewusstes zählt nicht mit).
+    for (const it of items) if (it.src === 'alltag' && it.lex.intro === dayKey(dayNow) && !tagOf(this.docs.get(it.path))?.c) this.asks++;
     if (refillNow && this.env.loadSources) {
-      for (const [path, doc] of await this.refill(new Map(s.docs), items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, dayNow, reserved)) {
+      const everyday = s.kind === 'new5' ? NEW5_SIZE : Math.min(stock, await this.tempoNow(cfg));
+      for (const [path, doc] of await this.refill(new Map(s.docs), items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, everyday, dayNow, reserved)) {
         // Schon vorhandene Karte, deren Wort in der Alltagsliste steht (data/alltag.ts): sie zählt ab jetzt als Alltagswort.
         const at = items.findIndex((it) => it.path === path);
         if (at >= 0) items.splice(at, 1);
         add(path, doc);
       }
     }
-    // Heute schon gefragt: jedes heute eingeführte Alltagswort kam zuerst als Frage (im freiwilligen Check Gewusstes zählt nicht mit).
-    for (const it of items) if (it.src === 'alltag' && it.lex.intro === dayKey(dayNow) && !tagOf(this.docs.get(it.path))?.c) this.asks++;
     // Offensive O8: Wörter aus dem Unterricht kommen bei der Einführung zuerst.
     const today = dayKey(dayNow);
     const taught = (keep: (it: Item) => boolean) => items.filter((it) => this.docs.get(it.path)?.src === 'teacher' && keep(it)).map((it) => teacherCand(it.path, this.docs.get(it.path)!));
@@ -578,7 +586,10 @@ export class LearnRun {
     else if (s.kind === 'pflicht') cfg.retY = this.behind(cat, cfg, dayNow) ? null : await this.youngTarget(cfg, dayNow);
     // Politur P2 (E3): Tempo neuer Wörter nach Behalten. Es steht je Lerntag fest; nur ein neuer Pflicht-Plan rechnet es fort.
     cfg.newPerDay = await this.tempoFor(cat, cfg, dayNow, s.kind === 'pflicht' && !planned);
+    // Vor dem Nachbuchen merken: eine offene Vorfrage steht noch im Entwurf, nicht im Verlauf.
+    for (const d of readDrafts(this.env.drafts)) if (d.kind === 'probe' && dayKey(d.a.t) === today) this.seenProbe.add(d.path);
     await this.replay();
+    await this.loadSeen(dayNow);
     await this.loadUse();
     const nowMs = this.env.now();
     this.day = dayKey(nowMs);
@@ -615,7 +626,7 @@ export class LearnRun {
   private async checkCards(docs: ReadonlyMap<string, Doc>, cat: Catalog, pending: readonly string[], nowMs: number): Promise<string[]> {
     if (!this.env.alltag) return [];
     const { checkWords } = await import('../data/refill');
-    const list = await checkWords(this.env.alltag, { docs, up: this.up, skip: new Set(pending), nowMs });
+    const list = await checkWords(this.env.alltag, { docs, up: this.up, skip: new Set([...pending, ...this.seenProbe]), nowMs });
     for (const [path, doc] of list) {
       const it = this.itemOf(path, doc, this.docs.size, nowMs);
       if (it) cat.add(it);
@@ -624,7 +635,7 @@ export class LearnRun {
   }
 
   /** Nachfüllen (S7): Quellen per dynamischem Import, Einstufung aus `vmod/place`; jeder Fehler lässt den Tag mit dem Bestand laufen. */
-  private async refill(docs: Map<string, Doc>, items: Item[], cfg: VocabCfg, nowMs: number, reserved: readonly string[]): Promise<[string, Doc][]> {
+  private async refill(docs: Map<string, Doc>, items: Item[], cfg: VocabCfg, everyday: number, nowMs: number, reserved: readonly string[]): Promise<[string, Doc][]> {
     const load = this.env.loadSources;
     if (!load) return [];
     try {
@@ -632,11 +643,11 @@ export class LearnRun {
       const base = { items, nowMs, reserved, up: this.up };
       const writer = this.env.deps.writer;
       const { list, tagged } = await this.alltag(docs);
-      // „Alltag zuerst“ (Emrah 28.12.2026): nur Alltagswörter auffüllen – so viele, wie heute höchstens kommen, dazu Ersatz für schon Gekonntes.
+      // „Alltag zuerst“ (Emrah 28.12.2026): nur Alltagswörter auffüllen – die Tagesmenge (`everyday`), dazu Ersatz für jede noch mögliche Vorfrage.
       // Erst wenn es keine mehr gibt, geht es unten mit der alten Mischung weiter.
       if (!cfg.focus && (list.length || items.some((it) => it.src === 'alltag' && isNewLex(it.lex)))) {
         const only = () => Promise.resolve({ job: [], col: [], band: [], alltag: list });
-        const made = await refillFresh(writer, { ...base, docs, quota: cfg.newPerDay + KNOW_ASKS, place: null, w: FOCUS_WEIGHTS, load: only });
+        const made = await refillFresh(writer, { ...base, docs, quota: everyday + Math.max(0, KNOW_ASKS - this.asks), place: null, w: FOCUS_WEIGHTS, load: only });
         if (made.length || tagged.length || items.some((it) => it.src === 'alltag' && freshOk(it))) return [...tagged, ...made];
       }
       // Einstufung: fehlt = Grenze 4.500; vorhanden, aber nicht lesbar = Häufigkeitsliste heute auslassen; ein Lesefehler wirft und lässt das
@@ -675,6 +686,32 @@ export class LearnRun {
       logWarn('vocab:alltag-load', err);
       return { list: [], tagged: [] };
     }
+  }
+
+  /** Tempo neuer Wörter vor dem Plan von heute: der gespeicherte Stand, sonst das Start-Tempo (für die Zahl der Karten, die heute entstehen dürfen). */
+  private async tempoNow(cfg: VocabCfg): Promise<number> {
+    const setting = startTempo(cfg.newPerDay, newTarget(cfg.min));
+    if (cfg.short || !this.env.read) return setting;
+    try {
+      return readTempo(await this.env.read(VMOD_TEMPO_PATH))?.n ?? setting;
+    } catch (err) {
+      logError('vocab:tempo-read', err);
+      return setting;
+    }
+  }
+
+  /**
+   * Alltagswörter, deren Lösung er heute schon gesehen hat (Vorfrage nicht oder nicht flott gewusst, dann die Runde verlassen, bevor die Einführung
+   * bestätigt war): keine zweite Vorfrage, sonst gälte die eben gelesene Lösung als gekonnt (Code-Prüfung 28.12.2026, Nr. 1).
+   */
+  private async loadSeen(nowMs: number): Promise<void> {
+    const today = dayKey(nowMs);
+    try {
+      for (const e of await this.history(nowMs)) if (e[3] === 'probe' && dayKey(e[0]) === today) this.seenProbe.add(e[1]);
+    } catch (err) {
+      logError('vocab:probe-seen', err);
+    }
+    for (const p of this.seenProbe) if (this.cat?.get(p)?.lex.intro === null) this.asks++;
   }
 
   /** Verlauf der letzten Lerntage (für „Junge Wörter früher“ und das Tempo), einmal je Runde gelesen. Ohne Lesezugang leer. */
@@ -1445,10 +1482,13 @@ export class LearnRun {
     if (v.k === 'card' && v.ask) this.set({ ...v, ask: false, canProbe: false });
   }
 
-  /** Vorkarte „Kennst du es schon?“ nur vor der Einführung eines neuen Einzelworts (Wendungen lernt man als Ganzes, ohne Probe). */
+  /**
+   * Vorkarte „Kennst du es schon?“ (das englische Wort steht da) nur vor der Einführung eines neuen Einzelworts – Wendungen lernt man als Ganzes. Nie
+   * bei Alltagswörtern: Verstehen kann er sie meist, die Frage nach der Bedeutung würde ihm die Einführung ersparen, die er braucht.
+   */
   private asksKnown(path: string): boolean {
-    const lex = this.cat?.get(path)?.lex;
-    return !!lex && lex.k === 'w' && lex.intro === null;
+    const it = this.cat?.get(path);
+    return !!it && it.src !== 'alltag' && it.lex.k === 'w' && it.lex.intro === null;
   }
 
   /**
@@ -1459,7 +1499,7 @@ export class LearnRun {
     const it = this.cat?.get(task.path);
     const tag = tagOf(this.docs.get(task.path));
     if (this.kind !== 'check') {
-      if (!it || it.src !== 'alltag' || !tag || this.up.includes(tag.r) || this.asks >= KNOW_ASKS) return null;
+      if (!it || it.src !== 'alltag' || !tag || this.up.includes(tag.r) || this.seenProbe.has(task.path) || this.asks >= KNOW_ASKS) return null;
       this.asks++;
     }
     return this.cardFor({ ...task, form: 'gap', intro: false, step: 1, cue: true });
@@ -1618,8 +1658,8 @@ export class LearnRun {
     this.pending = p;
     if (v.card.sentence) this.lastSent.set(v.task.path, v.card.sentence.sent.key);
     // Alltagswort nicht gewusst („Weiß ich nicht“): gleich die Einführung, sie zeigt alles – kein Band dazwischen.
-    // Im Alltags-Check kommt immer gleich das nächste Wort; die Lösungen stehen am Ende.
-    if (this.kind === 'check' || (v.kind === 'probe' && v.card.mode !== 'probe' && c.outcome === 'dunno')) this.next();
+    // Im Alltags-Check kommt nach zügig Gewusstem gleich das nächste Wort; alles andere zeigt kurz die Rückmeldung (Kap. 2 Nr. 4).
+    if (this.kind === 'check' ? p.result.lex.intro !== null : v.kind === 'probe' && v.card.mode !== 'probe' && c.outcome === 'dunno') this.next();
     else this.showBand(v.n, v.left);
   }
 
@@ -1771,7 +1811,7 @@ export class LearnRun {
     // sofort, Prüfbefund 13.11.2026); bestanden: das Wort kommt am nächsten Lerntag als Lücke im Satz wieder (Benutzen-Kontrolle).
     const probeNext = (): Partial<Band> => {
       if (p.kind !== 'probe') return {};
-      if (p.result.lex.intro === null) return { next: { kind: 'relearn', ...(probeRight(p.a) ? { slow: true } : {}) } };
+      if (p.result.lex.intro === null) return { next: { kind: this.kind === 'check' ? 'queued' : 'relearn', ...(probeRight(p.a) ? { slow: true } : {}) } };
       if (p.card.mode !== 'probe') return { next: { kind: 'known', day: dayKey(p.result.lex.u.due) } };
       const due = p.result.lex.b?.due;
       return due !== undefined ? { next: { kind: 'date', day: dayKey(due), extra: null } } : {};
@@ -1900,7 +1940,7 @@ export class LearnRun {
       }
     }
     run.done(p.task, this.env.now());
-    if (known && !inCheck) this.replaceKnown(p.card.path);
+    if (this.isKnown(p)) run.swapFresh(p.card.path, this.swapKnown(p));
     // Zeitdeckel (Emrah 07.11.2026, Wahl „A“): Ist die Wörter-Zeit der Pflicht um, endet die Runde nach dieser Karte; der Rest kommt morgen.
     if (this.kind === 'pflicht' && this.dayPlan && this.cfg && this.capped === null && this.priorMs + this.activeMs >= this.cfg.min * 60_000 && run.remaining() > 0) {
       void this.capNow();
@@ -1929,9 +1969,11 @@ export class LearnRun {
    * später ganz normal eingeführt.
    */
   private bookCheck(p: Pending): void {
+    if (p.committed) return;
     const path = p.card.path;
     const doc = this.docs.get(path);
     if (p.result.lex.intro === null || !doc) {
+      p.committed = true;
       this.missed.push({ path, slow: p.check.outcome === 'ok' || p.check.outcome === 'typo' });
       return;
     }
@@ -1965,7 +2007,9 @@ export class LearnRun {
   }
 
   /** Sofort gewusst: das Wort zählt nicht als neu, das nächste rückt in Runde und Tagesplan an seine Stelle (dieselbe Auswahl wie der Plan). */
-  private replaceKnown(path: string): void {
+  private swapKnown(p: Pending): string | null {
+    if (p.swap !== undefined) return p.swap;
+    const path = p.card.path;
     const run = this.run!;
     const cat = this.cat!;
     const cfg = this.cfg!;
@@ -1974,17 +2018,30 @@ export class LearnRun {
     const waiting = [...run.ahead().filter((s) => s.intro).map((s) => s.path), ...(plan?.plan ?? []).filter((e) => e[1] === 'n').map((e) => e[0]), ...this.planned].filter(isOpen);
     const pick = (): string | null => pickFresh(cat, this.dayOf(), 1, { w: cfg.w, focus: cfg.focus, reserved: [...new Set(waiting)] })[0] ?? null;
     const to = pick() ?? (this.takeLate(cat) ? pick() : null);
-    run.swapFresh(path, to);
-    const next = plan ? swapEntry(plan, path, to) : null;
-    if (!plan || !next) return;
-    this.dayPlan = next;
+    p.swap = to;
+    // Auch in einer Extra-Runde („Noch 5“ vor der Pflicht) kann ein Wort des heutigen Plans drankommen.
+    if (plan) {
+      const next = swapEntry(plan, path, to);
+      if (!next) return to;
+      this.dayPlan = next;
+    } else {
+      if (!this.planned.includes(path)) return to;
+      this.planned = this.planned.flatMap((x) => (x === path ? (to ?? []) : x));
+    }
+    const day = plan?.d ?? this.dayOf();
     this.chain = this.chain.then(async () => {
       try {
-        await swapToday(this.env.deps.writer, plan.d, path, to);
+        await swapToday(this.env.deps.writer, day, path, to);
       } catch (err) {
         logError('vocab:swap-day', err, path);
       }
     });
+    return to;
+  }
+
+  /** Vorfrage auf Englisch bestanden (nicht im Check)? */
+  private isKnown(p: Pending): boolean {
+    return this.kind !== 'check' && p.kind === 'probe' && p.card.mode !== 'probe' && p.result.lex.intro !== null;
   }
 
   /** Neue Karten, die ein zweiter Lauf erst nach dem Start dieser Runde angelegt hat, in den Bestand holen. */
@@ -2030,8 +2087,8 @@ export class LearnRun {
     const plan = this.dayPlan;
     const cat = this.cat;
     const introduced = plan.plan.filter((e) => e[1] === 'n' && cat?.get(e[0])?.lex.intro === plan.d).length;
-    // Dieselbe Untergrenze wie im Plan (bei wenig Wörter-Zeit 1–2), sonst rückte nichts nach hinten.
-    const keep = (this.cfg.cnt ?? 0) > 0 ? MIN_NEW : Math.min(plan.fresh, minNewFor(this.cfg.newPerDay, this.cfg.min * 60_000, newCostMs(this.med)));
+    // Zwei neue bleiben eingestreut, der Rest kommt nach den Wiederholungen – sonst nähme der Zeitdeckel fällige Wiederholungen weg.
+    const keep = (this.cfg.cnt ?? 0) > 0 ? MIN_NEW : Math.min(plan.fresh, NEW_LOW);
     this.run.holdFresh(Math.max(0, keep - introduced));
   }
 
@@ -2109,7 +2166,7 @@ export class LearnRun {
       min: Math.max(1, Math.round(this.activeMs / 60_000)),
       duty: this.kind === 'pflicht',
       learned: learned.slice(0, LIST_MAX),
-      known: [...this.known].map((p) => this.head(p)).filter(Boolean).slice(0, LIST_MAX),
+      known: [...this.known].map((p) => this.head(p)).filter(Boolean).slice(0, this.kind === 'check' ? CHECK_SIZE : LIST_MAX),
       up: { n: upN, w: best?.w ?? null, lv: best?.lv ?? 0, produce: best?.produce ?? false },
       slips: { n: slipList.length, list: slipList.slice(0, SLIP_MAX), days: slipList.reduce<Record<string, number>>((m, x) => ({ ...m, [x.day]: (m[x.day] ?? 0) + 1 }), {}) },
       tomorrow,
@@ -2119,6 +2176,7 @@ export class LearnRun {
             check: {
               n: this.n,
               known: this.known.size,
+              perDay: Math.round(cfg.newPerDay * FOCUS_WEIGHTS.alltag),
               list: [...this.missed]
                 .sort((a, b) => Number(a.slow) - Number(b.slow))
                 .map((x) => {
@@ -2172,7 +2230,11 @@ export class LearnRun {
       else if (abort) this.useCtl?.abort();
     }
     if (abort) this.freeOwn();
-    if (this.pending) this.book(this.pending);
+    if (this.pending) {
+      if (this.kind === 'check') this.bookCheck(this.pending);
+      else this.book(this.pending);
+      if (this.isKnown(this.pending)) this.swapKnown(this.pending);
+    }
     this.flushMissed();
     this.flushHealth();
     return this.chain;

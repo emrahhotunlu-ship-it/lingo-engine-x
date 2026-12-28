@@ -160,6 +160,9 @@ export const headOf = (path: string, doc: Doc): string => str(path.startsWith('c
 /** Grundform zum Tippen ohne Satz (*to rely on sth* → *rely on*). */
 export const baseAnswer = (head: string): string => headShown(head) || head.trim();
 
+/** Stichwort zum Zeigen und Vorlesen: Muster der Alltagsliste bleiben ganz (*do someone a favor*), sonst wie `baseAnswer`. */
+export const wordShown = (head: string, doc: Doc): string => (doc.src === V5_SRC.alltag ? head : baseAnswer(head));
+
 /**
  * Was zeigt die Karte zu dieser Aufgabe? `null` = diese Form hat noch keine Karte (die Runde geht weiter, ohne zu buchen).
  * `avoid` = zuletzt gezeigter Satz dieses Lexems (Wiederkehr nie im selben Satz).
@@ -346,12 +349,13 @@ export function canonDe(s: string): string {
   return t;
 }
 
+/** Feste Wendungen mit „oder“: ein Stück, nie zwei Bedeutungen („früher oder später“ ist nicht „früher“). */
+const ODER_FEST = /\b(?:früher oder später|mehr oder weniger|über kurz oder lang|so oder so|gut oder schlecht|ja oder nein)\b/gi;
+const splitDe = (de: string, at: RegExp): string[] => de.replace(ODER_FEST, (x) => x.replace(/ oder /i, ' \uE000 ')).split(at).map((x) => x.replace(/\uE000/g, 'oder'));
+
 /** Bedeutungen aus `de` („Angebot (Preis); Kostenvoranschlag / Offerte“): getrennt an , ; / „oder“, ohne Klammern. */
 export function meaningVariants(de: string): string[] {
-  const out = de
-    .replace(/\([^)]*\)/g, ' ')
-    .replace(/\[[^\]]*\]/g, ' ')
-    .split(/[,;/]|\boder\b/)
+  const out = splitDe(de.replace(/\([^)]*\)/g, ' ').replace(/\[[^\]]*\]/g, ' '), /[,;/]|\boder\b/)
     .map(canonDe)
     .filter((v) => v.length > 0);
   return [...new Set(out)];
@@ -366,7 +370,7 @@ export type PartDe = { text: string; key: string };
 /** Deutsche Bedeutungen einer Karte (getrennt an , ; / · „oder“, ohne Klammern); „…, dass“ bleibt ein Stück. */
 export function partsDe(de: string): PartDe[] {
   const out = new Map<string, PartDe>();
-  for (const raw of de.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').split(PARTS_DE)) {
+  for (const raw of splitDe(de.replace(/\([^)]*\)|\[[^\]]*\]/g, ' '), PARTS_DE)) {
     const text = raw.replace(/\s+/g, ' ').trim();
     const key = canonDe(text);
     if (!key) continue;
@@ -447,10 +451,10 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
     return alt.outcome === 'ok' ? { ...alt, note: 'dict' } : own;
   }
   if (m.teach.pattern && !m.sentence) {
-    const hit = m.target.syn?.find((s) => normalize(toPattern(given, s)) === normalize(s));
+    const hit = m.target.syn?.find((s) => normalize(dict.toUS(toPattern(given, s, { us: dict.toUS }))) === normalize(s));
     if (hit) return { outcome: 'syn', hit };
   }
-  const c = checkAnswer(m.teach.pattern && !m.sentence ? toPattern(given, m.answer, true) : given, m.target, dict);
+  const c = checkAnswer(m.teach.pattern && !m.sentence ? toPattern(given, m.answer, { loose: true, us: dict.toUS }) : given, m.target, dict);
   // Genau die geprüfte Verwechslung getippt (*remember* statt *remind*): immer der Kontrast, auch wenn ein Wörterbuch sie gelten ließe. Buchung und
   // Kontrastkarte wie bei jedem Verwechslungspaar.
   const trap = c.outcome === 'ok' || c.outcome === 'syn' ? null : trapHit(m, given, dict);
@@ -647,7 +651,7 @@ export function audioOf(m: CardModel): string | null {
   if (m.mode === 'tone_mean') return m.answer || null;
   if (m.mode === 'listen') return sentence || null;
   if (m.mode === 'intro') {
-    const word = baseAnswer(m.head);
+    const word = m.teach.pattern ? m.head : baseAnswer(m.head);
     return sentence ? `${word}. ${sentence}` : word || null;
   }
   return null;

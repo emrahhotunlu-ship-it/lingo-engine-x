@@ -4,7 +4,7 @@ import type { WordJudgement } from '../prompts/judge';
 import type { TransferFrame } from '../prompts/transfer';
 import { frameFor, outcomeOfUse, situationFor, type UseInput } from './apply';
 import { type CardSentence, sentencesOf, type Teach, usableSentences } from './card';
-import { baseAnswer, headOf, senseDoc } from './flow';
+import { headOf, senseDoc, wordShown } from './flow';
 import { exampleKey } from './card';
 import { meaningsOf, shownMeanings } from './senses';
 import { type Answer, FLAG } from './planner';
@@ -97,7 +97,7 @@ export function targetFor(x: { path: string; doc: Doc; lex: Lex; teach: Teach; n
     path: x.path,
     key: `w${x.i + 1}`,
     head,
-    word: baseAnswer(head),
+    word: wordShown(head, x.doc),
     de,
     kind: x.lex.k,
     lv: x.lex.lv,

@@ -1,3 +1,4 @@
+import { userRest } from '../../domain/srs/vocabList';
 import { getWriter } from '../../data';
 import { mayCreateDoc } from '../../domain/capacity/docGuard';
 import { chunkPresence, newChunkDoc, takeChunkOp, type NewChunkInput } from '../../domain/chunks/newChunk';
@@ -48,7 +49,7 @@ export async function restoreChunk(id: string): Promise<boolean> {
   const writer = getWriter();
   if (!writer) return false;
   try {
-    await writer.update(`chunk/${id}`, { hidden: false });
+    await writer.update(`chunk/${id}`, { hidden: false, rest: userRest(false, Date.now()) });
     return true;
   } catch (err) {
     logError('speak:restore', err, `chunk/${id}`);

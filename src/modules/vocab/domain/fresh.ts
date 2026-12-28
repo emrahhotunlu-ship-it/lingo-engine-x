@@ -1,6 +1,6 @@
 import { addDays, daysBetween } from '../shared';
 import { type Catalog, freshOk, isNewLex, type Item } from './catalog';
-import { learnedOn, tierOf } from './ladder';
+import { knewAtOnce, learnedOn, tierOf } from './ladder';
 import { FOCUS_WEIGHTS, nextSrc, noSrc, SRC_ORDER, type Src, type Weights, weightsOf } from './sources';
 import type { Lex } from './types';
 
@@ -25,8 +25,9 @@ export const TEACHER_PER_DAY = 5;
 /** „Alltag zuerst“: Fenster, über das der Anteil eigener Funde gerechnet wird. */
 export const OWN_WINDOW_DAYS = 7;
 
-/** Hält dieses eingeführte Wort seine Sinngruppe heute noch frei? (jünger als `SENSE_GAP_DAYS` und noch nicht „sicher“) */
-export const holdsGroup = (l: Pick<Lex, 'intro' | 'lv'>, day: string): boolean => l.intro !== null && l.intro <= day && (l.intro === day || (daysBetween(l.intro, day) < SENSE_GAP_DAYS && tierOf(l.lv) !== 'safe'));
+/** Hält dieses eingeführte Wort seine Sinngruppe heute noch frei? (jünger als `SENSE_GAP_DAYS` und noch nicht „sicher“; sofort Gewusstes nur am selben Tag) */
+export const holdsGroup = (l: Pick<Lex, 'intro' | 'lv' | 'ev' | 'mig'>, day: string): boolean =>
+  l.intro !== null && l.intro <= day && (l.intro === day || (daysBetween(l.intro, day) < SENSE_GAP_DAYS && tierOf(l.lv) !== 'safe' && !knewAtOnce(l)));
 
 /** Jüngster Einführungstag je Gruppenschlüssel, solange er die Gruppe noch frei hält. */
 function holds(items: Iterable<Item>, day: string): Map<string, string> {

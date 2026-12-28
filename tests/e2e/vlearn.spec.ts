@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { exDeKey } from '../../src/domain/srs/exDeKey';
 import { retypeIfAsked } from './learnHelpers';
-import { heardLex, onward, passPick } from './wortschatzHelpers';
+import { heardLex, onward, passPick, PLANNED } from './wortschatzHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import { boot, bootAt, layoutProblems, MIGRATED, SEED_EVENING, screen } from './fixtures';
 import { TUE_9 } from './heuteHelpers';
@@ -41,15 +41,16 @@ const newLex = (): Doc => ({
   intro: null,
 });
 
-/** `mix`: alle Quellen gemischt – für Tests, die die eigenen Wörter der Beispieldaten brauchen (Standard ist „Alltag zuerst“). */
-function patch(on: boolean, mix = false): Record<string, Doc> {
+function patch(on: boolean): Record<string, Doc> {
   const p: Record<string, Doc> = {
     'app/schema': { ...MIGRATED['app/schema'], ...(on ? { vocabModule: { v: 1, t: NOW - 3_600_000, state: 'done' } } : {}) },
-    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: on ? 1 : 0 }, ...(mix ? { newFocus: 'mix' } : {}) },
+    'app/profile': { vcfg: { min: 15, ret: 0.9, mod: on ? 1 : 0 } },
   };
   for (const path of PATHS) p[path] = { lex: newLex() };
   return p;
 }
+/** Für Extra-Runden mit den eigenen Wörtern der Beispieldaten (keine Alltagswörter). */
+const ownPatch = (): Record<string, Doc> => ({ ...patch(true), ...PLANNED('2026-09-20') });
 
 /** Die Pflicht-Runde durchklicken: Einführungen aufdecken, Abfragen mit „Weiß ich nicht“, bis der Abschluss steht. */
 async function playRound(page: Page, base: number): Promise<void> {
@@ -90,7 +91,7 @@ test.describe('Handy 390', () => {
   });
 
   test('Schalter an: neues Wort einführen → Band → Weiter; je Antwort ein Verlaufseintrag; ohne Querüberstand', async ({ page }) => {
-    const { errors, external } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    const { errors, external } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: ownPatch() } });
     await screen(page, 'vlearn');
     // Politur P2 (Prüfbericht S5): vor der Einführung die Vorkarte „Kennst du es schon?“ – nur das Wort (mit Ton), nie die Bedeutung.
     await expect(page.getByTestId('vm-know')).toBeVisible();
@@ -126,7 +127,7 @@ test.describe('Handy 390', () => {
     expect(external).toEqual([]);
   });
   test('Menü „…“: „Warum diese Aufgabe?“ nennt den Grund; „Aufgabe melden“ nach einer falschen Abfrage löscht den Fehler nicht und wird vermerkt', async ({ page }) => {
-    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true, true) } });
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: ownPatch() } });
     await screen(page, 'vlearn');
     // Einführung: der Grund steht im Menü („Neues Wort für heute.“); melden gibt es dort nicht (keine Abfrage).
     await page.getByTestId('vm-know-no').click();
@@ -162,7 +163,7 @@ test.describe('Handy 390', () => {
     expect(errors).toEqual([]);
   });
   test('Rückmeldung (Live-Kommentar 24.11.2026): Satz ohne gespeicherte Übersetzung → „Auf Deutsch“ holt sie auf Tipp, nichts gespeichert', async ({ page }) => {
-    const { errors, external } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    const { errors, external } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: ownPatch() } });
     await screen(page, 'vlearn');
     await page.getByTestId('vm-know-no').click();
     // Polierrunde 2 Punkt 9: neue Wendungen ohne nutzbaren Satz (vom Nachfüllen heute angelegt) warten bis zu 2 Tage – die Runde besteht dann aus
@@ -204,7 +205,7 @@ test.describe('Handy 390', () => {
     const all = JSON.parse(readFileSync(new URL('../../seed/sample-data.json', import.meta.url), 'utf8')) as Record<string, { ex?: string }>;
     const pairs = Object.entries(all).filter(([p, d]) => p.startsWith('vocab/') && d.ex).map(([, d]) => [exDeKey(d.ex!), 'Vorab übersetzt.']);
     await page.addInitScript((v) => localStorage.setItem('lx:satz-de', v), JSON.stringify(pairs));
-    await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true) } });
+    await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: ownPatch() } });
     await screen(page, 'vlearn');
     await page.getByTestId('vm-know-no').click();
     const ask = page.getByTestId('vm-check');
@@ -338,7 +339,7 @@ test.describe('Handy 390', () => {
 });
 
 // Politur P2 (Emrah 13.11.2026, E3 „Hören“; Prüfbericht S4/S5): Hör-Karten der Verstehen-Spur und die Vorkarte „Kennst du es schon?“.
-const hearPatch = (lex: Doc): Record<string, Doc> => ({ ...patch(true), 'vocab/achieve': { lex } });
+const hearPatch = (lex: Doc): Record<string, Doc> => ({ ...ownPatch(), 'vocab/achieve': { lex } });
 const heard = (last: string, h: Record<string, [number, number]> = {}): Doc => heardLex(newLex(), NOW, last, h);
 const spokenIn = (page: Page): Promise<string[]> => page.evaluate(() => [...(window as unknown as { __LINGO_FAKE__: { spoken: string[] } }).__LINGO_FAKE__.spoken]);
 
@@ -390,7 +391,7 @@ test.describe('Hören und „Kennst du es schon?“ (Politur P2)', () => {
   });
 
   test('„Kennst du es schon?“ → „Ja, prüf mich“: Bedeutung ohne Hilfe; falsch → normale Einführung', async ({ page }) => {
-    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: patch(true, true) } });
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: ownPatch() } });
     await screen(page, 'vlearn');
     await expect(page.getByTestId('vm-know')).toBeVisible();
     const word = (await page.getByTestId('vm-know-word').textContent()) ?? '';

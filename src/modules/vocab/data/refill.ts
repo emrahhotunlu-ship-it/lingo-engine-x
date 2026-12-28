@@ -3,7 +3,7 @@ import { dayKey, loadAtlasText, loadColCharge, loadWtBank, logError, logWarn, ty
 import { filesFor, orderOf, tagOf } from '../domain/alltag';
 import { exDeKey, locateGap } from '../domain/card';
 export { loadAlltag, tagExisting } from './alltag';
-import { type AlltagSource, readAlltag } from './alltag';
+import { type AlltagSource, readAlltag, sameEntry } from './alltag';
 import { lexOf } from './lex';
 import { CHECK_SIZE } from '../domain/types';
 import { isNewLex, type Item } from '../domain/catalog';
@@ -274,7 +274,7 @@ export async function checkWords(src: AlltagSource, o: { docs: ReadonlyMap<strin
     const old = have.get(headwordOf(f.word));
     if (old) {
       const lex = lexOf(old[1]);
-      if (lex && !lex.of && lex.intro === null && old[1].hidden !== true && !o.skip.has(old[0])) out.push([old[0], { ...old[1], alltag: { r: f.r, lvl: f.lvl } }]);
+      if (lex && !lex.of && lex.intro === null && old[1].hidden !== true && !o.skip.has(old[0]) && sameEntry(old[1], { d: f.de, p: f.pos })) out.push([old[0], { ...old[1], alltag: { r: f.r, lvl: f.lvl } }]);
       continue;
     }
     const nd = freshDoc(f, o.nowMs, 0);
