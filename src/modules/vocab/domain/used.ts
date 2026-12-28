@@ -1,6 +1,7 @@
 import { toUSText } from '../shared';
 import { headWords, matchesWord } from './card';
 import { damerau } from './check';
+import { sameIrregularVerb } from './wordForms';
 import type { LexKind } from './types';
 
 // Großpaket A Schritt 5 (english-teacher Befund 2, learning-scientist Befund 1): Steht das Zielwort in einem frei geschriebenen Text?
@@ -13,6 +14,11 @@ import type { LexKind } from './types';
 
 const DET = new Set(['a', 'an', 'the']);
 const PLACEHOLDER = new Set(['sth', 'sb', 'smth', 'sth.', 'sb.', 'someone', 'something', 'somebody', "one's", "someone's", 'oneself', "sb's"]);
+/** Ein Besitzwort im Stichwort steht für jedes (*change your mind* → *I changed my mind*). */
+const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
+/** Wie `matchesWord`, dazu die kurzen Verben (*go/went*, *do/did*) und eine feste -s-Form (*it takes me* → *it took me*). */
+const same = (w: string, h: string): boolean =>
+  matchesWord(w, h) || (h === 'your' && POSS.has(w)) || ((h === 'go' || h === 'do') && (w === `${h}ing` || sameIrregularVerb(w, h))) || (h.length > 3 && h.endsWith('s') && sameIrregularVerb(w, h.slice(0, -1)));
 const INSERT_MAX = 2;
 const GAP_MAX = 3;
 const WINDOW = 6;
@@ -59,7 +65,7 @@ function usedHead(text: string, head: string, kind: LexKind): boolean {
     for (let skip = 0; skip <= max; skip++) {
       const t = ti + skip;
       if (t >= toks.length) return false;
-      if (matchesWord(toks[t]!, s.h) && match(si + 1, t + 1)) return true;
+      if (same(toks[t]!, s.h) && match(si + 1, t + 1)) return true;
     }
     return false;
   };

@@ -10,7 +10,7 @@ const NOUNS: Readonly<Record<string, string>> = {
 };
 /** Unregelmäßige Verben: Grundform, Vergangenheit, Partizip. */
 const VERBS: readonly (readonly string[])[] =
-  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written|show showed shown|prove proved proven|withhold withheld|withstand withstood|uphold upheld|override overrode overridden|mislead misled|misunderstand misunderstood|rebuild rebuilt|rethink rethought|overtake overtook overtaken|undercut|offset|bid|quit|broadcast'
+  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written|show showed shown|prove proved proven|withhold withheld|withstand withstood|uphold upheld|override overrode overridden|mislead misled|misunderstand misunderstood|rebuild rebuilt|rethink rethought|overtake overtook overtaken|undercut|offset|bid|quit|broadcast|tear tore torn|sweep swept|bite bit bitten|forgive forgave forgiven|sleep slept|oversleep overslept|eat ate eaten|hang hung|hurt|wind wound|wake woke woken|drink drank drunk|sing sang sung|swim swam swum|dig dug|burst|fit|blow blew blown|shine shone|light lit|kneel knelt|lean leant|dream dreamt|slide slid|stink stank stunk|spit spat|sting stung|cling clung|fling flung|creep crept|weep wept|leap leapt|shoot shot|flee fled|spin spun|cast|thrust'
     .split('|')
     .map((x) => x.split(' '));
 /** Steht die gesuchte Antwort hier, ist ihre Einzahl ein anderes Wort (*good* ist nicht die Einzahl von *goods*). Umgekehrt gilt das nicht. */
@@ -42,6 +42,27 @@ export function numberRel(a: string, b: string): 'pl' | 'sg' | null {
 export function sameIrregularVerb(given: string, answer: string): boolean {
   // *to found* (gründen) ist ein eigenes Verb.
   return given !== answer && answer !== 'found' && VERBS.some((v) => v.includes(given) && v.includes(answer));
+}
+
+/** Formen eines Verbs: Grundform, -s, -ing, Vergangenheit, Partizip (je alle üblichen Schreibweisen). */
+export type VerbForm = 'base' | 's' | 'ing' | 'past' | 'pp';
+export const VERB_FORMS: readonly VerbForm[] = ['base', 's', 'ing', 'past', 'pp'];
+/** Mehrsilbig, aber am Ende betont: der Endkonsonant wird doppelt (*permitted*, *referred*); sonst nur bei einer Silbe (*dropped*, nicht *offerred*). */
+const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'rebel', 'patrol']);
+export function verbForms(v: string): Record<VerbForm, string[]> {
+  if (v === 'be') return { base: ['be', 'am', 'are'], s: ['is'], ing: ['being'], past: ['was', 'were'], pp: ['been'] };
+  const e = v.endsWith('e');
+  const y = /[^aeiou]y$/.test(v);
+  const dbl = v.endsWith('ic') ? `${v}k` : (/^[^aeiou]*(?:qu)?[aeiou][^aeiouwxy]$/.test(v) || DOUBLE.has(v)) && !v.endsWith('h') ? v + v.slice(-1) : v;
+  const s = v === 'have' ? 'has' : /(s|x|z|ch|sh|[^aeiou]o)$/.test(v) ? `${v}es` : y ? `${v.slice(0, -1)}ies` : `${v}s`;
+  const ing = /ie$/.test(v) ? [`${v.slice(0, -2)}ying`] : /ue$/.test(v) ? [`${v.slice(0, -1)}ing`, `${v}ing`] : e && !/(ee|oe|ye)$/.test(v) ? [`${v.slice(0, -1)}ing`] : [`${dbl}ing`];
+  const reg = e ? `${v}d` : y ? `${v.slice(0, -1)}ied` : `${dbl}ed`;
+  const irr = VERBS.find((x) => x[0] === v)?.filter((x, i) => i > 0 && x !== s);
+  const past = irr ? (irr[0] ?? v) : reg;
+  const pp = irr ? (irr[1] ?? (/(come|run)$/.test(v) ? v : past)) : reg;
+  // Zwei übliche Formen: *fit/fitted*, *lit/lighted*, *lay/lied*; *shown/showed*, *gotten/got*.
+  const also = /^(fit|dream|lean|leap|light|lie)$/.test(v) ? [v === 'lie' ? 'lied' : reg] : [];
+  return { base: [v], s: [s], ing, past: [past, ...also], pp: [...new Set([pp, ...also, ...(/^(show|prove|get)$/.test(v) ? [past] : [])])] };
 }
 
 const COMPARE = [['good', 'better', 'best'], ['bad', 'worse', 'worst']];

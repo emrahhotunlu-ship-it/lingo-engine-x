@@ -66,7 +66,7 @@
 .lx-vw-words > li:last-child .lx-vw-word { border-bottom: 0; }
 .lx-vw-word-t { display: flex; flex: 1; flex-direction: column; gap: 1px; min-width: 0; }
 .lx-vw-word-t b { font-size: var(--t-text); font-weight: 600; overflow-wrap: anywhere; }
-.lx-vw-word-t span { font-size: var(--t-hint); color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-vw-word-t span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--t-hint); color: var(--fg-2); overflow: hidden; }
 .lx-vw-word[data-paused] .lx-vw-word-t b { color: var(--fg-2); }
 .lx-vw-word[aria-pressed='true'] { background: var(--act-soft); }
 .lx-vw-pill {

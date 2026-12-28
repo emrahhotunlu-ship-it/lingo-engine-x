@@ -58,7 +58,6 @@ export const vmDe = {
   vmWhyOther: '{given} ist ein anderes Wort. Gesucht war {answer} = {de}.',
   vmWhyOtherMeans: '{given} heißt {gde}. Gesucht war {answer} = {de}.',
   vmWhyOtherPair: 'Häufige Verwechslung: {pair} ≠ {answer}. Hier gesucht: {answer} = {de}.',
-  vmWhyOtherTrap: 'Nicht verwechseln: {given} heißt „{gde}“. Gesucht war {answer} = {de}.',
   vmWhyOtherFf: 'Deutsch-Falle: {pair} sieht aus wie ein deutsches Wort, heißt aber etwas anderes. Hier: {answer} = {de}.',
   vmWhyOtherParticle: 'Anderer Partikel, anderes Verb: {given} heißt nicht {de}. Das ist {answer}.',
   vmWhyEvade: '{given} versteht man, es ist aber allgemein. {answer} sagt es genauer. Dieses Wort willst du aktiv haben.',

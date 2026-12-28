@@ -262,7 +262,7 @@ function Item({ band, i, num, onAnswer }: { band: PlaceTest['bands'][number]; i:
 
 const SRC_KEY: Record<Src, 'vmPlSrcAlltag' | 'vmPlSrcCol' | 'vmPlSrcJob' | 'vmPlSrcOwn' | 'vmPlSrcBand'> = { alltag: 'vmPlSrcAlltag', col: 'vmPlSrcCol', job: 'vmPlSrcJob', own: 'vmPlSrcOwn', band: 'vmPlSrcBand' };
 // Abstufungen von Akzent und Neutral wie s3-04/s3-07 (Grün heißt „richtig“ und bleibt dafür frei; ux-reviewer S7c).
-const SRC_BAR: Record<Src, string> = { alltag: 'lx-vp-src-band', col: 'lx-vp-src-col', job: 'lx-vp-src-job', own: 'lx-vp-src-own', band: 'lx-vp-src-band' };
+const SRC_BAR: Record<Src, string> = { alltag: 'lx-vp-src-alltag', col: 'lx-vp-src-col', job: 'lx-vp-src-job', own: 'lx-vp-src-own', band: 'lx-vp-src-band' };
 
 function Result({ r, test, answers, num, onDone }: { r: PlaceResult; test: PlaceTest; answers: BandAnswers[]; num: (n: number) => string; onDone: () => void }) {
   const { t } = useT();

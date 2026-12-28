@@ -74,6 +74,7 @@ export type Check = {
 };
 
 const ARTICLES = /^(the|a|an)\s+/;
+const POSSESSIVES = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
 const PRONOUNS = new Set(['it', 'them', 'him', 'her', 'me', 'us', 'you', 'this', 'that']);
 export const PREPOSITIONS = new Set(['about', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'onto', 'to', 'until', 'with', 'within', 'over', 'under', 'against', 'towards', 'toward', 'through', 'during', 'since', 'after', 'before']);
 
@@ -278,13 +279,15 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   // (g) Artikel, Groß/klein, Apostrophe. Bei nicht Zählbarem bleibt „a/an“ stehen: *a feedback* ist ein Zählbarkeitsfehler (M79).
   const noArt = uncount && /^an? /.test(input) ? input : dropArticle(input, answer);
   if (noArt === answer) return { outcome: 'ok', ...(noArt !== input ? { note: 'article' } : {}) };
+  // *a little* für *kind of*: der Artikel gehört zur gleichwertigen Antwort.
+  const whole = input;
   input = noArt;
   // (h) britische Schreibweise ist richtig (A7)
   if (d.toUS(input) === d.toUS(answer)) return { outcome: 'ok', note: 'uk' };
 
   // Listen des Lehrers (genau festgelegte Antworten)
   const us = d.toUS;
-  let hit = inList(input, t.syn, us);
+  let hit = inList(input, t.syn, us) ?? inList(whole, t.syn, us);
   if (hit) return { outcome: 'syn', hit };
   hit = inList(input, t.uk, us);
   if (hit) return { outcome: 'syn', hit, note: 'uk' };
@@ -331,7 +334,7 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   if (t.bare && at.length > 1 && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'ok', note: 'article' };
   // Artikel und Pronomen sind Grammatik, kein falsches Partnerwort (*raise a question* statt *raise the question*, *set them up*).
   if (tok && DETS.has(tok[0]) && DETS.has(tok[1])) return /^an?$/.test(tok[0]) && /^an?$/.test(tok[1]) ? { outcome: 'typo', dist: 1, note: 'an' } : { outcome: 'infl', note: 'article' };
-  if (tok && PRONOUNS.has(tok[0]) && PRONOUNS.has(tok[1])) return { outcome: 'infl', note: 'grammar' };
+  if (tok && ((PRONOUNS.has(tok[0]) && PRONOUNS.has(tok[1])) || (POSSESSIVES.has(tok[0]) && POSSESSIVES.has(tok[1])))) return { outcome: 'infl', note: 'grammar' };
   if (at.length > 1 && it.join(' ') !== at.join(' ') && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'infl', note: 'article' };
 
   // (f) Bindestrich und Leerzeichen

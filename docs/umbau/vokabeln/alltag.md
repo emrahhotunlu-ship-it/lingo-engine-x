@@ -6,6 +6,9 @@ Emrah, 28.12.2026: „Alltag zuerst“, und er will bis B2 fest werden. Der ganz
 
 - `src/content/wt/alltag.json`, danach `alltag-2.json`, `alltag-3.json` …: `{v: 1, src, items: [{r, w, k: 'w'|'ch', p, d, g, s: [{x, xd} × 3], syn, trap: [{w, de}], lvl: 'A2'|'B1'|'B2'}]}`. `r` läuft über alle Portionen weiter; `x` hat genau eine `[Lücke]`.
 - **Nach jeder neuen oder geänderten Portion:** `node scripts/alltag-index.mjs` schreibt `alltag-index.json` (Bereich und Anzahl je Niveau). Eine neue Datei wird von selbst gefunden; Code ändert sich nicht. `tests/unit/vocab/alltag.test.ts` prüft Verzeichnis, eindeutige `r`/Wörter und Lücken.
+- `w` und `syn` sind Muster: *someone* steht für eine Person, *your* für jedes Besitzwort, *be* und Verben für ihre Formen. In der Lücke zählt ein `syn` nur in derselben Form wie das Gesuchte (*turned down* → *declined*, *gave her a ride* → *drove her*; `domain/synForm.ts`). Liste zum Durchlesen: `SYN_LISTE=<Datei> npx vitest run tests/unit/vocab/alltagForms.test.ts`.
+- `trap.de` ist der fertige deutsche Hinweis (höchstens 140 Zeichen), er steht so auf der Karte. Eine unbrauchbare Angabe in `syn` oder `trap` verliert nur sich selbst und steht im Protokoll (`vocab:alltag`).
+- Klammern in `d` werden angezeigt, müssen aber nicht getippt werden.
 - Geladen wird eine Portion erst beim Nachfüllen neuer Wörter; die nächste kommt dazu, wenn weniger als 40 Wörter übrig sind.
 
 ## Welche neuen Wörter kommen (`domain/fresh.ts`)

@@ -1,5 +1,6 @@
 import { isDrillSentence, lemmaCandidates } from '../shared';
 import { inflections, normalize, PARTICLES, PREPOSITIONS, type Target } from './check';
+import { formsOf, type Use, slotUse } from './synForm';
 import { CUE_MAX_LV, leaks, pickSentence } from './forms';
 import { hash32 } from './rand';
 import { exampleKey, exDeKey } from './sentKey';
@@ -424,6 +425,8 @@ export type Teach = {
   uncount?: boolean;
   /** Falscher Freund: das deutsche Fallenwort (für „Gesucht: …“). */
   ff?: string;
+  /** Karte aus der Alltagsliste: Stichwort, `gr.var` und Verwechslungen sind Muster (*give someone a ride*, *change your mind*). */
+  pattern?: boolean;
   /** Verwechslungspartner (Kontrastkarte). */
   pair?: string;
   family?: readonly string[];
@@ -442,9 +445,18 @@ export function posOf(raw: unknown): Pos | null {
   return null;
 }
 
+/** Wie das Stichwort in dieser Lücke steht (Zeit, Person, eingesetzte Wörter). */
+export const gapUse = (head: string, gap: Gap, pos: Pos | null): Use | null => {
+  const at = gap.segs.findIndex((s) => s.t === 'gap');
+  return slotUse(head, gap.answer, gap.segs.slice(0, at).map((s) => s.s).join(''), pos === 'noun');
+};
+
 /** Ziel für die Auswertung (`checkAnswer`). `answer` = Gesuchtes, wie es in der Lücke steht; ohne Satz die Grundform. */
 export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach, gap: Gap | null, head?: string): Target {
-  const syn = [...(lex.gr?.var ?? []), ...(teach.syn ?? [])];
+  // Alltagsliste: „passt auch“ steht dort in der Grundform mit Platzhaltern; in der Lücke zählt nur die passende Form (`synForm.ts`).
+  const use = teach.pattern && gap && head ? gapUse(head, gap, pos) : null;
+  const own = lex.gr?.var ?? [];
+  const syn = [...(use ? own.flatMap((v) => formsOf(v, use)) : own), ...(teach.syn ?? [])];
   return {
     answer,
     ...(head ? looseOf(head, gap) : {}),

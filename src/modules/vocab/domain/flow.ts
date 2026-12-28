@@ -1,7 +1,7 @@
 import { isProblem, leechTreatment } from './leech';
 import { addDays, dayKey } from '../shared';
 import { type Band, bandOf } from './band';
-import { type CardSentence, chooseSentence, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences } from './card';
+import { type CardSentence, chooseSentence, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences, gapUse } from './card';
 import { ANCHOR_NEW_DAY, anchorRenewed, famOf, type FamPos } from './care';
 import { type Catalog, loadByDay } from './catalog';
 import { type Check, type CheckDict, checkAnswer, damerau, inflections, normalize, type Target } from './check';
@@ -12,6 +12,8 @@ import type { UseInput } from './apply';
 import type { Task } from './session';
 import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, shownMeanings, viewOf } from './senses';
 import { hash32 } from './rand';
+import { V5_SRC } from './sources';
+import { formsOf, toPattern } from './synForm';
 import { sameNumberDe } from './wordForms';
 import type { Form, FormStats, Grade, Lex, Outcome, VocabCfg } from './types';
 
@@ -219,8 +221,9 @@ export function senseTeachOf(x: CardIn, q: CardModel): CardModel | null {
 }
 
 function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<string>; only: ReadonlySet<string> | null }): CardModel | null {
-  const { task, doc, lex, teach } = x;
+  const { task, doc, lex } = x;
   if (LATER.has(task.form)) return null;
+  const teach: Teach = doc.src === V5_SRC.alltag ? { ...x.teach, pattern: true } : x.teach;
   const head = headOf(task.path, doc);
   if (!head) return null;
   const de = str(doc.de);
@@ -240,7 +243,8 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   // Problemwort ab dem 3. Vergessen (Politur P2): ein Satz, den das Wort noch nie hatte, wenn es einen gibt.
   const unseen = isProblem(lex);
   const noSentence = (form: Form, mode: CardMode): CardModel => {
-    const answer = baseAnswer(head);
+    // Alltagsliste: das Muster bleibt ganz stehen (*do someone a favor*), *do him a favor* zählt genauso (`evaluate`).
+    const answer = teach.pattern ? head : baseAnswer(head);
     return { ...base, mode, form, sentence: null, answer, target: targetOf(lex, answer, pos, teach, null, head), cue: null, firstLetters: false };
   };
   if (task.form === 'probe') return noSentence('probe', 'probe');
@@ -396,7 +400,9 @@ export function checkMeaning(given: string, de: string, noun = false): Check {
   const g = canonDe(given);
   if (!g) return { outcome: 'dunno' };
   const vs = meaningVariants(de);
-  if (vs.includes(g)) return { outcome: 'ok' };
+  // Ganz genau so wie vorgegeben ist immer richtig: mit dem Zusatz in Klammern (*passen von der Größe*) oder mit „oder“ (*früher oder später*).
+  const full = [de.replace(/\([^)]*\)/g, ' '), ...de.split(/[,;/](?![^(]*\))/)].map(canonDe);
+  if (vs.includes(g) || full.includes(g)) return { outcome: 'ok' };
   // Einzahl oder Mehrzahl der deutschen Bedeutung ist gleich gut (Offensive O1: „Frist“ für „Fristen“).
   const alt = noun ? vs.find((v) => sameNumberDe(g, v)) : undefined;
   if (alt) return { outcome: 'ok', hit: alt };
@@ -440,7 +446,11 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
     // learning-scientist W7 SOLL 3: richtig, aber eine andere Bedeutung als die gelernte – das Warum sagt es („stimmt auch, gelernt: …“).
     return alt.outcome === 'ok' ? { ...alt, note: 'dict' } : own;
   }
-  const c = checkAnswer(given, m.target, dict);
+  if (m.teach.pattern && !m.sentence) {
+    const hit = m.target.syn?.find((s) => normalize(toPattern(given, s)) === normalize(s));
+    if (hit) return { outcome: 'syn', hit };
+  }
+  const c = checkAnswer(m.teach.pattern && !m.sentence ? toPattern(given, m.answer, true) : given, m.target, dict);
   // Genau die geprüfte Verwechslung getippt (*remember* statt *remind*): immer der Kontrast, auch wenn ein Wörterbuch sie gelten ließe. Buchung und
   // Kontrastkarte wie bei jedem Verwechslungspaar.
   const trap = c.outcome === 'ok' || c.outcome === 'syn' ? null : trapHit(m, given, dict);
@@ -453,18 +463,20 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
   return hit ? { outcome: 'syn', hit: hit.word, note: 'dict', de: hit.de } : c;
 }
 
-/** Verwechslung eines Worts: das andere englische Wort und was es heißt. */
+/** Verwechslung eines Worts: das andere englische Wort und die fertige kurze Erklärung (Deutsch): „lend = verleihen. Sich etwas leihen = borrow.“ */
 export type Trap = { w: string; de: string };
 /** `doc.trap`, tolerant gelesen (höchstens 3). */
 export function trapsOf(doc: Doc): Trap[] {
   const raw = Array.isArray(doc.trap) ? doc.trap : [];
   return raw.flatMap((x: unknown) => (x && typeof x === 'object' && str((x as Doc).w) && str((x as Doc).de) ? [{ w: str((x as Doc).w), de: str((x as Doc).de) }] : [])).slice(0, 3);
 }
-/** Ist die Eingabe eine dieser Verwechslungen (auch gebeugt: *remembered*)? */
+/** Ist die Eingabe eine dieser Verwechslungen (auch gebeugt: *remembered*, *made a break*)? */
 function trapHit(m: CardModel, given: string, dict: CheckDict): Trap | null {
+  if (!m.traps?.length) return null;
   const bare = (s: string): string => dict.toUS(normalize(s)).replace(/^to /, '');
   const g = bare(given);
-  return m.traps?.find((x) => g === bare(x.w) || inflections(bare(x.w)).has(g)) ?? null;
+  const use = m.sentence ? gapUse(m.head, m.sentence.gap, m.pos) : null;
+  return m.traps.find((x) => g === bare(x.w) || inflections(bare(x.w)).has(g) || (use && formsOf(x.w, use).some((f) => g === bare(f)))) ?? null;
 }
 
 /** Deutscher Wortstamm ohne Beugungs- und Steigerungsendung (*robuster* → *robust*, *stabile* → *stabil*), nur bei genug Rest. */

@@ -8,6 +8,22 @@ import type { AlltagRaw } from '../domain/sources';
 
 type Doc = Record<string, unknown>;
 
+const synSchema = z.string().trim().min(1).max(60);
+const trapSchema = z.object({ w: z.string().trim().min(1).max(60), de: z.string().trim().min(1).max(140) });
+/** Einzelne Angaben eines Eintrags: eine unbrauchbare fällt weg (gemeldet), die anderen bleiben. */
+function parts<T>(raw: unknown, schema: z.ZodType<T>, what: string): T[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    logWarn('vocab:alltag', { message: 'keine Liste' }, what);
+    return [];
+  }
+  return raw.flatMap((x: unknown) => {
+    const r = schema.safeParse(x);
+    if (!r.success) logWarn('vocab:alltag', r.error, what);
+    return r.success ? [r.data] : [];
+  });
+}
+
 const entrySchema = z.object({
   r: z.number().int().min(1),
   w: z.string().trim().min(1).max(60),
@@ -16,8 +32,8 @@ const entrySchema = z.object({
   d: z.string().trim().min(1).max(120),
   g: z.string().max(200).catch(''),
   s: z.array(z.object({ x: z.string().min(6).max(220), xd: z.string().min(3).max(260) })).min(1).max(5),
-  syn: z.array(z.string().trim().min(1).max(60)).catch([]),
-  trap: z.array(z.object({ w: z.string().trim().min(1).max(60), de: z.string().trim().min(1).max(80) })).catch([]),
+  syn: z.unknown().optional(),
+  trap: z.unknown().optional(),
   lvl: z.enum(['A2', 'B1', 'B2']),
 });
 
@@ -26,7 +42,9 @@ export function readAlltag(raw: unknown): AlltagRaw[] {
   const items = raw && typeof raw === 'object' && Array.isArray((raw as Doc).items) ? ((raw as Doc).items as unknown[]) : [];
   const out = items.flatMap((x) => {
     const r = entrySchema.safeParse(x);
-    return r.success ? [r.data] : [];
+    if (!r.success) return [];
+    const e = r.data;
+    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`) }];
   });
   if (out.length !== items.length) logWarn('vocab:alltag', { message: `${items.length - out.length} ungültige Einträge` });
   return out;

@@ -58,7 +58,6 @@ export const vmEn = {
   vmWhyOther: '{given} is a different word. You needed {answer} = {de}.',
   vmWhyOtherMeans: '{given} means {gde}. You needed {answer} = {de}.',
   vmWhyOtherPair: 'Common mix-up: {pair} ≠ {answer}. Here you need {answer} = {de}.',
-  vmWhyOtherTrap: 'Don’t mix them up: {given} means “{gde}”. The answer was {answer} = {de}.',
   vmWhyOtherFf: 'German trap: {pair} looks like a German word but means something else. Here: {answer} = {de}.',
   vmWhyOtherParticle: "Different particle, different verb: {given} doesn't mean {de}. That's {answer}.",
   vmWhyEvade: "{given} gets the idea across but is general. {answer} is more precise. That's the word to make active.",

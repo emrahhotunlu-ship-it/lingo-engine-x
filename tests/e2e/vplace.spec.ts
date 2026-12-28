@@ -94,7 +94,8 @@ for (const vp of [
       await expect(page.getByTestId('vp-band-2500')).toHaveAttribute('data-s', 'bad');
       await expect(page.getByTestId('vp-band-4000')).toHaveAttribute('data-s', 'bad');
       for (const lo of [6000, 8000, 10000]) await expect(page.getByTestId(`vp-band-${lo}`)).toHaveAttribute('data-s', 'skip');
-      await expect(page.getByTestId('vp-mix').locator('li')).toHaveCount(4);
+      // „Alltag zuerst“ (28.12.2026, Standard): neue Wörter kommen aus dem Alltag und den eigenen Funden.
+      await expect(page.getByTestId('vp-mix').locator('li')).toHaveCount(2);
       await page.getByTestId('vp-words-toggle').click();
       await expect(page.getByTestId('vp-words').locator('li')).toHaveCount(16);
       expect(await layoutProblems(page)).toEqual([]);

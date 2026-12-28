@@ -310,7 +310,7 @@ function IntroSenses({ card, meanings }: { card: CardModel; meanings: readonly I
 
 /** Einführung eines Worts mit einer Bedeutung (Kern, 03.11.2026). */
 function IntroOne({ card }: { card: CardModel }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const whole = fullText(card);
   const line = ipaLine(t, card);
   const partners = partnersOf(card.col, 3);
@@ -353,15 +353,15 @@ function IntroOne({ card }: { card: CardModel }) {
         </div>
       )}
       {card.traps?.length ? (
-        <p className="lx-t-support m-0 text-muted" data-testid="vm-intro-trap">
-          {t('vmIntroTrap')}{' '}
-          {card.traps.map((x, i) => (
-            <span key={x.w}>
-              {i > 0 ? ' · ' : ''}
-              <span lang="en">{x.w}</span> – <span lang="de">{x.de}</span>
-            </span>
+        <div className="lx-t-support text-muted" data-testid="vm-intro-trap">
+          <span>{t('vmIntroTrap')}</span>
+          {/* Die Hinweise sind fertige deutsche Sätze; auf Englisch steht nur das Wort (Kap. 10, Sprachtreue). */}
+          {card.traps.map((x) => (
+            <p key={x.w} className="m-0" lang={lang}>
+              {lang === 'de' ? x.de : x.w}
+            </p>
           ))}
-        </p>
+        </div>
       ) : null}
       {partners.length > 0 && (
         <div className="lx-kintro-sec" data-testid="vm-intro-partners">

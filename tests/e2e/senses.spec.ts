@@ -216,8 +216,9 @@ test.describe('Handy 390', () => {
         lex: fresh,
       },
     };
-    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'new5' }, { migrated: false, fake: { patch } });
+    const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, fake: { patch } });
     await screen(page, 'vlearn');
+    await page.getByTestId('vm-start-go').tap();
     await expect(page.getByTestId('vm-know')).toBeVisible();
     await page.getByTestId('vm-know-no').tap();
     const items = page.getByTestId('vm-intro-sense');

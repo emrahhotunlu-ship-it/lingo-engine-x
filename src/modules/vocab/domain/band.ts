@@ -214,7 +214,7 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       return rule('vmWhyOrder', v);
     case 'other': {
       if (check.note === 'ff') return teachWhy ?? rule('vmWhyOtherFf', { ...v, pair: given });
-      if (check.note === 'pair') return check.de ? rule('vmWhyOtherTrap', { ...v, gde: check.de }) : rule('vmWhyOtherPair', { ...v, pair: given });
+      if (check.note === 'pair') return check.de && x.lang === 'de' ? { kind: 'teach', text: check.de } : rule('vmWhyOtherPair', { ...v, pair: given });
       if (check.note === 'particle') return rule('vmWhyOtherParticle', v);
       const gde = x.meaningOf?.(given) ?? null;
       return gde ? rule('vmWhyOtherMeans', { ...v, gde }) : rule('vmWhyOther', v);

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
+import { clearLog, getLog } from '../../../src/platform/diagnostics';
 import { loadAlltag, readAlltag, tagExisting } from '../../../src/modules/vocab/data/alltag';
 import { writeVocabSettings } from '../../../src/modules/vocab/data/settings';
 import { type AlltagIndex, filesFor, levelStats, LEVELS, NEXT_FILE_AT, tagOf, upOf } from '../../../src/modules/vocab/domain/alltag';
@@ -73,6 +74,14 @@ describe('Portionen nachladen und Niveau zählen', () => {
   it('ein kaputter Eintrag fällt weg, nicht die Portion', () => {
     expect(readAlltag({ items: [entry(1), { r: 'x' }, entry(2)] }).map((e) => e.r)).toEqual([1, 2]);
     expect(readAlltag(null)).toEqual([]);
+  });
+  it('eine unbrauchbare Verwechslung oder Gleichwertiges verliert nur sich selbst, und das Protokoll nennt es', () => {
+    clearLog();
+    const good = { w: 'lend', de: `lend = verleihen. ${'x'.repeat(122)}` };
+    const [e] = readAlltag({ items: [{ ...entry(1), syn: ['ok', '', 7], trap: [good, { w: 'loan', de: 'y'.repeat(141) }, { w: 'z' }] }] });
+    expect(good.de).toHaveLength(140);
+    expect(e).toMatchObject({ syn: ['ok'], trap: [good] });
+    expect(getLog().filter((x) => x.scope === 'vocab:alltag')).toHaveLength(4);
   });
 });
 
@@ -165,7 +174,8 @@ describe('Karte eines Alltagsworts', () => {
     for (const given of ['remember', 'remembered']) {
       const c = evaluate(m, given, dict);
       expect(c).toMatchObject({ outcome: 'other', note: 'pair', de: 'sich erinnern' });
-      expect(whyOf({ check: c, given, answer: m.answer, de: m.de, pos: m.pos, teach: {}, lang: 'de' })).toMatchObject({ kind: 'rule', key: 'vmWhyOtherTrap', vars: { given, gde: 'sich erinnern' } });
+      expect(whyOf({ check: c, given, answer: m.answer, de: m.de, pos: m.pos, teach: {}, lang: 'de' })).toEqual({ kind: 'teach', text: 'sich erinnern' });
+      expect(whyOf({ check: c, given, answer: m.answer, de: m.de, pos: m.pos, teach: {}, lang: 'en' })).toMatchObject({ kind: 'rule', key: 'vmWhyOtherPair' });
     }
     expect(evaluate(m, 'forget', dict).note).toBeUndefined();
     // Ohne Satz lässt das Wörterbuch vieles gelten – die geprüfte Verwechslung nie.
@@ -254,7 +264,7 @@ describe('Runde', () => {
     expect(run.get()).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/apple' } });
     skipTo(run, (v) => isAsk(v) && v.k === 'card' && v.task.path === 'vocab/bridge');
     run.check('however', { ms: 3000, fk: 900 });
-    expect(run.get()).toMatchObject({ k: 'band', band: { verdict: 'notYet', next: { kind: 'relearn' }, why: { key: 'vmWhyOtherTrap' } } });
+    expect(run.get()).toMatchObject({ k: 'band', band: { verdict: 'notYet', next: { kind: 'relearn' }, why: { kind: 'teach', text: 'jedoch' } } });
     run.next();
     expect(run.get()).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/bridge' } });
     skipTo(run, (v) => isAsk(v) && v.k === 'card' && v.task.path === 'vocab/candle');

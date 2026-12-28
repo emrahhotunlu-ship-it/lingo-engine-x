@@ -9,7 +9,7 @@ import { dump } from './trainerHelpers';
 // Bilder: `SHOTS=<Ordner>` (dazu `THEME=dark`).
 
 type Doc = Record<string, unknown>;
-type Entry = { r: number; w: string; d: string; lvl: string; s: { x: string }[]; trap: { w: string }[] };
+type Entry = { r: number; w: string; d: string; lvl: string; s: { x: string }[]; trap: { w: string; de: string }[] };
 const LIST = (JSON.parse(readFileSync(new URL('../../src/content/wt/alltag.json', import.meta.url), 'utf8')) as { items: Entry[] }).items;
 const NOW = Date.parse(SEED_EVENING);
 const D = 86_400_000;
@@ -105,11 +105,11 @@ for (const vp of [
         await page.clock.setFixedTime(new Date(NOW + 9000));
         await typeInGap(page, trap.w);
         await page.getByTestId('vm-check').click();
-        await expect(page.getByTestId('vm-why')).toContainText(trap.w);
+        await expect(page.getByTestId('vm-why')).toContainText(trap.de);
         expect(await layoutProblems(page)).toEqual([]);
         await shot(page, '7-verwechslung');
         await page.getByTestId('vm-next').click();
-        await expect(page.getByTestId('vm-intro-trap').first()).toContainText(trap.w);
+        await expect(page.getByTestId('vm-intro-trap').first()).toContainText(trap.de);
         expect(await layoutProblems(page)).toEqual([]);
         await shot(page, '8-einfuehrung-verwechslung');
         expect(errors).toEqual([]);
