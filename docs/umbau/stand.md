@@ -1314,3 +1314,11 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Rückweg Test-Link:** v127 `1798398324-628b`.
 - **Nachbesserung nach Emrahs erstem Üben** („1 war so ein normales Basiswort … ich habe gedacht, da kommen jetzt mehr“), Test-Link v129 `1798482005-60f9`: zuerst kamen zwei Unterrichtswörter. Jetzt zwei Alltagswörter vorn, höchstens ein Unterrichtswort am Tag, Unterricht und eigene Funde höchstens jedes fünfte, erstes neues Wort nach 2 Wiederholungen, dann alle 4; Alltagswörter rücken bei knapper Zeit nie nach hinten. Untergrenze bleibt 2 (3 staute in der 60-Tage-Simulation bis 130).
 - **Live** seit 28.12.2026: `JLL8…` v136 `1798484370-2d4f` (Emrahs „Live“, Rückweg v135 `1798398655-6c5f`). Danach `vmod/care-pause` (87 Pausen) und `vmod/care.parts` geschrieben; die App führt sie beim nächsten Öffnen aus. Der Plan vom 28.12. war schon eingefroren, Alltagswörter kommen ab dem 29.12. von selbst.
+
+## 28.12.2026, abends – 80 % der Wörter-Zeit für Alltagswörter (Test-Link v130 `1798486393-68da`, noch nicht live)
+- **Anlass:** Emrah: „so schnell wie möglich a2-b2 fix … Fokus 80% auf die Basis Alltagswörter wie besprochen“. Regel in `docs/entscheidungen.md`.
+- **App:** Tagesplan (`domain/day.ts` `EVERYDAY_SHARE`), bis 10 neue am Tag (`EVERYDAY_NEW_MAX`), höchstens ein anderes neues (`OTHERS_PER_DAY`), Ältere dazwischen gestreut, freie Runden 80/20, erstes neues Wort nach einer Wiederholung, Startkarte nennt die 80 %.
+- **Geprüft:** 8.494 Einzeltests vor und 893 Wörter-Tests nach der letzten Korrektur, 164 + 28 Bildschirmtests (2 rote wegen geänderter Zahl behoben), Simulation 28 und 60 Tage, Lint, Typen, Plattform, Größe.
+- **Live-Daten:** `vmod/day.d` in der echten App auf den 27.12. zurückgesetzt (Emrah: „ich will heute den neuen Plan“), der Plan entsteht beim nächsten Öffnen neu. Nach dem Live-Gang heute noch einmal zurücksetzen, falls er schon neu entstanden ist.
+- **Offen:** Portion 2 (die nächsten 400, dazu rund 75 wartende eigene Karten bis B2 als Alltagswörter kennzeichnen), Tagesziel höher (Frage an Emrah).
+- **Rückweg Test-Link:** v129 `1798482005-60f9`.
