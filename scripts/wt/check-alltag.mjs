@@ -119,6 +119,11 @@ items.forEach((e, i) => {
   if (brit.has(h)) err(e, 'britisches Stichwort');
   if (!Array.isArray(e.syn) || !Array.isArray(e.trap)) err(e, 'syn oder trap ist keine Liste');
   for (const s of e.syn) if (!isText(s) || head(s) === h) err(e, `syn „${s}“`);
+  // „an [awkward] silence“ passt nicht zu „weird“: der Artikel vor der Lücke muss auch zur gleichwertigen Antwort passen.
+  for (const { x } of e.s) {
+    const art = /\b(an?) \[/i.exec(x)?.[1]?.toLowerCase();
+    if (art) for (const s of e.syn) if (/^[aeiou]/i.test(s) !== (art === 'an')) err(e, `Artikel „${art}“ passt nicht zu „${s}“: ${x}`);
+  }
   if (new Set(e.syn).size !== e.syn.length) err(e, 'syn doppelt');
   for (const t of e.trap) {
     if (!isText(t.w) || !isText(t.de) || head(t.w) === h) err(e, `trap „${t.w}“`);

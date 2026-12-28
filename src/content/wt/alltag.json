@@ -853,8 +853,8 @@
 "g": "not normal in a way that is hard to explain",
 "s": [
 {"x": "That's [weird], my key doesn't work.", "xd": "Das ist komisch, mein Schlüssel geht nicht."},
-{"x": "I had a really [weird] dream last night.", "xd": "Ich hatte letzte Nacht einen echt seltsamen Traum."},
-{"x": "My computer is making a [weird] noise.", "xd": "Mein Computer macht ein merkwürdiges Geräusch."}
+{"x": "I had this really [weird] dream last night.", "xd": "Ich hatte letzte Nacht so einen echt seltsamen Traum."},
+{"x": "My computer makes [weird] noises when I open this file.", "xd": "Mein Computer macht merkwürdige Geräusche, wenn ich diese Datei öffne."}
 ],
 "syn": ["strange", "odd"],
 "trap": [],
@@ -1579,7 +1579,7 @@
 "d": "unangenehm, komisch (die Stimmung)",
 "g": "making people feel not relaxed with each other",
 "s": [
-{"x": "There was an [awkward] silence after his joke.", "xd": "Nach seinem Witz war eine unangenehme Stille."},
+{"x": "There was this [awkward] silence after his joke.", "xd": "Nach seinem Witz war eine unangenehme Stille."},
 {"x": "It was [awkward] to see my ex at the party.", "xd": "Es war komisch, meinen Ex auf der Party zu sehen."},
 {"x": "The meeting with my old boss was a little [awkward].", "xd": "Das Treffen mit meinem alten Chef war etwas unangenehm."}
 ],
