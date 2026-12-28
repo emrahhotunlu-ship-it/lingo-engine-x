@@ -12,7 +12,7 @@ import { exDeKey as exDeKeyOf } from '../domain/card';
 import { needsKnow, reportPatch } from '../domain/know';
 import type { VocabAi } from '../aiPort';
 import { fillKnowOne } from './know';
-import { groupOf, tierOf } from '../domain/ladder';
+import { groupOf, knewAtOnce, tierOf } from '../domain/ladder';
 import { againTomorrow, restartLex } from '../domain/manage';
 import { attemptsOf, daysUntil, HISTORY_DAYS, timeline, timelineStart, type Attempt, type Cell } from '../domain/stats';
 import type { Lex } from '../domain/types';
@@ -93,6 +93,8 @@ async function readOr(path: string): Promise<Doc | null> {
 /** „Nächster Schritt“ je Stufe (Aufstiegsregeln ladder.ts `canAscend`). */
 export function nextStepText(lex: Lex, t: T): string {
   if (lex.intro === null) return t('vmWpNextNew');
+  // Sofort gewusst: ein Schritt bis „sicher“ – die Kontrolle nach rund zwei Wochen.
+  if (knewAtOnce(lex)) return t('vmWpNextKnown');
   const f = lex.ev.f.length;
   switch (lex.lv) {
     case 1:

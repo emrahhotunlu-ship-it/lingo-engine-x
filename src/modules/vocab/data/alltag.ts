@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { logError, logWarn, type Writer } from '../shared';
 import { type AlltagIndex, filesFor, tagOf } from '../domain/alltag';
+import { posOf } from '../domain/card';
 import { headwordOf } from '../domain/dupes';
+import { partsDe } from '../domain/flow';
+import { deAll } from '../domain/senses';
 import type { AlltagRaw } from '../domain/sources';
 
 // Alltagsliste lesen (Portionen, domain/alltag.ts) und schon vorhandene Karten, deren Wort darin steht, mit Listenplatz und Niveau kennzeichnen.
@@ -64,14 +67,30 @@ export async function loadAlltag(src: AlltagSource, docs: ReadonlyMap<string, Do
   return parts.flatMap(readAlltag);
 }
 
-/** Karten, deren Wort in der Liste steht, bekommen einmal `alltag {r, lvl}` (nur ergänzt). Liefert die gekennzeichneten Dokumente. */
+/** Wörter, die in deutschen Bedeutungen nur den Bau zeigen und keine gemeinsame Bedeutung beweisen. */
+const FILL = new Set(['sich', 'etwas', 'jemand', 'jemanden', 'jemandem', 'einer', 'einen', 'einem', 'eine', 'nicht', 'auch', 'oder', 'sein', 'haben', 'werden', 'machen', 'kommen', 'gehen', 'ganz']);
+const deWords = (de: string): Set<string> => new Set(partsDe(de).flatMap((p) => [p.key, ...p.key.split(' ').filter((w) => w.length >= 4 && !FILL.has(w))]));
+/**
+ * Steht auf dieser Karte dasselbe Wort in derselben Bedeutung wie in der Liste? *outlet* „Verkaufsstelle“ ist nicht das Alltagswort „Steckdose“: so eine
+ * Karte zählt nicht als Alltagswort. Gleich heißt: verträgliche Wortart und mindestens ein gemeinsames deutsches Wort. Ohne Bedeutung entscheidet das Wort.
+ */
+export function sameEntry(doc: Doc, e: Pick<AlltagRaw, 'd' | 'p'>): boolean {
+  const de = deAll(doc) || (typeof doc.de === 'string' ? doc.de : '');
+  const [a, b] = [posOf(doc.pos), posOf(e.p)];
+  if (a && b && a !== b) return false;
+  if (!de.trim()) return true;
+  const want = deWords(e.d);
+  return [...deWords(de)].some((w) => want.has(w));
+}
+
+/** Karten, deren Wort (in dieser Bedeutung) in der Liste steht, bekommen einmal `alltag {r, lvl}` (nur ergänzt). Liefert die gekennzeichneten Dokumente. */
 export async function tagExisting(writer: Writer, list: readonly AlltagRaw[], docs: ReadonlyMap<string, Doc>): Promise<Map<string, Doc>> {
   const at = new Map(list.map((e) => [headwordOf(e.w), e]));
   const out = new Map<string, Doc>();
   for (const [path, doc] of docs) {
     const head = path.startsWith('chunk/') ? doc.en : doc.word;
     const e = typeof head === 'string' && !tagOf(doc) ? at.get(headwordOf(head)) : undefined;
-    if (!e) continue;
+    if (!e || !sameEntry(doc, e)) continue;
     const alltag = { r: e.r, lvl: e.lvl };
     try {
       await writer.transform(path, (cur) => (cur && !tagOf(cur) ? { update: { alltag } } : null));

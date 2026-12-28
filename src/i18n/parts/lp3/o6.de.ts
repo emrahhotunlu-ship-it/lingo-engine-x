@@ -25,7 +25,7 @@ export const moO6De = {
   moSTierSafe: 'Sicher',
   moSTierAlmost: 'Fast sicher',
   moSTierLearning: 'Lernst du',
-  moSExplainSafe: 'Sicher heißt: an mindestens drei Tagen ohne Hilfe gewusst, mit wachsendem Abstand. Ein Wort fällt nur durch falsche Antworten heraus, nie durch Zeit. Bei sehr gut gelernten Wörtern braucht es dafür mehrere Fehler.',
+  moSExplainSafe: 'Sicher heißt: an mindestens drei Tagen ohne Hilfe gewusst, mit wachsendem Abstand – oder sofort gewusst und rund zwei Wochen später noch einmal. Ein Wort fällt nur durch falsche Antworten heraus, nie durch Zeit. Bei sehr gut gelernten Wörtern braucht es dafür mehrere Fehler.',
   moSExplainAlmost: 'Fast sicher heißt: noch eine Stufe bis sicher. Meist fehlt ein weiterer Tag ohne Hilfe oder etwas mehr Abstand.',
   moSExplainLearning: 'Diese Wörter kommen gerade öfter dran.',
   moSNew7: 'Neu in den letzten 7 Tagen',

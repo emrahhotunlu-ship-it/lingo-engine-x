@@ -5,8 +5,8 @@ import { lexOf } from '../data/lex';
 import { type AlltagIndex, levelStats } from '../domain/alltag';
 import { CHECK_SIZE } from '../domain/types';
 
-// „Alltagswörter bis B2“ im Reiter Wörter (Emrah 28.12.2026: „so dass ich bis B2 fest werde“): je Niveau ein schmaler Balken „sicher von gesamt“.
-// Die Gesamtzahl kommt aus dem kleinen Verzeichnis der Portionen, „sicher“ aus den Karten (Stufe 5–7, wie überall).
+// „Alltagswörter bis B2“ im Reiter Wörter (Emrah 28.12.2026: „so dass ich bis B2 fest werde“): je Niveau ein schmaler Balken, satt = sicher, hell = fast sicher.
+// Die Gesamtzahl kommt aus dem kleinen Verzeichnis der Portionen, der Stand aus den Karten (Stufe 5–7 und 4, wie überall).
 
 const INDEX = ALLTAG_INDEX as AlltagIndex;
 const NONE = new Map<string, Record<string, unknown>>();
@@ -32,13 +32,16 @@ export function AlltagCard({ onCheck }: { onCheck: () => void }) {
       <p className="lx-vw-al-s">{t('vmAlSub')}</p>
       <ul className="lx-vw-al-l">
         {stats.map((x) => (
-          <li key={x.lvl} data-testid={`vw-alltag-${x.lvl}`} data-safe={x.safe} data-total={x.total}>
-            <span aria-hidden="true">{x.lvl}</span>
-            <span className="lx-vw-al-b" role="img" aria-label={t('vmAlAria', { lvl: x.lvl, safe: x.safe, total: x.total })}>
-              <i style={{ width: `${(100 * x.safe) / x.total}%` }} />
+          <li key={x.lvl} data-testid={`vw-alltag-${x.lvl}`} data-safe={x.safe} data-almost={x.almost} data-total={x.total}>
+            <span className="lx-vw-al-r lx-tnum" aria-hidden="true">
+              <b>{x.lvl}</b>
+              <span>{t('vmAlN', { safe: x.safe, almost: x.almost })}</span>
+              <span>{t('vmAlOf', { total: x.total })}</span>
             </span>
-            <span className="lx-tnum" aria-hidden="true">
-              {t('vmAlN', { safe: x.safe, total: x.total })}
+            {/* Satt = sicher, hell = fast sicher (dieselben Gruppen wie die Filter darunter). */}
+            <span className="lx-vw-al-b" role="img" aria-label={t('vmAlAria', { lvl: x.lvl, safe: x.safe, almost: x.almost, total: x.total })}>
+              <i style={{ width: `${(100 * x.safe) / x.total}%` }} />
+              <i data-almost="" style={{ width: `${(100 * x.almost) / x.total}%` }} />
             </span>
           </li>
         ))}

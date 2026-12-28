@@ -456,7 +456,8 @@ export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach
   // Alltagsliste: „passt auch“ steht dort in der Grundform mit Platzhaltern; in der Lücke zählt nur die passende Form (`synForm.ts`).
   const use = teach.pattern && gap && head ? gapUse(head, gap, pos) : null;
   const own = lex.gr?.var ?? [];
-  const syn = [...(use ? own.flatMap((v) => formsOf(v, use)) : own), ...(teach.syn ?? [])];
+  const flex = (l: readonly string[] | undefined): string[] => (use ? [...new Set((l ?? []).flatMap((v) => formsOf(v, use)))] : [...(l ?? [])]);
+  const syn = [...flex(own), ...flex(teach.syn)];
   return {
     answer,
     ...(head ? looseOf(head, gap) : {}),
@@ -464,10 +465,10 @@ export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach
     pos,
     ...(gap ? {} : { bare: true }),
     ...(syn.length ? { syn } : {}),
-    ...(teach.uk?.length ? { uk: teach.uk } : {}),
-    ...(teach.evade?.length ? { evade: teach.evade } : {}),
-    ...(teach.colloc?.length ? { colloc: teach.colloc } : {}),
-    ...(teach.prep?.length ? { prep: teach.prep } : {}),
+    ...(teach.uk?.length ? { uk: flex(teach.uk) } : {}),
+    ...(teach.evade?.length ? { evade: flex(teach.evade) } : {}),
+    ...(teach.colloc?.length ? { colloc: flex(teach.colloc) } : {}),
+    ...(teach.prep?.length ? { prep: flex(teach.prep) } : {}),
     ...(lex.gr?.cnt === 'u' || teach.uncount ? { uncount: true } : {}),
     ...(teach.family?.length ? { family: teach.family } : {}),
     ...(gap?.before ? { before: gap.before } : {}),

@@ -3,14 +3,16 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
 import { clearLog, getLog } from '../../../src/platform/diagnostics';
-import { loadAlltag, readAlltag, tagExisting } from '../../../src/modules/vocab/data/alltag';
+import { loadAlltag, readAlltag, sameEntry, tagExisting } from '../../../src/modules/vocab/data/alltag';
 import { writeVocabSettings } from '../../../src/modules/vocab/data/settings';
 import { type AlltagIndex, filesFor, levelStats, LEVELS, NEXT_FILE_AT, tagOf, upOf } from '../../../src/modules/vocab/domain/alltag';
 import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
 import { sentencesOf } from '../../../src/modules/vocab/domain/card';
 import { cardOf, evaluate } from '../../../src/modules/vocab/domain/flow';
 import { pickFresh } from '../../../src/modules/vocab/domain/fresh';
-import { learnedOn } from '../../../src/modules/vocab/domain/ladder';
+import { type DayPlan, type PlanEntry, swapEntry } from '../../../src/modules/vocab/domain/day';
+import { headwordOf } from '../../../src/modules/vocab/domain/dupes';
+import { knewAtOnce, KNOWN_LV, learnedOn, tierOf } from '../../../src/modules/vocab/domain/ladder';
 import { applyAnswer, emptyLex, KNEW_START_MS, KNEW_TOTAL_MS, knewNow, knownNow, KNOWN_CHECK, type PlanCtx } from '../../../src/modules/vocab/domain/planner';
 import { whyOf } from '../../../src/modules/vocab/domain/band';
 import { CHECK_SIZE, DEFAULT_CFG, type Lex } from '../../../src/modules/vocab/domain/types';
@@ -56,13 +58,23 @@ describe('Portionen nachladen und Niveau zählen', () => {
     // Ein nach vorn geholtes Wort lädt seine Portion.
     expect(filesFor(src.index, used(0), [130])).toEqual(['alltag', 'alltag-3']);
   });
-  it('„sicher von gesamt“ aus den Daten: Stufe 5–7, auch pausiert; neue und fast sichere nicht', () => {
+  it('„sicher“ (Stufe 5–7) und „fast sicher“ (4) von gesamt; je Listenplatz einmal, die bessere Karte zählt', () => {
     const c = (r: number, lvl: string, lv: number, intro: string | null = DAY) => ({ doc: { alltag: { r, lvl } }, lex: { lv, intro } });
-    const s = levelStats(src.index, [c(1, 'A2', 5), c(2, 'A2', 4), c(3, 'B1', 7), c(4, 'B2', 1, null), { doc: {}, lex: { lv: 6, intro: DAY } }]);
-    expect(s).toEqual([{ lvl: 'A2', safe: 1, total: 60 }, { lvl: 'B1', safe: 1, total: 60 }, { lvl: 'B2', safe: 0, total: 60 }]);
+    const s = levelStats(src.index, [c(1, 'A2', 5), c(1, 'A2', 4), c(1, 'A2', 6), c(2, 'A2', 4), c(3, 'B1', 7), c(4, 'B2', 1, null), c(5, 'B2', 3), { doc: {}, lex: { lv: 6, intro: DAY } }]);
+    expect(s).toEqual([{ lvl: 'A2', safe: 1, almost: 1, total: 60 }, { lvl: 'B1', safe: 1, almost: 0, total: 60 }, { lvl: 'B2', safe: 0, almost: 0, total: 60 }]);
+  });
+  it('dasselbe Wort in anderer Bedeutung oder Wortart ist kein Alltagswort (outlet, scratch); alle anderen Überschneidungen mit der Business-Liste schon', () => {
+    const all = readdirSync(WT).filter((n) => /^alltag(-\d+)?\.json$/.test(n)).flatMap((f) => readAlltag(read(f)));
+    const bsl = new Map((read('bsl.json').items as { w: string; p: string; d: string }[]).map((e) => [headwordOf(e.w), e]));
+    const both = all.flatMap((e) => (bsl.has(headwordOf(e.w)) ? [{ e, b: bsl.get(headwordOf(e.w))! }] : []));
+    expect(both.length).toBeGreaterThan(15);
+    expect(both.filter(({ e, b }) => !sameEntry({ pos: b.p, de: b.d }, e)).map(({ e }) => e.w).sort()).toEqual(['outlet', 'scratch']);
+    const remind = { d: 'jemanden (an etwas) erinnern', p: 'verb' };
+    for (const de of ['erinnern', 'jdn. an etw. erinnern; mahnen', '']) expect(sameEntry({ de }, remind), de).toBe(true);
+    expect(sameEntry({ de: 'sich etwas merken' }, remind)).toBe(false);
   });
   it('schon vorhandene Karten mit einem Wort der Liste werden einmal gekennzeichnet, sonst nichts geändert', async () => {
-    const seed = { 'vocab/x': { word: 'to apple', de: 'Apfel', src: 'lookup', lex: emptyLex('w', 'edge', T0) }, 'vocab/y': { word: 'nothing', de: 'nichts' } };
+    const seed = { 'vocab/x': { word: 'to apple', de: 'Dinga0', src: 'lookup', lex: emptyLex('w', 'edge', T0) }, 'vocab/z': { word: 'bridge', de: 'Gebiss', src: 'lookup', lex: emptyLex('w', 'edge', T0) }, 'vocab/y': { word: 'nothing', de: 'nichts' } };
     const w = world({ seed });
     const docs = new Map(w.cards());
     const l = await loadAlltag(src, docs, []);
@@ -114,7 +126,7 @@ describe('Auswahl: Alltag zuerst', () => {
   });
   it('Sinngruppen gelten auch hier; schon Gekonntes zählt nicht als neues Wort', () => {
     expect(pick([it0('a1', 'alltag', 1, { sg: ['g:x'] }), it0('a2', 'alltag', 2, { sg: ['g:x'] }), it0('a3', 'alltag', 3)], 2)).toEqual(['a1', 'a3']);
-    const knew = { ...it0('k', 'own', 0), lex: { ...emptyLex('w', 'edge', T0), intro: DAY, lv: 5 } };
+    const knew = { ...it0('k', 'own', 0), lex: { ...emptyLex('w', 'edge', T0), intro: DAY, lv: KNOWN_LV } };
     expect(learnedOn(knew.lex, DAY)).toBe(false);
     expect(pick([knew, ...pool], 5)).toEqual(pick(pool, 5));
   });
@@ -191,18 +203,24 @@ describe('„Kennst du es schon?“ auf Englisch', () => {
     expect(knewNow({ ...a, outcome: 'typo' })).toBe(true);
     for (const x of [{ hint: 1 }, { fk: KNEW_START_MS + 1 }, { ms: KNEW_TOTAL_MS + 1 }, { outcome: 'syn' as const }, { outcome: 'wrong' as const }]) expect(knewNow({ ...a, ...x })).toBe(false);
   });
-  it('gekonnt: Stufe 5, eine Kontrolle in rund zwei Wochen; danach wochenlang Ruhe – oder normal üben', () => {
+  it('gekonnt: „fast sicher“ (Stufe 4), eine Kontrolle in rund zwei Wochen; bestanden = „sicher“ und wochenlang Ruhe, sonst normal üben (Stufe 3)', () => {
     const l = knownNow(emptyLex('w', 'core', T0), { t: T0, sentence: 'a' }, ctx).lex;
     const wait = (l.b!.due - dayStartOf(DAY)) / D;
-    expect(l).toMatchObject({ intro: DAY, day: DAY, lv: 5, step: null });
+    expect(l).toMatchObject({ intro: DAY, day: DAY, lv: 4, step: null });
+    expect(knewAtOnce(l)).toBe(true);
     expect(wait).toBeGreaterThanOrEqual(KNOWN_CHECK[0]);
     expect(wait).toBeLessThanOrEqual(KNOWN_CHECK[1]);
     expect(l.u.due).toBe(l.b!.due);
     const t = l.b!.due + 10 * 3_600_000;
-    const ans = (outcome: 'ok' | 'wrong') => applyAnswer(l, { t, form: 'gap', outcome, hint: 0, ms: 5000, fk: 1500, sentence: null }, ctx).lex;
+    const ans = (outcome: 'ok' | 'wrong', hint = 0, from = l, at = t) => applyAnswer(from, { t: at, form: 'gap', outcome, hint, ms: 5000, fk: 1500, sentence: null }, ctx).lex;
     expect(ans('ok').lv).toBe(6);
+    expect(tierOf(ans('ok').lv)).toBe('safe');
     expect((ans('ok').b!.due - t) / D).toBeGreaterThan(21);
-    expect(ans('wrong').lv).toBe(4);
+    expect(ans('wrong').lv).toBe(3);
+    // Mit Hilfe ist nichts bewiesen; ein übernommenes oder normal geübtes Wort derselben Stufe springt nie auf „sicher“.
+    expect(ans('ok', 1).lv).toBe(4);
+    expect(ans('ok', 0, { ...l, mig: { t: T0 } as unknown as Lex['mig'] }).lv).toBe(4);
+    expect(ans('ok', 0, { ...l, b: { ...l.b!, reps: 3 } }).lv).toBe(4);
     expect(dayKey(ans('wrong').b!.due)).toBe(addDays(dayKey(t), 1));
   });
 });
@@ -216,8 +234,15 @@ describe('Runde', () => {
     await w.round();
     expect(w.plan()).toEqual(['apple', 'bridge', 'quiver', 'candle', 'doctor']);
     const made = w.cards().filter(([, d]) => d.src === 'v5:alltag');
-    expect(made.length).toBeGreaterThanOrEqual(5 + KNOW_ASKS);
-    expect(made.length).toBeLessThanOrEqual(18);
+    // Tagesmenge und Ersatz für jede mögliche Vorfrage, nicht mehr – auch bei Tempo 10 in den Einstellungen; eigene Funde zählen zum Vorrat.
+    expect(made.length).toBeGreaterThanOrEqual(10);
+    expect(made.length).toBeLessThanOrEqual(5 + KNOW_ASKS);
+    const alone = world({ src: src() });
+    await alone.round();
+    expect(alone.cards()).toHaveLength(5 + KNOW_ASKS);
+    // „Noch 5“ am selben Tag: der Vorrat reicht, nichts Neues entsteht.
+    await alone.round('new5');
+    expect(alone.cards()).toHaveLength(5 + KNOW_ASKS);
   });
   it('schon gekannt → rückt nach: zählt nicht als neu, Plan und Zähler bleiben gleich groß', async () => {
     const w = world({ src: src() });
@@ -233,7 +258,7 @@ describe('Runde', () => {
     expect(run.progress()).toEqual({ n: 1, total });
     await run.settled();
     expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
-    expect(w.lex('apple')).toMatchObject({ lv: 5, intro: DAY });
+    expect(w.lex('apple')).toMatchObject({ lv: 4, intro: DAY });
     // Zweites Öffnen am selben Tag: derselbe Plan.
     const again = await w.round();
     expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
@@ -289,6 +314,11 @@ describe('Runde', () => {
       await run.settled();
     }
     expect(asked).toBe(KNOW_ASKS);
+    // Danach kommt die Einführung direkt, ohne die alte Vorkarte.
+    const more = await w.round('new5');
+    const v = skipTo(more, (x) => x.k === 'card' && w.lex(x.task.path.slice(6)).intro === null);
+    expect(v).toMatchObject({ k: 'card', kind: 'intro' });
+    expect(v.k === 'card' && !!v.ask).toBe(false);
     expect(w.cards().filter(([, d]) => learnedOn(d.lex as Lex, DAY)).length).toBeGreaterThanOrEqual(5);
   });
   it('Alltagswörter aufgebraucht oder nicht ladbar: der Tag läuft mit der alten Mischung', async () => {
@@ -297,7 +327,56 @@ describe('Runde', () => {
     await w.round();
     expect(w.plan()).toEqual(['quiver', 'tundra', 'marsh']);
   });
-  it('Alltags-Check: 20 am Stück ohne Erklärung; Gewusstes wird angelegt, Gefehltes nur gemerkt; am Ende die Liste; am nächsten Tag kommt es zuerst', async () => {
+  it('Lösung schon gesehen, dann verlassen: beim nächsten Start gleich die Einführung, keine zweite Vorfrage (Code-Prüfung Nr. 1)', async () => {
+    for (const given of ['', 'nonsense', 'apple']) {
+      const w = world({ src: src() });
+      const run = await w.round();
+      expect(skipTo(run, isAsk)).toMatchObject({ task: { path: 'vocab/apple' } });
+      // „Weiß ich nicht“ · falsch · richtig, aber langsam: jedes Mal war die Lösung zu sehen.
+      run.check(given, { ms: 40_000, fk: 20_000 }, !given);
+      await run.leave();
+      expect(w.lex('apple').intro).toBeNull();
+      const again = await w.round();
+      const v = skipTo(again, (x) => x.k === 'card' && x.task.path === 'vocab/apple');
+      expect(v, given).toMatchObject({ k: 'card', kind: 'intro' });
+      expect(v.k === 'card' && !!v.ask).toBe(false);
+      // Am nächsten Tag darf wieder gefragt werden, wenn das Wort noch neu ist.
+      w.setNow(T0 + D);
+      expect(skipTo(await w.round(), isAsk)).toMatchObject({ k: 'card', kind: 'probe', task: { path: 'vocab/apple' } });
+    }
+  });
+  it('verlassen, während „Das kannst du schon“ steht: das Nächste ist trotzdem nachgerückt; zurückgekehrt geht die Runde normal weiter (Nr. 8)', async () => {
+    const w = world({ src: src() });
+    const run = await w.round();
+    skipTo(run, isAsk);
+    const total = run.progress()!.total;
+    run.check('apple', { ms: 6000, fk: 2000 });
+    await run.leave(false);
+    expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
+    // App wieder vorn: „Weiter“ zeigt das nachgerückte Wort, nichts tauscht doppelt.
+    run.next();
+    expect(run.get()).toMatchObject({ k: 'card', kind: 'probe', task: { path: 'vocab/forest' } });
+    expect(run.progress()).toEqual({ n: 1, total });
+    await run.settled();
+    expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
+  });
+  it('„Noch 5“ vor der Pflicht: ein dort schon gekonntes Wort des Tagesplans wird auch im Plan ersetzt (Nr. 8)', async () => {
+    const w = world({ src: src() });
+    await w.round();
+    const run = await w.round('more5');
+    expect(skipTo(run, isAsk)).toMatchObject({ task: { path: 'vocab/apple' } });
+    run.check('apple', { ms: 6000, fk: 2000 });
+    run.next();
+    await run.settled();
+    expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
+  });
+  it('zwei Geräte rücken dasselbe Wort nach: es steht nur einmal im Plan', () => {
+    const e = (p: string): PlanEntry => [p, 'n', 'intro'];
+    const p: DayPlan = { d: DAY, plan: [e('vocab/a'), e('vocab/b')], min: 5, due: 0, fresh: 2, ahead: 0, moved: 0, why: '' };
+    expect(swapEntry(p, 'vocab/a', 'vocab/b')).toMatchObject({ plan: [e('vocab/b')], fresh: 1 });
+    expect(swapEntry(p, 'vocab/a', 'vocab/c')).toMatchObject({ plan: [e('vocab/c'), e('vocab/b')], fresh: 2 });
+  });
+  it('Alltags-Check: 20 am Stück; was nicht sofort saß, zeigt kurz die Rückmeldung; Gewusstes wird angelegt, Gefehltes nur gemerkt; am Ende die Liste; am nächsten Tag kommt es zuerst', async () => {
     const w = world({ src: src() });
     await w.round();
     const plan = w.plan();
@@ -315,11 +394,20 @@ describe('Runde', () => {
       else if (i % 4 === 1) run.check('nonsense', { ms: 5000, fk: 1000 });
       else if (i % 4 === 2) run.check('', { ms: 2000, fk: 0 }, true);
       else run.check(v.card.answer, { ms: 40_000, fk: 20_000 });
+      const after = run.get();
+      if (i % 4 === 0) {
+        expect(after.k).not.toBe('band');
+        continue;
+      }
+      // Du → Richtig im Satz und wann es drankommt; kein Einspruch, danach direkt das nächste Wort (keine Einführung).
+      expect(after).toMatchObject({ k: 'band', band: { verdict: ['', 'notYet', 'dunno', 'ok'][i % 4], next: { kind: 'queued' }, alsoRight: false, knewIt: false } });
+      expect(after.k === 'band' && after.band.next.kind === 'queued' && !!after.band.next.slow).toBe(i % 4 === 3);
+      run.next();
     }
     expect(new Set(asked).size).toBe(CHECK_SIZE);
     expect(asked.filter((x) => plan.includes(x))).toEqual([]);
     const end = run.get();
-    expect(end).toMatchObject({ k: 'done', fresh: 0, review: 0, sum: { duty: false, learned: [], check: { n: 20, known: 5 } } });
+    expect(end).toMatchObject({ k: 'done', fresh: 0, review: 0, sum: { duty: false, learned: [], known: asked.filter((_, i) => i % 4 === 0), check: { n: 20, known: 5, perDay: 4 } } });
     const list = end.k === 'done' ? end.sum!.check!.list : [];
     expect(list.map((x) => x.slow)).toEqual([...Array<boolean>(10).fill(false), ...Array<boolean>(5).fill(true)]);
     expect(list[0]).toEqual({ w: asked[1], de: ITEM(asked[1]!).d, slow: false });
@@ -327,7 +415,7 @@ describe('Runde', () => {
     await run.settled();
     const d = w.h.dump();
     // Gewusst: Stufe 5, zählt nicht als neu und nicht als Vorfrage. Gefehlt: kein Dokument je Wort, nur der gemeinsame Merker.
-    expect(d[`vocab/${asked[0]}`]).toMatchObject({ alltag: { r: ITEM(asked[0]!).r, c: 1 }, lex: { lv: 5, intro: DAY } });
+    expect(d[`vocab/${asked[0]}`]).toMatchObject({ alltag: { r: ITEM(asked[0]!).r, c: 1 }, lex: { lv: 4, intro: DAY } });
     expect(w.plan()).toEqual(plan);
     const fresh = asked.filter((x, i) => i % 4 === 0 && !cards.has(`vocab/${x}`)).length;
     expect(w.cards()).toHaveLength(cards.size + fresh);
@@ -351,7 +439,9 @@ describe('Runde', () => {
     const run = await w.round('check');
     run.check('', { ms: 2000, fk: 0 }, true);
     await run.leave();
+    run.next();
     run.check('', { ms: 2000, fk: 0 }, true);
+    run.next();
     run.end(true);
     await run.settled();
     expect(upOf(w.h.dump()['app/profile'])).toEqual([1, 2]);
@@ -364,6 +454,8 @@ describe('Runde', () => {
     expect(w.plan().slice(0, 3)).toEqual(['ticket', entry(45).w, 'apple']);
     const v = skipTo(run, (x) => x.k === 'card');
     expect(v).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/ticket' } });
+    // Auch nicht die alte Vorkarte mit dem englischen Wort („Ja, prüf mich“ ersparte ihm die Einführung; Code-Prüfung Nr. 2).
+    expect(v.k === 'card' && !!v.ask).toBe(false);
     expect(tagOf(w.h.dump()['vocab/ticket'])).toEqual({ r: 20, lvl: 'B2' });
   });
 });

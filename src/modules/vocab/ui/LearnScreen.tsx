@@ -453,22 +453,6 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
   const tomorrow = addDays(sum.today, 1);
   const rows: { id: string; icon: 'plus' | 'check' | 'refresh' | 'sparkle' | 'close' | 'arrowRight'; label: string; body: ReactNode }[] = [];
   const ck = sum.check;
-  if (ck?.list.length)
-    rows.push({
-      id: 'missed',
-      icon: 'arrowRight',
-      label: t('vmCkNext'),
-      body: (
-        <ul className="lx-t-support m-0 flex list-none flex-col gap-1.5 p-0" data-testid="vm-ck-list">
-          {ck.list.map((x) => (
-            <li key={x.w}>
-              <b lang="en">{x.w}</b> – <span lang="de">{x.de}</span>
-              {x.slow && <span className="text-muted"> · {t('vmCkSlow')}</span>}
-            </li>
-          ))}
-        </ul>
-      ),
-    });
   if (sum.learned.length)
     rows.push({
       id: 'learned',
@@ -481,12 +465,34 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
         </>
       ),
     });
-  if (sum.known.length && !ck)
+  if (sum.known.length)
     rows.push({
       id: 'known',
       icon: 'check',
       label: t('vmDoneKnown'),
-      body: <span lang="en">{sum.known.join(', ')}</span>,
+      body: (
+        <>
+          <span lang="en">{sum.known.join(', ')}</span>
+          {ck && <span className="lx-t-support text-muted block">{t('vmCkKnownCheck')}</span>}
+        </>
+      ),
+    });
+  if (ck?.list.length)
+    rows.push({
+      id: 'missed',
+      icon: 'arrowRight',
+      // „etwa 4 am Tag“ nur, wenn es wirklich mehrere Tage dauert.
+      label: ck.perDay > 0 && ck.list.length > ck.perDay ? t('vmCkNext', { n: ck.perDay }) : t('vmCkNextFew'),
+      body: (
+        <ul className="lx-t-support m-0 flex list-none flex-col gap-1.5 p-0" data-testid="vm-ck-list">
+          {ck.list.map((x) => (
+            <li key={x.w}>
+              <b lang="en">{x.w}</b> – <span lang="de">{x.de}</span>
+              {x.slow && <span className="text-muted"> · {t('vmCkSlow')}</span>}
+            </li>
+          ))}
+        </ul>
+      ),
     });
   if (review > 0) rows.push({ id: 'review', icon: 'refresh', label: t('vmDoneRepeated'), body: <b>{review === 1 ? t('vmDoneRepeated1') : t('vmDoneRepeatedN', { n: review })}</b> });
   if (sum.up.n > 0)

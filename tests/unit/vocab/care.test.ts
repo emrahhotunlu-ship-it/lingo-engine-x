@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createWriter, WriteError, type Writer } from '../../../src/data/writer';
 import { snapshotFromRecord } from '../../../src/data/snapshot';
+import { hiddenOp } from '../../../src/domain/srs/vocabList';
 import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 import { carePatch, SAMPLE_FAM } from '../../../src/platform/dev/careSample';
 import { applyCare, CARE_CHUNK, openOps } from '../../../src/modules/vocab/data/care';
@@ -379,6 +380,18 @@ describe('Pausieren (`rest`, Emrah 28.12.2026)', () => {
     expect(restStep(card(), rest({ w: 'to strip' }), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'stale:head' });
     expect(restStep(card({ merged: { into: 'vocab/x', t: 1, id: 'm', h: 0 } }), rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'merged' });
     expect(restStep(undefined, rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'missing' });
+  });
+  it('auch über die alte Wortliste und „Mitnehmen“ zurückgeholt: Emrahs Wahl steht an der Karte und gewinnt (data-guard Warnung 1)', () => {
+    const back = hiddenOp(card({ hidden: true }), 'vocab/strait', null, false, 150) as { update: Doc };
+    expect(back.update).toEqual({ hidden: false, rest: { on: 0, t: 150, by: 'user', why: '' } });
+    expect(back.update).toEqual(restPatch(card({ hidden: true }), false, 'user', 150));
+    expect(restStep({ ...card(), ...back.update }, rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'stale:user' });
+    const away = hiddenOp(card(), 'vocab/strait', null, true, 150) as { update: Doc };
+    expect(restStep({ ...card(), ...away.update }, rest({ on: false }), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'stale:user' });
+    expect(hiddenOp(undefined, 'vocab/strait', { word: 'strait' }, true, 150)).toEqual({ set: { word: 'strait', hidden: true, rest: { on: 1, t: 150, by: 'user', why: '' } } });
+    // Jede Stelle, die `hidden` umstellt, schreibt den Merker mit.
+    const persist = readFileSync(join(import.meta.dirname, '../../../src/features/speak/persist.ts'), 'utf8');
+    expect(persist).toMatch(/hidden: false, rest: userRest\(false/);
   });
   it('eine geprüfte Liste in einem Schwung über `vmod/care`', async () => {
     const op = (p: string, on = true) => ({ k: 'rest', t: 100, st: 'open', by: 'alltag@1', why: 'Selten im Alltag.', p, on, w: p.slice(6) });

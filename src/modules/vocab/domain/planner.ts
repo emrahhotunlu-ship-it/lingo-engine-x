@@ -5,7 +5,7 @@ import { corridor } from './fuzz';
 import { easyAllowed, FORM_SPEC, gradeOf, isFreeGood, isVoid, speedOf } from './grade';
 import { formLevel, fqOf, updateFq } from './forms';
 import { isProblem } from './leech';
-import { canAscend, descend, KNOWN_LV } from './ladder';
+import { canAscend, descend, knewAtOnce, KNOWN_LV, PROVEN_LV } from './ladder';
 import { book, newTrack, retr } from './tracks';
 import type { Form, FormStats, Grade, Lex, LexKind, Outcome, Track, TrackKey, VocabCfg } from './types';
 
@@ -160,8 +160,8 @@ export function probeKnown(lex0: Lex, t: number, ctx: PlanCtx): AnswerResult {
 }
 /**
  * Alltagswort sofort gewusst (Emrah 28.12.2026, „Kennst du es schon?“ frei auf Englisch, richtig und zügig): Er kann es schon BENUTZEN, nicht nur
- * verstehen. Beide Spuren bekommen „Leicht“, Stufe 5 („sicher“), eine Kontrolle nach `KNOWN_CHECK` Tagen. Klappt sie, steigt es auf Stufe 6 und
- * kommt erst nach Wochen wieder; klappt sie nicht, wird es ein normales Übungswort. Nur für ein noch nicht eingeführtes Lexem.
+ * verstehen. Beide Spuren bekommen „Leicht“, Stufe 4 („fast sicher“), eine Kontrolle nach `KNOWN_CHECK` Tagen. Klappt sie, ist es „sicher“ (Stufe
+ * 6) und kommt erst nach Wochen wieder; klappt sie nicht, wird es ein normales Übungswort (Stufe 3). Nur für ein noch nicht eingeführtes Lexem.
  */
 export function knownNow(lex0: Lex, a: Pick<Answer, 't' | 'sentence'>, ctx: PlanCtx): AnswerResult {
   const t = a.t;
@@ -183,8 +183,12 @@ export function knownNow(lex0: Lex, a: Pick<Answer, 't' | 'sentence'>, ctx: Plan
   lex.sync = Math.max(lex.sync, t);
   return { lex, grade: 4, booked: ['b', 'u'], note: 4, track: 2, events: [], speed: null };
 }
-/** „Zügig“: Er beginnt nach höchstens so vielen ms zu tippen und ist nach so vielen fertig (Lesen des Satzes eingerechnet). */
-export const KNEW_START_MS = 8_000;
+/**
+ * „Zügig“: Er beginnt nach höchstens so vielen ms zu tippen und ist nach so vielen fertig (Lesen des Satzes eingerechnet). 6 s: ein Wort, nach dem er
+ * länger sucht, ist genau eines, bei dem er im Gespräch stockt (learning-scientist 28.12.2026, Nr. 4). Gegenprobe nach 40 richtigen Antworten:
+ * fallen mehr als 25 % davon als „nicht flott“ heraus, zurück auf 8 s.
+ */
+export const KNEW_START_MS = 6_000;
 export const KNEW_TOTAL_MS = 25_000;
 /** Richtig getippt (kleiner Tippfehler zählt), ohne Hilfe? */
 export const probeRight = (a: Pick<Answer, 'form' | 'outcome' | 'hint'>): boolean => (a.form === 'probe' ? a.outcome === 'ok' : a.hint === 0 && (a.outcome === 'ok' || a.outcome === 'typo'));
@@ -307,6 +311,7 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
 
   // Schritt A bucht nie (die erste Buchung eines neuen Lexems ist Schritt B, §4.2 Nr. 2).
   const stepA = lex.step?.n === 1 && dayKey(lex.step.at) === day;
+  let proven = false;
   if (ctx.planned && target && g !== null && !bookedToday && lex.intro !== null && !stepA) {
     if (target === 'b' && lex.b) {
       const r = book(lex.b, g, a.t, retOf(lex0, ctx.cfg));
@@ -323,10 +328,10 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
       }
       // Beleg-Tag nur bei einer FÄLLIGEN Antwort (vorgezogene heben Deckel und Stufe nicht; learning-scientist V1, Befund 2).
       if (dueBefore && !second && !voidRetry && isFreeGood(a.form, a.outcome, a.hint) && day !== lex.intro && !lex.ev.f.includes(day)) lex.ev.f = [...lex.ev.f, day].slice(-EV_F_MAX);
-      // Bestandene Kontrolle eines sofort gewussten Worts (Stufe 5 ohne Beleg-Tag davor): zwei Wochen Pause sind bewiesen, der Abstands-Deckel für
-      // junge Wörter gilt nicht – es steigt mit dieser Antwort auf Stufe 6, wo es keinen Deckel mehr gibt.
-      const proven = dueBefore && lex0.lv === KNOWN_LV && !lex0.ev.f.length && g >= 3 && canAscend(lex);
-      const place = proven ? { ...lex, lv: KNOWN_LV + 1 } : lex;
+      // Bestandene Kontrolle eines sofort gewussten Worts (erste Buchung seither, mindestens zwölf Tage Pause): die Pause ist bewiesen, der
+      // Abstands-Deckel für junge Wörter gilt nicht – es steigt mit dieser Antwort direkt auf „sicher“.
+      proven = dueBefore && knewAtOnce(lex0) && lex0.b?.reps === 1 && lex0.b.sd >= KNOWN_CHECK[0] && g >= 3 && a.hint === 0 && !second && !voidRetry;
+      const place = proven ? { ...lex, lv: PROVEN_LV } : lex;
       lex.b.due = placeDue(place, lex.b, r.ivl, 'b', ctx, a.t, booked.includes('u') ? undefined : offsetOf(lex.u.due, a.t));
       lex.b.sd = offsetOf(lex.b.due, a.t);
       if (booked.includes('u')) {
@@ -358,7 +363,8 @@ export function applyAnswer(lex0: Lex, a: Answer, ctx: PlanCtx): AnswerResult {
       // Nach einem Fehler gelten die Belege der höheren Stufe nicht mehr: Deckel und Schwelle passen zur neuen Stufe (Befund 7).
       lex.ev.f = lex.lv <= 2 ? [] : lex.ev.f.slice(-(lex.lv - 2));
     } else if (g >= 3 || (g === 2 && a.outcome === 'typo')) {
-      if (a.hint === 0 && !second && !voidRetry && dueBefore && target === 'b' && canAscend(lex)) lex.lv += 1;
+      if (proven) lex.lv = PROVEN_LV;
+      else if (a.hint === 0 && !second && !voidRetry && dueBefore && target === 'b' && canAscend(lex)) lex.lv += 1;
     }
     lex.mv = 0;
   } else if (ctx.planned && wrong && target && lex.day === day) {

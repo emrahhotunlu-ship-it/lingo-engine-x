@@ -60,11 +60,13 @@ describe(`Alltag zuerst über ${SIM_DAYS} Lerntage (Simulation)`, () => {
       expect(d.known, `Tag ${d.d}`).toBeLessThanOrEqual(8);
     }
     if (name === 'fsrs') {
-      expect(out.neu[0]).toBeGreaterThan(4.5);
+      // Eine Woche lang vier neue (die Runde beginnt mit gut zwei Tagen Rückstand), danach fünf.
+      expect(out.neu[0]).toBeGreaterThanOrEqual(4);
+      expect(Math.min(...out.neu.slice(1))).toBeGreaterThanOrEqual(4.9);
       expect(at.at(-1)).toBeLessThan(15);
     } else {
-      expect(out.neu[0]).toBeGreaterThan(4);
-      expect(at.at(-1), JSON.stringify(out)).toBeLessThan(140);
+      expect(out.neu[0]).toBeGreaterThanOrEqual(3.5);
+      expect(Math.max(...x.days.map((d) => d.due)), JSON.stringify(out)).toBeLessThan(90);
     }
   }, 240_000);
 });

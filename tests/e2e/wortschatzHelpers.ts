@@ -112,3 +112,9 @@ export function heardLex(base: Doc, now: number, last: string, h: Record<string,
     fq: { l: last, c: 0, h, nb: 0, ak: null, ew: [] },
   };
 }
+
+/**
+ * Der Wörter-Plan von heute steht schon. Sonst legt ihn der App-Start im Hintergrund an und holt dazu Alltagswörter: Eine Extra-Runde, die im selben
+ * Moment beginnt, bekam je nach Tempo des Rechners sie oder die Wörter der Beispieldaten (28.12.2026).
+ */
+export const PLANNED = (d: string): Record<string, Doc> => ({ 'vmod/day': { v: 1, d, plan: [], min: 0, due: 0, fresh: 0, ahead: 0, moved: 0, why: '' } });

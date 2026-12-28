@@ -32,8 +32,8 @@ export const NEW_FULL = 5;
 export const NEW_FULL_MIN = 17;
 /** … und nie weniger als so viele. */
 export const NEW_LOW = 2;
-/** Je Schwelle (Tage Arbeit an gefährdeten Wörtern) kommt ein neues Wort weniger. */
-export const BACKLOG_STEPS: readonly number[] = [4, 5, 6];
+/** Je Schwelle (Tage Arbeit an gefährdeten Wörtern) kommt ein neues Wort weniger (learning-scientist 28.12.2026, Nr. 2). */
+export const BACKLOG_STEPS: readonly number[] = [2, 3, 4];
 /**
  * Höchstens so viele neue Wörter am Tag passen auf Dauer in die Wörter-Zeit: fünf, bei mehr Zeit eins je 3,5 Minuten (jedes neue Wort zieht in den
  * nächsten Wochen Wiederholungen nach sich). Damit beginnt das Tempo (domain/tempo.ts); gut behalten hebt es an.
@@ -282,8 +282,10 @@ export function applyMove(lex: Lex, m: Move, startOf: (day: string) => number): 
 export function swapEntry(p: DayPlan, from: string, to: string | null): DayPlan | null {
   const i = p.plan.findIndex((e) => e[0] === from && e[1] === 'n');
   if (i < 0) return null;
-  const plan = to ? p.plan.map((e, k): PlanEntry => (k === i ? [to, 'n', 'intro'] : e)) : p.plan.filter((_, k) => k !== i);
-  return { ...p, plan, fresh: Math.max(0, p.fresh - (to ? 0 : 1)) };
+  // Hat ein zweites Gerät `to` schon nachgerückt, entfällt nur der Eintrag: kein Wort steht doppelt im Plan.
+  const add = to !== null && !p.plan.some((e) => e[0] === to) ? to : null;
+  const plan = add ? p.plan.map((e, k): PlanEntry => (k === i ? [add, 'n', 'intro'] : e)) : p.plan.filter((_, k) => k !== i);
+  return { ...p, plan, fresh: Math.max(0, p.fresh - (add ? 0 : 1)) };
 }
 
 /** Tage seit dem Plan (für den Abbau-Test). */

@@ -3,6 +3,7 @@ import { addDays, dayKey } from '../../../src/domain/date';
 import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
 import { buildDayPlan, type DayPlan } from '../../../src/modules/vocab/domain/day';
 import { openStock, pickFresh, SENSE_GAP_DAYS } from '../../../src/modules/vocab/domain/fresh';
+import { KNOWN_LV } from '../../../src/modules/vocab/domain/ladder';
 import { emptyLex } from '../../../src/modules/vocab/domain/planner';
 import { senseKeys } from '../../../src/modules/vocab/domain/senseGroup';
 import { SessionRun } from '../../../src/modules/vocab/domain/session';
@@ -16,7 +17,7 @@ const T0 = START;
 const DAY = dayKey(T0);
 const item = (id: string, sg: string[], o: Partial<Item> = {}): Item => ({ path: `vocab/${id}`, lex: emptyLex('w', 'edge', T0), order: 1, src: 'band', sg, ...o });
 const teach = (id: string, sg: string[], teacher: number, o: Partial<Item> = {}): Item => item(id, sg, { src: 'own', teacher, ...o });
-const intro = (it: Item, ago: number, lv = 3): Item => ({ ...it, lex: { ...it.lex, intro: addDays(DAY, -ago), lv } });
+const intro = (it: Item, ago: number, lv = 3): Item => ({ ...it, lex: { ...it.lex, intro: addDays(DAY, -ago), lv, ev: { ...it.lex.ev, f: lv >= 4 ? [addDays(DAY, -ago + 1), DAY] : [] } } });
 const plain = (n: number, from = 0): Item[] => Array.from({ length: n }, (_, i) => item(`b${String(from + i).padStart(2, '0')}`, [`d:b${from + i}`], { order: from + i }));
 const pick = (items: Item[], n: number, o = {}): string[] => pickFresh(new Catalog(items), DAY, n, o).map((p) => p.slice(6));
 
@@ -33,6 +34,9 @@ describe('eine Sinngruppe, ein neues Wort', () => {
     expect(w(3, 4)).toEqual(['b01', 'b02']); // „fast sicher“ genügt nicht
     expect(w(3, 5)).toEqual(['a2', 'b01']); // sicher
     expect(w(0, 5)).toEqual(['b01', 'b02']); // heute eingeführt sperrt immer
+    // Sofort Gewusstes („fast sicher“ ohne Beleg-Tag) sperrt nur seinen eigenen Tag.
+    const known = intro(item('a1', ['g:x']), 3, KNOWN_LV);
+    expect(pick([{ ...known, lex: { ...known.lex, ev: { f: [], o: 0, s: 0 } } }, next, ...plain(5, 1)], 2)).toEqual(['a2', 'b01']);
   });
   it('nur noch Ähnliches da: das am längsten Zurückliegende, zuletzt auch eine Gruppe von heute – die Zahl sinkt nie', () => {
     const items = [intro(item('x0', ['g:x']), 2), intro(item('y0', ['g:y']), 5), item('x1', ['g:x'], { order: 0 }), item('x2', ['g:x'], { order: 1 }), item('y1', ['g:y'], { order: 2 }), item('y2', ['g:y'], { order: 3 })];

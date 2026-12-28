@@ -299,8 +299,8 @@ describe('Tagesplan (M12, M13, M21)', () => {
     const cat = new Catalog([...mk(200, -3), ...fresh(12)]);
     for (const newPerDay of [10, 5]) {
       const { plan } = buildDayPlan(cat, T0, { ...DEFAULT_CFG, min: 21, newPerDay }, {});
-      // 200 fällige sind gut drei Tage Arbeit: kein Grund zu bremsen (28.12.2026: fünf neue ab 17 Wörter-Minuten).
-      expect(plan.fresh).toBe(NEW_FULL);
+      // 200 fällige (je 14 s) sind gut zwei Tage Arbeit: eins weniger als die fünf ab 17 Wörter-Minuten (28.12.2026).
+      expect(plan.fresh).toBe(NEW_FULL - 1);
       expect(plan.due).toBeGreaterThan(60);
       expect(plan.min).toBeLessThanOrEqual(21);
     }
@@ -315,8 +315,8 @@ describe('Tagesplan (M12, M13, M21)', () => {
     // Mindestzahl: 5 ab 17 Wörter-Minuten (Emrah 28.12.2026), darunter 3, bei sehr kurzer Wörter-Zeit 1, nie über dem Tempo, bei Tempo 0 keine.
     expect(minNewFor(10, 18 * min, nc)).toBe(5);
     expect(minNewFor(10, 16 * min, nc)).toBe(3);
-    // Rückstand ab vier Tagen Arbeit: je Stufe eins weniger, nie unter zwei.
-    expect([3.9, 4.1, 5.1, 6.1, 40].map((d) => minNewFor(10, 18 * min, nc, d))).toEqual([5, 4, 3, 2, 2]);
+    // Rückstand ab zwei Tagen Arbeit: je Stufe eins weniger, nie unter zwei.
+    expect([1.9, 2.1, 3.1, 4.1, 40].map((d) => minNewFor(10, 18 * min, nc, d))).toEqual([5, 4, 3, 2, 2]);
     expect(minNewFor(3, 18 * min, nc)).toBe(3);
     expect(minNewFor(10, 10 * min, nc)).toBe(2);
     expect(minNewFor(10, 5 * min, nc)).toBe(1);
@@ -357,7 +357,7 @@ describe('Tagesplan (M12, M13, M21)', () => {
       expect(plan.min).toBeLessThanOrEqual(min + 0.05);
     }
     // Vorher (Regel 08.11.): 21 und 25 Minuten → 10 neue und höchstens eine Handvoll Wiederholungen (Prüfbericht S1).
-    expect(seen).toEqual({ 18: [20, 5], 21: [26, 5], 25: [35, 5] });
+    expect(seen).toEqual({ 18: [23, 4], 21: [30, 4], 25: [35, 5] });
     // Wenig fällig (5): die neuen füllen den Rest, höchstens das Tempo.
     const few = new Catalog([...mk(5, -1), ...fresh(10)]);
     expect(buildDayPlan(few, T0, { ...DEFAULT_CFG, min: 18, newPerDay: 10 }, med).plan.fresh).toBe(9);

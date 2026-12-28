@@ -38,10 +38,21 @@ export function numberRel(a: string, b: string): 'pl' | 'sg' | null {
   return null;
 }
 
-/** Zwei Formen desselben unregelmäßigen Verbs (*bring/brought*)? */
+/** Zwei Formen desselben unregelmäßigen Verbs (*bring/brought*, *takes/took*, *taking/taken*)? */
 export function sameIrregularVerb(given: string, answer: string): boolean {
   // *to found* (gründen) ist ein eigenes Verb.
-  return given !== answer && answer !== 'found' && VERBS.some((v) => v.includes(given) && v.includes(answer));
+  if (given === answer || answer === 'found') return false;
+  const of = irregularIndex();
+  return !!of.get(answer)?.some((v) => of.get(given)?.includes(v));
+}
+/** Form → Grundformen der unregelmäßigen Verben (beim ersten Gebrauch gebaut). */
+let irregular: Map<string, string[]> | null = null;
+function irregularIndex(): Map<string, string[]> {
+  if (irregular) return irregular;
+  const m = new Map<string, string[]>();
+  for (const v of VERBS) for (const f of new Set([...v, ...verbForms(v[0]!).s, ...verbForms(v[0]!).ing])) m.set(f, [...(m.get(f) ?? []), v[0]!]);
+  irregular = m;
+  return m;
 }
 
 /** Formen eines Verbs: Grundform, -s, -ing, Vergangenheit, Partizip (je alle üblichen Schreibweisen). */

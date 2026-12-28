@@ -1,7 +1,7 @@
 import type { SwapList } from '../content/senseGroups';
 import { type Gap, infinitiveTo, posOf } from './card';
 import { type Check, type CheckDict, inflections, normalize, PREPOSITIONS } from './check';
-import { baseAnswer, type CardModel, headOf, neverTwins, partsDe, samePartDe } from './flow';
+import { baseAnswer, type CardModel, headOf, neverTwins, partsDe, samePartDe, type Trap, trapsOf } from './flow';
 import { phraseKey, swapsOf } from './senseGroup';
 import { deAll } from './senses';
 import type { Lex, Outcome } from './types';
@@ -130,6 +130,17 @@ function ownMeaning(m: CardModel, given: string, x: FairCtx, us: (s: string) => 
   return null;
 }
 
+/** Eine eigene Karte des getippten Worts nennt das gefragte als Verwechslung (*sour* „nicht mad“): beide heißen „sauer“ und passen trotzdem nicht. */
+function trapOfOther(m: CardModel, given: string, x: FairCtx, us: (s: string) => string): Trap | null {
+  const base = us(baseAnswer(m.head));
+  for (const o of x.own()) {
+    if (o.path === m.path || us(baseAnswer(headOf(o.path, o.doc))) !== noTo(given)) continue;
+    const t = trapsOf(o.doc).find((y) => us(y.w) === base);
+    if (t) return t;
+  }
+  return null;
+}
+
 export function fairCheck(m: CardModel, given: string, c: Check, x: FairCtx): Check {
   if ((m.mode !== 'gap' && m.mode !== 'nosent') || m.form === 'contrast' || m.fam || m.firstLetters) return c;
   // Zwei Arten von „Auch richtig“ werden noch einmal angesehen: ein Wörterbuch-Treffer ohne Satz („kann auch … heißen“ → „passt hier auch“, wenn
@@ -141,6 +152,8 @@ export function fairCheck(m: CardModel, given: string, c: Check, x: FairCtx): Ch
   const g = us(given);
   if (!g || [...(m.target.colloc ?? []), ...(m.target.prep ?? [])].some((w) => us(w) === g)) return c;
   if (teacher) return brokenTail(m, g, us) ? { outcome: 'wrong' } : c;
+  const trap = trapOfOther(m, g, x, us);
+  if (trap) return { outcome: 'other', note: 'pair', hit: given.trim(), de: trap.de };
   if (inSwap(m, g, us)) return { outcome: 'syn', hit: given.trim(), note: 'swap' };
   if (m.mode === 'gap' || !OTHER_WORD.has(c.outcome)) return c;
   const de = ownMeaning(m, g, x, us);

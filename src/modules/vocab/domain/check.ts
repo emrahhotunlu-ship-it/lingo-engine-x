@@ -118,13 +118,27 @@ function dropArticle(input: string, answer: string): string {
 }
 
 const tokens = (s: string): string[] => s.split(/\s+/).filter(Boolean);
-const inList = (x: string, l: readonly string[] | undefined, us: (s: string) => string): string | null => {
+const noApos = (s: string): string => normalizeRaw(s).replace(/'/g, '');
+/** `raw` = Eingabe, wie getippt: nur der Apostroph einer Kurzform fehlt (*its your call*) → zählt mit. */
+const inList = (x: string, l: readonly string[] | undefined, us: (s: string) => string, raw = ''): string | null => {
   for (const v of l ?? []) {
     const n = normalize(v);
-    if (x === n || us(x) === us(n)) return v;
+    if (x === n || us(x) === us(n) || (raw && v.includes("'") && noApos(raw) === noApos(v))) return v;
   }
   return null;
 };
+/**
+ * Tippfehler in einer Kurzform (*cant stand*, *it dosn't matter*, *thats why*)? Verglichen wird, wie es getippt wurde – aufgelöst (*cannot stand*) sähe
+ * ein fehlender Apostroph wie ein anderes Wort aus. Genau ein Wort weicht um einen Buchstaben ab und ist nicht selbst eine Kurzform (*I'm rather*).
+ */
+function contractionTypo(raw: string, answer: string): boolean {
+  const it = tokens(normalizeRaw(raw));
+  const at = tokens(normalizeRaw(answer));
+  const diff = it.length === at.length ? at.flatMap((w, i) => (w === it[i] ? [] : [i])) : [];
+  if (diff.length !== 1) return false;
+  const [x, y] = [it[diff[0]!]!, at[diff[0]!]!];
+  return y.includes("'") && normalize(y) !== y && normalize(x) === x && damerau(x, y) === 1;
+}
 
 /** Damerau-Levenshtein (eingeschränkt, „optimal string alignment“): eine Vertauschung zählt 1. */
 export function damerau(a: string, b: string): number {
@@ -285,9 +299,11 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   // (h) britische Schreibweise ist richtig (A7)
   if (d.toUS(input) === d.toUS(answer)) return { outcome: 'ok', note: 'uk' };
 
+  if (contractionTypo(raw, t.answer)) return { outcome: 'typo', dist: 1 };
+
   // Listen des Lehrers (genau festgelegte Antworten)
   const us = d.toUS;
-  let hit = inList(input, t.syn, us) ?? inList(whole, t.syn, us);
+  let hit = inList(input, t.syn, us, raw) ?? inList(whole, t.syn, us);
   if (hit) return { outcome: 'syn', hit };
   hit = inList(input, t.uk, us);
   if (hit) return { outcome: 'syn', hit, note: 'uk' };

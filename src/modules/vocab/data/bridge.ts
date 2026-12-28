@@ -2,7 +2,7 @@ import { dayKey, type Writer } from '../shared';
 import type { UseInput } from '../domain/apply';
 import { sentencesOf, usableSentences } from '../domain/card';
 import { Catalog } from '../domain/catalog';
-import { baseAnswer, headOf } from '../domain/flow';
+import { headOf, wordShown } from '../domain/flow';
 import { FLAG, mayPlan } from '../domain/planner';
 import { OS_TEXT_MAX, type LexKind, type VocabCfg } from '../domain/types';
 import { answerOfUse } from '../domain/use';
@@ -62,7 +62,7 @@ export function bridgeWordsOf(docs: Iterable<readonly [string, Doc]>, vlog: read
     const lex = lexOf(doc);
     if (!lex || lex.of || lex.intro === null) continue;
     const head = headOf(path, doc);
-    const word = baseAnswer(head);
+    const word = wordShown(head, doc);
     if (!head || !word) continue;
     const { ok } = usableSentences(sentencesOf(doc, nowMs, null), head, lex.k === 'pv');
     out.push({
