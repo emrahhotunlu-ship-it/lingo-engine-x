@@ -398,7 +398,13 @@ export const careSentSchema = z
   })
   .strict()
   .refine((o) => o.to !== o.p, { message: 'to und p verschieden' });
-export const careOpSchema = z.union([careFixSchema, careMergeSchema, careLinkSchema, careFamSchema, careSenseSchema, careSentSchema]);
+/**
+ * Karte pausieren oder wieder üben lassen (`rest`, Emrah 28.12.2026: seltene Wörter machen Pause). `on: true` = pausieren (`hidden`, Lernstand
+ * bleibt vollständig), `false` = zurückholen. `w` (optional): erwartetes Stichwort. Hat Emrah die Karte nach dem Auftrag selbst pausiert oder
+ * zurückgeholt, gewinnt seine Wahl.
+ */
+export const careRestSchema = z.object({ ...opBase, k: z.literal('rest'), p: cardPath, on: z.boolean(), w: z.string().min(1).max(80).optional() }).strict();
+export const careOpSchema = z.union([careFixSchema, careMergeSchema, careLinkSchema, careFamSchema, careSenseSchema, careSentSchema, careRestSchema]);
 export type CareOp = z.infer<typeof careOpSchema>;
 export type CareStatus = CareOp['st'];
 

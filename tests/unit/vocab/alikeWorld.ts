@@ -66,8 +66,8 @@ export const planOf = async (docs: Map<string, Doc>, now: number, perDay: number
 
 /** Der ganze eingefrorene Tagesplan. */
 export async function planEntries(docs: Map<string, Doc>, now: number, perDay: number): Promise<[string, string, string][]> {
-  // Das Tempo des Tages steht fest (Einstellung 10, die App hat auf `perDay` gebremst) – wie bei Emrah.
-  const h = createMemoryDb({ seed: { ...Object.fromEntries(docs), 'vmod/tempo': { v: 1, d: dayKey(now), n: perDay, base: 10, why: 'keep', ok: 0, all: 0, t: now } } });
+  // Das Tempo des Tages steht fest (Start 5 bei 25 Minuten, die App hat auf `perDay` gebremst) – wie bei Emrah.
+  const h = createMemoryDb({ seed: { ...Object.fromEntries(docs), 'vmod/tempo': { v: 1, d: dayKey(now), n: perDay, base: 5, why: 'keep', ok: 0, all: 0, t: now } } });
   const read = (path: string): Promise<Doc | null> => Promise.resolve(h.dump()[path] ?? null);
   let value: string | null = null;
   const run = new LearnRun({

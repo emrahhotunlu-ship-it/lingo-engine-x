@@ -6,7 +6,7 @@ import { writeManage } from '../data/store';
 import { readVlogRange } from '../data/history';
 import { partnersOf } from '../domain/band';
 import { sentencesOf } from '../domain/card';
-import { famRows, foundOf, headAt, mergedFrom, mergedInto, relRows } from '../domain/care';
+import { famRows, foundOf, headAt, mergedFrom, mergedInto, relRows, restOf, restPatch } from '../domain/care';
 import { type Meaning, meaningsOf, rankOf } from '../domain/senses';
 import { exDeKey as exDeKeyOf } from '../domain/card';
 import { needsKnow, reportPatch } from '../domain/know';
@@ -476,6 +476,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
   const merged = mergedInto(doc) ?? (lex.of && lex.of !== path ? lex.of : null);
   const cols = { vocab: useLive((s) => s.collections.vocab), chunk: useLive((s) => s.collections.chunk) };
   const now = useClock((s) => s.now);
+  const restWhy = hidden ? restOf(doc)?.why : '';
   const origin = str(doc.ex).replace(/\[([^\]]*)\]/g, '$1');
   // Markiertes Wort im Ursprungssatz („[…]“ in `ex`) als Hervorhebung (ux-reviewer S6c).
   const mark = ((): [number, number] | null => {
@@ -524,6 +525,7 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
       {(hidden || merged) && (
         <p className="lx-t-support bg-surface rounded-[var(--radius-control)] p-3" data-testid={merged ? 'vw-merged' : 'vw-paused'}>
           {merged ? t('vmWpMergedInto', { w: headAt(cols, merged) }) : t('vmWpPaused')}
+          {!merged && restWhy ? ` ${t('vmWpPausedWhy', { why: restWhy })}` : ''}
           {merged && ' '}
           {merged && <LinkTo p={merged} head={headAt(cols, merged)} testId="vw-merged-link" />}
         </p>
@@ -541,12 +543,15 @@ function WordBody({ path, doc, lex, onPractice, onAsk, ai }: { path: string; doc
           <span>{t('vmWpStSure')}</span>
         </div>
         <div className="border-line flex flex-col gap-1.5 border-t pt-2">
-          <TrackRow name={t('vmWpTrackU')} st={t(trackStatus(lex, 'u'))} due={lex.intro === null ? null : lex.u.due} testId="vw-track-u" />
-          <TrackRow name={t('vmWpTrackB')} st={t(trackStatus(lex, 'b'))} due={lex.b ? lex.b.due : null} testId="vw-track-b" />
+          <TrackRow name={t('vmWpTrackU')} st={t(trackStatus(lex, 'u'))} due={hidden || lex.intro === null ? null : lex.u.due} testId="vw-track-u" />
+          <TrackRow name={t('vmWpTrackB')} st={t(trackStatus(lex, 'b'))} due={!hidden && lex.b ? lex.b.due : null} testId="vw-track-b" />
         </div>
-        <p className="lx-t-support text-muted" data-testid="vw-next" data-group={groupOf(lex.lv)}>
-          {nextStepText(lex, t)}
-        </p>
+        {/* Ein pausiertes Wort hat keinen Termin und keinen nächsten Schritt (Kap. 2 Nr. 2: keine Widersprüche). */}
+        {!hidden && (
+          <p className="lx-t-support text-muted" data-testid="vw-next" data-group={groupOf(lex.lv)}>
+            {nextStepText(lex, t)}
+          </p>
+        )}
       </section>
 
       {/* Verlauf · 6 Wochen */}
@@ -683,7 +688,11 @@ function Actions({ path, lex, head, de, hidden, due, onPractice, onAsk }: { path
     if (!w) return fail();
     setBusy('pause');
     try {
-      await w.transform(path, (cur) => (cur ? (cur.hidden === !hidden ? null : { update: { hidden: !hidden } }) : null));
+      const t0 = Date.now();
+      await w.transform(path, (cur) => {
+        const update = cur ? restPatch(cur, !hidden, 'user', t0) : null;
+        return update ? { update } : null;
+      });
     } catch (err) {
       logError('vocab:word-pause', err, path);
       fail();

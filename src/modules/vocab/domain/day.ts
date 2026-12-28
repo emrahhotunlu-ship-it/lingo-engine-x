@@ -1,6 +1,7 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
 import { type Catalog, danger, dueOn, formFor as formForLex, formMs, isNewLex } from './catalog';
 import { pickFresh } from './fresh';
+import { learnedOn } from './ladder';
 import { safeDays } from './tracks';
 import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 
@@ -16,12 +17,30 @@ import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 //    Wörter. Neue = was übrig bleibt: mindestens `MIN_NEW` (bei sehr kurzer Wörter-Zeit 1), höchstens das Tempo des Tages (`newPerDay`,
 //    domain/tempo.ts). Vorher rechnete der Plan „Zeit − neue × Kosten“: bei Tagesziel 30/35 blieben 10 neue und 1 Wiederholung (Prüfbericht S1).
 //    Bei Tempo 0 keine neuen (Emrahs Antwort 5). Nie zwei verwechselbare neue am selben Tag, nie eine Kollokation am Einführungstag ihres Kernworts.
+//  - „25 Min., etwa 5 Wörter“ (Emrah 28.12.2026): Ab `NEW_FULL_MIN` Wörter-Minuten (Tagesziel 25) sind es fünf neue am Tag statt drei. Vorher kamen
+//    drei, weil bei Rückstand nur die Mindestzahl `MIN_NEW` reserviert war und das Tempo nach vielen Fehlern auf seine Untergrenze (auch drei) fiel.
+//    Weniger werden es nur bei echtem Rückstand (`backlogDays`: so viele Tage bräuchte er allein für die gefährdeten Wörter) oder schlechtem Behalten
+//    (domain/tempo.ts), nie unter zwei. Die Wörter-Zeit bleibt der Deckel: die Wiederholungen bekommen den Rest, die gefährdetsten zuerst.
 //  - Wörter-Zahl-Modus (`cfg.cnt`, Großpaket WT): unverändert – jedes Wort zählt 1, das ganze Kontingent neuer Wörter kommt.
 
 export const BACKLOG_BUDGETS = 1;
 export const SPREAD_DAYS = 7;
 /** Ziel neuer Wörter je Lerntag auch bei Rückstand, soweit sie in den Anteil passen, der nicht den Wiederholungen gehört (`minNewFor`; wenn das Tempo sie erlaubt). */
 export const MIN_NEW = 3;
+/** Ziel neuer Wörter je Lerntag ab so vielen Wörter-Minuten (Tagesziel 25 Minuten = 18 Wörter-Minuten). */
+export const NEW_FULL = 5;
+export const NEW_FULL_MIN = 17;
+/** … und nie weniger als so viele. */
+export const NEW_LOW = 2;
+/** Je Schwelle (Tage Arbeit an gefährdeten Wörtern) kommt ein neues Wort weniger. */
+export const BACKLOG_STEPS: readonly number[] = [4, 5, 6];
+/**
+ * Höchstens so viele neue Wörter am Tag passen auf Dauer in die Wörter-Zeit: fünf, bei mehr Zeit eins je 3,5 Minuten (jedes neue Wort zieht in den
+ * nächsten Wochen Wiederholungen nach sich). Damit beginnt das Tempo (domain/tempo.ts); gut behalten hebt es an.
+ */
+export const newTarget = (minutes: number): number => Math.max(NEW_FULL, Math.floor(minutes / 3.5));
+/** Anteil der Wörter-Zeit, der den Wiederholungen mindestens gehört. */
+const reviewShare = (budgetMs: number): number => (budgetMs >= NEW_FULL_MIN * 60_000 ? REVIEW_SHARE_FULL : REVIEW_SHARE);
 /** Bei Rückstand (`safeUntil`): bis zu dieser Abrufwahrscheinlichkeit darf ein Wort ab dieser Stufe warten, höchstens so viele Tage nach der letzten Abfrage. */
 export const BACKLOG_RET = 0.85;
 export const BACKLOG_MIN_LV = 3;
@@ -35,30 +54,39 @@ export const MISSED_DAYS = 3;
 export const OLDEST_EVERY = 5;
 /** Politur P2 (E3): mindestens dieser Anteil der Wörter-Zeit gehört den Wiederholungen. */
 export const REVIEW_SHARE = 0.6;
+/** … mit fünf neuen Wörtern am Tag die Hälfte. */
+export const REVIEW_SHARE_FULL = 0.5;
 
 /**
- * Mindestzahl neuer Wörter an einem Lerntag im Minuten-Modus: `MIN_NEW`, aber nie mehr als das Tempo und nie mehr, als in den Anteil passt,
+ * Mindestzahl neuer Wörter an einem Lerntag im Minuten-Modus: `MIN_NEW` (ab `NEW_FULL_MIN` Minuten `NEW_FULL`, bei Rückstand weniger), aber nie mehr als das Tempo und nie mehr, als in den Anteil passt,
  * der nicht den Wiederholungen gehört – bei sehr kurzer Wörter-Zeit (kurzer Tag) 1, damit an keinem Lerntag gar kein neues Wort kommt (Kap. 15).
  */
-export function minNewFor(quota: number, budgetMs: number, nc: number): number {
+export function minNewFor(quota: number, budgetMs: number, nc: number, backlogDays = 0): number {
   if (quota <= 0) return 0;
-  const fit = nc > 0 ? Math.floor(((1 - REVIEW_SHARE) * budgetMs) / nc) : MIN_NEW;
-  return Math.min(quota, Math.max(1, Math.min(MIN_NEW, fit)));
+  const full = budgetMs >= NEW_FULL_MIN * 60_000;
+  const want = full ? Math.max(NEW_LOW, NEW_FULL - BACKLOG_STEPS.filter((d) => backlogDays > d).length) : MIN_NEW;
+  const fit = nc > 0 ? Math.floor(((1 - reviewShare(budgetMs)) * budgetMs) / nc) : want;
+  return Math.min(quota, Math.max(1, Math.min(want, fit)));
 }
 
-/** So viel der Wörter-Zeit dürfen die Wiederholungen belegen: alles bis auf den Platz der Mindestzahl neuer Wörter, nie unter `REVIEW_SHARE`. */
-export function reviewCapMs(quota: number, budgetMs: number, nc: number): number {
-  return Math.max(REVIEW_SHARE * budgetMs, budgetMs - minNewFor(quota, budgetMs, nc) * nc);
+/** Echter Rückstand: so viele Tage bräuchte er für die Wörter, die nicht warten dürfen (`riskMs`), wenn täglich fünf neue dazukommen. */
+export function backlogDays(riskMs: number, budgetMs: number, nc: number): number {
+  return riskMs / Math.max(REVIEW_SHARE_FULL * budgetMs, budgetMs - NEW_FULL * nc);
+}
+
+/** So viel der Wörter-Zeit dürfen die Wiederholungen belegen: alles bis auf den Platz der Mindestzahl neuer Wörter, nie unter ihrem Anteil (`reviewShare`). */
+export function reviewCapMs(quota: number, budgetMs: number, nc: number, backlog = 0): number {
+  return Math.max(reviewShare(budgetMs) * budgetMs, budgetMs - minNewFor(quota, budgetMs, nc, backlog) * nc);
 }
 
 /**
  * Neue Wörter eines Lerntags im Minuten-Modus (eine Regel für Tagesplan und Vorschau, domain/overview.ts): was nach den Wiederholungen
  * (`reviewMs`) übrig bleibt, mindestens `minNewFor`, höchstens das Tempo `quota`.
  */
-export function freshFor(x: { quota: number; budgetMs: number; reviewMs: number; nc: number }): number {
+export function freshFor(x: { quota: number; budgetMs: number; reviewMs: number; nc: number; backlog?: number }): number {
   if (x.quota <= 0) return 0;
   const room = Math.max(0, x.budgetMs - x.reviewMs);
-  return Math.min(x.quota, Math.max(minNewFor(x.quota, x.budgetMs, x.nc), x.nc > 0 ? Math.floor(room / x.nc) : 0));
+  return Math.min(x.quota, Math.max(minNewFor(x.quota, x.budgetMs, x.nc, x.backlog), x.nc > 0 ? Math.floor(room / x.nc) : 0));
 }
 /** Vorgezogen (M15): bis zu dieser Zahl Lerntage voraus, nur solange der Plan unter AHEAD_FILL × Zielzeit liegt. */
 export const AHEAD_DAYS = 2;
@@ -169,7 +197,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const due: Due[] = [];
   let introducedToday = 0;
   for (const it of cat.items()) {
-    if (it.lex.intro === day) introducedToday++;
+    if (learnedOn(it.lex, day)) introducedToday++;
     if (it.lex.day === day) continue; // heute schon gebucht
     if (cat.rests(it.path, day)) continue; // Paar-Regel (M14), Problemwort-Pause (Politur P2)
     const d = dueOn(it.lex, day, it.av);
@@ -181,10 +209,11 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const quota = Math.max(0, cfg.newPerDay - introducedToday);
   const nc = byCount ? 1 : newCostMs(med);
   // Wörter-Zahl-Modus: das ganze Kontingent hat Platz (wie bisher). Minuten-Modus: nur die Mindestzahl ist reserviert, der Rest gehört den Wiederholungen.
-  const minNew = byCount ? quota : minNewFor(quota, budgetMs, nc);
+  const backlog = byCount || cfg.short ? 0 : backlogDays(queue.reduce((a, x) => a + (safeUntil(x.lex, day, cfg.ret) ? 0 : x.ms), 0), budgetMs, nc);
+  const minNew = byCount ? quota : minNewFor(quota, budgetMs, nc, backlog);
   // Kurzer Tag (2A, learning-scientist 6): Rückstand höchstens ein Tagesbudget, nichts verschieben, nichts vorziehen (wie `shrinkDayPlan`).
   const short = cfg.short === true;
-  const cap = byCount ? (short ? 1 : BACKLOG_BUDGETS) * budgetMs - minNew * nc : reviewCapMs(quota, budgetMs, nc);
+  const cap = byCount ? (short ? 1 : BACKLOG_BUDGETS) * budgetMs - minNew * nc : reviewCapMs(quota, budgetMs, nc, backlog);
   const taken: Due[] = [];
   const rest: Due[] = [];
   const moves: Move[] = [];
@@ -201,9 +230,9 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
     }
   }
   // Neue Lexeme.
-  const nFresh = byCount ? (quota === 0 ? 0 : Math.min(quota, Math.max(minNew, Math.floor(Math.max(0, budgetMs - used) / nc)))) : freshFor({ quota, budgetMs, reviewMs: used, nc });
+  const nFresh = byCount ? (quota === 0 ? 0 : Math.min(quota, Math.max(minNew, Math.floor(Math.max(0, budgetMs - used) / nc)))) : freshFor({ quota, budgetMs, reviewMs: used, nc, backlog });
   // Auswahl und Reihenfolge der neuen Wörter: eine Regel für Plan und Extra-Runden (domain/fresh.ts).
-  const fresh = pickFresh(cat, day, nFresh, { w: cfg.w });
+  const fresh = pickFresh(cat, day, nFresh, { w: cfg.w, focus: cfg.focus });
   // Vorgezogen gleitend (M15): Bleibt das Budget unter der Zielzeit, kommen Lexeme dazu, die in den nächsten AHEAD_DAYS Lerntagen fällig
   // werden (früheste zuerst). FSRS rechnet die frühere Abfrage mit kleinerem Zuwachs (Abrufwahrscheinlichkeit), der Folgetag wird leichter.
   let total = used + fresh.length * nc;
@@ -247,6 +276,14 @@ export function applyMove(lex: Lex, m: Move, startOf: (day: string) => number): 
   const end = startOf(addDays(m.day, 1));
   const move = <T extends { due: number }>(tr: T): T => (tr.due < end ? { ...tr, due: at } : tr);
   return { ...lex, u: move(lex.u), b: lex.b ? move(lex.b) : null };
+}
+
+/** Neues Wort `from` war schon gekonnt: im eingefrorenen Plan tritt `to` an seine Stelle (`null` = keins mehr da). `null` = steht nicht im Plan. */
+export function swapEntry(p: DayPlan, from: string, to: string | null): DayPlan | null {
+  const i = p.plan.findIndex((e) => e[0] === from && e[1] === 'n');
+  if (i < 0) return null;
+  const plan = to ? p.plan.map((e, k): PlanEntry => (k === i ? [to, 'n', 'intro'] : e)) : p.plan.filter((_, k) => k !== i);
+  return { ...p, plan, fresh: Math.max(0, p.fresh - (to ? 0 : 1)) };
 }
 
 /** Tage seit dem Plan (für den Abbau-Test). */

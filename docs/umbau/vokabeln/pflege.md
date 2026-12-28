@@ -42,7 +42,7 @@ Nach dem Anwenden setzt die App je Auftrag `st` (`done` · `skip` · `err`), `at
 | Feld | Bedeutung |
 |---|---|
 | Kennung | `^[a-z0-9][a-z0-9_-]{0,47}$`, eindeutig über alle Teile |
-| `k` | `fix`, `merge`, `link`, `fam`, `sense`, `sent` (Abschnitt 6) |
+| `k` | `fix`, `merge`, `link`, `fam`, `sense`, `sent` (Abschnitt 6), `rest` (Abschnitt 7) |
 | `t` | Zeitpunkt des Auftrags (ms); angewendet wird nach `t`, dann Kennung |
 | `st` | `open` wartet; nur `open` wird angewendet |
 | `why`, `by` | Begründung des Lehrers (≤ 200 Zeichen), Absender |
@@ -181,3 +181,23 @@ Wirkung in EINEM Schreibschritt (`fixStep`): `ex` neu; `exDe[Schlüssel des neue
 ## 8. Sammel-Dokument `vmod/health` (Polierrunde 2 Q1 Punkt 5)
 
 `{v: 1, t, items: [{p, r: [Gründe], f: erster Lerntag, d: letzter Lerntag, n: Zahl der Lerntage, ok?: wieder sauber seit}]}`, höchstens 300 Karten (zuerst fallen wieder saubere, dann die am längsten nicht gesehenen). Die Wörter-Runde prüft jede gezeigte Karte einmal (`checkCard`) und schreibt beim Rundenende und beim Verlassen EIN `transform`, nur bei Änderung; `no_de` zählt hier nicht. Futter für den Wochen-Durchgang (Q5). Code: `domain/health.ts`, `data/health.ts`, Schema `vmodHealthWriteSchema`.
+
+## 7. Pausieren (`rest`, Emrah 28.12.2026)
+
+Seltene Wörter machen Pause, ohne dass etwas gelöscht wird. **Erst schreiben, wenn die neue App live ist** (eine ältere Fassung kennt `rest` nicht und markiert den Auftrag als `err`/`shape`; dann nach dem Live-Gang wieder auf `open` setzen).
+
+```json
+"rest-2026-12-28-strait": {
+  "k": "rest", "t": 1798480000000, "st": "open", "by": "alltag@1", "why": "Selten im Alltag.",
+  "p": "vocab/strait", "on": true, "w": "strait"
+}
+```
+
+| Feld | Bedeutung |
+|---|---|
+| `p` | die Karte (`vocab/…` oder `chunk/…`) |
+| `on` | `true` = pausieren, `false` = wieder üben |
+| `w` | optional: erwartetes Stichwort (sonst `skip`/`stale:head`; „to“ am Anfang zählt nicht) |
+| `why` | steht auf der Wortseite als Grund |
+
+Geschrieben wird `hidden` (dasselbe Zeichen wie der Knopf „Pausieren“: nie im Plan, nie fällig, kein Rückstand), `rest {on, t, by, why}` (wer es zuletzt war) und der alte Stand im Pflege-Verlauf (`k: 'rest'`, `old: {hidden, rest}`). `lex` und alle alten Lernwerte bleiben unberührt. Schon so → `done`/`same`. Hat Emrah die Karte **nach** `t` selbst zurückgeholt oder pausiert (`rest.by = 'user'`), gewinnt seine Wahl (`skip`/`stale:user`); zusammengeführte Karten bleiben, wie sie sind (`skip`/`merged`). In der App: Reiter Wörter › Filter „Pausiert“, Wortseite „Wieder üben“ / „Pausieren“.

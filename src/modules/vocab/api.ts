@@ -49,12 +49,18 @@ export function vocabCfg(profile: Doc | null | undefined): VocabCfg {
   const min = wordsMinutes(profile);
   const short = isShortDay(profile);
   const newPerDay = short ? Math.min(npd, SHORT_DAY_NEW) : npd;
-  const sh = short ? { short: true } : {};
+  const sh = { ...(short ? { short: true } : {}), ...focusOf(profile) };
   // Großpaket WT: auch ohne gespeicherte Wörter-Einstellungen gilt das Standard-Tagesziel in Wörtern (50), mit Zeit-Notbremse.
   if (!raw?.success) return { ...DEFAULT_CFG, ...countCfg(undefined, min, short), newPerDay, ...sh };
   const c = countCfg(raw.data.cnt, min, short);
   return { ...sh, min: c.min, cnt: c.cnt, ret: raw.data.ret, mod: raw.data.mod, newPerDay, restDow: raw.data.rd ?? null, anki: raw.data.anki === 1, pre: raw.data.pre !== 0, ...(raw.data.w ? { w: raw.data.w } : {}) };
 }
+
+/** „Alles gemischt“ gewählt? Fehlt die Angabe, gilt „Alltag zuerst“ (Emrah 28.12.2026). */
+export const focusOf = (profile: Doc | null | undefined): Pick<VocabCfg, 'focus'> => (profile?.newFocus === 'mix' ? { focus: 'mix' } : {});
+
+/** Kommen neue Wörter gerade nur aus Alltag und Unterricht? Dann ruht auch der tägliche Zulauf aus dem C1-Paket. */
+export const everydayFirst = (profile: Doc | null | undefined): boolean => vocabModuleOn(profile) && !focusOf(profile).focus;
 
 /** Ist das neue Modul eingeschaltet? (Rückweg-Schalter in der Datenbank, gilt auf allen Geräten.) */
 export function vocabModuleOn(profile: Doc | null | undefined): boolean {

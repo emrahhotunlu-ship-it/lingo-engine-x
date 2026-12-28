@@ -145,6 +145,13 @@ export const profileSchema = z.looseObject({
   /** Neu ab Phase 6 (Plan E12): Töne an/aus, Standard aus (Kap. 4.7). */
   sound: bool,
   newPerDay: num,
+  /**
+   * Neu (Alltag zuerst, Emrah 28.12.2026, nur ergänzend, tolerant gelesen): `newFocus: 'mix'` = neue Wörter alles gemischt (fehlt = Alltag zuerst;
+   * bewusst nicht im strengen `vcfg`, damit eine ältere Fassung die Wörter-Einstellungen weiter liest) · `alltag {up: [Listenplatz…]}` = im
+   * Alltags-Check gefehlte Wörter, die zuerst drankommen.
+   */
+  newFocus: loose,
+  alltag: loose,
   xp: num,
   answers: num,
   vAnswers: num,
@@ -423,6 +430,14 @@ export const vocabSchema = z.looseObject({
    */
   msh: loose,
   mlq: loose,
+  /**
+   * Alltag zuerst (Emrah 28.12.2026, nur ergänzend, tolerant gelesen im Wörter-Modul): Listenplatz und Niveau `alltag` `{r, lvl, c?}`, geprüfte
+   * Verwechslungen `trap` `[{w, de}]` („Nicht verwechseln“) und `rest` `{on, t, by, why?}` = zuletzt pausiert (1) oder wieder geübt (0), von wem.
+   * Pausiert ist eine Karte wie bisher über `hidden`.
+   */
+  alltag: loose,
+  trap: loose,
+  rest: loose,
   ...schedulingFields,
 });
 
@@ -459,6 +474,9 @@ export const chunkSchema = z.looseObject({
    * `{en, de?, t, by}`, wenn die Pflege einen neuen Hauptsatz `ex` setzt. Nur auf der Wortseite klein unter „Gefunden in“, nie abgefragt.
    */
   found: loose,
+  /** Alltag zuerst (28.12.2026): wie bei Vokabeln. */
+  alltag: loose,
+  rest: loose,
   ...schedulingFields,
 });
 

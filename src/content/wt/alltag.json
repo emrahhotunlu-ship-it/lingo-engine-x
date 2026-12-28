@@ -1,0 +1,346 @@
+{
+ "v": 1,
+ "src": "Platzhalter bis zur Lieferung der ersten Portion (selbst geschrieben)",
+ "items": [
+  {
+   "r": 1,
+   "w": "remind",
+   "k": "w",
+   "p": "verb",
+   "d": "erinnern (jemanden an etwas)",
+   "g": "to make someone remember something",
+   "s": [
+    {
+     "x": "Can you [remind] me to call the dentist?",
+     "xd": "Kannst du mich daran erinnern, den Zahnarzt anzurufen?"
+    },
+    {
+     "x": "My phone [reminds] me of every meeting.",
+     "xd": "Mein Handy erinnert mich an jeden Termin."
+    },
+    {
+     "x": "She [reminded] him about the keys.",
+     "xd": "Sie hat ihn an die Schlüssel erinnert."
+    }
+   ],
+   "syn": [],
+   "trap": [
+    {
+     "w": "remember",
+     "de": "sich erinnern"
+    }
+   ],
+   "lvl": "B1"
+  },
+  {
+   "r": 2,
+   "w": "although",
+   "k": "w",
+   "p": "conjunction",
+   "d": "obwohl",
+   "g": "used to say that something is surprising after what comes next",
+   "s": [
+    {
+     "x": "[Although] it was raining, we went for a walk.",
+     "xd": "Obwohl es regnete, sind wir spazieren gegangen."
+    },
+    {
+     "x": "He came to work [although] he was sick.",
+     "xd": "Er kam zur Arbeit, obwohl er krank war."
+    },
+    {
+     "x": "[Although] the shop was closed, someone opened the door.",
+     "xd": "Obwohl der Laden zu war, hat jemand die Tür geöffnet."
+    }
+   ],
+   "syn": [
+    "even though",
+    "though"
+   ],
+   "trap": [
+    {
+     "w": "despite",
+     "de": "trotz (vor einem Nomen)"
+    }
+   ],
+   "lvl": "B1"
+  },
+  {
+   "r": 3,
+   "w": "by the way",
+   "k": "ch",
+   "p": "phrase",
+   "d": "übrigens",
+   "g": "used to add something new to what you are saying",
+   "s": [
+    {
+     "x": "[By the way], did you see my email?",
+     "xd": "Übrigens, hast du meine Mail gesehen?"
+    },
+    {
+     "x": "I met your brother, [by the way].",
+     "xd": "Ich habe übrigens deinen Bruder getroffen."
+    },
+    {
+     "x": "[By the way], the door is still open.",
+     "xd": "Übrigens, die Tür ist noch offen."
+    }
+   ],
+   "syn": [
+    "incidentally"
+   ],
+   "trap": [],
+   "lvl": "A2"
+  },
+  {
+   "r": 4,
+   "w": "borrow",
+   "k": "w",
+   "p": "verb",
+   "d": "sich ausleihen",
+   "g": "to take something and give it back later",
+   "s": [
+    {
+     "x": "Can I [borrow] your pen for a minute?",
+     "xd": "Kann ich mir kurz deinen Stift ausleihen?"
+    },
+    {
+     "x": "He [borrowed] some money from his sister.",
+     "xd": "Er hat sich etwas Geld von seiner Schwester geliehen."
+    },
+    {
+     "x": "We [borrowed] a tent for the weekend.",
+     "xd": "Wir haben uns fürs Wochenende ein Zelt ausgeliehen."
+    }
+   ],
+   "syn": [],
+   "trap": [
+    {
+     "w": "lend",
+     "de": "jemandem etwas leihen"
+    }
+   ],
+   "lvl": "A2"
+  },
+  {
+   "r": 5,
+   "w": "notice",
+   "k": "w",
+   "p": "verb",
+   "d": "bemerken",
+   "g": "to see or hear something and know it is there",
+   "s": [
+    {
+     "x": "Did you [notice] the new sign at the entrance?",
+     "xd": "Hast du das neue Schild am Eingang bemerkt?"
+    },
+    {
+     "x": "Nobody [noticed] that I was late.",
+     "xd": "Niemand hat bemerkt, dass ich zu spät war."
+    },
+    {
+     "x": "She [noticed] a small hole in her coat.",
+     "xd": "Sie bemerkte ein kleines Loch in ihrem Mantel."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "r": 6,
+   "w": "instead",
+   "k": "w",
+   "p": "adverb",
+   "d": "stattdessen",
+   "g": "in place of something else",
+   "s": [
+    {
+     "x": "The bus was full, so we walked [instead].",
+     "xd": "Der Bus war voll, also sind wir stattdessen gelaufen."
+    },
+    {
+     "x": "I don't want coffee. Can I have tea [instead]?",
+     "xd": "Ich möchte keinen Kaffee. Kann ich stattdessen Tee haben?"
+    },
+    {
+     "x": "He didn't call. He sent a message [instead].",
+     "xd": "Er hat nicht angerufen. Er hat stattdessen eine Nachricht geschickt."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "A2"
+  },
+  {
+   "r": 7,
+   "w": "afford",
+   "k": "w",
+   "p": "verb",
+   "d": "sich leisten können",
+   "g": "to have enough money to pay for something",
+   "s": [
+    {
+     "x": "We can't [afford] a new car this year.",
+     "xd": "Wir können uns dieses Jahr kein neues Auto leisten."
+    },
+    {
+     "x": "Can you [afford] two weeks in Italy?",
+     "xd": "Kannst du dir zwei Wochen Italien leisten?"
+    },
+    {
+     "x": "They could finally [afford] a bigger flat.",
+     "xd": "Sie konnten sich endlich eine größere Wohnung leisten."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "r": 8,
+   "w": "on purpose",
+   "k": "ch",
+   "p": "phrase",
+   "d": "absichtlich",
+   "g": "because you want to, not by accident",
+   "s": [
+    {
+     "x": "Sorry, I didn't do it [on purpose].",
+     "xd": "Entschuldigung, das habe ich nicht absichtlich gemacht."
+    },
+    {
+     "x": "Did he leave the light on [on purpose]?",
+     "xd": "Hat er das Licht absichtlich angelassen?"
+    },
+    {
+     "x": "She arrived late [on purpose].",
+     "xd": "Sie kam absichtlich zu spät."
+    }
+   ],
+   "syn": [
+    "deliberately",
+    "intentionally"
+   ],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "r": 9,
+   "w": "whether",
+   "k": "w",
+   "p": "conjunction",
+   "d": "ob",
+   "g": "used to talk about a choice between two things",
+   "s": [
+    {
+     "x": "I don't know [whether] he is coming tonight.",
+     "xd": "Ich weiß nicht, ob er heute Abend kommt."
+    },
+    {
+     "x": "She asked [whether] the train was on time.",
+     "xd": "Sie fragte, ob der Zug pünktlich war."
+    },
+    {
+     "x": "Tell me [whether] you need help.",
+     "xd": "Sag mir, ob du Hilfe brauchst."
+    }
+   ],
+   "syn": [
+    "if"
+   ],
+   "trap": [
+    {
+     "w": "weather",
+     "de": "Wetter"
+    }
+   ],
+   "lvl": "B1"
+  },
+  {
+   "r": 10,
+   "w": "get rid of",
+   "k": "ch",
+   "p": "phrase",
+   "d": "loswerden",
+   "g": "to throw away or remove something you do not want",
+   "s": [
+    {
+     "x": "I want to [get rid of] these old shoes.",
+     "xd": "Ich will diese alten Schuhe loswerden."
+    },
+    {
+     "x": "How do I [get rid of] this stain?",
+     "xd": "Wie werde ich diesen Fleck los?"
+    },
+    {
+     "x": "We finally [got rid of] the broken sofa.",
+     "xd": "Wir sind das kaputte Sofa endlich losgeworden."
+    }
+   ],
+   "syn": [],
+   "trap": [],
+   "lvl": "B1"
+  },
+  {
+   "r": 11,
+   "w": "reliable",
+   "k": "w",
+   "p": "adjective",
+   "d": "zuverlässig",
+   "g": "always doing what you expect",
+   "s": [
+    {
+     "x": "Our neighbor is friendly and very [reliable].",
+     "xd": "Unser Nachbar ist freundlich und sehr zuverlässig."
+    },
+    {
+     "x": "This old car is still [reliable].",
+     "xd": "Dieses alte Auto ist immer noch zuverlässig."
+    },
+    {
+     "x": "I need a [reliable] babysitter for Friday.",
+     "xd": "Ich brauche für Freitag einen zuverlässigen Babysitter."
+    }
+   ],
+   "syn": [
+    "dependable"
+   ],
+   "trap": [],
+   "lvl": "B2"
+  },
+  {
+   "r": 12,
+   "w": "eventually",
+   "k": "w",
+   "p": "adverb",
+   "d": "schließlich, am Ende",
+   "g": "after a long time or many problems",
+   "s": [
+    {
+     "x": "We waited for hours, and [eventually] the doctor came.",
+     "xd": "Wir warteten stundenlang, und schließlich kam der Arzt."
+    },
+    {
+     "x": "[Eventually] he found his wallet under the bed.",
+     "xd": "Am Ende fand er seine Brieftasche unter dem Bett."
+    },
+    {
+     "x": "They [eventually] agreed on a price.",
+     "xd": "Sie haben sich schließlich auf einen Preis geeinigt."
+    }
+   ],
+   "syn": [
+    "finally",
+    "in the end"
+   ],
+   "trap": [
+    {
+     "w": "possibly",
+     "de": "eventuell, vielleicht"
+    }
+   ],
+   "lvl": "B2"
+  }
+ ]
+}

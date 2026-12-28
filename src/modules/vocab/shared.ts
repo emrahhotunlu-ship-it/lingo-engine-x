@@ -27,3 +27,14 @@ export const loadAtlasText = (): Promise<string> => import('../../content/atlas/
 /** Großpaket WT: geprüfte Wortkarten (Business Service List, Lehrer-geprüft), `src/content/wt/bsl.json`. */
 export const loadWtBank = (): Promise<unknown> => import('../../content/wt/bsl.json').then((m: { default: unknown }) => m.default);
 export const loadColCharge = (): Promise<unknown> => import('../../content/col/charge1.json').then((m: { default: unknown }) => m.default);
+/**
+ * Alltagswörter bis B2 (Emrah 28.12.2026): kleines Verzeichnis (Anzahl je Portion und Niveau) und die Portionen selbst, je eine eigene Teil-Datei.
+ * Eine neue Portion (`alltag-2.json` …) wird von selbst gefunden; danach `node scripts/alltag-index.mjs`.
+ */
+export { default as ALLTAG_INDEX } from '../../content/wt/alltag-index.json';
+const alltagFiles = import.meta.glob<{ default: unknown }>(['../../content/wt/alltag.json', '../../content/wt/alltag-[0-9]*.json']);
+export const loadAlltagFile = async (file: string): Promise<unknown> => {
+  const load = alltagFiles[`../../content/wt/${file}.json`];
+  if (!load) throw new Error(`Portion fehlt: ${file}`);
+  return (await load()).default;
+};

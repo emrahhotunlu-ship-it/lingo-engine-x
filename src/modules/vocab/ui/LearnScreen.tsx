@@ -1,7 +1,7 @@
 import { catchUpDone } from '../api';
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, dictLookup, getDb, getWriter, Icon, isDictWord, local, readDoc, Skeleton, useHiddenInput, useClock, useLive, useNav, useT, type MessageKey } from '../sharedUi';
-import { addDays, logError, toUSText } from '../shared';
+import { addDays, ALLTAG_INDEX, loadAlltagFile, logError, toUSText } from '../shared';
 import { checkDict } from '../content';
 import type { RoundReport, SessionKind } from '../domain/session';
 import type { VocabAi } from '../aiPort';
@@ -62,6 +62,9 @@ function createRun(ai?: VocabAi): LearnRun | null {
     read: readOr,
     // Großpaket A S7: neue Wörter aus den Quellen (eigene Teil-Datei, erst beim ersten Pflicht-Plan des Lerntags geladen).
     loadSources: () => import('../data/refill').then((m) => m.loadSources()),
+    // Alltagswörter (28.12.2026): das Verzeichnis ist klein, die Portionen lädt erst das Nachfüllen.
+    alltag: { index: ALLTAG_INDEX, load: loadAlltagFile },
+    live: () => liveLexDocs().docs,
     ai: ai
       ? makeUseAi(
           ai,
@@ -446,7 +449,7 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
   useEnterGo(onToday);
   const W = '\u0000';
   const tomorrow = addDays(sum.today, 1);
-  const rows: { id: string; icon: 'plus' | 'refresh' | 'sparkle' | 'close' | 'arrowRight'; label: string; body: ReactNode }[] = [];
+  const rows: { id: string; icon: 'plus' | 'check' | 'refresh' | 'sparkle' | 'close' | 'arrowRight'; label: string; body: ReactNode }[] = [];
   if (sum.learned.length)
     rows.push({
       id: 'learned',
@@ -458,6 +461,13 @@ function Done({ sum, review, onMore, onNew5, onToday, capped, finishLabel = null
           <span lang="en">{sum.learned.join(', ')}</span>
         </>
       ),
+    });
+  if (sum.known.length)
+    rows.push({
+      id: 'known',
+      icon: 'check',
+      label: t('vmDoneKnown'),
+      body: <span lang="en">{sum.known.join(', ')}</span>,
     });
   if (review > 0) rows.push({ id: 'review', icon: 'refresh', label: t('vmDoneRepeated'), body: <b>{review === 1 ? t('vmDoneRepeated1') : t('vmDoneRepeatedN', { n: review })}</b> });
   if (sum.up.n > 0)

@@ -7,7 +7,7 @@ import { createMemoryDb } from '../../../src/platform/dev/memoryDb';
 import { carePatch, SAMPLE_FAM } from '../../../src/platform/dev/careSample';
 import { applyCare, CARE_CHUNK, openOps } from '../../../src/modules/vocab/data/care';
 import { careOpSchema, famListSchema } from '../../../src/modules/vocab/data/schemas';
-import { famOf, famStep, fixStep, linkStep, mergeStep, mergedInto, relOf, type FamOp, type FixOp, type LinkOp, type MergeOp } from '../../../src/modules/vocab/domain/care';
+import { famOf, famStep, fixStep, linkStep, mergeStep, mergedInto, relOf, restOf, restPatch, restStep, type FamOp, type FixOp, type LinkOp, type MergeOp, type RestOp } from '../../../src/modules/vocab/domain/care';
 import { familyCard } from '../../../src/modules/vocab/domain/card';
 import { Catalog } from '../../../src/modules/vocab/domain/catalog';
 import { available, FAMILY_EVERY, familySlot, LADDER_B, pickForm } from '../../../src/modules/vocab/domain/forms';
@@ -353,5 +353,45 @@ describe('Form „Wortfamilie“ in der Wiederholung', () => {
     const card = cardOf({ task, doc: { ...doc, famx: [] }, lex, teach: {}, nowMs: NOW, sbGate: null })!;
     expect(card.form).toBe('gap');
     expect(card.fam).toBeUndefined();
+  });
+});
+
+describe('Pausieren (`rest`, Emrah 28.12.2026)', () => {
+  const rest = (over: Partial<RestOp> = {}): RestOp => ({ k: 'rest', t: 100, st: 'open', p: 'vocab/strait', on: true, why: 'Selten im Alltag.', ...over });
+  const card = (over: Doc = {}): Doc => ({ word: 'strait', de: 'Meerenge', lex: lexAt(4), ...over });
+  it('pausiert nur, der Lernstand bleibt; alter Wert im Verlauf; zweiter Lauf ändert nichts', () => {
+    const cur = card();
+    const r = restStep(cur, rest(), 'r1', NOW);
+    expect(r).toEqual({ kind: 'write', update: { hidden: true, rest: { on: 1, t: NOW, by: 'care:r1', why: 'Selten im Alltag.' }, care: [{ id: 'r1', t: NOW, k: 'rest', old: { hidden: null, rest: null } }] } });
+    const next = { ...cur, ...(r as { update: Doc }).update };
+    expect(next.lex).toBe(cur.lex);
+    expect(restStep(next, rest(), 'r1', NOW + 1)).toEqual({ kind: 'same' });
+    expect(restStep(next, rest({ on: false, t: 200 }), 'r2', NOW + 1)).toMatchObject({ kind: 'write', update: { hidden: false, rest: { on: 0 } } });
+    // Pausiert = nicht im Plan, nicht im Zähler.
+    expect(learningCount([['vocab', [['strait', next]]]])).toBe(0);
+    expect(wordsDayCount([['vocab/strait', 'b', 'gap']], '2026-11-25', () => next)).toEqual({ done: 0, total: 0 });
+  });
+  it('fremde Änderungen gewinnen: eigene Wahl nach dem Auftrag, anderes Stichwort, zusammengeführt, fehlt', () => {
+    const user = { ...card(), ...restPatch(card({ hidden: true }), false, 'user', 150)! };
+    expect(restOf(user)).toEqual({ on: false, t: 150, by: 'user', why: '' });
+    expect(restStep(user, rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'stale:user' });
+    expect(restStep(user, rest({ t: 200 }), 'r1', NOW).kind).toBe('write');
+    expect(restStep(card(), rest({ w: 'to strip' }), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'stale:head' });
+    expect(restStep(card({ merged: { into: 'vocab/x', t: 1, id: 'm', h: 0 } }), rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'merged' });
+    expect(restStep(undefined, rest(), 'r1', NOW)).toEqual({ kind: 'skip', msg: 'missing' });
+  });
+  it('eine geprüfte Liste in einem Schwung über `vmod/care`', async () => {
+    const op = (p: string, on = true) => ({ k: 'rest', t: 100, st: 'open', by: 'alltag@1', why: 'Selten im Alltag.', p, on, w: p.slice(6) });
+    expect(careOpSchema.safeParse(op('vocab/strait')).success).toBe(true);
+    expect(careOpSchema.safeParse({ ...op('vocab/strait'), on: 'ja' }).success).toBe(false);
+    const names = Array.from({ length: 40 }, (_, i) => `w${i}`);
+    const h = createMemoryDb({ seed: { ...Object.fromEntries(names.map((n) => [`vocab/${n}`, { word: n, lex: lexAt(3) }])), [VMOD_CARE_PATH]: { v: 1, ops: Object.fromEntries(names.map((n) => [`rest-${n}`, op(`vocab/${n}`)])) } } });
+    const w = createWriter(h.db);
+    const raw = () => new Map(Object.entries(h.dump()) as [string, Doc][]);
+    expect(await applyCare(w, raw(), NOW)).toMatchObject({ done: 40, skip: 0, err: 0 });
+    expect(names.every((n) => h.dump()[`vocab/${n}`]!.hidden === true)).toBe(true);
+    const before = JSON.stringify(h.dump());
+    expect(await applyCare(w, raw(), NOW + 1)).toMatchObject({ done: 0 });
+    expect(JSON.stringify(h.dump())).toBe(before);
   });
 });

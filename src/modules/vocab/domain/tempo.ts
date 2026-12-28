@@ -3,18 +3,22 @@ import { FORM_SPEC, isFreeGood } from './grade';
 import { FLAG } from './planner';
 import type { VlogTuple } from './vlog';
 
-// Politur P2 (Emrah 13.11.2026, E3 „A: neue Wörter nach Behalten, 3–10“): Tempo neuer Wörter je Lerntag. Rein, ohne Uhr und ohne Datenbank.
+// Politur P2 (Emrah 13.11.2026, E3 „A: neue Wörter nach Behalten“): Tempo neuer Wörter je Lerntag. Rein, ohne Uhr und ohne Datenbank.
 //
 // Messgröße: „am Folgetag frei richtig“ – der ERSTE gebuchte Abruf eines neu eingeführten Worts an einem späteren Lerntag (höchstens
 // `TEMPO_GAP_MAX` Tage nach der Einführung), frei getippt, ohne Hilfe, richtig. Fenster: die letzten `TEMPO_DAYS` ECHTEN Lerntage (Tage mit
 // gebuchten Antworten im Verlauf); gibt es weniger, die letzten `TEMPO_CAL_DAYS` Kalendertage (Prüfbefund learning-scientist 13.11.2026:
 // vorher 14 Kalendertage und 40 Abrufe – bei 2–3 neuen Wörtern je Tag passte sich das Tempo nie an).
-// Regel je neuem Lerntag: Quote ≥ 85 % und kein Rückstand → +1 · Quote < 70 % → −2 · sonst bleibt es. Grenzen 3–10. Unter `TEMPO_MIN_N`
-// Abrufen im Fenster keine Änderung. Start = Einstellung „Neue Wörter pro Tag“ (auf 3–10 begrenzt); ändert Emrah die Einstellung, beginnt
-// das Tempo dort neu. Eine Einstellung unter 3 (0 = keine neuen, 2 = bewusst wenige) bleibt fest: die App erhöht sie nie von selbst.
+// Regel je neuem Lerntag: Quote ≥ 85 % und kein Rückstand → +1 · Quote < 60 % → −1 · ab 65 % zurück zum Start, wenn es darunter lag · sonst
+// bleibt es. Grenzen 2–10. Unter `TEMPO_MIN_N` Abrufen im Fenster keine Änderung. Start = Einstellung „Neue Wörter pro Tag“, höchstens so viele,
+// wie auf Dauer in die Wörter-Zeit passen (`newTarget`, domain/day.ts; bei 25 Minuten fünf); ändert sich dieser Start, beginnt das Tempo neu.
+// Emrah 28.12.2026 („25 Min., etwa 5 Wörter“): Vorher sank das Tempo schon unter 70 % und gleich um zwei; bei seiner echten Quote (gut 70 %)
+// reichte dafür ein schlechter Tag, danach stand es auf der Untergrenze drei und kam nie zurück. Eine Einstellung unter 3 (0 = keine neuen, 2 = bewusst wenige) bleibt fest: die App erhöht sie nie von selbst.
 // Das Tempo ist die OBERGRENZE des Tages; wie viele neue Wörter wirklich kommen, bestimmt der Tagesplan (Wiederholungen zuerst, domain/day.ts).
 
-export const TEMPO_MIN = 3;
+export const TEMPO_MIN = 2;
+/** Eine Einstellung unter so vielen gilt fest. */
+export const TEMPO_FREE_FROM = 3;
 export const TEMPO_MAX = 10;
 /** Fenster in echten Lerntagen (Tage mit gebuchten Antworten im Verlauf). */
 export const TEMPO_DAYS = 14;
@@ -23,9 +27,10 @@ export const TEMPO_CAL_DAYS = 21;
 /** Unter so vielen Folgetag-Abrufen im Fenster ändert sich das Tempo nicht. */
 export const TEMPO_MIN_N = 20;
 export const TEMPO_UP = 0.85;
-export const TEMPO_DOWN = 0.7;
-export const TEMPO_STEP_UP = 1;
-export const TEMPO_STEP_DOWN = 2;
+export const TEMPO_DOWN = 0.6;
+/** Ab dieser Quote geht es nach einem Abstieg wieder Richtung Start. */
+export const TEMPO_BACK = 0.65;
+export const TEMPO_STEP = 1;
 /** Der erste Abruf zählt als „Folgetag“, wenn er höchstens so viele Lerntage nach der Einführung liegt (ein Ruhetag dazwischen ist erlaubt). */
 export const TEMPO_GAP_MAX = 2;
 /**
@@ -100,7 +105,7 @@ export function nextDayRecall(tuples: readonly VlogTuple[], nowMs: number, days 
 export type TempoState = { d: string; n: number; base: number };
 /**
  * Warum das Tempo heute so ist: `start` neu begonnen (erste Rechnung oder Einstellung geändert) · `up` gut behalten, eins mehr · `down` zu
- * viel vergessen, zwei weniger · `keep` im Zielbereich · `few` noch zu wenige Abrufe · `backlog` gut behalten, aber Wiederholungen warten ·
+ * viel vergessen, eins weniger · `keep` im Zielbereich · `few` noch zu wenige Abrufe · `backlog` gut behalten, aber Wiederholungen warten ·
  * `top`/`floor` an der Grenze · `fixed` Einstellung unter 3, keine Anpassung.
  */
 export type TempoWhy = 'start' | 'up' | 'down' | 'keep' | 'few' | 'backlog' | 'top' | 'floor' | 'fixed';
@@ -108,26 +113,26 @@ export type Tempo = TempoState & { why: TempoWhy; ok: number; all: number };
 
 const clamp = (n: number): number => Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, Math.round(n)));
 
-/** Start-Tempo aus der Einstellung: unter 3 unverändert (fest), sonst auf 3–10 begrenzt. */
-export const startTempo = (setting: number): number => (setting < TEMPO_MIN ? Math.max(0, Math.round(setting)) : clamp(setting));
+/** Start-Tempo aus der Einstellung: unter 3 unverändert (fest), sonst höchstens `target` und auf 10 begrenzt. */
+export const startTempo = (setting: number, target: number = TEMPO_MAX): number => (setting < TEMPO_FREE_FROM ? Math.max(0, Math.round(setting)) : clamp(Math.min(setting, target)));
 
 /**
- * Tempo für den Lerntag `day`. `prev` = gespeicherter Stand (oder `null`), `setting` = Einstellung „Neue Wörter pro Tag“, `backlog` = es
- * bleiben heute fällige Wiederholungen liegen. Für denselben Lerntag und dieselbe Einstellung bleibt der Stand, wie er ist (eingefroren).
+ * Tempo für den Lerntag `day`. `prev` = gespeicherter Stand (oder `null`), `base` = Start-Tempo (`startTempo`), `backlog` = es bleiben heute
+ * fällige Wiederholungen liegen. Für denselben Lerntag und dieselbe Einstellung bleibt der Stand, wie er ist (eingefroren).
  */
-export function nextTempo(prev: TempoState | null, setting: number, rec: Pick<Recall, 'ok' | 'all'>, backlog: boolean, day: string): Tempo {
-  const base = Math.max(0, Math.round(setting));
+export function nextTempo(prev: TempoState | null, base: number, rec: Pick<Recall, 'ok' | 'all'>, backlog: boolean, day: string): Tempo {
   const out = (n: number, why: TempoWhy): Tempo => ({ d: day, n, base, why, ok: rec.ok, all: rec.all });
-  if (base < TEMPO_MIN) return out(base, 'fixed');
+  if (base < TEMPO_FREE_FROM) return out(base, 'fixed');
   if (!prev || prev.base !== base) return out(clamp(base), 'start');
   const cur = clamp(prev.n);
   if (prev.d >= day) return out(cur, 'keep');
   if (rec.all < TEMPO_MIN_N) return out(cur, 'few');
   const rate = rec.ok / rec.all;
-  if (rate < TEMPO_DOWN) return cur <= TEMPO_MIN ? out(cur, 'floor') : out(clamp(cur - TEMPO_STEP_DOWN), 'down');
+  if (rate < TEMPO_DOWN) return cur <= TEMPO_MIN ? out(cur, 'floor') : out(clamp(cur - TEMPO_STEP), 'down');
+  if (cur < base) return rate >= TEMPO_BACK ? out(cur + TEMPO_STEP, 'up') : out(cur, 'keep');
   if (rate >= TEMPO_UP) {
     if (backlog) return out(cur, 'backlog');
-    return cur >= TEMPO_MAX ? out(cur, 'top') : out(clamp(cur + TEMPO_STEP_UP), 'up');
+    return cur >= TEMPO_MAX ? out(cur, 'top') : out(clamp(cur + TEMPO_STEP), 'up');
   }
   return out(cur, 'keep');
 }

@@ -23,8 +23,8 @@ describe('Übersicht: 14-Tage-Vorschau', () => {
     expect(newCostMs(planMed({}))).toBe(104_000);
     expect(o.days[0]!.fresh).toBeCloseTo((5 * newCostMs(planMed({}))) / 60_000, 1);
     expect(o.days[0]!.review).toBe(0);
-    // Mehr Tempo als Zeit: 15 Minuten fassen 8 neue (je 1,7 Min.).
-    expect(outlook(new Catalog(items), {}, T0, { min: 15, newPerDay: 10 }, 1).days[0]!.nFresh).toBe(8);
+    // Einstellung über dem, was auf Dauer passt: fünf (`newTarget`, 28.12.2026).
+    expect(outlook(new Catalog(items), {}, T0, { min: 15, newPerDay: 10 }, 1).days[0]!.nFresh).toBe(5);
   });
   it('Tempo 0: keine neuen; volle Wiederholungstage bekommen nur die Mindestzahl (Politur P2, E3 „Wiederholungen zuerst“)', () => {
     const many = Array.from({ length: 80 }, (_, i) => ({ path: `vocab/r${i}`, lex: learned(T0 + D), order: i }));

@@ -6,6 +6,7 @@ import { mayPlan, RETRY_GAP, STEP_A_GAP, STEP_B_GAP, STEP_B_MS } from './planner
 import { hash32 } from './rand';
 import { CUE_MAX_LV } from './forms';
 import { type DayMark, doneToday, planCount } from './dayCount';
+import { learnedOn } from './ladder';
 import { FORM_SPEC } from './grade';
 import { FREE_KINDS, type Form, type Lex, type VocabCfg } from './types';
 export { FREE_KINDS } from './types';
@@ -118,7 +119,7 @@ export class SessionRun {
           out.push({ path: it.path, form: formFor(it.lex, it.av), step: 0, why: 'practice', practice: true });
         }
       }
-      const introduced = items.filter((it) => it.lex.intro === day).length;
+      const introduced = items.filter((it) => learnedOn(it.lex, day)).length;
       const quota = Math.max(0, this.opts.cfg.newPerDay - introduced);
       // Großpaket WT (learning-scientist Befund 8): im Schnellstart nie die neuen des heutigen Plans.
       this.queue = [...out, ...this.freshSlots(Math.min(n - out.length, quota), FREE_KINDS[this.kind] !== undefined ? 'plan' : 'none')];
@@ -130,7 +131,7 @@ export class SessionRun {
       this.queue = this.transferSlot(nowMs);
     } else {
       let paths: string[];
-      if (this.kind === 'evening') paths = items.filter((it) => it.lex.intro === day).sort((a, b) => a.order - b.order).slice(0, EVENING_MAX).map((it) => it.path);
+      if (this.kind === 'evening') paths = items.filter((it) => learnedOn(it.lex, day)).sort((a, b) => a.order - b.order).slice(0, EVENING_MAX).map((it) => it.path);
       else if (this.kind === 'week')
         paths = items
           .filter((it) => !isNewLex(it.lex) && it.lex.lv >= 3)
@@ -173,7 +174,7 @@ export class SessionRun {
     const inPlan = (this.plan?.d === this.day ? this.plan.plan : []).map((e) => e[0]).filter(open);
     const pending = (this.opts.pending ?? []).filter(open);
     const head = [...new Set([...(keep === 'all' ? [] : pending), ...(keep === 'none' ? inPlan : [])])].slice(0, n);
-    const more = pickFresh(this.cat, this.day, n - head.length, { w: this.opts.cfg.w, reserved: [...pending, ...inPlan] });
+    const more = pickFresh(this.cat, this.day, n - head.length, { w: this.opts.cfg.w, focus: this.opts.cfg.focus, reserved: [...pending, ...inPlan] });
     return [...head, ...more].map((path) => ({ path, form: 'intro', step: 0, intro: true, why: 'new' }));
   }
 
@@ -245,6 +246,18 @@ export class SessionRun {
       .sort((a, b) => Number(a.p.path === this.last) - Number(b.p.path === this.last) || (a.p.afterCard ?? 0) - (b.p.afterCard ?? 0));
     if (soon.length) return this.toTask(this.pending.splice(soon[0]!.i, 1)[0] as Slot, nowMs);
     return null;
+  }
+
+  /**
+   * „Kennst du es schon?“ gewusst (Alltag zuerst): `from` zählt nicht als neues Wort, `to` rückt sofort nach (`null` = keins mehr da). Der Zähler
+   * der Runde bleibt gleich, weil ein Wort das andere ersetzt.
+   */
+  swapFresh(from: string, to: string | null): void {
+    this.words.delete(from);
+    this.answered.delete(from);
+    if (!to) return;
+    this.queue.unshift({ path: to, form: 'intro', step: 0, intro: true, why: 'new' });
+    this.words.add(to);
   }
 
   /** Nach der Antwort (der Aufrufer hat `applyAnswer` bzw. `introduce` angewandt und den Bestand aktualisiert). */

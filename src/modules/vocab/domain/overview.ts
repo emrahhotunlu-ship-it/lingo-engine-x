@@ -1,12 +1,12 @@
 import { addDays, dayKey } from '../shared';
 import { type Catalog, forecastMinutes, isNewLex } from './catalog';
-import { freshFor, newCostMs, reviewCapMs } from './day';
+import { freshFor, newCostMs, newTarget, reviewCapMs } from './day';
 import { planMed } from './pace';
 import type { FormStats, VocabCfg } from './types';
 
 // Großpaket A S6 (Bild s2-04, Übersicht): „Die nächsten 14 Tage · Minuten Wörter“. Wiederholungen aus den Terminen (forecastMinutes),
 // dazu die neuen Wörter, wie der Tagesplan sie vergeben würde – dieselbe Regel wie `buildDayPlan` (Politur P2, E3): Wiederholungen zuerst
-// (`reviewCapMs`), neue = was übrig bleibt, mindestens 2, höchstens das Tempo (`freshFor`); bei Tempo 0 keine. Gerechnet wird mit denselben
+// (`reviewCapMs`), neue = was übrig bleibt, mindestens 2, höchstens das Ziel des Tages (`newTarget`) (`freshFor`); bei Tempo 0 keine. Gerechnet wird mit denselben
 // Zeiten wie der Plan (`planMed`: gemessen, sonst realistische Startwerte) – vorher mit den bloßen Antwortzeiten, die Vorschau war dreimal zu klein.
 // Rein und ohne Uhr: `nowMs` kommt von außen.
 
@@ -24,7 +24,7 @@ export function outlook(cat: Catalog, med0: FormStats, nowMs: number, cfg: Pick<
   let left = cat.items().filter((it) => isNewLex(it.lex)).length;
   const today = dayKey(nowMs);
   const days = review.map((r, i): OutlookDay => {
-    const quota = cfg.newPerDay;
+    const quota = Math.min(cfg.newPerDay, newTarget(cfg.min));
     // Wie im Plan: die Wiederholungen belegen höchstens ihren Deckel (der Rest wird verteilt), die neuen bekommen, was übrig bleibt.
     const reviewMs = Math.min(r * 60_000, reviewCapMs(quota, budget, nc));
     const nFresh = Math.min(freshFor({ quota, budgetMs: budget, reviewMs, nc }), left);

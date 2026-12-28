@@ -352,6 +352,17 @@ function IntroOne({ card }: { card: CardModel }) {
           <ListenButton parts={[whole.text]} testId="vm-listen" />
         </div>
       )}
+      {card.traps?.length ? (
+        <p className="lx-t-support m-0 text-muted" data-testid="vm-intro-trap">
+          {t('vmIntroTrap')}{' '}
+          {card.traps.map((x, i) => (
+            <span key={x.w}>
+              {i > 0 ? ' · ' : ''}
+              <span lang="en">{x.w}</span> – <span lang="de">{x.de}</span>
+            </span>
+          ))}
+        </p>
+      ) : null}
       {partners.length > 0 && (
         <div className="lx-kintro-sec" data-testid="vm-intro-partners">
           <p className="lx-kintro-k">{t('kernOftenWith')}</p>
@@ -516,7 +527,8 @@ function taskKey(v: CardView | BandView): MessageKey {
   if (v.card.mode === 'flip') return 'vmTask_flip';
   if (v.kind === 'intro') return 'vmTask_intro';
   // Politur P2: die Probe nach „Kennst du es schon?“ fragt die Bedeutung (das Wort stand auf der Vorkarte schon da).
-  if (v.kind === 'probe') return 'vmTask_probe_meaning';
+  // Alltagswörter (28.12.2026) fragt sie auf Englisch.
+  if (v.kind === 'probe') return v.card.mode === 'probe' ? 'vmTask_probe_meaning' : 'vmTask_probe_say';
   if (v.card.form === 'contrast') return 'vmTask_contrast';
   if (v.card.form === 'family' && v.card.fam) return 'vmTask_family';
   if (v.card.mode === 'tone_mean') return 'vmTask_tone_mean';
@@ -534,7 +546,7 @@ const wozuKey = (k: MessageKey): MessageKey => k.replace('vmTask_', 'vmWozu_') a
 function kindLabel(t: T, v: CardView | BandView, introToday: boolean, refreshed = false): string {
   if (v.k === 'card' && v.again) return t('vmKindIntroAgain');
   if (v.kind === 'intro') return t('vmKindNew');
-  if (v.kind === 'probe') return t('vmKindProbe');
+  if (v.kind === 'probe') return t(v.card.mode === 'probe' ? 'vmKindProbe' : 'vmKindSay');
   if (v.card.form === 'contrast') return t(v.card.contrast?.ff ? 'vmKindContrastFf' : 'vmKindContrast');
   if (v.task.step === 1) return t('vmKindRecall1');
   if (v.task.step === 2) return t('vmKindRecall2');
@@ -1021,7 +1033,8 @@ const backToday = (n: Band['next']): boolean => n.kind !== 'date' || n.day <= da
  * wie im alten Trainer). Nicht in der Einführung (dort ist ein Fehlversuch kein Fehler), nicht ohne Eingabe, nicht nach „Wusste ich“/„Später“.
  */
 function tutorOf(v: BandView, t: T, run: LearnRun): ReactNode {
-  if (v.kind === 'intro' || v.band.tone !== 'no' || !v.given.trim() || v.choice) return null;
+  // … und nicht nach der Vorfrage zu einem neuen Alltagswort: gleich danach kommt die Einführung.
+  if (v.kind === 'intro' || (v.kind === 'probe' && v.card.mode !== 'probe') || v.band.tone !== 'no' || !v.given.trim() || v.choice) return null;
   const g = gapText(v.card);
   // Bedeutungskarte (ux-reviewer W7 Nr. 2): Claude bekommt den ganzen Satz und die Frage nach der Bedeutung, nicht einen Lückensatz.
   const meaning = asksMeaning(v.card.mode);
@@ -1150,8 +1163,10 @@ export function nextText(t: T, next: Next, dateShort: (ms: number) => string): s
       return `${label(next.day)}${next.extra === 'tight' ? ` · ${t('vmNextTight')}` : next.extra === 'newSent' ? ` · ${t('vmNextNewSent')}` : ''}`;
     case 'practice':
       return next.day ? t('vmNextPracticeDate', { date: label(next.day) }) : t('vmNextPractice');
+    case 'known':
+      return t('vmNextKnown', { date: label(next.day) });
     case 'relearn':
-      return t('vmNextRelearn');
+      return t(next.slow ? 'vmNextSlow' : 'vmNextRelearn');
   }
 }
 
@@ -1163,7 +1178,7 @@ function comeBack(t: T, b: Band, dateShort: (ms: number) => string): string {
   const next = b.next;
   if (next.kind === 'practice') return `${t('vmNextTitle')}: ${nextText(t, next, dateShort)}`;
   // Probe nicht bestanden: ein eigener Satz statt „Kommt gleich noch einmal …“ – die Einführung kommt sofort.
-  if (next.kind === 'relearn') return t('vmNextRelearn');
+  if (next.kind === 'relearn' || next.kind === 'known') return nextText(t, next, dateShort);
   const today = dayKey(Date.now());
   let when: string;
   if (next.kind === 'step') {

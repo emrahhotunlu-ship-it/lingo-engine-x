@@ -121,7 +121,7 @@ describe('Vorrat fürs Nachfüllen', () => {
   it('je Sinngruppe zählt höchstens ein wartendes Wort, eine belegte Gruppe gar nicht', () => {
     const items = [intro(item('x0', ['g:x']), 2), ...Array.from({ length: 5 }, (_, i) => item(`x${i + 1}`, ['g:x'])), item('y1', ['g:y']), item('y2', ['g:y']), ...plain(3), { ...item('n', []), sg: undefined }];
     const { stock, taken } = openStock(items, DAY);
-    expect(stock).toEqual({ col: 0, job: 0, own: 0, band: 5 });
+    expect(stock).toEqual({ alltag: 0, col: 0, job: 0, own: 0, band: 5 });
     expect(taken.has('g:x') && taken.has('g:y')).toBe(true);
     // Fest vergebene Wörter (Rest des Plans) sind kein Vorrat, ihre Gruppe ist belegt.
     const kept = openStock(items, DAY, ['vocab/y1', 'vocab/b00']);

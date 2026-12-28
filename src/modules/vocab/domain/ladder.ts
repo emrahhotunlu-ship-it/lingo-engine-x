@@ -14,6 +14,14 @@ export function tierOf(lv: number): 'learning' | 'almost' | 'safe' {
   return lv >= 5 ? 'safe' : lv === 4 ? 'almost' : 'learning';
 }
 
+/** Stufe eines Alltagsworts, das Emrah bei „Kennst du es schon?“ sofort auf Englisch wusste (planner.ts `knownNow`). */
+export const KNOWN_LV = 5;
+/**
+ * Am Lerntag `day` wirklich NEU gelernt? Ein Wort, das er schon konnte, hat zwar denselben Einführungstag, steht aber sofort auf Stufe 5 – ein neu
+ * gelerntes kommt an seinem ersten Tag höchstens auf Stufe 3. So zählt Gekonntes nirgends als neues Wort, ohne ein neues Feld im Lernstand.
+ */
+export const learnedOn = (l: Pick<Lex, 'intro' | 'lv'>, day: string): boolean => l.intro === day && l.lv < KNOWN_LV;
+
 /** Ist die Schwelle für den Aufstieg von `lex.lv` auf `lex.lv + 1` erreicht (Spur-Stand NACH der Buchung)? Am Einführungstag regeln die Lernschritte 1→2→3; danach führt jeder freie richtige Abruf an einem Aufstiegs-Tag von 1/2 auf die nächste Stufe. */
 export function canAscend(lex: Lex): boolean {
   const bs = lex.b?.s ?? 0;

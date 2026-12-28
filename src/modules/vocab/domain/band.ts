@@ -29,8 +29,10 @@ export type Next =
   | { kind: 'date'; day: string; extra: 'tight' | 'newSent' | null }
   /** Übung ohne Planwirkung, `day` = nächster Termin. */
   | { kind: 'practice'; day: string | null }
+  /** Vorfrage auf Englisch sofort gewusst: gilt als gekonnt, eine Kontrolle an `day`. */
+  | { kind: 'known'; day: string }
   /** Probe „Kennst du es schon?“ nicht bestanden: die Einführung folgt sofort („Jetzt lernst du es neu.“, Prüfbefund 13.11.2026). */
-  | { kind: 'relearn' };
+  | { kind: 'relearn'; /** Richtig, aber nicht zügig. */ slow?: true };
 
 export type Band = {
   verdict: Verdict;
@@ -212,7 +214,7 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       return rule('vmWhyOrder', v);
     case 'other': {
       if (check.note === 'ff') return teachWhy ?? rule('vmWhyOtherFf', { ...v, pair: given });
-      if (check.note === 'pair') return rule('vmWhyOtherPair', { ...v, pair: given });
+      if (check.note === 'pair') return check.de ? rule('vmWhyOtherTrap', { ...v, gde: check.de }) : rule('vmWhyOtherPair', { ...v, pair: given });
       if (check.note === 'particle') return rule('vmWhyOtherParticle', v);
       const gde = x.meaningOf?.(given) ?? null;
       return gde ? rule('vmWhyOtherMeans', { ...v, gde }) : rule('vmWhyOther', v);

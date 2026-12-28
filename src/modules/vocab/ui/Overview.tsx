@@ -32,9 +32,10 @@ function cfgOf(profile: Doc | null | undefined): VocabCfg {
   const raw = profile && typeof profile.vcfg === 'object' ? vcfgSchema.safeParse(profile.vcfg) : null;
   const npd = profile && typeof profile.newPerDay === 'number' && (NEW_OPTIONS as readonly number[]).includes(profile.newPerDay) ? profile.newPerDay : DEFAULT_CFG.newPerDay;
   const min = dayMinutes(normGoalMin(profile?.goalMin)).words;
-  if (!raw?.success) return { ...DEFAULT_CFG, ...countCfg(undefined, min, false), newPerDay: npd };
+  const focus = profile?.newFocus === 'mix' ? { focus: 'mix' as const } : {};
+  if (!raw?.success) return { ...DEFAULT_CFG, ...countCfg(undefined, min, false), newPerDay: npd, ...focus };
   const c = countCfg(raw.data.cnt, min, false);
-  return { min: c.min, cnt: c.cnt, ret: raw.data.ret, mod: raw.data.mod, newPerDay: npd, restDow: raw.data.rd ?? null, anki: raw.data.anki === 1, pre: raw.data.pre !== 0 };
+  return { ...focus, min: c.min, cnt: c.cnt, ret: raw.data.ret, mod: raw.data.mod, newPerDay: npd, restDow: raw.data.rd ?? null, anki: raw.data.anki === 1, pre: raw.data.pre !== 0 };
 }
 
 /** Alle sichtbaren Lexeme (pausierte zählen nicht), live. */
@@ -307,6 +308,7 @@ export function WordSettings({ onPlace, legacy = null, advancedOpen = false }: {
   if (!ready) return <Skeleton className="h-48 w-full rounded-[var(--radius-card)]" />;
   const ret = pending.ret ?? cfg.ret;
   const npd = pending.newPerDay ?? cfg.newPerDay;
+  const focus = pending.focus ?? (cfg.focus === 'mix' ? 'mix' : 'alltag');
   const anki = pending.anki !== undefined ? pending.anki === 1 : !!cfg.anki;
   const pre = pending.pre !== undefined ? pending.pre === 1 : cfg.pre !== false;
   const mins = safetyMinutes(avg(out.days.map((d) => d.review)), avg(out.days.map((d) => d.fresh)), cfg.ret, RET_OPTIONS);
@@ -339,6 +341,20 @@ export function WordSettings({ onPlace, legacy = null, advancedOpen = false }: {
         <p className="m-0 text-sm text-muted" data-testid="vs-min" data-min={cfg.min}>
           {cfg.cnt ? t('vmSetMinCap', { n: cfg.min, cnt: cfg.cnt }) : t('vmSetMinAuto', { n: cfg.min })}
         </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="m-0 text-base font-semibold">{t('vmSetFocus')}</p>
+        <Segmented
+          label={t('vmSetFocus')}
+          value={focus}
+          testId="vs-focus"
+          options={[
+            { value: 'alltag', label: t('vmSetFocusAlltag'), testId: 'vs-focus-alltag' },
+            { value: 'mix', label: t('vmSetFocusMix'), testId: 'vs-focus-mix' },
+          ]}
+          onChange={(v) => save({ focus: v === 'mix' ? 'mix' : 'alltag' })}
+        />
+        <p className="m-0 text-sm text-muted">{t(focus === 'mix' ? 'vmSetFocusMixHint' : 'vmSetFocusAlltagHint')}</p>
       </div>
       {/* `key`: „gerade eingeschaltet“ kommt oft erst nach dem ersten Zeichnen (der Schalter-Snapshot ist schneller als das Ende der Übernahme) –
           dann öffnet sich „Erweitert“ nachträglich, wie gewollt (Bestätigung und Rückweg im Bild). */}

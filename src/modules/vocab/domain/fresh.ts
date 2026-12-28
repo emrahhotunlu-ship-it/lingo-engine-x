@@ -1,7 +1,7 @@
-import { daysBetween } from '../shared';
+import { addDays, daysBetween } from '../shared';
 import { type Catalog, freshOk, isNewLex, type Item } from './catalog';
-import { tierOf } from './ladder';
-import { nextSrc, SRC_ORDER, type Src, type Weights, weightsOf } from './sources';
+import { learnedOn, tierOf } from './ladder';
+import { FOCUS_WEIGHTS, nextSrc, noSrc, SRC_ORDER, type Src, type Weights, weightsOf } from './sources';
 import type { Lex } from './types';
 
 // Welche neuen Wörter kommen heute, und in welcher Reihenfolge? EINE Auswahl für Tagesplan (day.ts) und Extra-Runden (session.ts), damit alle
@@ -12,6 +12,9 @@ import type { Lex } from './types';
 //    `SENSE_GAP_DAYS` Lerntage her sind oder sicher sitzen (`tierOf` = „sicher“, ab Stufe 5 – dasselbe Wort wie im Fortschritt).
 //  - Wörter aus dem Unterricht zuerst (Offensive O8), aber höchstens die Hälfte der neuen Wörter des Tages (aufgerundet). Der Rest kommt aus der
 //    normalen Mischung der Quellen; ist dort nichts mehr, füllen Unterrichtswörter auf.
+//  - „Alltag zuerst“ (Emrah 28.12.2026, Standard): neben dem Unterricht kommen nur Alltagswörter in Listenreihenfolge und etwa jedes fünfte aus den
+//    eigenen Funden (gerechnet über `OWN_WINDOW_DAYS` Lerntage, sonst käme bei drei neuen am Tag jeden Tag ein Fund). Business, Wortpartner und Listen
+//    warten. Gibt es kein Alltagswort mehr, gilt die alte Mischung.
 //  - Die Zahl neuer Wörter bleibt gleich: ist nur noch Ähnliches da, kommt das, dessen Gruppe am längsten zurückliegt; erst wenn gar nichts anderes
 //    da ist, auch zwei derselben Gruppe am selben Tag. Verwechslungspartner (Geschwister) kommen nie am selben Tag.
 
@@ -19,6 +22,8 @@ import type { Lex } from './types';
 export const SENSE_GAP_DAYS = 7;
 /** Obergrenze der Unterrichtswörter je Lerntag, auch wenn die Hälfte mehr wäre (sonst käme an einem Tag eine ganze Wortliste derselben Stunde). */
 export const TEACHER_PER_DAY = 5;
+/** „Alltag zuerst“: Fenster, über das der Anteil eigener Funde gerechnet wird. */
+export const OWN_WINDOW_DAYS = 7;
 
 /** Hält dieses eingeführte Wort seine Sinngruppe heute noch frei? (jünger als `SENSE_GAP_DAYS` und noch nicht „sicher“) */
 export const holdsGroup = (l: Pick<Lex, 'intro' | 'lv'>, day: string): boolean => l.intro !== null && l.intro <= day && (l.intro === day || (daysBetween(l.intro, day) < SENSE_GAP_DAYS && tierOf(l.lv) !== 'safe'));
@@ -35,6 +40,8 @@ const byOrder = (a: Item, b: Item): number => a.order - b.order || a.path.locale
 export type FreshOpts = {
   /** Gewichte der Quellen (`cfg.w`). */
   w?: Partial<Weights> | null;
+  /** `mix` = alles gemischt; fehlt = „Alltag zuerst“ (`cfg.focus`). */
+  focus?: 'mix' | undefined;
   /** Neue Wörter, die heute ohnehin schon feststehen (Rest des eingefrorenen Plans): sie kommen nicht noch einmal, zählen aber für Gruppen und Anteile mit. */
   reserved?: readonly string[];
 };
@@ -46,23 +53,28 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
   const reserved = new Set(o.reserved ?? []);
   const hold = holds(items, day);
   const blocked = new Set<string>();
-  const taken: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+  const cands = items.filter((it) => freshOk(it) && !reserved.has(it.path));
+  const everyday = o.focus !== 'mix' && cands.some((it) => it.src === 'alltag');
+  const taken = noSrc();
   let teachers = 0;
   let total = n;
   const count = (it: Item) => {
     for (const s of cat.siblingsOf(it.path)) blocked.add(s);
     for (const k of it.sg ?? []) hold.set(k, day);
-    taken[it.src ?? 'own']++;
-    if (it.teacher !== undefined) teachers++;
+    // „Alltag zuerst“: der Unterricht hat seinen eigenen Anteil (unten) und nimmt den eigenen Funden keinen Platz weg.
+    const lesson = it.teacher !== undefined || it.lesson === true;
+    if (!everyday || !lesson) taken[it.src ?? 'own']++;
+    if (lesson) teachers++;
   };
-  for (const it of items)
-    if (it.lex.intro === day || (reserved.has(it.path) && isNewLex(it.lex))) {
+  const from = addDays(day, 1 - OWN_WINDOW_DAYS);
+  for (const it of items) {
+    if (learnedOn(it.lex, day) || (reserved.has(it.path) && isNewLex(it.lex))) {
       count(it);
       total++;
-    }
-  const cands = items.filter((it) => freshOk(it) && !reserved.has(it.path));
+    } else if (everyday && it.lex.intro !== null && it.lex.intro >= from && learnedOn(it.lex, it.lex.intro) && (it.src === 'alltag' || (it.src === 'own' && !it.lesson))) taken[it.src]++;
+  }
   const teach = cands.filter((it) => it.teacher !== undefined).sort((a, b) => a.teacher! - b.teacher!);
-  const rest = cands.filter((it) => it.teacher === undefined).sort(byOrder);
+  const rest = cands.filter((it) => it.teacher === undefined && (!everyday || it.src === 'alltag' || (it.src ?? 'own') === 'own')).sort(byOrder);
   const out: string[] = [];
   const take = (list: Item[], ok: (it: Item) => boolean): boolean => {
     const i = list.findIndex((it) => !blocked.has(it.path) && ok(it));
@@ -77,7 +89,7 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
   const cap = Math.min(TEACHER_PER_DAY, Math.ceil(total / 2));
   while (out.length < n && teachers < cap && take(teach, free));
   // 2. Übrige Quellen, gleichmäßig nach Gewicht gemischt (Großpaket A S7), innerhalb einer Quelle nach `order`.
-  const w = weightsOf(o.w);
+  const w = everyday ? FOCUS_WEIGHTS : weightsOf(o.w);
   const bySrc = new Map<Src, Item[]>(SRC_ORDER.map((s) => [s, rest.filter((it) => (it.src ?? 'own') === s)]));
   const open = new Set<Src>(SRC_ORDER.filter((s) => bySrc.get(s)!.length));
   while (out.length < n) {
@@ -105,7 +117,7 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
  */
 export function openStock(items: readonly Item[], day: string, reserved: readonly string[] = []): { stock: Record<Src, number>; taken: Set<string> } {
   const hold = holds(items, day);
-  const out: Record<Src, number> = { col: 0, job: 0, own: 0, band: 0 };
+  const out = noSrc();
   const kept = new Set(reserved);
   for (const it of items) if (kept.has(it.path) && isNewLex(it.lex)) for (const k of it.sg ?? []) hold.set(k, day);
   for (const it of items.filter((x) => isNewLex(x.lex) && !kept.has(x.path)).sort(byOrder)) {

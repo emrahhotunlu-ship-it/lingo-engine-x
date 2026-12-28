@@ -4,10 +4,10 @@ import { type Band, bandOf } from './band';
 import { type CardSentence, chooseSentence, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences } from './card';
 import { ANCHOR_NEW_DAY, anchorRenewed, famOf, type FamPos } from './care';
 import { type Catalog, loadByDay } from './catalog';
-import { type Check, type CheckDict, checkAnswer, damerau, type Target } from './check';
+import { type Check, type CheckDict, checkAnswer, damerau, inflections, normalize, type Target } from './check';
 import { FORM_SPEC } from './grade';
 import { meaningBare } from './forms';
-import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeKnown } from './planner';
+import { type Answer, type AnswerResult, applyAnswer, FLAG, type PlanCtx, probeResult } from './planner';
 import type { UseInput } from './apply';
 import type { Task } from './session';
 import { type Meaning, meaningFor, meaningKeys, meaningsOf, rankOf, type SenseChoice, senseChoice, senseSlot, shownMeanings, viewOf } from './senses';
@@ -70,6 +70,8 @@ export type CardModel = {
   firstLetters: boolean;
   moreSentences: boolean;
   col: unknown;
+  /** „Nicht verwechseln“: geprüfte Verwechslungen des Worts (`doc.trap`, Alltagsliste). */
+  traps?: Trap[];
   /** Kontrastkarte (M14, ohne Planwirkung): womit verwechselt (`w`, null = Leech) und die Lehrer-Falle (falscher Freund / Paar). */
   contrast?: { w: string | null; ff: string | null; pair: string | null };
   /**
@@ -184,7 +186,7 @@ export function cardOf(x: CardIn): CardModel | null {
   // Nebenbedeutung (Nr. 3): Lehrer-Angaben (Synonyme, Warum, falscher Freund) und `gr.var` gehören zur Hauptbedeutung; nur britische Formen gelten.
   const teach: Teach = m.i === 0 ? x.teach : x.teach.uk ? { uk: x.teach.uk } : {};
   const lex = m.i !== 0 && x.lex.gr?.var ? { ...x.lex, gr: { ...x.lex.gr, var: [] } } : x.lex;
-  const card = cardOfDoc({ ...x, lex, teach, doc: viewOf(x.doc, m), sense: choice, only, safe: only });
+  const card = cardOfDoc({ ...x, lex, teach, doc: m.i === 0 ? x.doc : { ...viewOf(x.doc, m), trap: null }, sense: choice, only, safe: only });
   if (!card) return null;
   const others = ranked.filter((o) => o.i !== m.i && o.de).map((o) => o.de);
   const all = ranked.map((o) => o.de).filter(Boolean);
@@ -232,7 +234,8 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   const usable = only ? usable0.filter((u) => u.sent.key === 'a' || only.has(exampleKey(u.sent.en))) : usable0;
   // Offener Kontrast bei einer fälligen Abfrage (die Kontrastkarte entfällt dann): das Band nennt die Falle trotzdem.
   const open = lex.ct ? { contrast: { w: lex.ct.w ?? null, ff: teach.ff ?? null, pair: teach.pair ?? null } } : {};
-  const base = { path: task.path, head, de, def: str(doc.def), pos, teach, moreSentences: usable.length > 1, col: doc.col, ...open };
+  const traps = trapsOf(doc);
+  const base = { path: task.path, head, de, def: str(doc.def), pos, teach, moreSentences: usable.length > 1, col: doc.col, ...(traps.length ? { traps } : {}), ...open };
   const spec = FORM_SPEC[task.form];
   // Problemwort ab dem 3. Vergessen (Politur P2): ein Satz, den das Wort noch nie hatte, wenn es einen gibt.
   const unseen = isProblem(lex);
@@ -438,12 +441,30 @@ export function evaluate(m: CardModel, given: string, dict: CheckDict, dunno = f
     return alt.outcome === 'ok' ? { ...alt, note: 'dict' } : own;
   }
   const c = checkAnswer(given, m.target, dict);
+  // Genau die geprüfte Verwechslung getippt (*remember* statt *remind*): immer der Kontrast, auch wenn ein Wörterbuch sie gelten ließe. Buchung und
+  // Kontrastkarte wie bei jedem Verwechslungspaar.
+  const trap = c.outcome === 'ok' || c.outcome === 'syn' ? null : trapHit(m, given, dict);
+  if (trap) return { outcome: 'other', note: 'pair', hit: given.trim(), de: trap.de };
   // Verwechslungspaare, falsche Freunde und andere Partikel (note gesetzt) bleiben Fehler: das sind gewollte Fallen.
   if (m.mode !== 'nosent' || (c.outcome !== 'other' && c.outcome !== 'wrong') || c.note || !dict.senses) return c;
   // Emrah 07.11.2026 („robuster“ → „more robust“: „Ist doch eigentlich auch richtig?!“): ohne Satz ist es eine Übersetzung. Ein anderes
   // englisches Wort, dessen Wörterbuch-Bedeutung (gleiche Wortart) die deutsche Vorgabe trifft, passt auch (`syn`, Warum: „passt hier auch“).
   const hit = sameMeaningWord(given, m.de, m.pos, dict.senses, baseAnswer(m.head));
   return hit ? { outcome: 'syn', hit: hit.word, note: 'dict', de: hit.de } : c;
+}
+
+/** Verwechslung eines Worts: das andere englische Wort und was es heißt. */
+export type Trap = { w: string; de: string };
+/** `doc.trap`, tolerant gelesen (höchstens 3). */
+export function trapsOf(doc: Doc): Trap[] {
+  const raw = Array.isArray(doc.trap) ? doc.trap : [];
+  return raw.flatMap((x: unknown) => (x && typeof x === 'object' && str((x as Doc).w) && str((x as Doc).de) ? [{ w: str((x as Doc).w), de: str((x as Doc).de) }] : [])).slice(0, 3);
+}
+/** Ist die Eingabe eine dieser Verwechslungen (auch gebeugt: *remembered*)? */
+function trapHit(m: CardModel, given: string, dict: CheckDict): Trap | null {
+  const bare = (s: string): string => dict.toUS(normalize(s)).replace(/^to /, '');
+  const g = bare(given);
+  return m.traps?.find((x) => g === bare(x.w) || inflections(bare(x.w)).has(g)) ?? null;
 }
 
 /** Deutscher Wortstamm ohne Beugungs- und Steigerungsendung (*robuster* → *robust*, *stabile* → *stabil*), nur bei genug Rest. */
@@ -515,7 +536,7 @@ export function planCtxOf(cat: Catalog, med: FormStats, path: string, t: number,
 
 /** Rein gerechnetes Ergebnis (für das Band; gebucht wird dasselbe beim Weiter auf dem frischen Dokument). */
 export function resultOf(lex: Lex, a: Answer, ctx: PlanCtx, probe = false): AnswerResult {
-  return probe && a.outcome === 'ok' ? probeKnown(lex, a.t, ctx) : applyAnswer(lex, a, ctx);
+  return probe ? probeResult(lex, a, ctx) : applyAnswer(lex, a, ctx);
 }
 
 export function previewOf(x: {
@@ -589,7 +610,7 @@ function safeSenseKeys(doc: Doc): Set<string> {
       if (!x || typeof x !== 'object') continue;
       const r = x as Doc;
       const pv = typeof r.pv === 'string' ? r.pv : '';
-      if (r.bad !== 1 && typeof r.en === 'string' && (pv.startsWith('word-senses@') || pv.startsWith('care:') || pv.startsWith('word-know@'))) out.add(exampleKey(r.en));
+      if (r.bad !== 1 && typeof r.en === 'string' && (pv.startsWith('word-senses@') || pv.startsWith('alltag@') || pv.startsWith('care:') || pv.startsWith('word-know@'))) out.add(exampleKey(r.en));
     }
   return out;
 }

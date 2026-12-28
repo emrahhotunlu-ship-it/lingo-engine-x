@@ -24,7 +24,7 @@ import { buildChunkCards } from '../../domain/srs/chunkCards';
 import { newQuotaLeft, quizzable } from '../../domain/srs/queue';
 import type { Lang, TrainCard } from '../../domain/srs/types';
 import { buildUnitStored, unitDraft, withReviewMinutes, type ReviewGoal } from '../../domain/unit/plan';
-import { prepareDay, vocabCfg, vocabModuleOn, wordsMinShown } from '../../modules/vocab/api';
+import { everydayFirst, prepareDay, vocabCfg, vocabModuleOn, wordsMinShown } from '../../modules/vocab/api';
 import { unitReviewGoal } from '../../domain/unit/review';
 import { packTopUp } from './pack';
 import { loadWordsDay } from './wordsDay';
@@ -396,7 +396,8 @@ async function followUp(today: string, nowMs: number, toStore: StoredPlan | null
   }
   // C1-Paket: bis zu 2 geprüfte Einträge je Lerntag als neue Karten (nach den eigenen Funden im Korb).
   try {
-    await packTopUp(today, nowMs);
+    // „Alltag zuerst“ (Emrah 28.12.2026): kein Zulauf aus dem C1-Paket, solange die Einstellung nicht auf „Alles gemischt“ steht.
+    if (!everydayFirst(useLive.getState().docs['app/profile'])) await packTopUp(today, nowMs);
   } catch (err) {
     logError('day:pack', err, 'C1-Paket');
   }

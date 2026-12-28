@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { getWriter, Icon, toast, useClock, useLive, useT, VButton, VChip, VRow, type MessageKey } from '../sharedUi';
 import { logError } from '../shared';
 import { lexOf } from '../data/lex';
-import { tierOf } from '../domain/ladder';
+import { learnedOn, tierOf } from '../domain/ladder';
+import { restPatch } from '../domain/care';
+import { AlltagCard } from './AlltagCard';
 import type { SessionKind } from '../domain/session';
 import { FREE_KINDS } from '../domain/types';
 import { groupCounts } from '../domain/stats';
@@ -109,7 +111,7 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
   const freshWords = useMemo(() => active.filter((w) => w.fresh.length > 0).slice(0, 5), [active]);
   const g = useMemo(() => groupCounts(active.map((w) => w.lex)), [active]);
   const paused = words.length - active.length;
-  const introducedToday = useMemo(() => active.filter((w) => w.lex.intro === day).length, [active, day]);
+  const introducedToday = useMemo(() => active.filter((w) => learnedOn(w.lex, day)).length, [active, day]);
   const weekable = useMemo(() => active.some((w) => w.lex.intro !== null && w.lex.lv >= 3), [active]);
   const usable = useMemo(() => active.some((w) => w.lex.intro !== null && w.lex.lv >= 4 && w.lex.lv <= 6), [active]);
 
@@ -152,7 +154,10 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
     let ok = true;
     for (const path of sel) {
       try {
-        await w.transform(path, (cur) => (cur ? (cur.hidden === target ? null : { update: { hidden: target } }) : null));
+        await w.transform(path, (cur) => {
+          const update = cur ? restPatch(cur, target, 'user', Date.now()) : null;
+          return update ? { update } : null;
+        });
       } catch (err: unknown) {
         ok = false;
         logError('vocab:home-pause', err, path);
@@ -204,6 +209,8 @@ export function WordsHome({ duty, onRound, onWord, onStats, onPlace, onAdd, onAt
           ))}
         </div>
       </section>
+
+      <AlltagCard />
 
       <div className="lx-vw-search">
         <Icon name="search" size={18} />

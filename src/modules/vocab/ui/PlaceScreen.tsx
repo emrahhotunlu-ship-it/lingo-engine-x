@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, Choices, EnglishText, ExerciseShell, getDb, getWriter, Icon, KineticGap, readDoc, Skeleton, toast, useClock, useHiddenInput, useHotkeys, useT, type ShellSecondary } from '../sharedUi';
+import { Button, Choices, EnglishText, ExerciseShell, getDb, getWriter, Icon, KineticGap, readDoc, Skeleton, toast, useClock, useHiddenInput, useHotkeys, useLive, useT, type ShellSecondary } from '../sharedUi';
 import { loadAtlasText, logError } from '../shared';
 import { writePlace } from '../data/place';
 import { readPlace } from '../data/refill';
@@ -7,7 +7,7 @@ import { headwordOf } from '../domain/dupes';
 import { VMOD_PLACE_PATH } from '../registry';
 import { type BandAnswers, buildPlaceTest, PLACE_BANDS, placeGoesOn, type PlaceResult, type PlaceTest, PROD_N, prodRight, REC_N, scoreBand, scorePlace } from '../domain/place';
 import type { BandRaw } from '../domain/sources';
-import { SRC_ORDER, SRC_WEIGHTS, type Src } from '../domain/sources';
+import { FOCUS_WEIGHTS, SRC_ORDER, SRC_WEIGHTS, type Src } from '../domain/sources';
 
 // Großpaket A Schritt 7c (Bilder s3-01 bis s3-04, Emrah 01.11.2026): Einstufungstest der Wörter-App (Route `vplace`). Vier Ansichten:
 // Start, Erkennen (6 je Stufe), Selbst bilden (2 je Stufe), Ergebnis. Keine Rückmeldung je Wort; am Ende steht alles. Gespeichert wird nur
@@ -260,9 +260,9 @@ function Item({ band, i, num, onAnswer }: { band: PlaceTest['bands'][number]; i:
 
 // ---------- Ergebnis (s3-04)
 
-const SRC_KEY: Record<Src, 'vmPlSrcCol' | 'vmPlSrcJob' | 'vmPlSrcOwn' | 'vmPlSrcBand'> = { col: 'vmPlSrcCol', job: 'vmPlSrcJob', own: 'vmPlSrcOwn', band: 'vmPlSrcBand' };
+const SRC_KEY: Record<Src, 'vmPlSrcAlltag' | 'vmPlSrcCol' | 'vmPlSrcJob' | 'vmPlSrcOwn' | 'vmPlSrcBand'> = { alltag: 'vmPlSrcAlltag', col: 'vmPlSrcCol', job: 'vmPlSrcJob', own: 'vmPlSrcOwn', band: 'vmPlSrcBand' };
 // Abstufungen von Akzent und Neutral wie s3-04/s3-07 (Grün heißt „richtig“ und bleibt dafür frei; ux-reviewer S7c).
-const SRC_BAR: Record<Src, string> = { col: 'lx-vp-src-col', job: 'lx-vp-src-job', own: 'lx-vp-src-own', band: 'lx-vp-src-band' };
+const SRC_BAR: Record<Src, string> = { alltag: 'lx-vp-src-band', col: 'lx-vp-src-col', job: 'lx-vp-src-job', own: 'lx-vp-src-own', band: 'lx-vp-src-band' };
 
 function Result({ r, test, answers, num, onDone }: { r: PlaceResult; test: PlaceTest; answers: BandAnswers[]; num: (n: number) => string; onDone: () => void }) {
   const { t } = useT();
@@ -271,6 +271,11 @@ function Result({ r, test, answers, num, onDone }: { r: PlaceResult; test: Place
   const lastHi = r.bands[r.bands.length - 1]?.hi ?? PLACE_BANDS[PLACE_BANDS.length - 1]![1];
   const title = r.edge <= firstLo ? t('vmPlEdgeLow', { n: num(firstLo) }) : r.edge >= lastHi ? t('vmPlEdgeTop', { n: num(lastHi) }) : t('vmPlEdge', { n: num(r.edge) });
   const tested = testedWords(test, answers);
+  // Dieselbe Mischung wie beim Einführen (domain/fresh.ts): „Alltag zuerst“ oder alles gemischt, je Quelle ihr Anteil in Prozent.
+  const everyday = useLive((s) => s.docs['app/profile']?.newFocus !== 'mix');
+  const mix = everyday ? FOCUS_WEIGHTS : SRC_WEIGHTS;
+  const srcs = SRC_ORDER.filter((s) => mix[s] > 0);
+  const sum = srcs.reduce((a, s) => a + mix[s], 0);
   return (
     <section className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-2 sm:px-0" data-testid="vp-result">
       <div className="lx-card flex flex-col gap-4 p-5">
@@ -309,16 +314,16 @@ function Result({ r, test, answers, num, onDone }: { r: PlaceResult; test: Place
       <div className="lx-card flex flex-col gap-3 p-5" data-testid="vp-mix">
         <h3 className="lx-t-label text-muted m-0">{t('vmPlMixTitle')}</h3>
         <div className="flex h-2.5 gap-1 overflow-hidden rounded-full" aria-hidden="true">
-          {SRC_ORDER.map((s) => (
-            <span key={s} className={`${SRC_BAR[s]} rounded-full`} style={{ flex: SRC_WEIGHTS[s] }} />
+          {srcs.map((s) => (
+            <span key={s} className={`${SRC_BAR[s]} rounded-full`} style={{ flex: mix[s] }} />
           ))}
         </div>
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-          {SRC_ORDER.map((s) => (
+          {srcs.map((s) => (
             <li key={s} className="lx-t-support flex items-center gap-2" data-testid={`vp-mix-${s}`}>
               <span className={`inline-block h-2.5 w-2.5 flex-none rounded-full ${SRC_BAR[s]}`} aria-hidden="true" />
               <span className="min-w-0 flex-1">{t(SRC_KEY[s])}</span>
-              <span className="lx-tnum text-muted">{t('vmPlPct', { n: Math.round(SRC_WEIGHTS[s] * 100) })}</span>
+              <span className="lx-tnum text-muted">{t('vmPlPct', { n: Math.round((mix[s] / sum) * 100) })}</span>
             </li>
           ))}
         </ul>

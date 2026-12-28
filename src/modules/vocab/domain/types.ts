@@ -136,7 +136,7 @@ export type Grade = 1 | 2 | 3 | 4;
  * Wörter (Stufe ≤ 4), solange ihre echte Rate deutlich unter dem Ziel liegt; steht je Lerntag fest in `vmod/day.ry`. Fehlt sie: `ret`.
  */
 /** `w` (Großpaket A S7): Gewichte der Quellen neuer Wörter aus `vcfg.w`; fehlt = Startgewichte (domain/sources.ts). */
-export type VocabCfg = { min: number; ret: number; newPerDay: number; mod: 0 | 1; restDow: number | null; /** Tagesziel in Wörtern (Großpaket WT); 0/fehlt = nach Minuten. */ cnt?: number; retY?: number | null; anki?: boolean; pre?: boolean; w?: { col: number; job: number; own: number; band: number }; /** Kurzer Tag (2A): Rückstand höchstens ein Budget, nichts verschieben, nichts vorziehen. */ short?: boolean };
+export type VocabCfg = { min: number; ret: number; newPerDay: number; mod: 0 | 1; restDow: number | null; /** Tagesziel in Wörtern (Großpaket WT); 0/fehlt = nach Minuten. */ cnt?: number; retY?: number | null; anki?: boolean; pre?: boolean; w?: { col: number; job: number; own: number; band: number }; /** Woher neue Wörter kommen (Emrah 28.12.2026, `app/profile.newFocus`): fehlt = „Alltag zuerst“, `mix` = alles gemischt. */ focus?: 'mix'; /** Kurzer Tag (2A): Rückstand höchstens ein Budget, nichts verschieben, nichts vorziehen. */ short?: boolean };
 // Emrah 08.11.2026 (Wörter-Tempo „A“): Standard 10 neue Wörter pro Tag.
 export const DEFAULT_CFG: VocabCfg = { min: 15, ret: 0.9, newPerDay: 10, mod: 0, restDow: null };
 /** Standard-Tagesziel in Wörtern: 0 = nach der Wörter-Zeit (Emrah 12.11.2026: „50 Wörter sind doch zu viel“, 70 % Wörter der Tageszeit). Zahl nur auf eigene Wahl. */

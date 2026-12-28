@@ -91,7 +91,8 @@ export type FamOp = Base & { k: 'fam'; p: string; w: string; from: Fam[] | null;
 export type SenseEntryOp = { pos: string; de: string; def?: string; pat?: string; sents: { en: string; de: string; cue?: string }[]; col?: { p: string; de: string; ex?: string }[] };
 export type SenseOp = Base & { k: 'sense'; p: string; w: string; senses: SenseEntryOp[]; rank?: number[] };
 export type SentOp = Base & { k: 'sent'; p: string; src: 'xEx' | 'wx' | 'sb' | 'col'; en: string; to?: string };
-export type Op = FixOp | MergeOp | LinkOp | FamOp | SenseOp | SentOp;
+export type RestOp = Base & { k: 'rest'; p: string; on: boolean; w?: string };
+export type Op = FixOp | MergeOp | LinkOp | FamOp | SenseOp | SentOp | RestOp;
 
 /** Ergebnis für EIN Dokument: schreiben (`update`), schon so (`same`), übersprungen bzw. Fehler mit Grund. */
 export type DocStep = { kind: 'write'; update: Doc } | { kind: 'same' } | { kind: 'skip'; msg: string } | { kind: 'err'; msg: string };
@@ -213,6 +214,35 @@ export function famStep(cur: Doc | undefined, op: FamOp, id: string, t: number):
   if (same(now, op.fam)) return { kind: 'same' };
   if (!same(now, op.from)) return { kind: 'skip', msg: 'stale:fam' };
   return { kind: 'write', update: { famx: op.fam, care: histWith(cur, { id, t, k: 'fam', old: { famx: now } }) } };
+}
+
+// ---------------------------------------------------------------- Pausieren (Emrah 28.12.2026)
+
+/** Zuletzt pausiert (`on`) oder zurückgeholt, wann und von wem (`user` oder `care:<kennung>`), mit Grund. Tolerant; `null` = nie. */
+export function restOf(doc: Doc | undefined): { on: boolean; t: number; by: string; why: string } | null {
+  const r = doc?.rest;
+  return isObj(r) && typeof r.t === 'number' ? { on: r.on === 1, t: r.t, by: str(r.by), why: str(r.why) } : null;
+}
+
+/**
+ * Änderung für „Pausieren“/„Wieder üben“ auf dem frischen Dokument: `hidden` (für alle Bereiche der App: nie im Plan, nie fällig, kein Rückstand)
+ * und wer es zuletzt war. Der Lernstand bleibt unberührt. `null` = schon so.
+ */
+export function restPatch(cur: Doc, on: boolean, by: string, t: number, why = ''): Doc | null {
+  if ((cur.hidden === true) === on) return null;
+  return { hidden: on, rest: { on: on ? 1 : 0, t, by, why: why.slice(0, 200) } };
+}
+
+/** Auftrag `rest`: eine jüngere eigene Wahl von Emrah gewinnt; zusammengeführte Karten bleiben, wie sie sind. */
+export function restStep(cur: Doc | undefined, op: RestOp, id: string, t: number): DocStep {
+  if (!cur) return { kind: 'skip', msg: 'missing' };
+  if (op.w && !sameBare(cardHead(op.p, cur), op.w)) return { kind: 'skip', msg: 'stale:head' };
+  if (mergedInto(cur)) return { kind: 'skip', msg: 'merged' };
+  const last = restOf(cur);
+  if (last?.by === 'user' && last.t > op.t && last.on !== op.on) return { kind: 'skip', msg: 'stale:user' };
+  const update = restPatch(cur, op.on, `care:${id}`, t, op.why);
+  if (!update) return { kind: 'same' };
+  return { kind: 'write', update: { ...update, care: histWith(cur, { id, t, k: 'rest', old: { hidden: typeof cur.hidden === 'boolean' ? cur.hidden : null, rest: cur.rest ?? null } }) } };
 }
 
 // ---------------------------------------------------------------- Mehrere Bedeutungen (Emrah 30.11.2026, docs/umbau/vokabeln/bedeutungen.md S5)

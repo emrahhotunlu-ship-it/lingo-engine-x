@@ -26,6 +26,8 @@ export type Item = {
   wait?: boolean;
   /** Offensive O8: Wort aus Emrahs Unterrichtsstunde (`src: 'teacher'`), Zahl = Reihenfolge (älteste Stunde zuerst, pick.ts `teacherOrder`). */
   teacher?: number;
+  /** Stammt aus einer Unterrichtsstunde (auch schon eingeführt); `teacher` gibt es nur für die wartenden von heute. */
+  lesson?: boolean;
   /** Schlüssel der Sinngruppe (domain/senseGroup.ts `senseKeys`), damit ähnlich Bedeutendes nicht zugleich neu kommt (domain/fresh.ts). Fehlt = keine. */
   sg?: readonly string[];
 };
@@ -68,16 +70,16 @@ export class Catalog {
   readonly byPath = new Map<string, Item>();
   private sib = new Map<string, Set<string>>();
   constructor(items: Iterable<Item>) {
-    for (const it of items) if (!it.hidden && !it.lex.of) this.byPath.set(it.path, it);
-    const link = (a: string, b: string | null) => {
-      if (!b || a === b) return;
-      (this.sib.get(a) ?? this.sib.set(a, new Set()).get(a)!).add(b);
-      (this.sib.get(b) ?? this.sib.set(b, new Set()).get(b)!).add(a);
-    };
-    for (const it of this.byPath.values()) {
-      link(it.path, it.lex.pair);
-      link(it.path, it.lex.core);
-      link(it.path, it.lex.sense);
+    for (const it of items) this.add(it);
+  }
+  /** Ein Lexem aufnehmen (auch mitten in der Runde: ein zweiter Lauf hat die Karte gerade angelegt). */
+  add(it: Item): void {
+    if (it.hidden || it.lex.of) return;
+    this.byPath.set(it.path, it);
+    for (const b of [it.lex.pair, it.lex.core, it.lex.sense]) {
+      if (!b || it.path === b) continue;
+      (this.sib.get(it.path) ?? this.sib.set(it.path, new Set()).get(it.path)!).add(b);
+      (this.sib.get(b) ?? this.sib.set(b, new Set()).get(b)!).add(it.path);
     }
   }
   items(): Item[] {
