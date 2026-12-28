@@ -94,9 +94,9 @@ export function play(w: ReturnType<typeof world>, o: { wrong?: ReadonlySet<strin
       continue;
     }
     if (v.k !== 'card') break;
-    if (v.ask) {
+    if (v.kind === 'probe') {
       seen.push(`know:${v.task.path}`);
-      w.run.knowNo();
+      w.run.check('', { ms: 3000, fk: 0 }, true);
       continue;
     }
     if (v.again) {

@@ -34,7 +34,7 @@ import { type PickCand, type PickModel, pickOptions, teacherOrder } from '../dom
 /** Auswahl nach so vielen anderen Karten (vor Schritt A, der nach ≥ 3 kommt). */
 const PICK_AFTER = 2;
 import { tuple } from '../domain/vlog';
-import { doneToday, planCount } from '../domain/dayCount';
+import { doneToday, partOf, planCount } from '../domain/dayCount';
 import { paceFromLog, planMed } from '../domain/pace';
 import { windowActivity } from '../data/activity';
 import { capToday, readPace, swapToday, writePace } from '../data/shrink';
@@ -69,17 +69,17 @@ export type LearnView =
   | { k: 'closed'; why: 'off' | 'migrate' | 'error' }
   /**
    * `teach`: übernommenes Wort zum ersten Mal in der neuen App – erst einmal die Einführungskarte (nur Anzeige), dann diese Karte (K10).
-   * Politur P2: `ask` = Vorkarte „Kennst du es schon?“ vor der Einführung eines neuen Einzelworts (Wort + Ton; „Ja, prüf mich“ → Probe,
-   * „Nein, neu“ → Einführung). `again` = Einführung kurz noch einmal nach falscher Auswahl (nur Anzeige, keine Buchung). `look` (mit `again`,
-   * learning-scientist 10.12.2026 B1): nach bestandener Probe eines Worts mit mehreren Bedeutungen einmal alle Bedeutungen zum Lesen.
+   * `again` = Einführung kurz noch einmal nach falscher Auswahl (nur Anzeige, keine Buchung). Emrah 28.12.2026 („Wortkarten immer gleich aufgebaut
+   * mit gleichen Funktionen“): „Kennst du es schon?“ ist für JEDES neue Wort dieselbe Karte (Satz mit Lücke, `sayCard`); die alte Vorkarte mit
+   * „Ja, prüf mich / Nein, neu“ gibt es nicht mehr.
    */
-  | { k: 'card'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; canProbe: boolean; tip: boolean; flip?: FlipBack | null; teach?: CardModel | null; ask?: boolean; again?: boolean; look?: boolean }
+  | { k: 'card'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; tip: boolean; flip?: FlipBack | null; teach?: CardModel | null; again?: boolean }
   | { k: 'band'; card: CardModel; task: Task; kind: AnswerKind; n: number; left: number; given: string; check: Check; band: Band; choice: Choice }
   /**
    * Großpaket WT: Wiedererkennen gleich nach der Einführung – die richtige Bedeutung aus vier wählen (keine Planwirkung, im Verlauf als
-   * `choice`). `chosen` = getippte Möglichkeit (danach Lösung sichtbar, „Weiter“).
+   * `choice`). `chosen` = getippte Möglichkeit (danach Lösung sichtbar, „Weiter“), `PICK_DUNNO` = „Weiß ich nicht“; `out` = vom Tipp ausgegraut.
    */
-  | { k: 'pick'; path: string; head: string; sentence: string | null; mark: string | null; pos: string | null; options: string[]; right: number; from: (string | null)[]; chosen: number | null; n: number; left: number; shownAt: number }
+  | { k: 'pick'; path: string; head: string; sentence: string | null; mark: string | null; pos: string | null; options: string[]; right: number; from: (string | null)[]; chosen: number | null; out: number | null; card: CardModel; n: number; left: number; shownAt: number }
   /** Start der Pflicht-Runde (V3 Schritt 4, Bild B8/B11): einmal am Lerntag vor der ersten Karte. */
   | { k: 'start'; s: StartInfo }
   /** Anwenden oder eigener Satz (Großpaket A S5c, Bilder s2-07 … s2-12); `later` = Nachprüfung eines gemerkten Textes (nur Belege). */
@@ -239,6 +239,10 @@ const BACK_DAYS = 2;
 const LIST_MAX = 10;
 /** „Kennst du es schon?“ auf Englisch (Alltagswörter): höchstens so oft am Tag. */
 export const KNOW_ASKS = 8;
+/** Auswahl-Karten: „Weiß ich nicht“ statt einer Möglichkeit. */
+export const PICK_DUNNO = -1;
+/** Tipp einer Auswahl: die Möglichkeit, die ausgegraut wird (die letzte falsche); unter drei Möglichkeiten keine, sonst stünde die Lösung da. */
+export const wrongOut = (n: number, right: number): number | null => (n < 3 ? null : right === n - 1 ? n - 2 : n - 1);
 
 type Pending = {
   task: Task;
@@ -319,7 +323,7 @@ export class LearnRun {
   private justTaught: string | null = null;
   private pending: Pending | null = null;
   /** Großpaket WT: wartende Auswahlen (Wiedererkennen) neuer Wörter, je mit Kartenzahl, ab der sie kommen. */
-  private pickQ: (PickModel & { path: string; head: string; sentence: string | null; mark: string | null; pos: string | null; at: number })[] = [];
+  private pickQ: (PickModel & { path: string; head: string; sentence: string | null; mark: string | null; pos: string | null; card: CardModel; at: number })[] = [];
   /** Anki-Modus: eingefrorene Zeit beim Aufdecken (Antwortzeit = Zeit bis zum Aufdecken). */
   private flipF: Frozen | null = null;
   private chain: Promise<void> = Promise.resolve();
@@ -406,24 +410,43 @@ export class LearnRun {
   /**
    * Zähler der Übungsleiste (K11/K12/K13, Emrah 04.11.2026): `n` = erledigte Wörter + 1 (die gezeigte Karte), `total` = Wörter der Runde.
    * Pflicht: dieselbe Quelle wie Heute – der eingefrorene `vmod/day`, einzelne Wörter (`planCount`); vor der Runde Erledigtes zählt mit.
-   * Sonst: einzelne Wörter der Runde (`wordCount`). Fehler, Lernschritte und Wiederkehr erhöhen die Gesamtzahl nie.
+   * Sonst: einzelne Wörter der Runde (`wordCount`). Fehler, Lernschritte und Wiederkehr erhöhen die Gesamtzahl nie. Ein Wort zählt erst, wenn in dieser
+   * Runde nichts mehr zu ihm kommt (Emrah 28.12.2026); `fill` (0–1) füllt den Balken auch bei angefangenen Wörtern. Beides geht nie zurück.
    */
-  progress(): { n: number; total: number } | null {
+  progress(): { n: number; total: number; fill: number } | null {
+    const c = this.counted();
+    if (!c) return null;
+    const top = this.top?.total === c.total ? this.top : { done: 0, fill: 0, total: c.total };
+    this.top = { done: Math.max(top.done, c.done), fill: Math.max(top.fill, (c.done + c.part) / c.total), total: c.total };
+    return { n: this.top.done + 1, total: c.total, fill: this.top.fill };
+  }
+  /** Höchster gezeigter Stand der Runde (je Gesamtzahl). */
+  private top: { done: number; fill: number; total: number } | null = null;
+
+  private counted(): { done: number; part: number; total: number } | null {
     const cat = this.cat;
+    // Die gezeigte Karte und wartende Auswahlen gehören zu Wörtern, die noch nicht fertig sind.
+    const v = this.view;
+    const open = new Set(this.pickQ.map((q) => q.path));
+    if (v.k === 'pick') open.add(v.path);
+    else if (v.k === 'card' || v.k === 'band') open.add(v.task.path);
     if (this.dayPlan && cat) {
       const d = this.dayPlan.d;
+      const coming = this.run?.coming();
       const c = planCount(
         this.dayPlan.plan,
         (p) => {
           const lex = cat.get(p)?.lex ?? null;
-          return lex && this.ownDay.has(p) ? { ...lex, day: d, dayU: d } : lex;
+          if (!lex) return null;
+          const at = this.ownDay.has(p) ? d : null;
+          return { day: at ?? lex.day, dayU: at ?? lex.dayU, intro: lex.intro, ...(coming?.has(p) || open.has(p) ? { part: partOf(lex.step) } : {}) };
         },
         d,
       );
-      if (c.total > 0) return { n: c.done + 1, total: c.total };
+      if (c.total > 0) return c;
     }
-    const w = this.run?.wordCount();
-    return w && w.total > 0 ? { n: w.done + 1, total: w.total } : null;
+    const w = this.run?.wordCount(open);
+    return w && w.total > 0 ? w : null;
   }
 
   /** Gerade mit der Einführungskarte aufgefrischt (übernommenes Wort, K10)? Statuszeile: nie „Wiederholung“ (K4-Nachprüfung 05.11.2026). */
@@ -469,12 +492,12 @@ export class LearnRun {
   }
 
   /**
-   * „Mehr zum Wort“ auf der Lernkarte eines neuen Worts (Emrah 28.12.2026): weitere Beispiele mit Übersetzung und, was genauso richtig ist
+   * „Mehr zum Wort“, auf jeder Wortkarte dasselbe (Emrah 28.12.2026): weitere Beispiele mit Übersetzung und, was genauso richtig ist
    * (`gr.var`). Bei mehreren Bedeutungen ohne `alike`: die Varianten gehören nur zur Hauptbedeutung.
    */
-  introMore(card: CardModel): { examples: ReturnType<LearnRun['moreExamples']>; alike: string[] } {
+  wordMore(card: CardModel): { examples: ReturnType<LearnRun['moreExamples']>; alike: string[] } {
     const lex = this.cat?.get(card.path)?.lex;
-    return { examples: this.moreExamples(card), alike: card.meanings && card.meanings.length >= 2 ? [] : [...(lex?.gr?.var ?? [])].slice(0, 3) };
+    return { examples: this.moreExamples(card), alike: (card.meanings && card.meanings.length >= 2) || card.side || card.otherSenses?.length ? [] : [...(lex?.gr?.var ?? [])].slice(0, 3) };
   }
 
   /** Runde starten (einmal): Sperre prüfen, offene Entwürfe nachbuchen, Tagesplan einfrieren (Pflicht), erste Karte. */
@@ -571,7 +594,7 @@ export class LearnRun {
     // Politur P2: das Tempo kann über der Einstellung liegen (gut behalten) – der Vorrat neuer Wörter reicht dann bis zur Obergrenze.
     const stock = cfg.newPerDay >= TEMPO_FREE_FROM && !cfg.short ? Math.max(cfg.newPerDay, TEMPO_MAX) : cfg.newPerDay;
     // Heute schon gefragt: jedes heute eingeführte Alltagswort kam zuerst als Frage (im freiwilligen Check Gewusstes zählt nicht mit).
-    for (const it of items) if (it.src === 'alltag' && it.lex.intro === dayKey(dayNow) && !tagOf(this.docs.get(it.path))?.c) this.asks++;
+    for (const it of items) if (it.lex.intro === dayKey(dayNow) && !tagOf(this.docs.get(it.path))?.c) this.asks++;
     if (refillNow && this.env.loadSources) {
       const everyday = s.kind === 'new5' ? NEW5_SIZE : Math.min(stock, await this.tempoNow(cfg));
       for (const [path, doc] of await this.refill(new Map(s.docs), items, { ...cfg, newPerDay: s.kind === 'new5' ? NEW5_SIZE : stock }, everyday, dayNow, reserved)) {
@@ -924,15 +947,14 @@ export class LearnRun {
       const say = card && task.intro ? this.sayCard(task) : null;
       if (say) {
         this.shownAt = nowMs;
-        this.set({ k: 'card', card: say, task, kind: 'probe', n: this.n, left: run.remaining() + 1, canProbe: false, tip: false, teach: null });
+        this.set({ k: 'card', card: say, task, kind: 'probe', n: this.n, left: run.remaining() + 1, tip: false, teach: null });
         return;
       }
       if (card) {
         this.shownAt = nowMs;
         // Politur P2: Hör-Karte ohne Ton (Gerät stumm, „Kann gerade nicht hören“) → dieselbe Abfrage als Text.
         const shown = isHear(card.mode) && !this.hearNow() ? textOf(card) : card;
-        const ask = task.intro && this.asksKnown(task.path);
-        this.set({ k: 'card', card: shown, task, kind: task.intro ? 'intro' : 'answer', n: this.n, left: run.remaining() + (task.intro ? 1 : 0), canProbe: ask, tip: false, teach, ...(ask ? { ask: true } : {}) });
+        this.set({ k: 'card', card: shown, task, kind: task.intro ? 'intro' : 'answer', n: this.n, left: run.remaining() + (task.intro ? 1 : 0), tip: false, teach });
         return;
       }
       run.done(task, nowMs);
@@ -1022,19 +1044,20 @@ export class LearnRun {
   }
 
   /** Bedeutungs-Auswahl (S4): Möglichkeit `i` gewählt. Gebucht als `meaning` (Verstehen) mit `FLAG.sense`, ohne Zeit-Urteil (höchstens „Gut“). */
-  senseChoose(i: number, m?: Measured): void {
+  senseChoose(i: number, m?: Measured, asked = false): void {
     const v = this.view;
     const cat = this.cat;
     if (v.k !== 'card' || !v.card.sense || !cat) return;
-    const opt = v.card.sense.options[i];
+    const dunno = i === PICK_DUNNO;
+    const opt = dunno ? '' : v.card.sense.options[i];
     const before = cat.get(v.task.path)?.lex;
     if (opt === undefined || !before) return;
     const t = this.env.now();
     // Ohne Messung der Oberfläche: Zeit seit dem Erscheinen der Karte (eine Auswahl hat kein „erstes Zeichen“).
     const ms = m ? m.ms : this.shownAt !== null ? Math.max(0, t - this.shownAt) : 0;
-    const f: Frozen = { t, ms: Math.max(0, Math.round(ms)), fk: Math.max(0, Math.round(m ? m.fk : ms)), hint: 0 };
+    const f: Frozen = { t, ms: Math.max(0, Math.round(ms)), fk: Math.max(0, Math.round(m ? m.fk : ms)), hint: v.tip || asked ? 1 : 0 };
     const right = i === v.card.sense.right;
-    const check: Check = { outcome: right ? 'ok' : 'wrong' };
+    const check: Check = { outcome: right ? 'ok' : dunno ? 'dunno' : 'wrong' };
     const a0 = answerOf(v.card, check, f);
     // learning-scientist 30.11.2026, Nr. 2: richtig zählt nur bis 15 s als „Gut“ (danach „Schwer“, nie „Leicht“); falsch ist mild – wie ein zweiter
     // Versuch: „Nochmal“ für die Verstehen-Spur, aber kein Abstieg der Stufe, kein Fehlerzähler, keine Beleg-Tage weg.
@@ -1483,40 +1506,15 @@ export class LearnRun {
   }
 
   /**
-   * „Kennst du es schon?“ → „Ja, prüf mich“ (Politur P2, Prüfbericht S5): die Probe ohne Satz – das Wort steht da, gefragt ist die deutsche
-   * Bedeutung. Richtig → Verstehen „Gut“, Stufe 2, Benutzen-Kontrolle am nächsten Lerntag (planner.ts `probeKnown`); falsch → die normale Einführung (`next`).
-   */
-  probe(): void {
-    const v = this.view;
-    if (v.k !== 'card' || !v.canProbe) return;
-    const card = this.cardFor({ ...v.task, form: 'probe' });
-    if (card) this.set({ ...v, card, kind: 'probe', canProbe: false, tip: false, ask: false });
-  }
-
-  /** „Kennst du es schon?“ → „Nein, neu“: die Einführungskarte (die Zeit der Vorkarte zählt zur Einführung). */
-  knowNo(): void {
-    const v = this.view;
-    if (v.k === 'card' && v.ask) this.set({ ...v, ask: false, canProbe: false });
-  }
-
-  /**
-   * Vorkarte „Kennst du es schon?“ (das englische Wort steht da) nur vor der Einführung eines neuen Einzelworts – Wendungen lernt man als Ganzes. Nie
-   * bei Alltagswörtern: Verstehen kann er sie meist, die Frage nach der Bedeutung würde ihm die Einführung ersparen, die er braucht.
-   */
-  private asksKnown(path: string): boolean {
-    const it = this.cat?.get(path);
-    return !!it && it.src !== 'alltag' && it.lex.k === 'w' && it.lex.intro === null;
-  }
-
-  /**
-   * „Kennst du es schon?“ für Alltagswörter (Emrah 28.12.2026): Verstehen kann er sie meist, nur abrufen nicht. Deshalb steht nicht das englische Wort
-   * da, sondern der Satz mit Lücke und der deutsche Hinweis – er tippt gleich. Höchstens `KNOW_ASKS` am Tag; nicht, was im Check schon gefehlt hat.
+   * „Kennst du es schon?“ für jedes neue Wort (Emrah 28.12.2026): Verstehen kann er es oft, nur abrufen nicht. Deshalb steht nicht das englische Wort
+   * da, sondern der Satz mit Lücke und der deutsche Hinweis – er tippt gleich. Höchstens `KNOW_ASKS` am Tag für alle zusammen (Gewusstes rückt sonst
+   * immer weiter nach); nicht, was im Check oder heute schon gefehlt hat.
    */
   private sayCard(task: Task): CardModel | null {
-    const it = this.cat?.get(task.path);
-    const tag = tagOf(this.docs.get(task.path));
     if (this.kind !== 'check') {
-      if (!it || it.src !== 'alltag' || !tag || this.up.includes(tag.r) || this.seenProbe.has(task.path) || this.asks >= KNOW_ASKS) return null;
+      const it = this.cat?.get(task.path);
+      const tag = tagOf(this.docs.get(task.path));
+      if (!it || this.seenProbe.has(task.path) || this.asks >= KNOW_ASKS || (tag && this.up.includes(tag.r))) return null;
       this.asks++;
     }
     return this.cardFor({ ...task, form: 'gap', intro: false, step: 1, cue: true });
@@ -1544,7 +1542,8 @@ export class LearnRun {
     const v = this.view;
     if (v.k !== 'card' || !isHear(v.card.mode)) return;
     this.noHear = true;
-    this.set({ ...v, card: textOf(v.card), tip: false });
+    // Ein schon gezeigter Tipp bleibt stehen und zählt weiter als Hilfe.
+    this.set({ ...v, card: textOf(v.card) });
   }
 
   /**
@@ -1676,7 +1675,7 @@ export class LearnRun {
     if (v.card.sentence) this.lastSent.set(v.task.path, v.card.sentence.sent.key);
     // Alltagswort nicht gewusst („Weiß ich nicht“): gleich die Einführung, sie zeigt alles – kein Band dazwischen.
     // Im Alltags-Check kommt nach zügig Gewusstem gleich das nächste Wort; alles andere zeigt kurz die Rückmeldung (Kap. 2 Nr. 4).
-    if (this.kind === 'check' ? p.result.lex.intro !== null : v.kind === 'probe' && v.card.mode !== 'probe' && c.outcome === 'dunno') this.next();
+    if (this.kind === 'check' ? p.result.lex.intro !== null : v.kind === 'probe' && c.outcome === 'dunno') this.next();
     else this.showBand(v.n, v.left);
   }
 
@@ -1694,7 +1693,7 @@ export class LearnRun {
     if (after.card.meanings && after.card.meanings.length >= 2) this.markShown(after.card.path, after.card.meanings.map((m) => m.i));
     // learning-scientist WT1 Befund 2: die Auswahl kommt nicht sofort (Kurzzeitgedächtnis), sondern nach zwei anderen Karten, vor Schritt A.
     const pick = this.pickFor(after.card);
-    if (pick) this.pickQ.push({ ...pick, path: after.card.path, head: after.card.head, sentence: after.card.sentence?.sent.en ?? null, mark: after.card.sentence ? after.card.answer : null, pos: after.card.pos ?? null, at: this.n + 1 + PICK_AFTER });
+    if (pick) this.pickQ.push({ ...pick, path: after.card.path, head: after.card.head, sentence: after.card.sentence?.sent.en ?? null, mark: after.card.sentence ? after.card.answer : null, pos: after.card.pos ?? null, card: after.card, at: this.n + 1 + PICK_AFTER });
     this.next();
   }
 
@@ -1703,7 +1702,7 @@ export class LearnRun {
     const i = this.pickQ.findIndex((q) => force || q.at <= this.n);
     if (i < 0) return false;
     const q = this.pickQ.splice(i, 1)[0]!;
-    this.set({ k: 'pick', path: q.path, head: q.head, sentence: q.sentence, mark: q.mark, pos: q.pos, options: q.options, right: q.right, from: q.from, chosen: null, n: this.n, left: (this.run?.remaining() ?? 0) + this.pickQ.length + 1, shownAt: this.env.now() });
+    this.set({ k: 'pick', path: q.path, head: q.head, sentence: q.sentence, mark: q.mark, pos: q.pos, options: q.options, right: q.right, from: q.from, chosen: null, out: null, card: q.card, n: this.n, left: (this.run?.remaining() ?? 0) + this.pickQ.length + 1, shownAt: this.env.now() });
     return true;
   }
 
@@ -1732,7 +1731,13 @@ export class LearnRun {
     return pickOptions({ path: card.path, de: card.de, pos: card.pos ?? null, head: card.head }, pool, `${card.path}|${dayKey(this.env.now())}`);
   }
 
-  /** Auswahl getippt: Lösung zeigen, im Verlauf festhalten (Form `choice`, ohne Planwirkung). */
+  /** Tipp der Auswahl: eine falsche Möglichkeit wird grau. */
+  pickTip(): void {
+    const v = this.view;
+    if (v.k === 'pick' && v.chosen === null && v.out === null) this.set({ ...v, out: wrongOut(v.options.length, v.right) });
+  }
+
+  /** Auswahl getippt (`PICK_DUNNO` = „Weiß ich nicht“): Lösung zeigen, im Verlauf festhalten (Form `choice`, ohne Planwirkung). */
   pickChoose(i: number): void {
     const v = this.view;
     if (v.k !== 'pick' || v.chosen !== null) return;
@@ -1741,7 +1746,7 @@ export class LearnRun {
     const lex = this.cat?.get(v.path)?.lex;
     if (!lex) return;
     const deps = this.env.deps;
-    const t = tuple({ t: now, path: v.path, track: 0, form: 'choice', note: 0, outcome: i === v.right ? 'ok' : 'wrong', ms: Math.max(0, now - v.shownAt), fk: 0, hint: 0, sentence: null, lv: lex.lv, flags: FLAG.step });
+    const t = tuple({ t: now, path: v.path, track: 0, form: 'choice', note: 0, outcome: i === v.right ? 'ok' : i === PICK_DUNNO ? 'dunno' : 'wrong', ms: Math.max(0, now - v.shownAt), fk: 0, hint: v.out !== null ? 1 : 0, sentence: null, lv: lex.lv, flags: FLAG.step });
     this.chain = this.chain.then(async () => {
       try {
         await writeVlog(deps, [t], deps.device);
@@ -1764,7 +1769,7 @@ export class LearnRun {
       const task: Task = { path: v.path, form: 'intro', step: 0, intro: true, planned: false, why: 'again', sent: '-', cue: false };
       const card = this.cardFor(task);
       if (card) {
-        this.set({ k: 'card', card, task, kind: 'intro', n: this.n, left: (this.run?.remaining() ?? 0) + this.pickQ.length, canProbe: false, tip: false, again: true });
+        this.set({ k: 'card', card, task, kind: 'intro', n: this.n, left: (this.run?.remaining() ?? 0) + this.pickQ.length, tip: false, again: true });
         return;
       }
     }
@@ -1775,7 +1780,6 @@ export class LearnRun {
   againSeen(): void {
     const v = this.view;
     if (v.k !== 'card' || !v.again) return;
-    if (v.look && v.card.meanings) this.markShown(v.task.path, v.card.meanings.map((m) => m.i));
     this.spendIntro();
     this.advance();
   }
@@ -1829,9 +1833,7 @@ export class LearnRun {
     const probeNext = (): Partial<Band> => {
       if (p.kind !== 'probe') return {};
       if (p.result.lex.intro === null) return { next: { kind: this.kind === 'check' ? 'queued' : 'relearn', ...(probeRight(p.a) ? { slow: true } : p.kind === 'probe' && p.a.hint > 0 && (p.a.outcome === 'ok' || p.a.outcome === 'typo') ? { help: true } : {}) } };
-      if (p.card.mode !== 'probe') return { next: { kind: 'known', day: dayKey(p.result.lex.u.due) } };
-      const due = p.result.lex.b?.due;
-      return due !== undefined ? { next: { kind: 'date', day: dayKey(due), extra: null } } : {};
+      return { next: { kind: 'known', day: dayKey(p.result.lex.u.due) } };
     };
     const fixed: Band = p.kind === 'answer' ? band : { ...band, knewIt: false, alsoRight: false, ...probeNext() };
     this.set({ k: 'band', card: p.card, task: p.task, kind: p.kind, n, left, given: p.given, check: p.check, band: fixed, choice: p.choice });
@@ -1942,7 +1944,7 @@ export class LearnRun {
     if (p.kind === 'answer' && p.result.grade === 1) this.slips.add(p.card.path);
     if (p.kind === 'answer' && (p.result.grade ?? 0) > 1 && p.check.outcome !== 'unfair') this.right += 1;
     const failedProbe = p.kind === 'probe' && p.result.lex.intro === null;
-    const known = p.kind === 'probe' && !failedProbe && p.card.mode !== 'probe';
+    const known = p.kind === 'probe' && !failedProbe;
     // Nicht bestandene Probe und die folgende Einführung sind eine Karte (Zähler und Fortschritt zählen sie einmal; UX-Prüfung V3 Nr. 7).
     if (!failedProbe || inCheck) this.n += 1;
     // Eine als unfair gemeldete Abfrage hat nicht stattgefunden: sie zählt im Abschluss weder als Wiederholung noch als Übung.
@@ -1952,7 +1954,7 @@ export class LearnRun {
     if (failedProbe && !inCheck) {
       const card = this.cardFor(p.task);
       if (card) {
-        this.set({ k: 'card', card, task: p.task, kind: 'intro', n: this.n, left: run.remaining() + 1, canProbe: false, tip: false });
+        this.set({ k: 'card', card, task: p.task, kind: 'intro', n: this.n, left: run.remaining() + 1, tip: false });
         return;
       }
     }
@@ -1964,21 +1966,7 @@ export class LearnRun {
       return;
     }
     this.holdFreshIfTight();
-    if (this.lookAfterProbe(p)) return;
     this.advance();
-  }
-
-  /**
-   * learning-scientist 10.12.2026 (B1): bestandene Probe („Kennst du es schon?“ → „Ja, prüf mich“) eines Worts mit mehreren Bedeutungen – die
-   * Einführung mit allen Bedeutungen kam nie. Einmal als reine Lesekarte (ohne Buchung, wie nach falscher Auswahl), danach weiter.
-   */
-  private lookAfterProbe(p: Pending): boolean {
-    if (p.kind !== 'probe' || p.check.outcome !== 'ok' || p.card.mode !== 'probe') return false;
-    const task: Task = { ...p.task, form: 'intro', intro: true, step: 0, planned: false, why: 'again' };
-    const card = this.cardFor(task);
-    if (!card?.meanings || card.meanings.length < 2) return false;
-    this.set({ k: 'card', card, task, kind: 'intro', n: this.n, left: this.run?.remaining() ?? 0, canProbe: false, tip: false, again: true, look: true });
-    return true;
   }
 
   /**
@@ -1991,7 +1979,8 @@ export class LearnRun {
     const doc = this.docs.get(path);
     if (p.result.lex.intro === null || !doc) {
       p.committed = true;
-      this.missed.push({ path, slow: p.check.outcome === 'ok' || p.check.outcome === 'typo' });
+      // Mit Tipp gewusst zählt hier wie nicht gewusst (nicht als „nur langsam“).
+      this.missed.push({ path, slow: probeRight(p.a) });
       return;
     }
     this.right += 1;
@@ -2058,7 +2047,7 @@ export class LearnRun {
 
   /** Vorfrage auf Englisch bestanden (nicht im Check)? */
   private isKnown(p: Pending): boolean {
-    return this.kind !== 'check' && p.kind === 'probe' && p.card.mode !== 'probe' && p.result.lex.intro !== null;
+    return this.kind !== 'check' && p.kind === 'probe' && p.result.lex.intro !== null;
   }
 
   /** Neue Karten, die ein zweiter Lauf erst nach dem Start dieser Runde angelegt hat, in den Bestand holen. */

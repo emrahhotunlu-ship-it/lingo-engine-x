@@ -1,5 +1,5 @@
 import { retypeIfAsked } from './learnHelpers';
-import { passPick, PLANNED } from './wortschatzHelpers';
+import { PLANNED, passPick, pastNew } from './wortschatzHelpers';
 import { expect, test, type Page } from '@playwright/test';
 import { boot, bootAt, MIGRATED, SEED_EVENING, screen } from './fixtures';
 import { forcedPatch, planPatch, TYPE_MODE } from './trainerHelpers';
@@ -35,25 +35,6 @@ async function startTypeCard(page: Page, tap = false): Promise<string[]> {
   else await page.getByTestId('start').click();
   await expect(page.getByTestId('exercise')).toHaveAttribute('data-ex', 'type');
   return errors;
-}
-
-/** Kern (03.11.2026): neue Wörter kommen erst mit der Einführungskarte – durchtippen bis zur ersten Lücke. */
-async function pastIntros(page: Page, tap = false): Promise<void> {
-  const go = page.getByTestId('vm-intro-go');
-  // Politur P2: vor der Einführung eines neuen Einzelworts steht die Vorkarte „Kennst du es schon?“ (passPick tippt „Nein, neu“).
-  const pick = page.getByTestId('vm-pick').or(page.getByTestId('vm-know'));
-  const check = page.getByTestId('vm-check');
-  // Je neues Wort bis zu drei Karten (Vorkarte, Einführung, Auswahl): nach jedem Schritt auf die nächste Karte warten, nicht nur kurz schlafen
-  // (sonst endet die Schleife unter Last vor der ersten Lücke).
-  for (let i = 0; i < 20; i++) {
-    await expect(go.or(pick).or(check).first()).toBeVisible();
-    if (await check.isVisible()) return;
-    if (await passPick(page)) continue;
-    if (!(await go.isVisible())) continue;
-    if (tap) await go.tap();
-    else await go.click();
-    await page.waitForTimeout(150);
-  }
 }
 
 /** Neues Lexem der Wörter-App (wie in vlearn.spec.ts). */
@@ -224,14 +205,14 @@ test.describe('Laptop', () => {
   test('Wörter-App: nächste Karte sofort tippbereit; ein Buchstabe ohne Fokus landet in der Lücke', async ({ page }) => {
     const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: vocabPatch() } });
     await screen(page, 'vlearn');
-    await pastIntros(page);
+    await pastNew(page);
     await expect(page.getByTestId('vm-check')).toBeVisible();
     await expect(page.getByTestId('claude-explain')).toBeVisible();
     await expect(page.getByTestId('gap-input')).toBeFocused();
     await page.getByTestId('vm-check').click();
     await retypeIfAsked(page);
     await page.getByTestId('vm-next').click();
-    await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first()).toBeVisible();
+    await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-pick')).first()).toBeVisible();
     await passPick(page);
     await expect(page.getByTestId('vm-check')).toBeVisible();
     await expect(page.getByTestId('gap-input')).toBeFocused();
@@ -269,13 +250,13 @@ test.describe('Handy mit Touch', () => {
   test('Wörter-App: nach „Weiter“ keine Tastatur von selbst; ein Tipp auf die Lücke öffnet sie', async ({ page }) => {
     const { errors } = await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: vocabPatch() } });
     await screen(page, 'vlearn');
-    await pastIntros(page, true);
+    await pastNew(page, true);
     await expect(page.getByTestId('exercise-bar').getByTestId('claude-explain')).toBeVisible();
     await page.getByTestId('gap-input').tap();
     await page.getByTestId('vm-check').tap();
     await retypeIfAsked(page);
     await page.getByTestId('vm-next').tap();
-    await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-pick')).or(page.getByTestId('vm-know')).first()).toBeVisible();
+    await expect(page.getByTestId('vm-check').or(page.getByTestId('vm-pick')).first()).toBeVisible();
     await passPick(page);
     await expect(page.getByTestId('vm-check')).toBeVisible();
     await expect(page.getByTestId('gap-input')).not.toBeFocused();

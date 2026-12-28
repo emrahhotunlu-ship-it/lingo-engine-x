@@ -499,7 +499,8 @@ export function ExerciseShell(props: ExerciseShellProps) {
   // (Kap. 2 Nr. 4: an fester Stelle erreichbar). Am Laptop (Seitenspalte) unverändert.
   const openPurpose = !!task.open && (split || firstFor.first);
   const learning = status.state === 'new' || status.state === 'learning' || status.state === 'wobbly';
-  const showSecondary = secondary.slice(0, 2);
+  // Drei: Hör-Karte mit Tipp, „Weiß ich nicht“ und „Kann gerade nicht hören“ (Emrah 28.12.2026: jede Wortkarte mit denselben Knöpfen).
+  const showSecondary = secondary.slice(0, 3);
   const KBD: Partial<Record<ShellSecondary['id'], string>> = { hint: 'T', dontKnow: 'W' };
   const secondaryNode =
     showSecondary.length > 0 && !feedback ? (

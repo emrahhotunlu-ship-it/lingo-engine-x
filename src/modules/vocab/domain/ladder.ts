@@ -21,8 +21,10 @@ export function tierOf(lv: number): 'learning' | 'almost' | 'safe' {
 export const KNOWN_LV = 4;
 /** Stufe nach der bestandenen Kontrolle: „sicher“, ohne Abstands-Deckel. */
 export const PROVEN_LV = 6;
+/** Umgerechnet, aber nie geübt (Lehrer-Feedback, „Merken“, Übersetzer: `migrate.ts` setzt auch dort eine Herkunft)? Geübte haben `h > 0` oder `full: 0`. */
+const neverPracticed = (m: Lex['mig']): boolean => !m || (m.h === 0 && m.full === 1);
 /** Sofort gewusst und die Kontrolle steht noch aus? Ein geübtes Wort hat auf dieser Stufe schon Beleg-Tage. */
-export const knewAtOnce = (l: Pick<Lex, 'lv' | 'ev' | 'mig'>): boolean => l.lv === KNOWN_LV && !l.ev.f.length && !l.mig;
+export const knewAtOnce = (l: Pick<Lex, 'lv' | 'ev' | 'mig'>): boolean => l.lv === KNOWN_LV && !l.ev.f.length && neverPracticed(l.mig);
 /**
  * Am Lerntag `day` wirklich NEU gelernt? Ein Wort, das er schon konnte, hat zwar denselben Einführungstag, steht aber sofort auf Stufe 4 – ein neu
  * gelerntes kommt an seinem ersten Tag höchstens auf Stufe 3. So zählt Gekonntes nirgends als neues Wort, ohne ein neues Feld im Lernstand.

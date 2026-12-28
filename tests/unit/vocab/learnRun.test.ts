@@ -286,19 +286,12 @@ describe('LearnRun', () => {
     expect(s3.vlog()).toBe(0);
   });
 
-  it('Neues Wort: Vorkarte „Kennst du es schon?“; Probe falsch → noch einmal als Einführung (ohne zweite Probe), dann Lernschritt A', async () => {
+  it('Neues Wort: „Kennst du es schon?“ falsch → Einführung (ohne zweite Vorfrage), dann Lernschritt A', async () => {
     const s = setup(emptyLex('w', 'core', T0 - 5 * D));
     await s.start('more5');
     const v = s.run.get();
     if (v.k !== 'card') throw new Error(v.k);
-    expect(v.kind).toBe('intro');
-    expect(v.canProbe).toBe(true);
-    expect(v.ask).toBe(true);
-    s.run.probe();
-    const p = s.run.get();
-    if (p.k !== 'card') throw new Error(p.k);
-    expect(p.kind).toBe('probe');
-    expect(p.canProbe).toBe(false);
+    expect(v.kind).toBe('probe');
     s.run.check('wrongword', { ms: 3000, fk: 1000 });
     const pb = s.run.get();
     if (pb.k !== 'band') throw new Error(pb.k);
@@ -309,7 +302,6 @@ describe('LearnRun', () => {
     const again = s.run.get();
     if (again.k !== 'card') throw new Error(again.k);
     expect(again.kind).toBe('intro');
-    expect(again.canProbe).toBe(false);
     s.run.check(again.card.answer, { ms: 3000, fk: 1000 });
     s.run.next();
     await s.run.settled();

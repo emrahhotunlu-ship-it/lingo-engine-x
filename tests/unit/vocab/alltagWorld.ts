@@ -59,7 +59,6 @@ export function skipTo(run: LearnRun, stop: (v: LearnView) => boolean, max = 200
       run.pickChoose(v.right);
       run.pickNext();
     } else if (v.k === 'band') run.next();
-    else if (v.k === 'card' && v.ask) run.knowNo();
     else if (v.k === 'card' && v.kind === 'intro') run.introSeen({ ms: 3000, fk: 0 });
     else if (v.k === 'card') run.check(v.kind === 'probe' ? '' : v.card.answer, { ms: 5000, fk: 1500 }, v.kind === 'probe');
     else return v;

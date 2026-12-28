@@ -181,7 +181,8 @@ export function cardOf(x: CardIn): CardModel | null {
   if (ms.length < 2) return cardOfDoc({ ...x, sense: null, only: null, safe: safeSenseKeys(x.doc) });
   const ranked = rankOf(x.doc, ms);
   // Einführung, Probe, Wortfamilie und Kontrast: die wichtigste Bedeutung (Rang 1 laut `mrk`, learning-scientist 30.11.2026 Nr. 6).
-  const fixed = x.task.intro || x.task.form === 'probe' || x.task.form === 'family' || x.task.form === 'contrast';
+  // Auch „Kennst du es schon?“ (Wort noch nicht eingeführt): gewusst heißt dort „ganzes Wort gekonnt“, also nie nach einer Nebenbedeutung fragen.
+  const fixed = x.task.intro || x.lex.intro === null || x.task.form === 'probe' || x.task.form === 'family' || x.task.form === 'contrast';
   const m = (fixed ? null : meaningFor(x.task.path, x.lex, x.doc, x.nowMs)) ?? ranked[0]!;
   const side = m.i !== ranked[0]!.i;
   const choice = !x.task.intro && x.task.step === 0 && x.task.form === 'meaning' && senseSlot(x.lex) ? senseChoice(ranked, m.i, hash32(`${x.task.path}|${dayKey(x.nowMs)}|sense`)) : null;

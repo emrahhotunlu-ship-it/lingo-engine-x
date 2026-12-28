@@ -53,6 +53,14 @@ test('komplette Pflichtrunde per Tastatur: jede Abfrageart, Schreibwege, danach 
 
   // Schreibwege: Karte mit FSRS und gespiegelten Altfeldern, Protokoll, Zähler.
   await expect.poll(async () => ((await dump(page))[`log/${DAY}`]?.entries as unknown[] | undefined)?.filter((e) => (e as { ctx?: string }).ctx === 'rev').length ?? 0).toBeGreaterThanOrEqual(6);
+  // Protokoll und Tageszähler schreiben nacheinander: erst vergleichen, wenn beide denselben Stand haben.
+  await expect
+    .poll(async () => {
+      const d = await dump(page);
+      const n = ((d[`log/${DAY}`]?.entries as { ctx?: string }[] | undefined) ?? []).filter((e) => e.ctx === 'rev').length;
+      return ((d['app/profile']?.days as Record<string, number> | undefined)?.[DAY] ?? 0) - 62 - n;
+    })
+    .toBe(0);
   const db = await dump(page);
   const card = db['vocab/struggle'] as Record<string, unknown> & { fsrs: Record<string, number | string>; hist: Array<Record<string, unknown>> };
   expect(card.fsrs).toMatchObject({ v: 1, src: 'lx' });

@@ -302,6 +302,8 @@ describe('Tempo in der Runde (LearnRun)', () => {
       } else if (v.k === 'card' && v.kind === 'intro') {
         intros++;
         w.run.introSeen({ ms: 1000, fk: 0 });
+      } else if (v.k === 'card' && v.kind === 'probe') {
+        w.run.check('', { ms: 1000, fk: 0 }, true);
       } else if (v.k === 'card') {
         w.run.check(v.card.answer, { ms: 1000, fk: 500 });
         w.run.next();

@@ -5,7 +5,7 @@ import { pickFresh } from './fresh';
 import { mayPlan, RETRY_GAP, STEP_A_GAP, STEP_B_GAP, STEP_B_MS } from './planner';
 import { hash32 } from './rand';
 import { CUE_MAX_LV } from './forms';
-import { type DayMark, doneToday, planCount } from './dayCount';
+import { type DayMark, doneToday, partOf, planCount } from './dayCount';
 import { learnedOn } from './ladder';
 import { FORM_SPEC } from './grade';
 import { FREE_KINDS, type Form, type Lex, type VocabCfg } from './types';
@@ -351,13 +351,31 @@ export class SessionRun {
 
   /**
    * Zähler „x von y erledigt“ außerhalb der Pflicht (K11): einzelne Wörter der Runde, je Wort einmal. Lernschritte, Wiederkehr nach einem
-   * Fehler und Kontrastkarten desselben Worts erhöhen die Gesamtzahl nicht; ein Wort zählt als erledigt, sobald es einmal beantwortet ist.
+   * Fehler und Kontrastkarten desselben Worts erhöhen die Gesamtzahl nicht; ein Wort zählt als erledigt, sobald es beantwortet ist und in dieser
+   * Runde nicht mehr kommt (`open` = weitere offene Wörter, z. B. die gezeigte Karte).
    */
-  wordCount(): { done: number; total: number } {
+  wordCount(open: ReadonlySet<string> = new Set()): { done: number; part: number; total: number } {
     for (const sl of this.pending) this.words.add(sl.path);
+    const coming = this.coming();
     let done = 0;
-    for (const p of this.words) if (this.answered.has(p)) done++;
-    return { done, total: this.words.size };
+    let part = 0;
+    for (const p of this.words) {
+      if (!this.answered.has(p)) continue;
+      if (coming.has(p) || open.has(p)) part += partOf(this.lex(p)?.step);
+      else done++;
+    }
+    return { done, part, total: this.words.size };
+  }
+
+  /** Wörter, zu denen in DIESER Runde noch etwas kommt (Schlange, Schritt A, Wiederkehr; Schritt B nur, wenn er bis zum Ende erreicht wird). */
+  coming(): Set<string> {
+    const base = this.cardsLeft();
+    return new Set([...this.queue, ...this.pending.filter((s) => s.step !== 2 || (s.afterCard ?? 0) <= this.cards + base)].map((s) => s.path));
+  }
+
+  /** Karten bis zum Ende der Runde ohne die Schritte B. */
+  private cardsLeft(): number {
+    return this.queue.length + this.queue.filter((s) => s.intro).length + this.pending.filter((s) => s.step !== 2).length;
   }
 
   /**
@@ -366,9 +384,7 @@ export class SessionRun {
    * Ende der Runde erreicht wird – sonst kommt er „heute später“ in der nächsten Runde und gehört nicht in diesen Zähler (UX-Nachprüfung V3).
    */
   remaining(): number {
-    const intros = this.queue.filter((s) => s.intro).length;
-    const soon = this.pending.filter((s) => s.step !== 2).length;
-    const base = this.queue.length + intros + soon;
+    const base = this.cardsLeft();
     const lateB = this.pending.filter((s) => s.step === 2 && (s.afterCard ?? 0) <= this.cards + base).length;
     return base + lateB;
   }

@@ -221,8 +221,7 @@ test.describe('Handy 390', () => {
     const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, fake: { patch } });
     await screen(page, 'vlearn');
     await page.getByTestId('vm-start-go').tap();
-    await expect(page.getByTestId('vm-know')).toBeVisible();
-    await page.getByTestId('vm-know-no').tap();
+    await page.getByTestId('vm-dunno').tap();
     const items = page.getByTestId('vm-intro-sense');
     await expect(items).toHaveCount(3);
     await expect(page.getByTestId('vm-intro-sense-de')).toHaveText(['Schlaganfall', 'Strich, Pinselstrich', 'streicheln']);

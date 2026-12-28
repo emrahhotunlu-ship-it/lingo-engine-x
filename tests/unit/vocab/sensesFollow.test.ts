@@ -150,34 +150,13 @@ describe('S1: nie gezeigte Bedeutung → einmal Lesekarte „Weitere Bedeutung�
 
   it('Einführung „Verstanden“ merkt alle Bedeutungen als gezeigt', async () => {
     const { h, run } = await start({ ...STROKE, lex: { ...emptyLex('w', 'core', T0) } }, 'new5');
-    run.knowNo();
+    run.check('', { ms: 2000, fk: 0 }, true);
     const v = run.get();
     if (v.k !== 'card' || v.kind !== 'intro') throw new Error(`keine Einführung: ${v.k}`);
     expect(v.card.meanings).toHaveLength(3);
     run.introSeen({ ms: 4000, fk: 4000 });
     await run.settled();
     expect(h.dump()['vocab/stroke']!.msh).toEqual([0, 1, 2]);
-  });
-});
-
-describe('B1: bestandene Probe → alle Bedeutungen einmal als Lesekarte', () => {
-  it('„Ja, prüf mich“ richtig → Lesekarte (look) mit drei Blöcken, ohne Buchung; Weiter merkt sie als gezeigt', async () => {
-    const { h, run } = await start({ ...STROKE, lex: { ...emptyLex('w', 'core', T0) } }, 'new5');
-    run.probe();
-    const p = run.get();
-    if (p.k !== 'card' || p.kind !== 'probe') throw new Error(`keine Probe: ${p.k}`);
-    run.check('Schlaganfall', { ms: 3000, fk: 1500 });
-    const b = run.get();
-    if (b.k !== 'band' || b.check.outcome !== 'ok') throw new Error('Probe nicht bestanden');
-    run.next();
-    const v = run.get();
-    if (v.k !== 'card' || !v.look) throw new Error(`keine Lesekarte: ${JSON.stringify(v).slice(0, 300)}`);
-    expect(v.again).toBe(true);
-    expect(v.card.meanings!.map((m) => m.de)).toEqual(['Schlaganfall', 'Strich, Pinselstrich', 'streicheln']);
-    run.againSeen();
-    await run.settled();
-    expect(h.dump()['vocab/stroke']!.msh).toEqual([0, 1, 2]);
-    expect(run.get().k).not.toBe('card');
   });
 });
 

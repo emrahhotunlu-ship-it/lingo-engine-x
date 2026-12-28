@@ -164,11 +164,6 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
       const path = v.task.path;
       isNew = v.kind !== 'answer' || fresh.has(path);
       isEv = everydayWord(path);
-      if (v.ask) {
-        spend(MS.know[0]);
-        run.knowNo();
-        continue;
-      }
       if (v.again) {
         spend(6_000);
         run.againSeen();
@@ -177,8 +172,9 @@ export async function simulateBacklog(o: { goalMin: number; seed: number; cards:
       cards++;
       // „Kennst du es schon?“ auf Englisch: er weiß es (und tippt zügig) oder sagt „Weiß ich nicht“.
       if (v.kind === 'probe') {
+        // Ohne Vorwissen kein Würfel: die Zufallsfolge der übrigen Antworten bleibt vergleichbar.
+        const yes = !!o.knows && rand() < o.knows;
         spend(9_000);
-        const yes = rand() < (o.knows ?? 0);
         run.check(yes ? v.card.answer : '', { ms: 9_000, fk: 3_000 }, !yes);
         if (yes) known++;
         if (run.get().k === 'band') run.next();

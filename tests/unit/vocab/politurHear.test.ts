@@ -5,11 +5,12 @@ import { Catalog } from '../../../src/modules/vocab/domain/catalog';
 import { type CheckDict } from '../../../src/modules/vocab/domain/check';
 import { audioOf, bareMeaning, cardOf, evaluate, isHear, previewOf, resultOf, textOf, planCtxOf } from '../../../src/modules/vocab/domain/flow';
 import { emptyFq, LADDER_U, meaningBare, NO_CARD, pickForm } from '../../../src/modules/vocab/domain/forms';
-import { applyAnswer, emptyLex, type PlanCtx, PROBE_CHECK_DAYS } from '../../../src/modules/vocab/domain/planner';
+import { applyAnswer, emptyLex, type PlanCtx } from '../../../src/modules/vocab/domain/planner';
+import { knewAtOnce, KNOWN_LV, learnedOn } from '../../../src/modules/vocab/domain/ladder';
 import { looksClose, pickOptions } from '../../../src/modules/vocab/domain/pick';
 import { isProblem, PROBLEM_AT, PROBLEM_CLEAR_S, PROBLEM_REST_DAYS } from '../../../src/modules/vocab/domain/leech';
 import type { Task } from '../../../src/modules/vocab/domain/session';
-import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
+import { addDays, dayKey } from '../../../src/domain/date';
 import { DEFAULT_CFG, type Form, type Lex } from '../../../src/modules/vocab/domain/types';
 import { sentencesOf } from '../../../src/modules/vocab/domain/card';
 import { D, learned, play, T0, wordDoc, world } from './p2World';
@@ -133,9 +134,12 @@ describe('Hören: Formen der Verstehen-Spur (P2 Nr. 5b, S4)', () => {
     expect(isHear(v.card.mode)).toBe(true);
     expect(w.run.autoAudio()).toBe(true);
     const before = w.tuples().length;
+    // Ein schon gezeigter Tipp bleibt beim Wechsel stehen und zählt als Hilfe.
+    w.run.tip();
     w.run.cantHear();
     const t1 = w.run.get();
     if (t1.k !== 'card') throw new Error(t1.k);
+    expect(t1.tip).toBe(true);
     expect([t1.card.mode, t1.card.form]).toEqual(['meaning', 'meaning']);
     // Der Wechsel bucht nichts.
     await w.run.settled();
@@ -166,97 +170,63 @@ describe('Hören: Formen der Verstehen-Spur (P2 Nr. 5b, S4)', () => {
   });
 });
 
-describe('„Kennst du es schon?“ vor der Einführung (P2 Nr. 6, S5)', () => {
-  it('Vorkarte nur vor neuen Einzelwörtern; „Nein, neu“ → Einführung; „Ja, prüf mich“ richtig → Verstehen „Gut“, Stufe 2, Benutzen morgen als Lücke', async () => {
-    const w = world({ fresh: 2 });
+describe('„Kennst du es schon?“ ist für jedes neue Wort dieselbe Karte (Emrah 28.12.2026)', () => {
+  const first = async (w: ReturnType<typeof world>) => {
     await w.start('new5');
-    let v = w.run.get();
-    if (v.k === 'start') {
-      w.run.begin();
-      v = w.run.get();
-    }
+    if (w.run.get().k === 'start') w.run.begin();
+    const v = w.run.get();
     if (v.k !== 'card') throw new Error(v.k);
-    expect([v.kind, v.ask, v.canProbe]).toEqual(['intro', true, true]);
-    const first = v.task.path;
-    w.run.probe();
-    const p = w.run.get();
-    if (p.k !== 'card') throw new Error(p.k);
-    expect([p.kind, p.card.mode, p.ask]).toEqual(['probe', 'probe', false]);
-    // Gefragt ist die Bedeutung (das Wort stand auf der Vorkarte).
-    w.run.check(p.card.de.split(',')[0]!, { ms: 4000, fk: 1500 });
+    return v;
+  };
+  it('Satz mit Lücke und deutschem Hinweis; sofort gewusst → gekonnt, die Kontrolle kommt später', async () => {
+    const w = world({ fresh: 1 });
+    const v = await first(w);
+    expect([v.kind, v.card.mode]).toEqual(['probe', 'gap']);
+    expect(v.card.cue?.de).toBeTruthy();
+    w.run.check(v.card.answer, { ms: 4000, fk: 1500 });
     const b = w.run.get();
     if (b.k !== 'band') throw new Error(b.k);
-    expect(b.check.outcome).toBe('ok');
+    expect(b.band.next.kind).toBe('known');
     w.run.next();
     await w.run.settled();
-    // Band: kommt am nächsten Lerntag wieder (Benutzen-Kontrolle).
-    expect(b.band.next).toEqual({ kind: 'date', day: addDays(dayKey(T0), 1), extra: null });
-    const lex = w.lexIn(first);
-    expect(lex.lv).toBe(2);
-    expect(PROBE_CHECK_DAYS).toBe(1);
-    expect(lex.b?.due).toBe(dayStartOf(addDays(dayKey(T0), 1)));
-    expect(lex.b?.reps).toBe(0);
-    expect(lex.u.reps).toBe(1);
-    // Verlauf: als Form `meaning`, Spur Verstehen, Note „Gut“.
-    const probeRow = w.tuples().find((x) => x[1] === first);
-    expect([probeRow?.[2], probeRow?.[3], probeRow?.[4]]).toEqual([0, 'meaning', 3]);
-    // Das zweite Wort: „Nein, neu“ → die Einführungskarte, ohne Vorkarte.
-    const n = w.run.get();
-    if (n.k !== 'card') throw new Error(n.k);
-    expect(n.ask).toBe(true);
-    w.run.knowNo();
-    const intro = w.run.get();
-    if (intro.k !== 'card') throw new Error(intro.k);
-    expect([intro.kind, intro.ask, intro.canProbe]).toEqual(['intro', false, false]);
-    expect(intro.card.mode).toBe('intro');
+    expect(w.lexIn(v.task.path).lv).toBe(KNOWN_LV);
   });
-  it('Probe nicht bestanden: das Band sagt „Jetzt lernst du es neu.“ (nicht „Kommt gleich noch einmal …“), danach die Einführung', async () => {
+  it('falsch → „Jetzt lernst du es neu.“, danach die Einführung, keine zweite Vorfrage; „Weiß ich nicht“ → gleich die Einführung', async () => {
     const w = world({ fresh: 1 });
-    await w.start('new5');
-    let v = w.run.get();
-    if (v.k === 'start') {
-      w.run.begin();
-      v = w.run.get();
-    }
-    if (v.k !== 'card') throw new Error(v.k);
-    w.run.probe();
+    await first(w);
     w.run.check('zzzz', { ms: 4000, fk: 1500 });
     const b = w.run.get();
     if (b.k !== 'band') throw new Error(b.k);
     expect(b.band.next).toEqual({ kind: 'relearn' });
     w.run.next();
-    const intro = w.run.get();
-    if (intro.k !== 'card') throw new Error(intro.k);
-    expect(intro.kind).toBe('intro');
+    expect(w.run.get()).toMatchObject({ k: 'card', kind: 'intro' });
     expect(de.vmNextRelearn).toBe('Jetzt lernst du es neu.');
     expect(en.vmNextRelearn.length).toBeGreaterThan(0);
+    const x = world({ fresh: 1 });
+    await first(x);
+    x.run.check('', { ms: 2000, fk: 0 }, true);
+    expect(x.run.get()).toMatchObject({ k: 'card', kind: 'intro' });
   });
-
-  it('„Ja, prüf mich“ falsch → normale Einführung (keine zweite Probe), Wendungen ohne Vorkarte', async () => {
-    const w = world({ fresh: 1 });
-    await w.start('new5');
-    let v = w.run.get();
-    if (v.k === 'start') {
-      w.run.begin();
-      v = w.run.get();
+  it('Lehrer-Wort (umgerechnet, nie geübt) sofort gewusst: zählt nicht als neu gelernt, die Kontrolle macht es sicher', () => {
+    const lex0 = { ...emptyLex('w', 'core', T0 - 5 * D), mig: { t: T0, from: 'srs1' as const, h: 0, full: 1 as const } };
+    const known = { ...lex0, lv: KNOWN_LV, intro: dayKey(T0) };
+    expect(knewAtOnce(known)).toBe(true);
+    expect(learnedOn(known, dayKey(T0))).toBe(false);
+    // Ein umgerechnetes, wirklich geübtes Wort bleibt außen vor.
+    expect(knewAtOnce({ ...known, mig: { ...lex0.mig, h: 3 } })).toBe(false);
+    expect(knewAtOnce({ ...known, mig: { ...lex0.mig, full: 0 } })).toBe(false);
+  });
+  it('mehrere Bedeutungen: gefragt ist immer die wichtigste, nie eine Nebenbedeutung', () => {
+    for (const w of ['address', 'stroke', 'charge', 'matter', 'stand']) {
+      const doc: Doc = { word: w, de: 'Erstens', pos: 'noun', ex: `The [${w}] was clear.`, mns: [{ pos: 'verb', de: 'zweitens', ex: `They [${w}] it today.`, t: 1, by: 'word-senses@2' }], mrk: [0, 1] };
+      const card = cardOf({ task: { path: `vocab/${w}`, form: 'gap', step: 1, intro: false, planned: true, why: 'new', sent: 's', cue: true }, doc, lex: emptyLex('w', 'core', T0), teach: {}, nowMs: T0, sbGate: null });
+      expect(card?.side ?? false, w).toBe(false);
+      expect(card?.de, w).toContain('Erstens');
     }
-    if (v.k !== 'card') throw new Error(v.k);
-    w.run.probe();
-    w.run.check('Kühlschrank', { ms: 4000, fk: 1500 });
-    w.run.next();
-    const intro = w.run.get();
-    if (intro.k !== 'card') throw new Error(intro.k);
-    expect([intro.kind, intro.ask ?? false, intro.canProbe]).toEqual(['intro', false, false]);
+  });
+  it('auch Wendungen', async () => {
     const chunk: [string, Doc] = ['chunk/in-charge', { en: 'in charge of', de: 'verantwortlich für', ex: 'She is in charge of the budget.', order: 0, lex: emptyLex('ch', 'edge', T0 - 5 * D) }];
-    const c = world({ docs: [chunk] });
-    await c.start('new5');
-    let cv = c.run.get();
-    if (cv.k === 'start') {
-      c.run.begin();
-      cv = c.run.get();
-    }
-    if (cv.k !== 'card') throw new Error(cv.k);
-    expect([cv.kind, cv.ask ?? false]).toEqual(['intro', false]);
+    expect(await first(world({ docs: [chunk] }))).toMatchObject({ kind: 'probe', card: { mode: 'gap', answer: 'in charge of' } });
   });
 });
 
@@ -307,7 +277,7 @@ describe('Auswahl-Karte (P2 Nr. 7, S6)', () => {
         w.run.againSeen();
         seen.push('again');
       } else if (v.k === 'card') {
-        if (v.ask) w.run.knowNo();
+        if (v.kind === 'probe') w.run.check('', { ms: 3000, fk: 0 }, true);
         else if (v.kind === 'intro') w.run.introSeen({ ms: 4000, fk: 0 });
         else {
           w.run.check(v.card.mode === 'meaning' ? v.card.de.split(',')[0]! : v.card.answer, { ms: 5000, fk: 1500 });

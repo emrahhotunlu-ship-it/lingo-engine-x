@@ -281,7 +281,7 @@ describe('Runde', () => {
     expect(run.get()).toMatchObject({ k: 'band', band: { verdict: 'ok', next: { kind: 'known' }, knewIt: false, alsoRight: false } });
     run.next();
     expect(run.get()).toMatchObject({ k: 'card', kind: 'probe', task: { path: 'vocab/forest' } });
-    expect(run.progress()).toEqual({ n: 1, total });
+    expect(run.progress()).toMatchObject({ n: 1, total });
     await run.settled();
     expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
     expect(w.lex('apple')).toMatchObject({ lv: 4, intro: DAY });
@@ -336,7 +336,7 @@ describe('Runde', () => {
     const v = run.get();
     expect(v).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/apple' } });
     if (v.k !== 'card') throw new Error('Lernkarte');
-    const more = run.introMore(v.card);
+    const more = run.wordMore(v.card);
     expect(more.alike).toEqual(['fruit']);
     expect(more.examples).toHaveLength(2);
     // Nie der Satz, der schon auf der Karte steht; immer mit Übersetzung und markiertem Wort.
@@ -366,7 +366,7 @@ describe('Runde', () => {
     const more = await w.round('new5');
     const v = skipTo(more, (x) => x.k === 'card' && w.lex(x.task.path.slice(6)).intro === null);
     expect(v).toMatchObject({ k: 'card', kind: 'intro' });
-    expect(v.k === 'card' && !!v.ask).toBe(false);
+    expect(v.k === 'card' && v.kind === 'probe').toBe(false);
     expect(w.cards().filter(([, d]) => learnedOn(d.lex as Lex, DAY)).length).toBeGreaterThanOrEqual(5);
   });
   it('Alltagswörter aufgebraucht oder nicht ladbar: der Tag läuft mit der alten Mischung', async () => {
@@ -387,7 +387,7 @@ describe('Runde', () => {
       const again = await w.round();
       const v = skipTo(again, (x) => x.k === 'card' && x.task.path === 'vocab/apple');
       expect(v, given).toMatchObject({ k: 'card', kind: 'intro' });
-      expect(v.k === 'card' && !!v.ask).toBe(false);
+      expect(v.k === 'card' && v.kind === 'probe').toBe(false);
       // Am nächsten Tag darf wieder gefragt werden, wenn das Wort noch neu ist.
       w.setNow(T0 + D);
       expect(skipTo(await w.round(), isAsk)).toMatchObject({ k: 'card', kind: 'probe', task: { path: 'vocab/apple' } });
@@ -404,7 +404,7 @@ describe('Runde', () => {
     // App wieder vorn: „Weiter“ zeigt das nachgerückte Wort, nichts tauscht doppelt.
     run.next();
     expect(run.get()).toMatchObject({ k: 'card', kind: 'probe', task: { path: 'vocab/forest' } });
-    expect(run.progress()).toEqual({ n: 1, total });
+    expect(run.progress()).toMatchObject({ n: 1, total });
     await run.settled();
     expect(w.plan()).toEqual(['forest', 'bridge', 'candle', 'doctor', 'engine']);
   });
@@ -435,7 +435,7 @@ describe('Runde', () => {
       const v = run.get();
       if (v.k !== 'card') throw new Error(v.k);
       expect(v).toMatchObject({ kind: 'probe', task: { why: 'check' }, card: { mode: 'gap' } });
-      expect(run.progress()).toEqual({ n: i + 1, total: CHECK_SIZE });
+      expect(run.progress()).toMatchObject({ n: i + 1, total: CHECK_SIZE });
       asked.push(v.card.head);
       // Der Reihe nach: gewusst, falsch, „Weiß ich nicht“, richtig aber langsam.
       if (i % 4 === 0) run.check(v.card.answer, { ms: 5000, fk: 1000 });
@@ -503,7 +503,7 @@ describe('Runde', () => {
     const v = skipTo(run, (x) => x.k === 'card');
     expect(v).toMatchObject({ k: 'card', kind: 'intro', task: { path: 'vocab/ticket' } });
     // Auch nicht die alte Vorkarte mit dem englischen Wort („Ja, prüf mich“ ersparte ihm die Einführung; Code-Prüfung Nr. 2).
-    expect(v.k === 'card' && !!v.ask).toBe(false);
+    expect(v.k === 'card' && v.kind === 'probe').toBe(false);
     expect(tagOf(w.h.dump()['vocab/ticket'])).toEqual({ r: 20, lvl: 'B2' });
   });
 });

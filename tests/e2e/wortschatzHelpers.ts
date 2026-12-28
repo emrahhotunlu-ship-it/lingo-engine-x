@@ -2,7 +2,7 @@
 // Gemeinsame Navigation (openTab, openEntry, openProfile, bootAt …) steht in `fixtures.ts` (WP0).
 
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 type Doc = Record<string, unknown>;
 const SEED = JSON.parse(readFileSync(new URL('../../seed/sample-data.json', import.meta.url), 'utf8')) as Record<string, Doc>;
@@ -65,7 +65,7 @@ export function bigVocab(n: number): Record<string, Doc> {
  * weiter. Liefert, ob eine Auswahl da war.
  */
 export async function passPick(page: Page): Promise<boolean> {
-  // Politur P2: Vorkarte „Kennst du es schon?“ vor der Einführung eines neuen Einzelworts → „Nein, neu“.
+  // „Kennst du es schon?“ vor der Einführung → „Weiß ich nicht“.
   if (await passKnow(page)) return true;
   const pick = page.getByTestId('vm-pick');
   if (!(await pick.isVisible())) return false;
@@ -85,13 +85,31 @@ export async function onward(page: Page): Promise<void> {
   await (await go.isVisible() ? go : next).click();
 }
 
-/** Politur P2: steht die Vorkarte „Kennst du es schon?“ da, „Nein, neu“ tippen (dann kommt die Einführung). Liefert, ob sie da war. */
+/** Karte „Kennst du es schon?“ (Satz mit Lücke, vor der Einführung; seit 28.12.2026 für jedes neue Wort dieselbe). */
+export const knowCard = (page: Page): Locator => page.getByTestId('exercise').filter({ hasText: /Kennst du es schon\?|Do you know it already\?/ });
+
+/** Steht „Kennst du es schon?“ da, „Weiß ich nicht“ tippen (dann kommt gleich die Einführung). Liefert, ob sie da war. */
 export async function passKnow(page: Page): Promise<boolean> {
-  const know = page.getByTestId('vm-know-no');
-  if (!(await know.isVisible())) return false;
-  await know.click();
+  if (!(await knowCard(page).isVisible())) return false;
+  await page.getByTestId('vm-dunno').click();
   await page.getByTestId('vm-intro-go').waitFor();
   return true;
+}
+
+/** Durch „Kennst du es schon?“, Einführungen und Auswahlen bis zur ersten echten Abfrage (oder dem Ende der Runde). */
+export async function pastNew(page: Page, tap = false): Promise<void> {
+  const go = page.getByTestId('vm-intro-go');
+  const check = page.getByTestId('vm-check');
+  for (let i = 0; i < 24; i++) {
+    await expect(go.or(page.getByTestId('vm-pick')).or(check).or(page.getByTestId('vm-done')).first()).toBeVisible();
+    if (await passPick(page)) continue;
+    if (await go.isVisible()) {
+      await (tap ? go.tap() : go.click());
+      await page.waitForTimeout(150);
+      continue;
+    }
+    return;
+  }
 }
 
 /**

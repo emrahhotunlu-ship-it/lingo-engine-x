@@ -107,9 +107,9 @@ async function simulate(seed: number, o: { good?: number; profile?: Doc } = {}):
         if (isNew) freshMs += ms;
         else reviewMs += ms;
       };
-      if (v.ask) {
+      if (v.kind === 'probe') {
         spend(MS.know);
-        run.knowNo();
+        run.check('', { ms: MS.know, fk: 0 }, true);
         continue;
       }
       if (v.again) {

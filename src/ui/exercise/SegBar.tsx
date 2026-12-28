@@ -12,7 +12,8 @@ import { useT } from '../../i18n';
 let lastSeg: number | null = null;
 
 export type SegBarProps = {
-  progress: { n: number; total: number; extra?: number };
+  /** `fill` (0–1): genauer Füllstand, z. B. mit angefangenen Wörtern (Wörter-Runde); ohne Angabe folgt der Balken `n`. */
+  progress: { n: number; total: number; extra?: number; fill?: number };
   /** Blöcke des Tages; `current` 0-basiert. `null` = ein Abschnitt. */
   segments?: { count: number; current: number; done?: readonly boolean[] } | null;
   label?: string | undefined;
@@ -49,7 +50,7 @@ export function SegBar({ progress, segments = null, label, testId = 'round-progr
       root.removeAttribute('data-lx-blockflash');
     };
   }, [flash]);
-  const frac = Math.round(((fillDone ? Math.max(0, Math.min(total, progress.n - 1)) : n) / total) * 100);
+  const frac = progress.fill !== undefined ? Math.round(Math.max(0, Math.min(1, progress.fill)) * 100) : Math.round(((fillDone ? Math.max(0, Math.min(total, progress.n - 1)) : n) / total) * 100);
   return (
     <div className="flex items-center gap-3" data-testid="seg-bar" data-segs={count} data-cur={cur}>
       <div

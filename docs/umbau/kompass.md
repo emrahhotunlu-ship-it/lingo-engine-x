@@ -19,7 +19,7 @@ Emrahs persönliche Business-Englisch-App (B2 → C1), live als Claude-Artefakt 
 - „Stopp“ heißt sofort anhalten.
 
 - **Schnell-Modus (Emrah 02.11.2026):** beim Bauen nur schnelle Prüfungen; voller Klicktest/`verify` genau einmal am Ende vor dem Test-Link; Prüfer einmal je Großpaket (siehe `entscheidungen.md`).
-- **Neue Kartenart = voller Funktionsumfang (Emrah, 28.12.2026: „Warum nicht gleich die Karten wie immer waren? Und ich das erst sagen musste“):** Jede neue oder geänderte Karte hat von Anfang an Tipp, Erklärung, Mehr zum Wort und Frag Claude wie die normalen Karten. Vor jedem Test-Link neue und normale Karte als Bilder nebeneinanderlegen. Fehlt absichtlich etwas, steht das im Bericht an Emrah mit Grund, bevor er es selbst findet. Test: `tests/e2e/alltag.spec.ts` „dieselben Hilfen“.
+- **Neue Kartenart = voller Funktionsumfang (Emrah, 28.12.2026: „Warum nicht gleich die Karten wie immer waren? Und ich das erst sagen musste“):** Jede neue oder geänderte Karte hat von Anfang an Tipp, Erklärung, Mehr zum Wort und Frag Claude wie die normalen Karten. Vor jedem Test-Link neue und normale Karte als Bilder nebeneinanderlegen. Fehlt absichtlich etwas, steht das im Bericht an Emrah mit Grund, bevor er es selbst findet. Test: `tests/e2e/gleicheKarten.spec.ts` prüft jede Kartenart auf dieselben Hilfen; eine neue Kartenart dort in `KINDS` eintragen.
 
 ## ▶ Aktuell (23.12.2026): Offensive „Richtig gut“
 Emrahs Auftrag vom 23.12.: alles verbessern, **über mehrere Chats, Hauptchat = Orchestrator**, Fragen als Pop-up. Plan, Befunde, Pakete O1–O7 und Regeln: `docs/umbau/offensive/plan.md`; Stand je Paket: `docs/umbau/offensive/status/`. Live ist v133 `1797422369-de4d`. Die Regel „Keine Unterchats mehr“ (§2) gilt für diese Offensive nicht.

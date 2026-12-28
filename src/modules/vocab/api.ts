@@ -1,7 +1,7 @@
 import { dayKey, dayMinutes, logWarn, normGoalMin } from './shared';
 import type { Writer } from './shared';
 import { lexOf } from './data/lex';
-import { type DayMark, planCount, type PlanEntry } from './domain/dayCount';
+import { type DayMark, partOf, planCount, type PlanEntry } from './domain/dayCount';
 import { headwordOf } from './domain/dupes';
 import { groupOf } from './domain/ladder';
 import type { SessionKind } from './domain/session';
@@ -113,17 +113,21 @@ export function wordsMinShown(planMin: number, cfgMin: number): number {
  * Plan und den Live-Dokumenten. `docOf(path)` liefert das Wort-Dokument; ausgeblendete und zusammengeführte Wörter zählen wie in der Runde nicht.
  */
 export function wordsDayCount(plan: readonly PlanEntry[], day: string, docOf: (path: string) => Doc | null | undefined): { done: number; total: number } {
-  return planCount(plan, (path) => dayMarkOf(docOf(path)), day);
+  const { done, total } = planCount(plan, (path) => dayMarkOf(docOf(path), day), day);
+  return { done, total };
 }
 
 const dayStr = (v: unknown): string | null => (typeof v === 'string' ? v : null);
-function dayMarkOf(doc: Doc | null | undefined): DayMark | null {
+function dayMarkOf(doc: Doc | null | undefined, today: string): DayMark | null {
   if (!doc || doc.hidden === true) return null;
   const lex = doc.lex;
   if (!lex || typeof lex !== 'object' || Array.isArray(lex)) return null;
   const l = lex as Doc;
   if (typeof l.of === 'string' && l.of) return null;
-  return { day: dayStr(l.day), dayU: dayStr(l.dayU), intro: dayStr(l.intro) };
+  // Offener Lernschritt von heute: das Wort kommt heute noch einmal (ist die Runde zu Ende, gilt der Schritt auf Heute ohnehin als erledigt).
+  const st = l.step as { n?: unknown; at?: unknown } | null | undefined;
+  const open = !!st && typeof st.n === 'number' && typeof st.at === 'number' && dayKey(st.at) === today;
+  return { day: dayStr(l.day), dayU: dayStr(l.dayU), intro: dayStr(l.intro), ...(open ? { part: partOf(st as { n: number }) } : {}) };
 }
 
 /** Stand eines Lexems (nur lesen): Stufe, Gruppe und beide Termine. */
