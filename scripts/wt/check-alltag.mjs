@@ -1,4 +1,4 @@
-// Prüft src/content/wt/alltag.json (Alltagswortschatz A2–B2, Charge 1).
+// Prüft src/content/wt/alltag.json (Alltagswortschatz A2–B2, Portion 1).
 //   node scripts/wt/check-alltag.mjs [--vorhanden <Datei>]
 // --vorhanden: Liste der vorhandenen Karten, je Zeile ein Wort (alles ab dem ersten Tabulator wird ignoriert). Die Liste enthält Nutzerdaten
 // und gehört deshalb nie ins Repository. Fehler beenden den Lauf mit 1, Hinweise nur anzeigen.
@@ -8,25 +8,36 @@ import process from 'node:process';
 const ROOT = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
 const COUNT = 400;
-const GAP = 15;
+/** Mindestabstand verwechselbarer Einträge (Lehrer-Prüfung 28.12.2026: 15 war zu wenig, sonst kämen beide am selben Tag). */
+const GAP = 40;
+/** Grenzen, die auch die App beim Einlesen setzt (`src/modules/vocab/data/alltag.ts`). */
+const MAX = { d: 120, g: 200, syn: 8, trap: 3, trapDe: 140 };
 const LEVELS = new Set(['A2', 'B1', 'B2']);
 const POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'preposition', 'conjunction', 'phrase']);
 
 /** Verwechselbare oder bedeutungsnahe Paare: dürfen nicht kurz nacheinander neu kommen. */
-const NEAR = `lend|borrow;as soon as|as long as;by|until;by|by the way;by|at the latest;until|at the latest;until|as soon as;by the way|anyway
-meanwhile|otherwise;meanwhile|during;meanwhile|while;during|while;instead|otherwise;otherwise|anyway;in case|otherwise;in case|unless;in case|as long as;in case|so that
-although|even though;although|though;even though|though;although|anyway;at least|at most;actually|currently;currently|these days;recently|the other day;recently|currently
-rude|polite;rude|mean;mad|upset;awkward|embarrassing;embarrassing|ashamed;recipe|receipt;recipe|prescription;receipt|bill;receipt|prescription;bill|tip
-sensible|sensitive;sensible|reasonable;bother|annoying;bother|interrupt;cancel|turn down;cancel|put off;pretend|claim;claim|blame;suggest|recommend;suggest|offer
-introduce|imagine;save|spare;save|spend;lie|cheat;quite|pretty;probably|definitely;luckily|unfortunately;luckily|hopefully;be supposed to|used to;be about to|be supposed to
-on purpose|by accident;break down|break up;drop off|pick up;drop off|get off;drop|drop off;drop|spill;stop by|come over;hang on|hang out;hang on|hang up;hang out|hang up
-take off|move out;take off|get off;turn out|turn down;turn off|turn down;turn off|turn out;show up|turn out;end up|turn out;run into|run errands;put off|turn off;go off|turn off
-give someone a ride|give someone a hand;mess up|make up;loose|tight;spicy|sour;freezing|chilly;trip|slip;hurt|sore;sneeze|cough;itch|scratch;suddenly|right away
-once in a while|occasionally;hardly ever|occasionally;once in a while|every other day;appointment|schedule;no big deal|never mind;it depends|it's up to you
-have no idea|I'm not sure yet;no wonder|wonder;look forward to|can't wait;look forward to|excited about;calm|calm down;sleep in|oversleep;sleep in|fall asleep;allow|accept
-wipe|sweep;wipe|vacuum;sweep|vacuum;stubborn|strict;stubborn|bossy;pass|fail;besides|except;can't stand|be sick of;get over|get along;get around to|get back to
-sign up|fill out;sign up|set up;reply|text;reply|forward;waste of time|there's no point in;share|split;what if|how come;give it a try|try on;it takes me|last
-take care of|keep an eye on;watch out|pay attention;familiar|similar;everywhere|nowhere;coworker|relatives;honestly|to be honest`
+const NEAR = `lend|borrow;as soon as|as long as;by|until;by|by the way;by|at the latest;until|at the latest;until|as soon as
+by the way|anyway;meanwhile|otherwise;meanwhile|during;meanwhile|while;during|while;in case|otherwise;in case|unless
+in case|as long as;in case|so that;although|even though;although|though;even though|though;although|anyway;actually|currently
+currently|these days;recently|the other day;recently|currently;rude|polite;rude|mean;mad|upset;awkward|embarrassing
+embarrassing|ashamed;recipe|receipt;recipe|prescription;receipt|bill;receipt|prescription;bill|tip;sensible|sensitive
+sensible|reasonable;bother|annoying;bother|interrupt;cancel|turn down;cancel|put off;pretend|claim;claim|blame
+suggest|recommend;suggest|offer;introduce|imagine;save|spare;save|spend;lie|cheat;quite|pretty
+probably|definitely;luckily|unfortunately;luckily|hopefully;be supposed to|used to;be about to|be supposed to;on purpose|by accident;break down|break up
+drop off|pick up;drop off|get off;drop|drop off;drop|spill;stop by|come over;hang on|hang out;hang on|hang up
+hang out|hang up;take off|move out;take off|get off;turn out|turn down;turn off|turn down;turn off|turn out;show up|turn out
+end up|turn out;run into|run errands;put off|turn off;go off|turn off;give someone a ride|give someone a hand;mess up|make up;spicy|sour
+freezing|chilly;trip|slip;hurt|sore;sneeze|cough;itch|scratch;suddenly|right away;once in a while|occasionally
+hardly ever|occasionally;once in a while|every other day;appointment|schedule;no big deal|never mind;it depends|it's up to you;have no idea|I'm not sure yet;no wonder|wonder
+look forward to|can't wait;look forward to|excited about;calm|calm down;sleep in|oversleep;sleep in|fall asleep;allow|accept;wipe|sweep
+wipe|vacuum;sweep|vacuum;pass|fail;besides|except;can't stand|be sick of;get over|get along;get around to|get back to
+sign up|fill out;sign up|set up;reply|text;reply|forward;waste of time|there's no point in;share|split;what if|how come
+give it a try|try on;it takes me|last;take care of|keep an eye on;watch out|pay attention;familiar|similar;everywhere|nowhere;coworker|relatives
+honestly|to be honest;at least|at most;I guess|guess;kind of|somehow;make it|manage;works for me|fit;works for me|it's up to you
+do you mind|bother;it doesn't matter|never mind;it doesn't matter|no big deal;sleep in|stay up;tough|complicated;temporary|for now;I guess|I'm not sure yet
+have no idea|I guess;noise|calm;clean up|messy;exhausted|sore;grateful|appreciate;confident|proud;keep in mind|remind
+deny|claim;freezing|cozy;smooth|slippery;spicy|sharp;annoying|be sick of;let me know|get back to;find out|turn out
+find out|look up;move out|break up;leave|miss;worry|scared`
   .split(/[;\n]/)
   .map((p) => p.split('|'));
 
@@ -117,6 +128,10 @@ items.forEach((e, i) => {
     for (const t of plain.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g)) if (brit.has(t)) err(e, `britisch „${t}“: ${plain}`);
   }
   if (brit.has(h)) err(e, 'britisches Stichwort');
+  if (e.d.length > MAX.d || e.g.length > MAX.g || e.syn.length > MAX.syn || e.trap.length > MAX.trap) err(e, 'zu lang oder zu viele Angaben');
+  if (e.trap.some((t) => t.de.length > MAX.trapDe)) err(e, 'Verwechslung zu lang');
+  // Die Bedeutung steht als „Gesucht: …“ über der Lücke und darf das Stichwort nicht verraten.
+  if (new RegExp(`(?<![\\p{L}])${h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(e.d)) err(e, 'Bedeutung verrät das Stichwort');
   if (!Array.isArray(e.syn) || !Array.isArray(e.trap)) err(e, 'syn oder trap ist keine Liste');
   for (const s of e.syn) if (!isText(s) || head(s) === h) err(e, `syn „${s}“`);
   // „an [awkward] silence“ passt nicht zu „weird“: der Artikel vor der Lücke muss auch zur gleichwertigen Antwort passen.
@@ -131,7 +146,10 @@ items.forEach((e, i) => {
   }
 });
 
-for (const [a, b] of NEAR) {
+// Dazu jedes Paar, das die Einträge selbst nennen: Stichwort als Verwechslung (`trap`) oder als gleichwertige Antwort (`syn`) eines anderen.
+const pairs = new Map(NEAR.map(([a, b]) => [[a, b].sort().join('|'), [a, b]]));
+for (const e of items) for (const x of [...e.syn, ...e.trap.map((t) => t.w)]) if (heads.has(head(x))) pairs.set([e.w, x].sort().join('|'), [e.w, x]);
+for (const [a, b] of pairs.values()) {
   const [ra, rb] = [heads.get(a.toLowerCase()), heads.get(b.toLowerCase())];
   if (!ra || !rb) errors.push(`Paar unbekannt: ${a} / ${b}`);
   else if (Math.abs(ra - rb) < GAP) errors.push(`Paar zu nah: ${a} #${ra} / ${b} #${rb}`);
@@ -149,6 +167,7 @@ if (at > 0) {
 }
 
 const tally = (k) => Object.entries(items.reduce((m, e) => ({ ...m, [e[k]]: (m[e[k]] ?? 0) + 1 }), {})).map(([a, n]) => `${a} ${n}`).join(', ');
+console.log(`${pairs.size} verwechselbare Paare, Abstand mindestens ${GAP}`);
 console.log(`${items.length} Einträge · ${tally('k')} · ${tally('lvl')} · ${tally('p')} · ${sentences.size} Sätze · ${items.filter((e) => e.trap.length).length} mit Verwechslung · ${items.filter((e) => e.syn.length).length} mit Gleichwertigen`);
 if (hints.length) console.log(`\nHinweise (${hints.length}):\n${hints.join('\n')}`);
 if (errors.length) {

@@ -9,7 +9,7 @@ Ursprungseintrag (`ref`).
 | Wortpartner (`v5:col`) | `src/content/col/charge1.json` | eigene Lehrer-Charge (von Claude als Business-English-Lehrkraft erstellt und gegengelesen) | eigene Inhalte, keine fremden Rechte |
 | Beruf (`v5:job`) | `src/modules/vocab/content/charge2-business.json` | eigene Lehrer-Charge 2 (nur verwendet, wenn `reviewed`) | eigene Inhalte, keine fremden Rechte |
 | Häufigkeitsliste (`v5:band`) | `src/content/atlas/atlas.json` | Wort-Atlas, gebaut aus offenen Quellen und durchgesehen (`docs/atlas-quellen.md`) | siehe unten |
-| Alltagswortschatz A2–B2 | `src/content/wt/alltag.json` | eigene Auswahl und eigene Sätze, Charge 1 (400 Einträge, Dezember 2026) | siehe unten |
+| Alltagswortschatz A2–B2 | `src/content/wt/alltag.json` | eigene Auswahl und eigene Sätze, Portion 1 (400 Einträge, Dezember 2026, Lehrer-geprüft) | siehe unten |
 | eigene Funde (alles ohne `v5:`) | – | Emrahs Funde (Wort-Popup, Lesen, Lehrkraft) | – |
 
 Quellen des Wort-Atlas (`docs/atlas-quellen.md`):
