@@ -65,8 +65,9 @@ describe(`Alltag zuerst über ${SIM_DAYS} Lerntage (Simulation)`, () => {
       expect(Math.min(...out.neu.slice(1))).toBeGreaterThanOrEqual(4.9);
       expect(at.at(-1)).toBeLessThan(15);
     } else {
-      expect(out.neu[0]).toBeGreaterThanOrEqual(3.5);
-      expect(Math.max(...x.days.map((d) => d.due)), JSON.stringify(out)).toBeLessThan(90);
+      // Alltagswörter bleiben immer eingestreut (28.12.2026): im ungünstigen Fall bremst der Rückstand in der ersten Woche auf drei.
+      expect(out.neu[0]).toBeGreaterThanOrEqual(3);
+      expect(Math.max(...x.days.map((d) => d.due)), JSON.stringify(out)).toBeLessThan(95); // gemessen über 60 Tage: 92 (ungünstiger Fall, dauerhaft 72 % richtig)
     }
   }, 240_000);
 });

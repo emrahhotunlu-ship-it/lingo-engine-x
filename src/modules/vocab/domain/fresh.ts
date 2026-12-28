@@ -12,7 +12,7 @@ import type { Lex } from './types';
 //    `SENSE_GAP_DAYS` Lerntage her sind oder sicher sitzen (`tierOf` = „sicher“, ab Stufe 5 – dasselbe Wort wie im Fortschritt).
 //  - Wörter aus dem Unterricht zuerst (Offensive O8), aber höchstens die Hälfte der neuen Wörter des Tages (aufgerundet). Der Rest kommt aus der
 //    normalen Mischung der Quellen; ist dort nichts mehr, füllen Unterrichtswörter auf.
-//  - „Alltag zuerst“ (Emrah 28.12.2026, Standard): neben dem Unterricht kommen nur Alltagswörter in Listenreihenfolge und etwa jedes fünfte aus den
+//  - „Alltag zuerst“ (Emrah 28.12.2026, Standard): neben dem Unterricht (höchstens eins am Tag, nie vor den ersten beiden Alltagswörtern) kommen nur Alltagswörter in Listenreihenfolge und etwa jedes fünfte aus den
 //    eigenen Funden (gerechnet über `OWN_WINDOW_DAYS` Lerntage, sonst käme bei drei neuen am Tag jeden Tag ein Fund). Business, Wortpartner und Listen
 //    warten. Gibt es kein Alltagswort mehr, gilt die alte Mischung.
 //  - Die Zahl neuer Wörter bleibt gleich: ist nur noch Ähnliches da, kommt das, dessen Gruppe am längsten zurückliegt; erst wenn gar nichts anderes
@@ -22,6 +22,12 @@ import type { Lex } from './types';
 export const SENSE_GAP_DAYS = 7;
 /** Obergrenze der Unterrichtswörter je Lerntag, auch wenn die Hälfte mehr wäre (sonst käme an einem Tag eine ganze Wortliste derselben Stunde). */
 export const TEACHER_PER_DAY = 5;
+/**
+ * „Alltag zuerst“ (Emrah 28.12.2026 nach dem ersten Üben: „1 war so ein normales Basiswort … ich habe gedacht, da kommen jetzt mehr“): höchstens so
+ * viele Unterrichtswörter am Tag, und die ersten zwei neuen Wörter sind immer Alltagswörter (nur sie bleiben bei knapper Zeit vorn).
+ */
+export const TEACHER_PER_DAY_FOCUS = 1;
+export const EVERYDAY_LEAD = 2;
 /** „Alltag zuerst“: Fenster, über das der Anteil eigener Funde gerechnet wird. */
 export const OWN_WINDOW_DAYS = 7;
 
@@ -58,6 +64,7 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
   const everyday = o.focus !== 'mix' && cands.some((it) => it.src === 'alltag');
   const taken = noSrc();
   let teachers = 0;
+  let others = 0;
   let total = n;
   const count = (it: Item) => {
     for (const s of cat.siblingsOf(it.path)) blocked.add(s);
@@ -66,6 +73,7 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
     const lesson = it.teacher !== undefined || it.lesson === true;
     if (!everyday || !lesson) taken[it.src ?? 'own']++;
     if (lesson) teachers++;
+    if (lesson || (it.src ?? 'own') === 'own') others++;
   };
   const from = addDays(day, 1 - OWN_WINDOW_DAYS);
   for (const it of items) {
@@ -86,17 +94,19 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
     return true;
   };
   const free = (it: Item) => since(it, hold) === '';
-  // 1. Unterricht, höchstens die Hälfte des Tages.
-  const cap = Math.min(TEACHER_PER_DAY, Math.ceil(total / 2));
+  // 1. Unterricht, höchstens die Hälfte des Tages („Alltag zuerst“: einer am Tag).
+  const cap = everyday ? TEACHER_PER_DAY_FOCUS : Math.min(TEACHER_PER_DAY, Math.ceil(total / 2));
   while (out.length < n && teachers < cap && take(teach, free));
   // 2. Übrige Quellen, gleichmäßig nach Gewicht gemischt (Großpaket A S7), innerhalb einer Quelle nach `order`.
   const w = everyday ? FOCUS_WEIGHTS : weightsOf(o.w);
   const bySrc = new Map<Src, Item[]>(SRC_ORDER.map((s) => [s, rest.filter((it) => (it.src ?? 'own') === s)]));
   const open = new Set<Src>(SRC_ORDER.filter((s) => bySrc.get(s)!.length));
+  // „Alltag zuerst“: Unterricht und eigene Funde zusammen höchstens jedes fünfte neue Wort des Tages, mindestens eins.
+  const guests = Math.max(1, Math.floor(total / 5));
   while (out.length < n) {
     const s = nextSrc(taken, open, w);
     if (!s) break;
-    if (!take(bySrc.get(s)!, free)) open.delete(s);
+    if ((everyday && s === 'own' && others >= guests && open.size > 1) || !take(bySrc.get(s)!, free)) open.delete(s);
   }
   // 3. Nichts anderes da: Unterrichtswörter füllen auf.
   while (out.length < n && take(teach, free));
@@ -108,7 +118,15 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
     const at = ok.reduce((a, it) => (since(it, hold) < a ? since(it, hold) : a), day);
     if (!take(alike, (it) => since(it, hold) === at)) break;
   }
-  return out;
+  return everyday ? leadEveryday(cat, day, out) : out;
+}
+
+/** „Alltag zuerst“: `EVERYDAY_LEAD` Alltagswörter stehen vorn (heute schon eingeführte zählen mit), der Rest behält seine Reihenfolge. */
+function leadEveryday(cat: Catalog, day: string, out: readonly string[]): string[] {
+  const isEveryday = (p: string) => cat.get(p)?.src === 'alltag';
+  const done = cat.items().filter((it) => it.src === 'alltag' && learnedOn(it.lex, day)).length;
+  const lead = out.filter(isEveryday).slice(0, Math.max(0, EVERYDAY_LEAD - done));
+  return [...lead, ...out.filter((p) => !lead.includes(p))];
 }
 
 /**

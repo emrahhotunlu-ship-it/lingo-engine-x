@@ -103,7 +103,7 @@ export class SessionRun {
           if (l.intro === null) fresh.push({ path, form: 'intro', step: 0, intro: true, why: 'new' });
         } else if (!doneToday(l, day)) reviews.push({ path, form: dueOn(l, day, this.cat.get(path)?.av)?.form ?? form, step: 0, why: 'due' });
       }
-      this.queue = interleave(reviews, fresh);
+      this.queue = interleave(reviews, fresh, this.opts.cfg.focus !== 'mix' && fresh.some((x) => this.everyday(x.path)));
       // Emrah 07.11.2026 („Text“ A): die Schreibaufgabe mit mehreren Wörtern gehört nicht mehr in die Wörter-Pflicht (sie allein kostete
       // 3–5 Minuten), sondern zu Schritt 3 „Anwenden“ (Runde `use`, Anwenden › „Text mit deinen Wörtern“).
     } else if (this.kind === 'more5' || this.kind === 'free' || FREE_KINDS[this.kind] !== undefined) {
@@ -327,13 +327,19 @@ export class SessionRun {
    */
   holdFresh(keep = 0): boolean {
     const fresh = this.queue.filter((s) => s.intro);
-    const moved = new Set(fresh.slice(Math.max(0, keep)));
+    // „Alltag zuerst“: Alltagswörter bleiben immer eingestreut (ihre Zahl hat der Tagesplan schon an den Rückstand angepasst).
+    const focus = this.opts.cfg.focus !== 'mix';
+    const moved = new Set(fresh.slice(Math.max(0, keep)).filter((s) => !focus || !this.everyday(s.path)));
     if (!moved.size) return false;
     const lastStay = this.queue.reduce((at, s, i) => (moved.has(s) ? at : i), -1);
     const firstMoved = this.queue.findIndex((s) => moved.has(s));
     if (firstMoved > lastStay) return false;
     this.queue = [...this.queue.filter((s) => !moved.has(s)), ...this.queue.filter((s) => moved.has(s))];
     return true;
+  }
+
+  private everyday(path: string): boolean {
+    return this.cat.get(path)?.src === 'alltag';
   }
 
   /**
@@ -361,12 +367,19 @@ export class SessionRun {
   }
 }
 
-/** Neue Lexeme eingestreut: das erste nach 4 Wiederholungen, das letzte spätestens bei der Hälfte der Wiederholungen (M72). */
-export function interleave(reviews: Slot[], fresh: Slot[]): Slot[] {
+/** „Alltag zuerst“: das erste neue Wort nach so vielen Wiederholungen, danach alle `EVERYDAY_EVERY` eins. */
+export const EVERYDAY_AFTER = 2;
+export const EVERYDAY_EVERY = 4;
+/**
+ * Neue Lexeme eingestreut: das erste nach 4 Wiederholungen, das letzte spätestens bei der Hälfte der Wiederholungen (M72). `dense` („Alltag zuerst“,
+ * Emrah 28.12.2026): früher und dichter, damit auch eine kurze Runde Alltagswörter bringt.
+ */
+export function interleave(reviews: Slot[], fresh: Slot[], dense = false): Slot[] {
   if (!fresh.length) return [...reviews];
   const out: Slot[] = [];
-  const first = Math.min(FIRST_NEW_AFTER, Math.floor(reviews.length / 2));
-  const lastAt = Math.max(first, Math.floor(reviews.length / 2));
+  const half = Math.floor(reviews.length / 2);
+  const first = Math.min(dense ? EVERYDAY_AFTER : FIRST_NEW_AFTER, half);
+  const lastAt = Math.max(first, dense ? Math.min(half, first + EVERYDAY_EVERY * (fresh.length - 1)) : half);
   const gap = fresh.length > 1 ? (lastAt - first) / (fresh.length - 1) : 0;
   const at = fresh.map((_, i) => Math.round(first + i * gap));
   let f = 0;

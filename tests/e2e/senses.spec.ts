@@ -198,6 +198,8 @@ test.describe('Handy 390', () => {
     const fresh = { ...lexAt(1, { uDue: NOW, uN: 0 }), intro: null, b: null, ev: { f: [], o: 0, s: 0 }, sn: [], fq: undefined };
     const patch = {
       ...base(),
+      // „Alles gemischt“: Unterrichtswörter zuerst (bei „Alltag zuerst“ stehen seit 28.12.2026 zwei Alltagswörter davor).
+      'app/profile': { vcfg: { min: 15, ret: 0.9, mod: 1 }, newFocus: 'mix' },
       'vocab/stroke': {
         id: 'stroke',
         word: 'stroke',

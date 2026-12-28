@@ -10,6 +10,7 @@ import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
 import { sentencesOf } from '../../../src/modules/vocab/domain/card';
 import { cardOf, evaluate } from '../../../src/modules/vocab/domain/flow';
 import { pickFresh } from '../../../src/modules/vocab/domain/fresh';
+import { interleave } from '../../../src/modules/vocab/domain/session';
 import { type DayPlan, type PlanEntry, swapEntry } from '../../../src/modules/vocab/domain/day';
 import { headwordOf } from '../../../src/modules/vocab/domain/dupes';
 import { knewAtOnce, KNOWN_LV, learnedOn, tierOf } from '../../../src/modules/vocab/domain/ladder';
@@ -119,10 +120,31 @@ describe('Auswahl: Alltag zuerst', () => {
     expect(own).toBeGreaterThanOrEqual(3);
     expect(own).toBeLessThanOrEqual(5);
   });
-  it('Unterricht zuerst, höchstens die Hälfte; ein eigener Fund bleibt trotzdem möglich', () => {
+  it('zwei Alltagswörter vorn, höchstens ein Unterrichtswort am Tag; Unterricht und eigene Funde zusammen höchstens jedes fünfte (Emrah 28.12.2026)', () => {
     const lesson = Array.from({ length: 6 }, (_, i) => it0(`t${i}`, 'own', i, { teacher: i, lesson: true }));
-    expect(pick([...lesson, ...pool], 5)).toEqual(['t0', 't1', 't2', 'a00', 'a01']);
-    expect(pick([...lesson, ...pool], 10).filter((p) => p.startsWith('o'))).toHaveLength(1);
+    expect(pick([...lesson, ...pool], 5)).toEqual(['a00', 'a01', 't0', 'a02', 'a03']);
+    expect(pick([...lesson, ...pool], 3)).toEqual(['a00', 'a01', 't0']);
+    expect(pick([...lesson, ...pool], 10).filter((p) => !p.startsWith('a'))).toHaveLength(2);
+    // „Alles gemischt“ bleibt wie bisher: Unterricht zuerst, bis zur Hälfte.
+    expect(pick([...lesson, ...pool], 5, 'mix').slice(0, 3)).toEqual(['t0', 't1', 't2']);
+  });
+  it('schon Eingeführtes ändert die Reihenfolge des Rests nicht', () => {
+    const lesson = [it0('t0', 'own', 0, { teacher: 0, lesson: true })];
+    const all = [...lesson, ...pool];
+    const five = pickFresh(new Catalog(all), DAY, 5);
+    for (let k = 1; k < 5; k++) {
+      const done = new Set(five.slice(0, k));
+      const now = all.map((it) => (done.has(it.path) ? { ...it, lex: { ...it.lex, intro: DAY, lv: 1 as const } } : it));
+      expect(pickFresh(new Catalog(now), DAY, 5 - k), `nach ${k}`).toEqual(five.slice(k));
+    }
+  });
+  it('eingestreut: das erste neue nach zwei Wiederholungen, dann alle vier; sonst wie bisher', () => {
+    const slot = (path: string, intro = false) => ({ path, form: intro ? 'intro' : 'gap', step: 0, why: intro ? 'new' : 'due', ...(intro ? { intro: true } : {}) }) as Parameters<typeof interleave>[0][number];
+    const due = Array.from({ length: 40 }, (_, i) => slot(`r${i}`));
+    const at = (dense: boolean) => interleave(due, ['n0', 'n1', 'n2', 'n3'].map((p) => slot(p, true)), dense).flatMap((s, i) => (s.intro ? [i + 1] : []));
+    expect(at(true)).toEqual([3, 8, 13, 18]);
+    expect(at(false)).toEqual([5, 11, 18, 24]);
+    expect(interleave([], [slot('n0', true)], true)).toHaveLength(1);
   });
   it('Sinngruppen gelten auch hier; schon Gekonntes zählt nicht als neues Wort', () => {
     expect(pick([it0('a1', 'alltag', 1, { sg: ['g:x'] }), it0('a2', 'alltag', 2, { sg: ['g:x'] }), it0('a3', 'alltag', 3)], 2)).toEqual(['a1', 'a3']);
