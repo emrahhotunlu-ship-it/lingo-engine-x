@@ -113,8 +113,8 @@
             "freigabe": "Hauptsitzung 27.12.2026: Ähnliche neue Wörter mit Abstand und gleichwertige Wendung zählt (Sinngruppen-Liste, Zwillings-Prüfung; Anlass Emrahs Frage vom 27.12.) – gemessen 39029 B"
           },
           "Alltag": {
-            "bytes": 1700,
-            "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 40759 B"
+            "bytes": 2200,
+            "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 40759 B Korrekturrunde 28.12.2026 (drei Prüfungen) gemessen 41233 B"
           }
         }
       },
@@ -136,6 +136,10 @@
           "Polierrunde 2": {
             "bytes": 100,
             "freigabe": "Hauptsitzung 12.12.2026: Polierrunde 2 Q1 (Emrahs F1 = A) – „Gefunden in“ und Bedeutungsstand auf der Wortseite; gemessen +24 B gzip"
+          },
+          "Alltag": {
+            "bytes": 100,
+            "freigabe": "Hauptsitzung 28.12.2026: Pausieren/Wieder üben auf der Wortseite – gemessen 7116 B"
           }
         }
       },
@@ -188,8 +192,8 @@
             "freigabe": "Hauptsitzung 27.12.2026: Ähnliche neue Wörter mit Abstand und gleichwertige Wendung zählt (Sinngruppen-Liste, Zwillings-Prüfung; Anlass Emrahs Frage vom 27.12.) – gemessen 1846 B"
           },
           "Alltag": {
-            "bytes": 1300,
-            "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 3134 B"
+            "bytes": 1600,
+            "freigabe": "Hauptsitzung 28.12.2026: Alltag zuerst (Emrahs Entscheidung 28.12.: Alltagswörter A2–B2, Alltags-Check, Pausieren, Balken bis B2) – gemessen 3134 B Korrekturrunde 28.12.2026 (drei Prüfungen) gemessen 3377 B"
           }
         }
       },
