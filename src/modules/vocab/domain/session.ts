@@ -1,6 +1,6 @@
 import { addDays, dayKey, dayStartOf, learningDayEnd } from '../shared';
 import { type Catalog, danger, dueOn, formFor, freshOk, isNewLex } from './catalog';
-import type { DayPlan } from './day';
+import { type DayPlan, EVERYDAY_SHARE, everydayRuns } from './day';
 import { pickFresh } from './fresh';
 import { mayPlan, RETRY_GAP, STEP_A_GAP, STEP_B_GAP, STEP_B_MS } from './planner';
 import { hash32 } from './rand';
@@ -110,6 +110,13 @@ export class SessionRun {
       const n = this.kind === 'more5' ? 5 : (FREE_KINDS[this.kind] ?? FREE_SIZE);
       const open = (it: (typeof items)[number]) => notCarried(it.path) && !this.seen.has(it.path) && !doneToday(it.lex, day) && !this.cat.rests(it.path, day);
       const due = items.filter((it) => open(it) && dueOn(it.lex, day, it.av)).sort((a, b) => danger(a.lex, nowMs) - danger(b.lex, nowMs) || a.path.localeCompare(b.path));
+      // „Alltag zuerst“ (80 %): die fälligen Alltagswörter zuerst, andere füllen höchstens ihren Anteil bzw. was übrig bleibt.
+      if (everydayRuns(this.cat, this.opts.cfg, day)) {
+        const own = due.filter((it) => it.src === 'alltag');
+        const others = due.filter((it) => it.src !== 'alltag');
+        const guests = Math.min(others.length, Math.max(Math.round(n * GUEST_SHARE), n - own.length));
+        due.splice(0, due.length, ...own.slice(0, n - guests), ...others.slice(0, guests));
+      }
       const out: Slot[] = due.slice(0, n).map((it) => ({ path: it.path, form: dueOn(it.lex, day, it.av)!.form, step: 0, why: 'due' }));
       // Großpaket WT: reicht das Fällige nicht, kommen die wackeligsten schon gelernten Wörter (niedrigste Abrufwahrscheinlichkeit) vor neuen dran.
       if (FREE_KINDS[this.kind] !== undefined && out.length < n) {
@@ -367,9 +374,11 @@ export class SessionRun {
   }
 }
 
-/** „Alltag zuerst“: das erste neue Wort nach so vielen Wiederholungen, danach alle `EVERYDAY_EVERY` eins. */
-export const EVERYDAY_AFTER = 2;
+/** „Alltag zuerst“: das erste neue Wort nach so vielen Wiederholungen, danach spätestens alle `EVERYDAY_EVERY` eins. */
+export const EVERYDAY_AFTER = 1;
 export const EVERYDAY_EVERY = 4;
+/** Freie Runden („Schnell üben“, „Noch 5“): „Alltag zuerst“ gilt auch hier, höchstens dieser Anteil sind andere fällige Wörter, solange Alltagswörter fällig sind. */
+const GUEST_SHARE = 1 - EVERYDAY_SHARE;
 /**
  * Neue Lexeme eingestreut: das erste nach 4 Wiederholungen, das letzte spätestens bei der Hälfte der Wiederholungen (M72). `dense` („Alltag zuerst“,
  * Emrah 28.12.2026): früher und dichter, damit auch eine kurze Runde Alltagswörter bringt.
@@ -379,7 +388,9 @@ export function interleave(reviews: Slot[], fresh: Slot[], dense = false): Slot[
   const out: Slot[] = [];
   const half = Math.floor(reviews.length / 2);
   const first = Math.min(dense ? EVERYDAY_AFTER : FIRST_NEW_AFTER, half);
-  const lastAt = Math.max(first, dense ? Math.min(half, first + EVERYDAY_EVERY * (fresh.length - 1)) : half);
+  // Mehr neue Alltagswörter als Platz bis zur Hälfte: über die ganze Runde verteilen (sonst stünden zehn neue am Stück).
+  const end = dense && fresh.length > half - first + 1 ? Math.max(first, reviews.length - 1) : half;
+  const lastAt = Math.max(first, dense ? Math.min(end, first + EVERYDAY_EVERY * (fresh.length - 1)) : half);
   const gap = fresh.length > 1 ? (lastAt - first) / (fresh.length - 1) : 0;
   const at = fresh.map((_, i) => Math.round(first + i * gap));
   let f = 0;

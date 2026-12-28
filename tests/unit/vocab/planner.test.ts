@@ -6,7 +6,8 @@ import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
 import { dayWeight, pickDay } from '../../../src/modules/vocab/domain/balance';
 import { capDays } from '../../../src/modules/vocab/domain/cap';
 import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
-import { applyMove, buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, NEW_FULL, newCostMs, REVIEW_SHARE, REVIEW_SHARE_FULL, reviewCapMs, WAIT_MAX_DAYS } from '../../../src/modules/vocab/domain/day';
+import { SessionRun } from '../../../src/modules/vocab/domain/session';
+import { applyMove, buildDayPlan, firstRecallOpen, freshFor, MIN_NEW, minNewFor, NEW_FULL, NEW_LOW, newCostMs, REVIEW_SHARE, REVIEW_SHARE_FULL, reviewCapMs, WAIT_MAX_DAYS } from '../../../src/modules/vocab/domain/day';
 import { formMs } from '../../../src/modules/vocab/domain/catalog';
 import { planMed } from '../../../src/modules/vocab/domain/pace';
 import { corridor, fuzzRange } from '../../../src/modules/vocab/domain/fuzz';
@@ -334,6 +335,52 @@ describe('Tagesplan (M12, M13, M21)', () => {
     expect(freshFor({ quota: 4, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(4);
     expect(freshFor({ quota: 10, budgetMs: 18 * min, reviewMs: 18 * min, nc })).toBe(5);
     expect(freshFor({ quota: 0, budgetMs: 18 * min, reviewMs: 0, nc })).toBe(0);
+  });
+  // Emrah 28.12.2026, abends: „Fokus 80 % auf die Basis-Alltagswörter wie besprochen“.
+  describe('„Alltag zuerst“: 80 % der Wörter-Zeit für die Alltagswörter', () => {
+    const med = { intro: 25_000, gap_hint: 25_000, gap: 25_000 }; // neues Wort 75 s, Wiederholung 25 s
+    const tag = <T extends { path: string }>(xs: T[], src: 'alltag' | 'own') => xs.map((x) => ({ ...x, path: x.path.replace('vocab/', `vocab/${src}-`), src }));
+    const cfg = { ...DEFAULT_CFG, min: 18, newPerDay: 10 };
+    const share = (items: ConstructorParameters<typeof Catalog>[0], c: typeof cfg & { focus?: 'mix' } = cfg) => {
+      const { plan } = buildDayPlan(new Catalog(items), T0, c, med);
+      const ms = (own: boolean) => plan.plan.filter((e) => e[0].includes('/alltag-') === own).reduce((a, e) => a + (e[1] === 'n' ? 75_000 : formMs(e[2], med)), 0) / 60_000;
+      return { plan, everyday: ms(true), other: ms(false) };
+    };
+    it('viel Altes fällig, noch kein Alltagswort gelernt: zehn neue Wörter, Älteres füllt höchstens 20 %', () => {
+      const x = share([...tag(mk(150, -9), 'own'), ...tag(fresh(20), 'own'), ...tag(fresh(40), 'alltag')]);
+      expect(x.plan.fresh).toBe(10);
+      expect(x.other).toBeLessThanOrEqual(0.2 * 18);
+      expect(x.everyday).toBeGreaterThanOrEqual(3 * x.other);
+      expect(x.plan.plan.filter((e) => e[1] === 'n' && e[0].includes('/own-'))).toHaveLength(1);
+      // Was wartet, heißt nicht „auf die nächsten Tage verteilt“.
+      expect(x.plan.sp).toBeUndefined();
+    });
+    it('Wiederholungen der Alltagswörter gehen vor neuen; ist beides viel, bleiben es 80 %', () => {
+      const x = share([...tag(mk(150, -9), 'own'), ...tag(mk(20, -1), 'alltag'), ...tag(fresh(40), 'alltag')]);
+      expect(x.plan.plan.filter((e) => e[1] !== 'n' && e[0].includes('/alltag-'))).toHaveLength(20);
+      expect(x.other).toBeLessThanOrEqual(0.2 * 18);
+      expect(x.everyday / (x.everyday + x.other)).toBeGreaterThanOrEqual(0.79);
+      expect(x.plan.fresh).toBeGreaterThanOrEqual(NEW_FULL - 1);
+      expect(x.plan.min).toBeLessThanOrEqual(18);
+      // Älteres steht zwischen den Alltagswörtern, nie am Anfang.
+      expect(x.plan.plan[0]![0]).toContain('/alltag-');
+    });
+    it('alter Rückstand bremst die Alltagswörter nicht, ihr eigener schon', () => {
+      const old = share([...tag(mk(300, -9), 'own'), ...tag(mk(12, -1), 'alltag'), ...tag(fresh(40), 'alltag')]);
+      const own = share([...tag(mk(300, -9), 'alltag'), ...tag(fresh(40), 'alltag')]);
+      expect(old.plan.fresh).toBeGreaterThanOrEqual(NEW_FULL);
+      expect(own.plan.fresh).toBe(NEW_LOW);
+    });
+    it('„Alles gemischt“ und eine leere Alltagsliste: die alte Regel', () => {
+      const items = [...tag(mk(150, -9), 'own'), ...tag(fresh(40), 'alltag')];
+      expect(share(items, { ...cfg, focus: 'mix' }).other).toBeGreaterThan(9);
+      expect(share(tag(mk(150, -9), 'own')).other).toBeGreaterThan(11);
+    });
+    it('freie Runde: zehn Karten, davon höchstens zwei andere, solange Alltagswörter fällig sind', () => {
+      const cat = new Catalog([...tag(mk(50, -20), 'own'), ...tag(mk(20, -1), 'alltag'), ...tag(fresh(5), 'alltag')]);
+      const run = new SessionRun('free10', cat, null, T0, { cfg });
+      expect(run.ahead().map((x) => x.path.includes('/alltag-')).filter(Boolean)).toHaveLength(8);
+    });
   });
   it('realistische Zeiten (planMed), 18/21/25 Wörter-Minuten, 60 fällig, 10 neue verfügbar: Wiederholungen werden nie verdrängt', () => {
     const med = planMed(null);

@@ -119,7 +119,9 @@ describe('Regel des Tempos (nextTempo)', () => {
   const day = dayKey(T0);
   const prev = (n: number, base = 5) => ({ d: addDays(day, -1), n, base });
   it('Start = Einstellung, höchstens so viele, wie auf Dauer in die Zeit passen; unter 3 fest; ein anderer Start beginnt neu', () => {
-    expect([18, 11, 21, 28].map(newTarget)).toEqual([5, 5, 6, 8]);
+    expect([18, 11, 21, 28].map((m) => newTarget(m))).toEqual([5, 5, 6, 8]);
+    // „Alltag zuerst“: 80 % der Zeit gehören den Alltagswörtern, dort passen anfangs mehr neue hinein (höchstens zehn).
+    expect([10, 11, 18, 28].map((m) => newTarget(m, true))).toEqual([6, 7, 10, 10]);
     expect([startTempo(10, 5), startTempo(5, 6), startTempo(2, 5), startTempo(0, 5)]).toEqual([5, 5, 2, 0]);
     expect(nextTempo(null, 10, { ok: 0, all: 0 }, false, day)).toMatchObject({ n: 10, base: 10, why: 'start', d: day });
     expect(nextTempo(null, 15, { ok: 0, all: 0 }, false, day)).toMatchObject({ n: TEMPO_MAX, base: 15, why: 'start' });

@@ -120,11 +120,11 @@ describe('Auswahl: Alltag zuerst', () => {
     expect(own).toBeGreaterThanOrEqual(3);
     expect(own).toBeLessThanOrEqual(5);
   });
-  it('zwei Alltagswörter vorn, höchstens ein Unterrichtswort am Tag; Unterricht und eigene Funde zusammen höchstens jedes fünfte (Emrah 28.12.2026)', () => {
+  it('zwei Alltagswörter vorn, höchstens ein Unterrichtswort am Tag; Unterricht und eigene Funde zusammen höchstens eins (Emrah 28.12.2026)', () => {
     const lesson = Array.from({ length: 6 }, (_, i) => it0(`t${i}`, 'own', i, { teacher: i, lesson: true }));
     expect(pick([...lesson, ...pool], 5)).toEqual(['a00', 'a01', 't0', 'a02', 'a03']);
     expect(pick([...lesson, ...pool], 3)).toEqual(['a00', 'a01', 't0']);
-    expect(pick([...lesson, ...pool], 10).filter((p) => !p.startsWith('a'))).toHaveLength(2);
+    expect(pick([...lesson, ...pool], 10).filter((p) => !p.startsWith('a'))).toEqual(['t0']);
     // „Alles gemischt“ bleibt wie bisher: Unterricht zuerst, bis zur Hälfte.
     expect(pick([...lesson, ...pool], 5, 'mix').slice(0, 3)).toEqual(['t0', 't1', 't2']);
   });
@@ -138,11 +138,15 @@ describe('Auswahl: Alltag zuerst', () => {
       expect(pickFresh(new Catalog(now), DAY, 5 - k), `nach ${k}`).toEqual(five.slice(k));
     }
   });
-  it('eingestreut: das erste neue nach zwei Wiederholungen, dann alle vier; sonst wie bisher', () => {
+  it('eingestreut: das erste neue nach einer Wiederholung, dann alle vier; viele neue verteilen sich über die ganze Runde; sonst wie bisher', () => {
     const slot = (path: string, intro = false) => ({ path, form: intro ? 'intro' : 'gap', step: 0, why: intro ? 'new' : 'due', ...(intro ? { intro: true } : {}) }) as Parameters<typeof interleave>[0][number];
     const due = Array.from({ length: 40 }, (_, i) => slot(`r${i}`));
     const at = (dense: boolean) => interleave(due, ['n0', 'n1', 'n2', 'n3'].map((p) => slot(p, true)), dense).flatMap((s, i) => (s.intro ? [i + 1] : []));
-    expect(at(true)).toEqual([3, 8, 13, 18]);
+    expect(at(true)).toEqual([2, 7, 12, 17]);
+    // Neun neue, acht Wiederholungen: nie mehr als zwei neue hintereinander, die letzte Karte ist eine Wiederholung.
+    const many = interleave(due.slice(0, 8), Array.from({ length: 9 }, (_, i) => slot(`n${i}`, true)), true).map((s) => (s.intro ? 'n' : 'r')).join('');
+    expect(many).not.toMatch(/nnn/);
+    expect(many.endsWith('r')).toBe(true);
     expect(at(false)).toEqual([5, 11, 18, 24]);
     expect(interleave([], [slot('n0', true)], true)).toHaveLength(1);
   });

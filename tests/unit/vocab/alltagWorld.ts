@@ -26,7 +26,7 @@ export const source = (files: Record<string, readonly AlltagRaw[]>, loaded: stri
 export const list = (n: number, from = 1): AlltagRaw[] => Array.from({ length: n }, (_, i) => entry(from + i));
 
 const dict: CheckDict = { isWord: (w) => ['remember', 'lend', 'however'].includes(w), misspell: new Map(), confusable: new Map(), toUS: (w) => w };
-export const PROFILE: Doc = { vcfg: { min: 15, ret: 0.9, mod: 1 }, goalMin: 25, newPerDay: 10 };
+export const PROFILE: Doc = { vcfg: { min: 15, ret: 0.9, mod: 1 }, goalMin: 25, /** Fünf neue am Tag: kleine, überschaubare Runden (das volle Tempo prüft planner.test.ts und backlog.test.ts). */ newPerDay: 5 };
 const SCHEMA: Doc = { vocabModule: { v: 1, t: 1, state: 'done' } };
 
 export function world(o: { seed?: Record<string, Doc>; profile?: Doc; src?: AlltagSource; env?: Partial<LearnEnv> } = {}) {

@@ -1,6 +1,6 @@
 import { addDays, dayKey } from '../shared';
 import { type Catalog, forecastMinutes, isNewLex } from './catalog';
-import { freshFor, newCostMs, newTarget, reviewCapMs } from './day';
+import { everydayRuns, freshFor, newCostMs, newTarget, reviewCapMs } from './day';
 import { planMed } from './pace';
 import type { FormStats, VocabCfg } from './types';
 
@@ -16,7 +16,7 @@ export type Outlook = { days: OutlookDay[]; avg: number; peak: number };
 const round1 = (x: number): number => Math.round(x * 10) / 10;
 
 /** Vorschau für die nächsten `n` Lerntage (Index 0 = morgen). Der Vorrat neuer Wörter wird mitgezählt und kann aufgebraucht werden. */
-export function outlook(cat: Catalog, med0: FormStats, nowMs: number, cfg: Pick<VocabCfg, 'min' | 'newPerDay'>, n = 14): Outlook {
+export function outlook(cat: Catalog, med0: FormStats, nowMs: number, cfg: Pick<VocabCfg, 'min' | 'newPerDay' | 'focus'>, n = 14): Outlook {
   const med = planMed(med0);
   const review = forecastMinutes(cat, med, nowMs, n);
   const nc = newCostMs(med);
@@ -24,7 +24,7 @@ export function outlook(cat: Catalog, med0: FormStats, nowMs: number, cfg: Pick<
   let left = cat.items().filter((it) => isNewLex(it.lex)).length;
   const today = dayKey(nowMs);
   const days = review.map((r, i): OutlookDay => {
-    const quota = Math.min(cfg.newPerDay, newTarget(cfg.min));
+    const quota = Math.min(cfg.newPerDay, newTarget(cfg.min, everydayRuns(cat, cfg, today)));
     // Wie im Plan: die Wiederholungen belegen höchstens ihren Deckel (der Rest wird verteilt), die neuen bekommen, was übrig bleibt.
     const reviewMs = Math.min(r * 60_000, reviewCapMs(quota, budget, nc));
     const nFresh = Math.min(freshFor({ quota, budgetMs: budget, reviewMs, nc }), left);

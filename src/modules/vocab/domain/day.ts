@@ -1,5 +1,5 @@
 import { addDays, dayKey, dayStartOf, daysBetween } from '../shared';
-import { type Catalog, danger, dueOn, formFor as formForLex, formMs, isNewLex } from './catalog';
+import { type Catalog, danger, dueOn, formFor as formForLex, formMs, freshOk, isNewLex } from './catalog';
 import { pickFresh } from './fresh';
 import { learnedOn } from './ladder';
 import { safeDays } from './tracks';
@@ -21,6 +21,10 @@ import type { Form, FormStats, Lex, TrackKey, VocabCfg } from './types';
 //    drei, weil bei Rückstand nur die Mindestzahl `MIN_NEW` reserviert war und das Tempo nach vielen Fehlern auf seine Untergrenze (auch drei) fiel.
 //    Weniger werden es nur bei echtem Rückstand (`backlogDays`: so viele Tage bräuchte er allein für die gefährdeten Wörter) oder schlechtem Behalten
 //    (domain/tempo.ts), nie unter zwei. Die Wörter-Zeit bleibt der Deckel: die Wiederholungen bekommen den Rest, die gefährdetsten zuerst.
+//  - „Fokus 80 % auf die Basis-Alltagswörter“ (Emrah 28.12.2026, abends; „Alltag zuerst“, Minuten-Modus): Mindestens `EVERYDAY_SHARE` der Wörter-Zeit
+//    gehört den Alltagswörtern: erst ihre Wiederholungen, die übrige Zeit bekommen neue (bis `EVERYDAY_NEW_MAX`, gebremst nur von ihrem eigenen Rückstand).
+//    Alles andere – ältere Wiederholungen und höchstens ein neues Wort aus Unterricht oder eigenen Funden – teilt sich höchstens den Rest. Was dort nicht
+//    drankommt, bleibt fällig und wartet; es bremst die Alltagswörter nicht und erscheint nicht als „verteilt auf die nächsten Tage“.
 //  - Wörter-Zahl-Modus (`cfg.cnt`, Großpaket WT): unverändert – jedes Wort zählt 1, das ganze Kontingent neuer Wörter kommt.
 
 export const BACKLOG_BUDGETS = 1;
@@ -38,7 +42,13 @@ export const BACKLOG_STEPS: readonly number[] = [2, 3, 4];
  * Höchstens so viele neue Wörter am Tag passen auf Dauer in die Wörter-Zeit: fünf, bei mehr Zeit eins je 3,5 Minuten (jedes neue Wort zieht in den
  * nächsten Wochen Wiederholungen nach sich). Damit beginnt das Tempo (domain/tempo.ts); gut behalten hebt es an.
  */
-export const newTarget = (minutes: number): number => Math.max(NEW_FULL, Math.floor(minutes / 3.5));
+export const newTarget = (minutes: number, everyday = false): number =>
+  everyday ? Math.min(EVERYDAY_NEW_MAX, Math.max(NEW_FULL, Math.floor(minutes * EVERYDAY_NEW_PER_MIN))) : Math.max(NEW_FULL, Math.floor(minutes / 3.5));
+/** „Alltag zuerst“ (Emrah 28.12.2026: „Fokus 80 % auf die Basis-Alltagswörter“): dieser Anteil der Wörter-Zeit gehört ihnen (neue und Wiederholungen). */
+export const EVERYDAY_SHARE = 0.8;
+/** … höchstens so viele neue am Tag: so viele, wie in die 80 % passen, solange es noch kaum Wiederholungen von ihnen gibt (rund 75 Sekunden je Wort). */
+export const EVERYDAY_NEW_MAX = 10;
+const EVERYDAY_NEW_PER_MIN = 0.64;
 /** Anteil der Wörter-Zeit, der den Wiederholungen mindestens gehört. */
 const reviewShare = (budgetMs: number): number => (budgetMs >= NEW_FULL_MIN * 60_000 ? REVIEW_SHARE_FULL : REVIEW_SHARE);
 /** Bei Rückstand (`safeUntil`): bis zu dieser Abrufwahrscheinlichkeit darf ein Wort ab dieser Stufe warten, höchstens so viele Tage nach der letzten Abfrage. */
@@ -186,6 +196,31 @@ export function newCostMs(med: FormStats): number {
   return formMs('intro', med) + formMs('gap_hint', med) + formMs('gap', med);
 }
 
+/** Nach dem letzten eingeführten Alltagswort gilt der Vorrang noch so viele Lerntage (danach ist die Liste aufgebraucht: alte Mischung). */
+export const EVERYDAY_TAIL_DAYS = 7;
+/** Läuft „Alltag zuerst“? Nur solange Alltagswörter warten oder gerade erst dazugekommen sind; „Alles gemischt“ schaltet es ab. */
+export const everydayRuns = (cat: Catalog, cfg: Pick<VocabCfg, 'focus'>, day: string): boolean =>
+  cfg.focus !== 'mix' && cat.items().some((it) => it.src === 'alltag' && !it.hidden && (freshOk(it) || (it.lex.intro !== null && daysBetween(it.lex.intro, day) <= EVERYDAY_TAIL_DAYS)));
+
+/** Kommt heute noch ein neues Wort aus dem Unterricht oder den eigenen Funden (höchstens eins am Tag, domain/fresh.ts)? */
+const guestWaits = (cat: Catalog, day: string): boolean => {
+  const other = cat.items().filter((it) => it.src !== 'alltag' && (it.teacher !== undefined || it.lesson === true || (it.src ?? 'own') === 'own'));
+  return !other.some((it) => learnedOn(it.lex, day)) && other.some((it) => freshOk(it));
+};
+
+/** Ältere Wörter gleichmäßig zwischen die Alltagswörter streuen, ein Alltagswort zuerst (beide Reihen behalten ihre Reihenfolge). */
+function mixGuests<T extends { guest?: boolean }>(taken: readonly T[]): T[] {
+  const base = taken.filter((x) => !x.guest);
+  const guests = taken.filter((x) => x.guest);
+  const out: T[] = [];
+  let g = 0;
+  base.forEach((x, i) => {
+    out.push(x);
+    while (g < guests.length && (g + 1) * base.length <= (i + 1) * guests.length) out.push(guests[g++]!);
+  });
+  return [...out, ...guests.slice(g)];
+}
+
 export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: FormStats): { plan: DayPlan; moves: Move[] } {
   const day = dayKey(nowMs);
   // Großpaket WT (Emrah 10.11.2026): mit Tagesziel in Wörtern (`cfg.cnt`) zählt jedes Wort im Plan 1 statt seiner Minuten; die Zeit bleibt Notbremse
@@ -193,15 +228,17 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const byCount = (cfg.cnt ?? 0) > 0;
   const costOf = (f: Form): number => (byCount ? 1 : formMs(f, med));
   const budgetMs = byCount ? (cfg.cnt as number) : cfg.min * 60_000;
-  type Due = { path: string; lex: Lex; track: TrackKey; form: Form; ms: number; r: number; first: boolean };
+  type Due = { path: string; lex: Lex; track: TrackKey; form: Form; ms: number; r: number; first: boolean; guest?: boolean };
   const due: Due[] = [];
+  // Kurzer Tag und Wörter-Zahl-Modus kennen den Vorrang nicht (dort zählt, was gerade noch geht bzw. die Zahl).
+  const everyday = !byCount && cfg.short !== true && everydayRuns(cat, cfg, day);
   let introducedToday = 0;
   for (const it of cat.items()) {
     if (learnedOn(it.lex, day)) introducedToday++;
     if (it.lex.day === day) continue; // heute schon gebucht
     if (cat.rests(it.path, day)) continue; // Paar-Regel (M14), Problemwort-Pause (Politur P2)
     const d = dueOn(it.lex, day, it.av);
-    if (d) due.push({ path: it.path, lex: it.lex, ...d, ms: costOf(d.form), r: danger(it.lex, nowMs), first: firstRecallOpen(it.lex, day) });
+    if (d) due.push({ path: it.path, lex: it.lex, ...d, ms: costOf(d.form), r: danger(it.lex, nowMs), first: firstRecallOpen(it.lex, day), ...(everyday && it.src !== 'alltag' ? { guest: true } : {}) });
   }
   // Der erste Abruf nach dem Einführungstag zuerst (E3: „Abrufe für gestern eingeführte Wörter immer“), dann Kernwörter, dann nach Gefährdung.
   const queue = orderDue(due, cfg.ret, day);
@@ -209,7 +246,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const quota = Math.max(0, cfg.newPerDay - introducedToday);
   const nc = byCount ? 1 : newCostMs(med);
   // Wörter-Zahl-Modus: das ganze Kontingent hat Platz (wie bisher). Minuten-Modus: nur die Mindestzahl ist reserviert, der Rest gehört den Wiederholungen.
-  const backlog = byCount || cfg.short ? 0 : backlogDays(queue.reduce((a, x) => a + (safeUntil(x.lex, day, cfg.ret) ? 0 : x.ms), 0), budgetMs, nc);
+  const backlog = byCount || cfg.short ? 0 : backlogDays(queue.reduce((a, x) => a + (x.guest || safeUntil(x.lex, day, cfg.ret) ? 0 : x.ms), 0), budgetMs, nc);
   const minNew = byCount ? quota : minNewFor(quota, budgetMs, nc, backlog);
   // Kurzer Tag (2A, learning-scientist 6): Rückstand höchstens ein Tagesbudget, nichts verschieben, nichts vorziehen (wie `shrinkDayPlan`).
   const short = cfg.short === true;
@@ -217,15 +254,24 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
   const taken: Due[] = [];
   const rest: Due[] = [];
   const moves: Move[] = [];
+  /** Ältere Wörter, die warten, solange die Alltagswörter Vorrang haben. */
+  let waits = 0;
   let used = 0;
-  for (const x of queue) {
+  // „Alltag zuerst“: der Rest neben den 80 % – davon ist der Platz für das eine neue Wort aus Unterricht oder eigenen Funden schon abgezogen.
+  const guestCap = everyday ? (1 - EVERYDAY_SHARE) * budgetMs - (guestWaits(cat, day) ? Math.min(quota, 1) * nc : 0) : 0;
+  let guestMs = 0;
+  // Sie kommen zuerst in die Rechnung (höchstens ihr Anteil), danach füllen die Alltagswörter den Tag.
+  for (const x of everyday ? [...queue.filter((q) => q.guest), ...queue.filter((q) => !q.guest)] : queue) {
+    const fits = x.guest ? guestMs + x.ms <= guestCap : used + x.ms <= Math.max(cap, x.ms) || taken.length === 0;
     // Erste Abrufe stehen immer im Plan (am kurzen Tag gilt auch für sie die Zeit).
-    if ((x.first && !short) || used + x.ms <= Math.max(cap, x.ms) || taken.length === 0) {
+    if ((x.first && !short) || fits) {
       taken.push(x);
       used += x.ms;
+      if (x.guest) guestMs += x.ms;
     } else {
       const to = short ? null : safeUntil(x.lex, day, cfg.ret);
       if (to) moves.push({ path: x.path, day, to });
+      else if (x.guest) waits++;
       else rest.push(x);
     }
   }
@@ -241,7 +287,7 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
     const limit = startOfOffset(day, AHEAD_DAYS + 1);
     const cands = cat
       .items()
-      .filter((it) => !isNewLex(it.lex) && it.lex.day !== day && !dueOn(it.lex, day, it.av) && !cat.rests(it.path, day) && !(it.lex.step && dayKey(it.lex.step.at) === day) && (it.lex.b ?? it.lex.u).sd >= AHEAD_MIN_IVL)
+      .filter((it) => !isNewLex(it.lex) && (!everyday || it.src === 'alltag') && it.lex.day !== day && !dueOn(it.lex, day, it.av) && !cat.rests(it.path, day) && !(it.lex.step && dayKey(it.lex.step.at) === day) && (it.lex.b ?? it.lex.u).sd >= AHEAD_MIN_IVL)
       .map((it) => ({ it, at: Math.min(it.lex.u.due, it.lex.b?.due ?? Infinity), lead: aheadDays((it.lex.b ?? it.lex.u).sd) }))
       .filter((x) => x.at < startOfOffset(day, x.lead + 1) && x.at < limit)
       .sort((a, b) => a.at - b.at || a.it.path.localeCompare(b.it.path));
@@ -254,11 +300,12 @@ export function buildDayPlan(cat: Catalog, nowMs: number, cfg: VocabCfg, med: Fo
       total += ms;
     }
   }
-  const plan: PlanEntry[] = [...taken.map((x): PlanEntry => [x.path, x.track, x.form]), ...ahead.map((x): PlanEntry => [x.path, x.track, x.form]), ...fresh.map((p): PlanEntry => [p, 'n', 'intro'])];
+  const order = everyday ? mixGuests(taken) : taken;
+  const plan: PlanEntry[] = [...order.map((x): PlanEntry => [x.path, x.track, x.form]), ...ahead.map((x): PlanEntry => [x.path, x.track, x.form]), ...fresh.map((p): PlanEntry => [p, 'n', 'intro'])];
   // Minuten immer als echte Schätzung (Anzeige), auch im Wörter-Modus.
   const estMs = byCount ? [...taken, ...ahead].reduce((a, x) => a + formMs(x.form, med), 0) + fresh.length * newCostMs(med) : total;
   const minutes = Math.round((estMs / 60_000) * 10) / 10;
-  const why = `${taken.length} due, most at risk first · ${fresh.length} new${ahead.length ? ` · ${ahead.length} ahead` : ''}${rest.length ? ` · ${rest.length} waiting` : ''}`;
+  const why = `${taken.length} due, most at risk first · ${fresh.length} new${ahead.length ? ` · ${ahead.length} ahead` : ''}${rest.length + waits ? ` · ${rest.length + waits} waiting` : ''}`;
   // Vorschau des Rückstands für den Start-Bildschirm: gleich viele Wiederholungen je Lerntag wie heute, auf höchstens `SPREAD_DAYS` Tage.
   const sp: [string, number][] = [];
   const perDay = Math.max(1, taken.length, Math.ceil(rest.length / SPREAD_DAYS));

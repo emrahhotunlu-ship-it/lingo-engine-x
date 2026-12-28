@@ -420,6 +420,11 @@ function Start({ s, onGo }: { s: StartInfo; onGo: () => void }) {
             </div>
           </>
         )}
+        {s.everyday && (
+          <p className="lx-t-support text-muted" data-testid="vm-start-everyday">
+            {t('vmStartEveryday')}
+          </p>
+        )}
         {tempo && (
           <p className="lx-t-support text-muted" data-testid="vm-start-tempo" data-why={s.tempo?.why}>
             {tempo.last ? `${t(tempo.last.key as MessageKey, tempo.last.vars)} ` : ''}

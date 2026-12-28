@@ -13,7 +13,7 @@ import { type FirstVerdict, milder, type UseVerdict } from '../prompts/common';
 import { type ExtraFix, isEvade, type WordJudgement } from '../prompts/judge';
 import type { Band } from '../domain/band';
 import { Catalog, formMs, freshOk, isNewLex, type Item } from '../domain/catalog';
-import { holdsGroup, openStock, pickFresh, TEACHER_PER_DAY } from '../domain/fresh';
+import { holdsGroup, openStock, OTHERS_PER_DAY, pickFresh, TEACHER_PER_DAY } from '../domain/fresh';
 import { senseKeys } from '../domain/senseGroup';
 import { fairCheck, type OwnCard } from '../domain/twin';
 import { type AlltagRaw, FOCUS_WEIGHTS, weightsOf, type WtRaw } from '../domain/sources';
@@ -26,7 +26,7 @@ import { nextDayRecall, nextTempo, type Recall, startTempo, type Tempo, type Tem
 export type { TempoInfo } from '../domain/tempo';
 import type { VlogTuple } from '../domain/vlog';
 import type { Check, CheckDict } from '../domain/check';
-import { buildDayPlan, type DayPlan, MIN_NEW, NEW_LOW, newCostMs, newTarget, swapEntry } from '../domain/day';
+import { buildDayPlan, type DayPlan, everydayRuns, MIN_NEW, NEW_LOW, newCostMs, newTarget, swapEntry } from '../domain/day';
 import { type Reason, reasonOf } from '../domain/reason';
 import { answerOf, audioOf, type CardModel, cardOf, headOf, type Draft, evaluate, type Frozen, isDraft, senseDoc, senseTeachOf, isHear, planCtxOf, previewOf, resultOf, textOf } from '../domain/flow';
 import { type Answer, type AnswerResult, FLAG, introduce, probeRight } from '../domain/planner';
@@ -91,7 +91,7 @@ export type LearnView =
  * Start-Bildschirm: Zahlen aus dem eingefrorenen Plan. `back` = letzter Lerntag liegt ≥ 2 Tage zurück („Willkommen zurück“);
  * `sp` = Rückstand je Lerntag (fehlt ohne Rückstand); `fewer` = weniger neue als üblich, weil viel fällig ist.
  */
-export type StartInfo = { min: number; due: number; ahead: number; fresh: number; fewer: boolean; back: boolean; today: string; sp: [string, number][] | null; /** Politur P2: Tempo neuer Wörter heute, mit Grund (fehlt ohne Stand von heute). */ tempo?: TempoInfo | null };
+export type StartInfo = { /** „Alltag zuerst“: 80 % der Zeit gehören den Alltagswörtern (domain/day.ts). */ everyday: boolean; min: number; due: number; ahead: number; fresh: number; fewer: boolean; back: boolean; today: string; sp: [string, number][] | null; /** Politur P2: Tempo neuer Wörter heute, mit Grund (fehlt ohne Stand von heute). */ tempo?: TempoInfo | null };
 
 
 /**
@@ -688,9 +688,14 @@ export class LearnRun {
     }
   }
 
+  /** So viele neue Wörter am Tag sind das Ziel: „Alltag zuerst“ darf mehr (80 % der Zeit gehören den Alltagswörtern, domain/day.ts). */
+  private target(cfg: VocabCfg): number {
+    return newTarget(cfg.min, !!this.env.alltag && !cfg.focus && !cfg.short && !((cfg.cnt ?? 0) > 0));
+  }
+
   /** Tempo neuer Wörter vor dem Plan von heute: der gespeicherte Stand, sonst das Start-Tempo (für die Zahl der Karten, die heute entstehen dürfen). */
   private async tempoNow(cfg: VocabCfg): Promise<number> {
-    const setting = startTempo(cfg.newPerDay, newTarget(cfg.min));
+    const setting = startTempo(cfg.newPerDay, this.target(cfg));
     if (cfg.short || !this.env.read) return setting;
     try {
       return readTempo(await this.env.read(VMOD_TEMPO_PATH))?.n ?? setting;
@@ -767,7 +772,7 @@ export class LearnRun {
    */
   private async tempoFor(cat: Catalog, cfg: VocabCfg, nowMs: number, fresh: boolean): Promise<number> {
     // Start-Tempo: die Einstellung, höchstens so viele, wie auf Dauer in die Wörter-Zeit passen (bei 25 Minuten fünf).
-    const setting = startTempo(cfg.newPerDay, newTarget(cfg.min));
+    const setting = startTempo(cfg.newPerDay, this.target(cfg));
     const read = this.env.read;
     if (cfg.short || !read) return setting;
     const today = dayKey(nowMs);
@@ -828,6 +833,7 @@ export class LearnRun {
       back: !!last && daysBetween(last, today) >= BACK_DAYS,
       today,
       sp,
+      everyday: !cfg.short && !((cfg.cnt ?? 0) > 0) && everydayRuns(cat, cfg, today),
       tempo: this.tempo,
     };
   }
@@ -2176,7 +2182,7 @@ export class LearnRun {
             check: {
               n: this.n,
               known: this.known.size,
-              perDay: Math.round(cfg.newPerDay * FOCUS_WEIGHTS.alltag),
+              perDay: Math.max(1, cfg.newPerDay - OTHERS_PER_DAY),
               list: [...this.missed]
                 .sort((a, b) => Number(a.slow) - Number(b.slow))
                 .map((x) => {

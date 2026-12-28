@@ -28,6 +28,8 @@ export const TEACHER_PER_DAY = 5;
  */
 export const TEACHER_PER_DAY_FOCUS = 1;
 export const EVERYDAY_LEAD = 2;
+/** … und höchstens so viele neue am Tag, die kein Alltagswort sind (Emrah 28.12.2026: „Fokus 80 %“). */
+export const OTHERS_PER_DAY = 1;
 /** „Alltag zuerst“: Fenster, über das der Anteil eigener Funde gerechnet wird. */
 export const OWN_WINDOW_DAYS = 7;
 
@@ -101,8 +103,8 @@ export function pickFresh(cat: Catalog, day: string, n: number, o: FreshOpts = {
   const w = everyday ? FOCUS_WEIGHTS : weightsOf(o.w);
   const bySrc = new Map<Src, Item[]>(SRC_ORDER.map((s) => [s, rest.filter((it) => (it.src ?? 'own') === s)]));
   const open = new Set<Src>(SRC_ORDER.filter((s) => bySrc.get(s)!.length));
-  // „Alltag zuerst“: Unterricht und eigene Funde zusammen höchstens jedes fünfte neue Wort des Tages, mindestens eins.
-  const guests = Math.max(1, Math.floor(total / 5));
+  // „Alltag zuerst“: Unterricht und eigene Funde zusammen höchstens eins am Tag (die 20 % teilen sie sich mit den älteren Wiederholungen, domain/day.ts).
+  const guests = OTHERS_PER_DAY;
   while (out.length < n) {
     const s = nextSrc(taken, open, w);
     if (!s) break;

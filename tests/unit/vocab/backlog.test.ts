@@ -33,41 +33,37 @@ describe('Aufholplan über drei Wochen (Simulation)', () => {
   }, 120_000);
 });
 
-// „Alltag zuerst“ (Emrah 28.12.2026: 25 Minuten, etwa fünf neue Wörter): 60 Lerntage mit 270 gelernten Karten, davon 60 pausiert; ein neues Wort
+// „Alltag zuerst“ mit 80 % der Wörter-Zeit für die Alltagswörter (Emrah 28.12.2026): 25 Minuten, 266 gelernte Karten, davon 87 pausiert; ein neues Wort
 // kostet am ersten Tag 75 s, eine Wiederholung 25 s, ein Viertel der Alltagswörter kann er schon. Zwei Lernermodelle: `flat` trifft immer 72 %, egal
 // wie lange die Pause war (so sah der Verlauf Nov/Dez aus, der ungünstige Fall), `fsrs` vergisst nach der FSRS-Formel. Hier laufen 28 Lerntage; die
-// ganzen 60: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false` (rund 80 s).
+// ganzen 60: `SIM_DAYS=60 npx vitest run tests/unit/vocab/backlog.test.ts --silent=false` (rund 80 s). Gemessen über 60 Tage: 79–84 % der Zeit für
+// Alltagswörter, 287 (flat) bzw. 337 (fsrs) neue und dazu 74–80 sofort gewusste; der ältere Bestand wartet (bewusst, seine 20 % reichen nicht für alles).
 const SIM_DAYS = Number(process.env.SIM_DAYS ?? 28);
 describe(`Alltag zuerst über ${SIM_DAYS} Lerntage (Simulation)`, () => {
   const cards = () => {
     let k = 0;
-    return seedCards().filter((c) => c === null || ++k <= 270);
+    return seedCards().filter((c) => c === null || ++k <= 266);
   };
-  const run = (o: { flat?: number }) => simulateBacklog({ goalMin: 25, seed: 7, days: SIM_DAYS, cards: cards(), hide: 60, alltag: simAlltag(400), knows: 0.25, pace: 0.74, paceNew: 0.83, ...o });
+  const run = (o: { flat?: number }) => simulateBacklog({ goalMin: 25, seed: 7, days: SIM_DAYS, cards: cards(), hide: 87, alltag: simAlltag(800), knows: 0.25, pace: 0.74, paceNew: 0.83, ...o });
   it.concurrent.each([
     ['flat', { flat: 0.72 }],
     ['fsrs', {}],
-  ] as const)('%s: Zeit bleibt im Deckel, zwei bis fünf neue am Tag, der Rückstand läuft nicht davon', async (name, o) => {
+  ] as const)('%s: Zeit bleibt im Deckel, vier Fünftel davon für Alltagswörter, ihr Rückstand läuft nicht davon', async (name, o) => {
     const x = await run(o);
     const weeks = (f: (d: (typeof x.days)[number]) => number) => Array.from({ length: Math.ceil(SIM_DAYS / 7) }, (_, i) => x.days.slice(i * 7, i * 7 + 7)).map((ds) => Math.round((10 * ds.reduce((a, d) => a + f(d), 0)) / ds.length) / 10);
     const at = x.days.filter((d) => d.d % 10 === 0 || d.d === 1).map((d) => d.due);
-    const out = { minuten: weeks((d) => d.min), neu: weeks((d) => d.fresh), gekannt: weeks((d) => d.known), rueckstand: at, sekNeu: weeks((d) => d.perNew), sekWdh: weeks((d) => d.perReview), summeNeu: x.days.reduce((a, d) => a + d.fresh, 0), behalten: x.keep };
+    const out = { minuten: weeks((d) => d.min), alltag: weeks((d) => (100 * d.evMin) / d.min), neu: weeks((d) => d.fresh), gekannt: weeks((d) => d.known), rueckstand: at, davonAlltag: x.days.filter((d) => d.d % 10 === 0 || d.d === 1).map((d) => d.evDue), sekNeu: weeks((d) => d.perNew), sekWdh: weeks((d) => d.perReview), summeNeu: x.days.reduce((a, d) => a + d.fresh, 0), behalten: x.keep };
     console.warn(`ALLTAG-SIM ${name} ${JSON.stringify(out)}`);
     for (const d of x.days) {
       expect(d.min, `Tag ${d.d}`).toBeLessThanOrEqual(19.5);
       expect(d.fresh, `Tag ${d.d}`).toBeGreaterThanOrEqual(2);
-      expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(5);
+      expect(d.fresh, `Tag ${d.d}`).toBeLessThanOrEqual(10);
       expect(d.known, `Tag ${d.d}`).toBeLessThanOrEqual(8);
     }
-    if (name === 'fsrs') {
-      // Eine Woche lang vier neue (die Runde beginnt mit gut zwei Tagen Rückstand), danach fünf.
-      expect(out.neu[0]).toBeGreaterThanOrEqual(4);
-      expect(Math.min(...out.neu.slice(1))).toBeGreaterThanOrEqual(4.9);
-      expect(at.at(-1)).toBeLessThan(15);
-    } else {
-      // Alltagswörter bleiben immer eingestreut (28.12.2026): im ungünstigen Fall bremst der Rückstand in der ersten Woche auf drei.
-      expect(out.neu[0]).toBeGreaterThanOrEqual(3);
-      expect(Math.max(...x.days.map((d) => d.due)), JSON.stringify(out)).toBeLessThan(95); // gemessen über 60 Tage: 92 (ungünstiger Fall, dauerhaft 72 % richtig)
-    }
+    // Vom ersten Tag an: so viele neue, wie in die 80 % passen; danach nehmen ihre Wiederholungen den Platz.
+    expect(x.days[0]!.fresh).toBeGreaterThanOrEqual(8);
+    for (const w of out.alltag) expect(w, JSON.stringify(out)).toBeGreaterThanOrEqual(75);
+    expect(Math.min(...out.neu)).toBeGreaterThanOrEqual(name === 'fsrs' ? 4.8 : 4);
+    expect(Math.max(...x.days.map((d) => d.evDue)), JSON.stringify(out)).toBeLessThan(name === 'fsrs' ? 10 : 45);
   }, 240_000);
 });
