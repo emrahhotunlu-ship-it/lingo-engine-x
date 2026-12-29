@@ -54,7 +54,7 @@ lead:led;lean:leant;leap:leapt;learn:learnt;light:lit;lose:lost;mean:meant;meet:
 say:said;see:saw seen;seek:sought;sell:sold;send:sent;sew:sewn;shake:shook shaken;shine:shone;shoot:shot;show:shown;shrink:shrank shrunk;shut:shut;sing:sang sung;sink:sank sunk;sit:sat
 slide:slid;speak:spoke spoken;speed:sped;spin:spun;stick:stuck;sting:stung;strike:struck;swear:swore sworn;swell:swollen;swim:swam swum;swing:swung;teach:taught;tell:told;think:thought
 undergo:underwent undergone;understand:understood;undo:undid undone;upset:upset;wake:woke woken;wear:wore worn;weave:wove woven;wind:wound;win:won;withdraw:withdrew withdrawn;write:wrote written
-knit:knit;foot:feet;tooth:teeth;child:children;man:men;woman:women;thief:thieves;knife:knives;half:halves;shelf:shelves;leaf:leaves;loaf:loaves;life:lives;wife:wives;scarf:scarves;mouse:mice
+knit:knit;criterion:criteria;foot:feet;tooth:teeth;child:children;man:men;woman:women;thief:thieves;knife:knives;half:halves;shelf:shelves;leaf:leaves;loaf:loaves;life:lives;wife:wives;scarf:scarves;mouse:mice
 arise:arose arisen;panic:panicked panicking;can:could;can't:couldn't;will:would`
     .split(/[;\n]/)
     .map((x) => x.split(':'))
