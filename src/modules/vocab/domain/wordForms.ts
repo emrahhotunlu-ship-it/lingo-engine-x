@@ -43,6 +43,9 @@ export function sameIrregularVerb(given: string, answer: string): boolean {
   // *to found* (gründen) ist ein eigenes Verb.
   if (given === answer || answer === 'found') return false;
   const of = irregularIndex();
+  const pre = PREFIX.exec(given)?.[1];
+  // *overdo/overdid*, *redo/redone*: wie das Verb ohne Vorsilbe.
+  if (pre && answer.startsWith(pre) && !of.has(given) && !of.has(answer)) return sameIrregularVerb(given.slice(pre.length), answer.slice(pre.length));
   return !!of.get(answer)?.some((v) => of.get(given)?.includes(v));
 }
 /** Form → Grundformen der unregelmäßigen Verben (beim ersten Gebrauch gebaut). */
@@ -60,6 +63,14 @@ export type VerbForm = 'base' | 's' | 'ing' | 'past' | 'pp';
 export const VERB_FORMS: readonly VerbForm[] = ['base', 's', 'ing', 'past', 'pp'];
 /** Mehrsilbig, aber am Ende betont: der Endkonsonant wird doppelt (*permitted*, *referred*); sonst nur bei einer Silbe (*dropped*, nicht *offerred*). */
 const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'rebel', 'patrol']);
+/** Vorsilbe vor einem unregelmäßigen Verb (*overdo/overdid*, *rewrite/rewrote*). */
+const PREFIX = /^(over|under|re|un|out|mis|with|up)(?=..)/;
+/** Unregelmäßige Formen, auch mit Vorsilbe; *relay* (weitergeben) ist regelmäßig. */
+function irregularOf(v: string): readonly string[] | undefined {
+  const own = VERBS.find((x) => x[0] === v);
+  const pre = own || v === 'relay' ? undefined : PREFIX.exec(v)?.[1];
+  return own ?? (pre ? VERBS.find((x) => x[0] === v.slice(pre.length))?.map((x) => pre + x) : undefined);
+}
 export function verbForms(v: string): Record<VerbForm, string[]> {
   if (v === 'be') return { base: ['be', 'am', 'are'], s: ['is'], ing: ['being'], past: ['was', 'were'], pp: ['been'] };
   const e = v.endsWith('e');
@@ -68,7 +79,7 @@ export function verbForms(v: string): Record<VerbForm, string[]> {
   const s = v === 'have' ? 'has' : /(s|x|z|ch|sh|[^aeiou]o)$/.test(v) ? `${v}es` : y ? `${v.slice(0, -1)}ies` : `${v}s`;
   const ing = /ie$/.test(v) ? [`${v.slice(0, -2)}ying`] : /ue$/.test(v) ? [`${v.slice(0, -1)}ing`, `${v}ing`] : e && !/(ee|oe|ye)$/.test(v) ? [`${v.slice(0, -1)}ing`] : [`${dbl}ing`];
   const reg = e ? `${v}d` : y ? `${v.slice(0, -1)}ied` : `${dbl}ed`;
-  const irr = VERBS.find((x) => x[0] === v)?.filter((x, i) => i > 0 && x !== s);
+  const irr = irregularOf(v)?.filter((x, i) => i > 0 && x !== s);
   const past = irr ? (irr[0] ?? v) : reg;
   const pp = irr ? (irr[1] ?? (/(come|run)$/.test(v) ? v : past)) : reg;
   // Zwei übliche Formen: *fit/fitted*, *lit/lighted*, *lay/lied*; *shown/showed*, *gotten/got*.

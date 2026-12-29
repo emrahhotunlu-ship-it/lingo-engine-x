@@ -6,13 +6,16 @@ import { pluralsOf, VERB_FORMS, type VerbForm, verbForms } from './wordForms';
 
 const WHO = new Set(['me', 'you', 'him', 'her', 'us', 'them', 'myself', 'yourself', 'himself', 'herself', 'ourselves', 'themselves']);
 const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
+/** *yourself* richtet sich nach der Person davor (*I enjoyed myself*). */
+const SELF: Readonly<Record<string, readonly string[]>> = { i: ['myself'], you: ['yourself', 'yourselves'], he: ['himself'], she: ['herself'], it: ['itself'], we: ['ourselves'], they: ['themselves'] };
+const SELVES = Object.values(SELF).flat();
 /** Ohne Satz getippte Platzhalter. */
 const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
 /** Personen nach *the* und *my*, die ohne Satz für *someone* stehen dürfen (*give my sister a hand*) – sonst gälte *take the bus* als *take someone*. */
 const PEOPLE = new Set('team kids kid boss client clients guest guests family friend friends sister brother mom mother dad father parents son daughter children child neighbor neighbors colleague colleagues coworker coworkers husband wife customer customers guys girl boy man woman people group others baby teacher company'.split(' '));
 
-/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht. */
-export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null };
+/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht, `self` = was für *yourself* dort passt. */
+export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null; self: readonly string[] };
 
 const words = (s: string): string[] => s.replace(/[’‘]/g, "'").trim().split(/\s+/).filter(Boolean);
 const low = (s: string): string => s.toLowerCase();
@@ -34,11 +37,20 @@ function narrow(forms: VerbForm[], before: string): VerbForm[] {
   return /(?:^| )(?:he|she|it)$/.test(b) ? rest.filter((f) => f !== 'base') : rest;
 }
 
+/** Wer handelt vor der Lücke? Letztes Personenwort (*she's*, *Tom and I* = wir), am Satzanfang eine Aufforderung (*yourself*), bei einem Namen alle Formen. */
+function selfOf(before: string): readonly string[] {
+  const b = words(low(before.split(/[.!?:]/).at(-1)!)).map((w) => w.replace(/[,;]/g, '').replace(/'.*$/, ''));
+  if (!b.length) return SELF.you!;
+  const at = b.findLastIndex((w) => w in SELF);
+  // *Tom and I* = wir.
+  return at < 0 ? SELVES : SELF[b[at - 1] === 'and' && b[at] === 'i' ? 'we' : b[at]!]!;
+}
+
 /** Vergleicht das Stichwort mit der Lösung in der Lücke. `null` = sie passen nicht aufeinander (dann bleibt die Liste, wie sie ist). */
 export function slotUse(head: string, answer: string, before: string, noun: boolean): Use | null {
   const h = words(low(head));
   const a = words(low(answer));
-  const u: { forms: VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null } = { forms: ['base'], be: null, plural: false, who: null, poss: null };
+  const u: Use & { forms: VerbForm[] } = { forms: ['base'], be: null, plural: false, who: null, poss: null, self: selfOf(before) };
   let open = !noun;
   const step = (i: number, j: number): boolean => {
     if (i === h.length) return j === a.length;
@@ -52,6 +64,7 @@ export function slotUse(head: string, answer: string, before: string, noun: bool
       return a.length >= j + n && step(i + 1, j + n) && ((u.who = a.slice(j, j + n).join(' ')), true);
     }
     if (t === 'your') return POSS.has(x) && step(i + 1, j + 1) && ((u.poss = x), true);
+    if (t === 'yourself') return SELVES.includes(x) && step(i + 1, j + 1) && ((u.self = [x]), true);
     const forms = open ? VERB_FORMS.filter((f) => verbForms(t)[f].includes(x)) : [];
     if (x !== t && !forms.length) {
       if (!noun || i !== h.length - 1 || !pluralsOf(t).includes(x)) return false;
@@ -74,7 +87,13 @@ const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|li
 /** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
 export function formsOf(phrase: string, u: Use): string[] {
   const t = words(phrase);
-  if (low(t[0] ?? '') === 'to' && t.length > 1 && low(t[1]!) !== 'be') t.shift();
+  // *to the side*: hier gehört das „to“ zur Wendung.
+  if (low(t[0] ?? '') === 'to' && t.length > 1 && !/^(be|the|a|an|this|that|some|my|your|his|her|its|our|their)$/.test(low(t[1]!))) t.shift();
+  const self = t.findIndex((w) => low(w) === 'yourself');
+  if (self >= 0 && !(u.self.length === 1 && u.self[0] === 'yourself')) {
+    const at = (x: string): string => [...t.slice(0, self), x, ...t.slice(self + 1)].join(' ');
+    return [...new Set(u.self.flatMap((x) => (x === 'yourself' ? formsOf(at(x), { ...u, self: ['yourself'] }) : formsOf(at(x), u))))];
+  }
   const rest = t.map((w) => (low(w) === 'someone' && u.who ? u.who : low(w) === 'your' && u.poss ? u.poss : w));
   if (u.plural) return pluralsOf(low(rest.at(-1)!)).map((p) => [...rest.slice(0, -1), p].join(' '));
   const first = low(rest[0] ?? '');
@@ -114,6 +133,7 @@ export function toPattern(given: string, pattern: string, o: { loose?: boolean; 
         (loose ? go(0, t) : null)
       );
     if (t === 'your') return x && (POSS.has(x) || x === "one's") ? go(1, t) : null;
+    if (t === 'yourself') return x && (SELVES.includes(x) || x === 'oneself') ? go(1, t) : null;
     if (x !== undefined && (us(x) === us(t) || (i === 0 && VERB_FORMS.some((f) => verbForms(t)[f].includes(x))))) return go(1, x);
     return (loose && i === 0 && t === 'be' ? go(0, t) : null) ?? (slip && x !== undefined ? go(1, x, false) : null);
   };

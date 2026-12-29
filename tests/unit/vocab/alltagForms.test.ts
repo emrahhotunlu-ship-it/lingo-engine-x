@@ -98,6 +98,18 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('look forward to', 'looking forward to', 'excited about', "I'm ")).toEqual(['excited about']);
     expect(forms('coworker', 'coworkers', 'colleague', 'My ', true)).toEqual(['colleagues']);
   });
+  it('„to the side“ behält sein „to“, „yourself“ folgt der Person, Vorsilben beugen wie das Grundverb', () => {
+    expect(forms('aside', 'aside', 'to the side', 'He pulled me ')).toEqual(['to the side']);
+    expect(forms('have fun', 'had fun', 'enjoy yourself', 'We ')).toEqual(['enjoyed ourselves']);
+    expect(forms('have fun', 'had fun', 'enjoy yourself', 'Tom and I ')).toEqual(['enjoyed ourselves']);
+    expect(forms('have fun', 'have fun', 'enjoy yourself', '')).toEqual(['enjoy yourself', 'enjoy yourselves']);
+    expect(forms('have fun', 'having fun', 'enjoy yourself', "I'm ")).toEqual(['enjoying myself']);
+    expect(forms('enjoy yourself', 'enjoyed himself', 'have fun', 'Tom ')).toEqual(['had fun']);
+    expect(forms('go too far', 'went too far', 'overdo it', 'He ')).toEqual(['overdid it']);
+    expect(forms('go too far', 'gone too far', 'overdo it', "You've ")).toEqual(['overdone it']);
+    expect(forms('pass on', 'passed on', 'relay', 'She ')).toEqual(['relayed']);
+    expect(toPattern('enjoy myself', 'enjoy yourself')).toBe('enjoy yourself');
+  });
   it('gleichlautende Formen (*put off*) entscheidet der Satz davor', () => {
     expect(forms('put off', 'put off', 'postpone', 'We had to ')).toEqual(['postpone']);
     expect(forms('put off', 'put off', 'postpone', 'Did they ')).toEqual(['postpone']);
