@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readAlltag } from '../../../src/modules/vocab/data/alltag';
 import { freshDoc } from '../../../src/modules/vocab/data/refill';
-import { locateGap, sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
+import { gapUse, locateGap, sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
 import { cardOf, type CardModel, checkMeaning, evaluate, wordShown } from '../../../src/modules/vocab/domain/flow';
 import { meaningsOf } from '../../../src/modules/vocab/domain/senses';
 import { alltagPool, plainEx } from '../../../src/modules/vocab/domain/sources';
@@ -221,7 +221,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
   it('jede Verwechslung bringt ihren Hinweis, auch gebeugt', () => {
     const bad: string[] = [];
     for (const { e, doc } of DOCS) for (const c of cardsOf(doc)) for (const t of e.trap) {
-      const use = slotUse(e.w, c.answer, '', c.pos === 'noun');
+      const use = gapUse(e.w, c.sentence!.gap, c.pos);
       for (const g of use ? formsOf(t.w, use) : [t.w]) {
         const r = evaluate(c, g, dict);
         if (r.outcome !== 'other' || r.de !== t.de) bad.push(`${e.w} [${c.answer}] „${g}“: ${r.outcome} ${r.note ?? ''}`);

@@ -44,7 +44,7 @@ find out|look up;move out|break up;leave|miss;worry|scared`
 
 /** Unregelmäßige Formen (Verben, dazu Mehrzahlen). */
 const IRREGULAR = Object.fromEntries(
-  `takes:took;be:am is are was were been being;have:had has;do:did done does;go:went gone goes;leave:left;lend:lent;catch:caught;take:took taken;get:got gotten;run:ran;spend:spent
+  `takes:took;sneak:snuck;speed:sped;shed:shed;grind:ground;sew:sewn;swell:swollen;spring:sprang sprung;wring:wrung;weave:wove woven;knit:knit;wet:wet;babysit:babysat;proofread:proofread;overdo:overdid overdone;be:am is are was were been being;have:had has;do:did done does;go:went gone goes;leave:left;lend:lent;catch:caught;take:took taken;get:got gotten;run:ran;spend:spent
 steal:stole stolen;hide:hid hidden;sweep:swept;tear:tore torn;bite:bit bitten;forgive:forgave forgiven;oversleep:overslept;sleep:slept;fall:fell fallen;give:gave given;make:made
 come:came;break:broke broken;throw:threw thrown;stand:stood;keep:kept;hang:hung;grow:grew grown;pay:paid;repay:repaid;feel:felt;quit:quit;hurt:hurt;spread:spread;split:split;let:let
 set:set;put:put;find:found;lie:lied lying;eat:ate eaten;become:became;begin:began begun;bend:bent;bet:bet;bind:bound;bleed:bled;blow:blew blown;bring:brought;broadcast:broadcast
