@@ -184,7 +184,9 @@ for (const vp of [
     test('Pausieren und Wieder üben; Karte „Alltagswörter bis B2+“', async ({ page }) => {
       const safe = LIST.find((e) => e.lvl === 'B1')!;
       const own = { id: 'own', word: safe.w, de: safe.d, pos: 'verb', ex: safe.s[0]!.x, state: 'learning', src: 'lookup', alltag: { r: safe.r, lvl: 'B1' }, lex: lex(6, NOW + 20 * D) };
-      const { errors } = await bootAt(page, { name: 'vword', path: 'vocab/strait' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/own': own }) } });
+      // Ein eigenes Wort weiter hinten in der Liste, ohne Kennzeichen: es zählt in den Balken trotzdem schon.
+      const later = { id: 'later', word: 'creepy', de: 'unheimlich', pos: 'adjective', ex: 'That old house is [creepy].', state: 'learning', src: 'lookup', lex: lex(6, NOW + 20 * D) };
+      const { errors } = await bootAt(page, { name: 'vword', path: 'vocab/strait' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/own': own, 'vocab/later': later }) } });
       await screen(page, 'vword');
       await page.getByTestId('vw-pause').click();
       await expect(page.getByTestId('vw-paused')).toContainText('Dein Lernstand bleibt.');
@@ -200,6 +202,8 @@ for (const vp of [
       await screen(page, 'vocab');
       await expect(page.getByTestId('vw-alltag-B1')).toHaveAttribute('data-safe', '1');
       await expect(page.getByTestId('vw-alltag-B1')).toContainText('1 sicher · 0 fast');
+      await expect(page.getByTestId('vw-alltag-B2')).toHaveAttribute('data-safe', '1');
+      expect((await dump(page))['vocab/later']!.alltag).toBeUndefined();
       expect(Number(await page.getByTestId('vw-alltag-B1').getAttribute('data-total'))).toBeGreaterThan(1);
       await expect(page.getByTestId('vw-alltag')).toHaveCount(1);
       expect(await layoutProblems(page)).toEqual([]);

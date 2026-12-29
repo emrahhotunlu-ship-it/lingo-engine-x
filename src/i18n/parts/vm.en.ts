@@ -70,8 +70,8 @@ export const vmEn = {
   vmCappedBody: "You've already practiced as long as planned for words today. {n} words come tomorrow – the most important first.",
   vmWhyWrong: "{given} doesn't fit here. The word is {answer} ({pos}): {de}.",
   vmWhyWrongNoPos: "{given} doesn't fit here. The word is {answer}: {de}.",
-  vmWhyDunno: 'No problem – here it is: {answer} ({pos}) = {de}. Type it once correctly now.',
-  vmWhyDunnoNoPos: 'No problem – here it is: {answer} = {de}. Type it once correctly now.',
+  vmWhyDunno: 'No problem – here it is: {answer} ({pos}) = {de}.',
+  vmWhyDunnoNoPos: 'No problem – here it is: {answer} = {de}.',
 
   // Word type
   vmPos_noun: 'noun',

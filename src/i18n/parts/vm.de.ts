@@ -71,8 +71,8 @@ export const vmDe = {
   vmCappedBody: 'Du hast heute schon so lange geübt, wie für die Wörter geplant war. {n} Wörter kommen morgen – die wichtigsten zuerst.',
   vmWhyWrong: '{given} passt hier nicht. Gesucht war {answer} ({pos}): {de}.',
   vmWhyWrongNoPos: '{given} passt hier nicht. Gesucht war {answer}: {de}.',
-  vmWhyDunno: 'Kein Problem – hier ist es: {answer} ({pos}) = {de}. Schreib es jetzt einmal richtig.',
-  vmWhyDunnoNoPos: 'Kein Problem – hier ist es: {answer} = {de}. Schreib es jetzt einmal richtig.',
+  vmWhyDunno: 'Kein Problem – hier ist es: {answer} ({pos}) = {de}.',
+  vmWhyDunnoNoPos: 'Kein Problem – hier ist es: {answer} = {de}.',
 
   // Wortart
   vmPos_noun: 'Nomen',
