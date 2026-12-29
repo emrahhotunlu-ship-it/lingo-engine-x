@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkAnswer, type Target } from '../../../src/modules/vocab/domain/check';
+import { looseOf } from '../../../src/modules/vocab/domain/card';
 import { usedIn } from '../../../src/modules/vocab/domain/used';
 import { sameIrregularVerb, verbForms, verbTo } from '../../../src/modules/vocab/domain/wordForms';
 
@@ -28,6 +29,8 @@ describe('Verbformen', () => {
 describe('„to“ am Anfang', () => {
   it('gehört zur festen Wendung oder ist das Infinitiv-Zeichen', () => {
     expect(['to begin with', 'to make matters worse', 'to some extent', 'to say the least', 'to make a long story short', 'to no avail', 'to be fair'].filter(verbTo)).toEqual([]);
+    // Ohne Satz ist auch dieses „to“ nie Pflicht (Emrah 23.11.2026), in der Lücke steht es da.
+    expect([looseOf('to make matters worse', null), looseOf('to be honest', null), looseOf('to adjust', null)]).toEqual([{ toFree: true }, {}, { toFree: true }]);
     expect(['to adjust', 'to make things up', 'to begin', 'to tell the truth'].filter(verbTo)).toHaveLength(4);
   });
 });
@@ -38,6 +41,7 @@ describe('Komma in der Wendung', () => {
   it('ist nie Pflicht, und das Wort wird im eigenen Satz erkannt', () => {
     expect(['first come, first served', 'first come first served', 'First come , first served.'].map((x) => checkAnswer(x, t, d).outcome)).toEqual(['ok', 'ok', 'ok']);
     expect(['first come, first serve', 'first come first serve', 'first come first save'].map((x) => checkAnswer(x, t, d).outcome === 'syn')).toEqual([true, true, false]);
+    expect([usedIn('I had to pull myself together before the call.', 'pull yourself together', 'ch'), usedIn('They helped themselves to cake.', 'help yourself', 'ch')]).toEqual([true, true]);
     expect(usedIn('Seats are first come, first served.', 'first come, first served', 'ch')).toBe(true);
   });
 });

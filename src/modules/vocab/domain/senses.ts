@@ -211,8 +211,10 @@ export type Mn = {
   cue?: string;
   wx?: { en: string; de: string; cue?: string; pv: string; t: number; bad?: number }[];
   col?: Record<string, unknown>[];
+  /** „Passt auch“ nur für diese Bedeutung (*raise* „großziehen“ → *bring up*). */
+  syn?: string[];
   t: number;
-  /** Herkunft: `word-senses@1`, `care:<kennung>` bzw. der Absender des Pflege-Auftrags. */
+  /** Herkunft: `word-senses@1`, `alltag@1`, `care:<kennung>` bzw. der Absender des Pflege-Auftrags. */
   by: string;
 };
 
@@ -289,7 +291,7 @@ function rawMns(doc: Doc | null | undefined): Doc[] {
 }
 
 /** Eine Bedeutung zum Zeigen und Üben: `i` = Index in der Karte (0 = Karte selbst). */
-export type Meaning = { i: number; de: string; pos: string; def: string; pat: string; ex: string; exDe: string; cue: string; wx: Doc[]; col: unknown[]; t: number; by: string };
+export type Meaning = { i: number; de: string; pos: string; def: string; pat: string; ex: string; exDe: string; cue: string; wx: Doc[]; col: unknown[]; syn: string[]; t: number; by: string };
 
 /**
  * Alle Bedeutungen der Karte (0 = die Karte selbst, dann gültige `mns`: `de` und ein Satz mit genau einer Markierung). Ungültige Einträge fallen
@@ -297,7 +299,7 @@ export type Meaning = { i: number; de: string; pos: string; def: string; pat: st
  */
 export function meaningsOf(doc: Doc | null | undefined): Meaning[] {
   if (!doc) return [];
-  const own: Meaning = { i: 0, de: str(doc.de), pos: str(doc.pos), def: str(doc.def), pat: str(doc.pat), ex: str(doc.ex), exDe: '', cue: '', wx: [], col: Array.isArray(doc.col) ? doc.col : [], t: 0, by: '' };
+  const own: Meaning = { i: 0, de: str(doc.de), pos: str(doc.pos), def: str(doc.def), pat: str(doc.pat), ex: str(doc.ex), exDe: '', cue: '', wx: [], col: Array.isArray(doc.col) ? doc.col : [], syn: [], t: 0, by: '' };
   const out: Meaning[] = [own];
   rawMns(doc).forEach((m, k) => {
     const de = str(m.de);
@@ -314,6 +316,7 @@ export function meaningsOf(doc: Doc | null | undefined): Meaning[] {
       cue: str(m.cue),
       wx: Array.isArray(m.wx) ? m.wx.filter(isObj).filter((x) => x.bad !== 1 && str(x.en)) : [],
       col: Array.isArray(m.col) ? m.col : [],
+      syn: Array.isArray(m.syn) ? m.syn.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 8) : [],
       t: typeof m.t === 'number' ? m.t : 0,
       by: str(m.by),
     });
@@ -466,7 +469,7 @@ export function senseChoice(ms: readonly Meaning[], i: number, seed: number): Se
 
 /** Kürzlich (in `days` Tagen bis `nowMs`) aus der Pflege ergänzte Bedeutungen der Karte (`by` nicht von `word-senses` beim Speichern). */
 export function freshMeanings(doc: Doc, nowMs: number, days = 7): Meaning[] {
-  return meaningsOf(doc).filter((m) => m.i > 0 && m.t > 0 && nowMs - m.t <= days * 86_400_000 && m.t <= nowMs && !m.by.startsWith('word-senses'));
+  return meaningsOf(doc).filter((m) => m.i > 0 && m.t > 0 && nowMs - m.t <= days * 86_400_000 && m.t <= nowMs && !/^(?:word-senses|alltag@)/.test(m.by));
 }
 
 // ---------------------------------------------------------------- Gezeigte Bedeutungen (learning-scientist 10.12.2026, S1)

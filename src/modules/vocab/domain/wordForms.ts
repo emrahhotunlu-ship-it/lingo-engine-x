@@ -37,6 +37,8 @@ export function pluralsOf(w: string): string[] {
  */
 const KEEP_TO = new Set(['a', 'an', 'the', 'my', 'your', 'our', 'his', 'her', 'their', 'some', 'this', 'that', 'what', 'date', 'no', 'and', 'be']);
 const FIXED_TO = /^to (?:(?:begin|start) with|make (?:matters|things) worse|say the least|top it (?:all )?off|name (?:just )?a few|put it (?:mildly|simply|bluntly)|tell you the truth|(?:make|cut) a long story short)$/;
+/** Feste Wendung mit „to“ (*to make matters worse*): in der Lücke steht es da, beim Tippen ohne Satz ist es trotzdem nie Pflicht. */
+export const fixedTo = (normalized: string): boolean => FIXED_TO.test(normalized);
 export function verbTo(normalized: string): boolean {
   const m = /^to (\S+)/.exec(normalized);
   return !!m && !KEEP_TO.has(m[1]!) && !FIXED_TO.test(normalized);

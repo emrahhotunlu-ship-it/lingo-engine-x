@@ -189,9 +189,10 @@ export function cardOf(x: CardIn): CardModel | null {
   // Nur sichere Sätze (learning-scientist Nr. 1, Blocker): bei Bedeutung 0 der Ankersatz und geprüfte Claude-Sätze; ungeprüfte Quellen (`xEx`,
   // Satzbank, sonstige `wx`) können das Wort in einer anderen Bedeutung zeigen – dann würde die richtige Antwort als „andere Bedeutung“ falsch.
   const only = m.i === 0 ? safeSenseKeys(x.doc) : meaningKeys(m);
-  // Nebenbedeutung (Nr. 3): Lehrer-Angaben (Synonyme, Warum, falscher Freund) und `gr.var` gehören zur Hauptbedeutung; nur britische Formen gelten.
+  // Nebenbedeutung (Nr. 3): Lehrer-Angaben (Synonyme, Warum, falscher Freund) und `gr.var` gehören zur Hauptbedeutung; britische Formen gelten immer,
+  // „passt auch“ nur, was an der Nebenbedeutung selbst steht (`mns[i].syn`).
   const teach: Teach = m.i === 0 ? x.teach : x.teach.uk ? { uk: x.teach.uk } : {};
-  const lex = m.i !== 0 && x.lex.gr?.var ? { ...x.lex, gr: { ...x.lex.gr, var: [] } } : x.lex;
+  const lex = m.i !== 0 && (x.lex.gr?.var || m.syn.length) ? { ...x.lex, gr: { ...x.lex.gr, var: m.syn } } : x.lex;
   const card = cardOfDoc({ ...x, lex, teach, doc: m.i === 0 ? x.doc : { ...viewOf(x.doc, m), trap: null }, sense: choice, only, safe: only });
   if (!card) return null;
   const others = ranked.filter((o) => o.i !== m.i && o.de).map((o) => o.de);

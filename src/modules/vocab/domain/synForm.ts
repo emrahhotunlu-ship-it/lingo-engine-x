@@ -11,14 +11,18 @@ const SELF: Readonly<Record<string, readonly string[]>> = { i: ['myself'], you: 
 const SELVES = Object.values(SELF).flat();
 /** Dasselbe für *your* einer Tätigkeit (*set an alarm* → *I set my alarm*); *it's your call* und *in your opinion* bleiben. */
 const OWN: Readonly<Record<string, string>> = { myself: 'my', yourself: 'your', yourselves: 'your', himself: 'his', herself: 'her', itself: 'its', ourselves: 'our', themselves: 'their' };
+/** *get on my nerves* → *annoy me*: die Person zum Besitzwort von *someone's*. */
+const OF: Readonly<Record<string, string>> = { my: 'me', your: 'you', his: 'him', her: 'her', its: 'it', our: 'us', their: 'them' };
+/** Objekt direkt vor der Lücke (*I heard him …*, *I told her to …*): es handelt. */
+const OBJECT: Readonly<Record<string, string>> = { me: 'i', him: 'he', her: 'she', us: 'we', them: 'they' };
 const NOT_DOING = /'|^(?:it|that|this|what|in|on|at|to|for|from|off|by|with|out|up|of|as)$/;
 /** Ohne Satz getippte Platzhalter. */
 const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
 /** Personen nach *the* und *my*, die ohne Satz für *someone* stehen dürfen (*give my sister a hand*) – sonst gälte *take the bus* als *take someone*. */
 const PEOPLE = new Set('team kids kid boss client clients guest guests family friend friends sister brother mom mother dad father parents son daughter children child neighbor neighbors colleague colleagues coworker coworkers husband wife customer customers guys girl boy man woman people group others baby teacher company'.split(' '));
 
-/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht, `self` = was für *yourself* dort passt, `aux` = Grundform nach Hilfsverb, *to* oder in einer Aufforderung, `by` = wer davor steht. */
-export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null; self: readonly string[]; aux: boolean; by: Subject };
+/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who`, `whose` und `poss` = was für *someone*, *someone's* und *your* steht, `self` = was für *yourself* dort passt, `aux` = Grundform nach Hilfsverb, *to* oder in einer Aufforderung, `by` = wer davor steht. */
+export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; whose: string | null; poss: string | null; self: readonly string[]; aux: boolean; by: Subject };
 
 const words = (s: string): string[] => s.replace(/[’‘]/g, "'").trim().split(/\s+/).filter(Boolean);
 const low = (s: string): string => s.toLowerCase();
@@ -32,7 +36,7 @@ const PASSIVE = /(?:^| )(?:am|is|are|was|were|be|been|being|get|gets|got)(?: \S+
 const MANY = /(?:^| )(?:people|children|men|women|police|feet|teeth|mice|fish|sheep|staff|data|media|crew|\S*folk)$| and (?:\S+ )*\S+$/;
 const tail = (before: string): string => low(before.split(/[,;:–]/).at(-1)!.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim());
 /** Das Subjekt direkt vor der Lücke, Adverbien überlesen: ich · Einzahl · Mehrzahl (auch *you*) · keins (Aufforderung) · unklar. */
-const SUBJECTS: readonly [RegExp, string][] = [[/^i /, 'i'], [/^(?:he|she|it|this|that|someone|everyone|nobody) /, 'one'], [/^(?:we|you|they|these|those|people) /, 'many']];
+const SUBJECTS: readonly [RegExp, string][] = [[/^i /, 'i'], [/^(?:he|she|it|this|that|someone|everyone|nobody) /, 'one'], [/^(?:we|you|they|these|those|people|(?:the|my|your|his|her|our|their) [a-z]*[^s\W]s) /, 'many'], [/^(?:the|a|an|my|your|his|her|our|their) /, 'one']];
 type Subject = 'i' | 'one' | 'many' | 'none' | null;
 function subjectOf(before: string): Subject {
   // *Call him now and …*, *You should sit down and …*: das Subjekt steht vor dem ersten Verb, nicht vor dem „and“.
@@ -64,6 +68,8 @@ function narrow(forms: VerbForm[], before: string): VerbForm[] {
 function selfOf(before: string): readonly string[] {
   const b = words(low(before.split(/[.!?:]/).at(-1)!)).map((w) => w.replace(/[,;]/g, '').replace(/'.*$/, ''));
   if (!b.length) return SELF.you!;
+  const near = OBJECT[(b.at(-1) === 'to' ? b.at(-2) : b.at(-1)) ?? ''];
+  if (near) return SELF[near]!;
   const at = b.findLastIndex((w) => w in SELF);
   // *It's hard to …* meint niemanden Bestimmten.
   if (b[at] === 'it' && b.at(-1) === 'to') return ['yourself', 'myself', 'ourselves'];
@@ -75,7 +81,7 @@ function selfOf(before: string): readonly string[] {
 export function slotUse(head: string, answer: string, before: string, noun: boolean): Use | null {
   const h = words(low(head));
   const a = words(low(answer));
-  const u: Use & { forms: VerbForm[] } = { forms: ['base'], be: null, plural: false, who: null, poss: null, self: selfOf(before), aux: bareAt(before), by: subjectOf(before) };
+  const u: Use & { forms: VerbForm[] } = { forms: ['base'], be: null, plural: false, who: null, whose: null, poss: null, self: selfOf(before), aux: bareAt(before) || (subjectOf(before) === null && / (?:and|or|but)$/.test(tail(before))), by: subjectOf(before) };
   let open = !noun;
   const step = (i: number, j: number): boolean => {
     if (i === h.length) return j === a.length;
@@ -89,6 +95,12 @@ export function slotUse(head: string, answer: string, before: string, noun: bool
       return a.length >= j + n && step(i + 1, j + n) && ((u.who = a.slice(j, j + n).join(' ')), true);
     }
     if (t === 'your') return POSS.has(x) && step(i + 1, j + 1) && ((u.poss = x), true);
+    if (t === "someone's") {
+      const n = (x === 'the' || POSS.has(x)) && /(?:'s|s')$/.test(a[j + 1] ?? '') ? 2 : 1;
+      const whose = a.slice(j, j + n).join(' ');
+      if (n === 1 && !POSS.has(x) && !/(?:'s|s')$/.test(x)) return false;
+      return step(i + 1, j + n) && ((u.whose = whose), (u.who = OF[whose] ?? whose.replace(/'s?$/, '')), true);
+    }
     if (t === 'yourself') return SELVES.includes(x) && step(i + 1, j + 1) && ((u.self = [x]), true);
     const forms = open ? VERB_FORMS.filter((f) => verbForms(t)[f].includes(x)) : [];
     if (x !== t && !forms.length) {
@@ -112,7 +124,7 @@ const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|li
 /** *am/are* bzw. *was/were* zum Subjekt vor der Lücke; ist es unklar, alle. */
 const beFor = (f: 'base' | 'past', by: Subject): string[] => {
   const all = f === 'base' ? ['am', 'are'] : ['was', 'were'];
-  return by === 'i' || by === 'one' ? [all[0]!] : by === 'many' ? [all[1]!] : f === 'base' ? ['be', ...all] : all;
+  return by === 'i' || by === 'one' ? [all[0]!] : by === 'many' ? [all[1]!] : all;
 };
 
 /** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
@@ -127,7 +139,7 @@ export function formsOf(phrase: string, u: Use): string[] {
   }
   const own = u.poss || NOT_DOING.test(low(t[0] ?? '')) ? -1 : t.findIndex((w) => low(w) === 'your');
   if (own >= 0) return [...new Set(u.self.map((x) => OWN[x]!))].flatMap((p) => formsOf([...t.slice(0, own), p, ...t.slice(own + 1)].join(' '), { ...u, poss: p }));
-  const rest = t.map((w) => (low(w) === 'someone' && u.who ? u.who : low(w) === 'your' && u.poss ? u.poss : w));
+  const rest = t.map((w) => (low(w) === 'someone' && u.who ? u.who : low(w) === 'your' && u.poss ? u.poss : low(w) === "someone's" && u.whose ? u.whose : w));
   if (u.plural) return pluralsOf(low(rest.at(-1)!)).map((p) => [...rest.slice(0, -1), p].join(' '));
   const first = low(rest[0] ?? '');
   const line = (v: string): string => [v, ...rest.slice(1)].join(' ');
@@ -170,6 +182,12 @@ export function toPattern(given: string, pattern: string, o: { loose?: boolean; 
         (loose ? go(0, t) : null)
       );
     if (t === 'your') return x && (POSS.has(x) || x === "one's") ? go(1, t) : null;
+    if (t === "someone's")
+      return (
+        (x !== undefined && (POSS.has(x) || /^(?:someone|somebody|one|sb)'s$/.test(x)) ? go(1, t) : null) ??
+        (x !== undefined && (x === 'the' || POSS.has(x)) && PEOPLE.has((g[j + 1] ?? '').replace(/'s?$/, '')) ? go(2, t) : null) ??
+        (loose ? go(0, t) : null)
+      );
     if (t === 'yourself') return x && (SELVES.includes(x) || x === 'oneself') ? go(1, t) : null;
     if (x !== undefined && (us(x) === us(t) || (i === 0 && VERB_FORMS.some((f) => verbForms(t)[f].includes(x))))) return go(1, x);
     return (loose && i === 0 && t === 'be' ? go(0, t) : null) ?? (slip && x !== undefined ? go(1, x, false) : null);

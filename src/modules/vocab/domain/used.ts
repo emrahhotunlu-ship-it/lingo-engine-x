@@ -17,8 +17,9 @@ const PLACEHOLDER = new Set(['sth', 'sb', 'smth', 'sth.', 'sb.', 'someone', 'som
 /** Ein Besitzwort im Stichwort steht für jedes (*change your mind* → *I changed my mind*). */
 const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
 /** Wie `matchesWord`, dazu die kurzen Verben (*go/went*, *do/did*) und eine feste -s-Form (*it takes me* → *it took me*). */
+const SELF = /^(?:my|your|him|her|it|one)self$|^(?:our|your|them)selves$/;
 const same = (w: string, h: string): boolean =>
-  matchesWord(w, h) || (h === 'your' && POSS.has(w)) || ((h === 'go' || h === 'do') && (w === `${h}ing` || sameIrregularVerb(w, h))) || (h.length > 3 && h.endsWith('s') && sameIrregularVerb(w, h.slice(0, -1)));
+  matchesWord(w, h) || (h === 'yourself' && SELF.test(w)) || (h === 'your' && POSS.has(w)) || ((h === 'go' || h === 'do') && (w === `${h}ing` || sameIrregularVerb(w, h))) || (h.length > 3 && h.endsWith('s') && sameIrregularVerb(w, h.slice(0, -1)));
 const INSERT_MAX = 2;
 const GAP_MAX = 3;
 const WINDOW = 6;

@@ -1,7 +1,7 @@
 import { isDrillSentence, lemmaCandidates } from '../shared';
 import { inflections, normalize, PARTICLES, PREPOSITIONS, type Target } from './check';
 import { formsOf, type Use, slotUse } from './synForm';
-import { verbTo } from './wordForms';
+import { fixedTo, verbTo } from './wordForms';
 import { CUE_MAX_LV, leaks, pickSentence } from './forms';
 import { hash32 } from './rand';
 import { exampleKey, exDeKey } from './sentKey';
@@ -162,7 +162,7 @@ export function beAdjHead(head: string): boolean {
  * Form in den Satz passen, mehr wird nicht aufgeweicht.
  */
 export function looseOf(head: string, gap: Gap | null): Pick<Target, 'toFree' | 'beFree'> {
-  if (!infinitiveTo(head)) return {};
+  if (!infinitiveTo(head)) return !gap && fixedTo(normalize(head)) ? { toFree: true } : {};
   if (!gap) return { toFree: true, ...(beAdjHead(head) ? { beFree: true } : {}) };
   const a = normalize(gap.answer);
   const base = normalize(head).split(' ')[1];

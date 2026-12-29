@@ -2,10 +2,11 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readAlltag } from '../../../src/modules/vocab/data/alltag';
+import { lexOf } from '../../../src/modules/vocab/data/lex';
 import { freshDoc } from '../../../src/modules/vocab/data/refill';
 import { gapUse, locateGap, sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
 import { cardOf, type CardModel, checkMeaning, evaluate, wordShown } from '../../../src/modules/vocab/domain/flow';
-import { meaningsOf } from '../../../src/modules/vocab/domain/senses';
+import { freshMeanings, meaningsOf } from '../../../src/modules/vocab/domain/senses';
 import { alltagPool, plainEx } from '../../../src/modules/vocab/domain/sources';
 import { formsOf, toPattern, slotUse } from '../../../src/modules/vocab/domain/synForm';
 import { fairCheck } from '../../../src/modules/vocab/domain/twin';
@@ -59,6 +60,15 @@ describe('Alltagsliste: Lücke und Wort', () => {
         }
     }
     expect(bad).toEqual([]);
+  });
+  it('jede Karte ist lesbar (strenges Lern-Schema), und „passt auch“ der weiteren Bedeutung steht nur dort', () => {
+    expect(DOCS.filter(({ doc }) => !lexOf(doc)).map(({ e }) => e.w)).toEqual([]);
+    expect(ITEMS.filter((e) => e.syn.length > 8 || (e.m2 ?? []).some((m) => m.syn.length > 8)).map((e) => e.w)).toEqual([]);
+    for (const { e, doc } of DOCS) {
+      expect((doc.lex as Lex).gr?.var ?? []).toEqual(e.syn);
+      expect(meaningsOf(doc).slice(1).map((m) => m.syn)).toEqual((e.m2 ?? []).map((m) => m.syn));
+      expect(freshMeanings(doc, T0)).toEqual([]);
+    }
   });
   it('das Stichwort wird im eigenen Satz erkannt (auch „changed my mind“, „was about to“)', () => {
     expect(DOCS.flatMap(({ e, doc }) => e.s.filter((s) => !usedIn(plainEx(s.x), e.w, (doc.lex as Lex).k)).map((s) => `${e.w}: ${plainEx(s.x)}`))).toEqual([]);
@@ -125,7 +135,13 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('keep a promise', 'keep a promise', 'keep your word', "It's important to ")).toEqual(['keep your word', 'keep my word', 'keep our word']);
     expect(forms("it's up to you", "it's up to you", "it's your call", 'I think ')).toEqual(["it's your call"]);
     expect(forms('have nothing to do with', 'has nothing to do with', "don't have anything to do with", 'This ')).toEqual(["doesn't have anything to do with"]);
-    expect(forms('get it over with', 'get it over with', 'be done with it', 'Call him now and ')).toContain('be done with it');
+    expect(forms('get it over with', 'get it over with', 'be done with it', 'Call him now and ')).toEqual(['be done with it']);
+    expect(forms('take place', 'take place', 'be held', 'Weddings sometimes ')).toEqual(['am held', 'are held']);
+    expect(forms('chuckle', 'chuckle', 'laugh to yourself', 'I heard him ')).toEqual(['laugh to himself']);
+    expect(forms('behave', 'behave', 'control yourself', 'I told the kids and her to ')).toEqual(['control herself']);
+    expect(forms("get on someone's nerves", 'getting on my nerves', 'annoy someone', 'That noise is really ')).toEqual(['annoying me']);
+    expect(forms("take someone's word for it", 'took her word for it', 'believe someone', 'We ')).toEqual(['believed her']);
+    expect(forms("get on someone's nerves", "got on the boss's nerves", 'bug someone', 'It ')).toEqual(['bugged the boss']);
     expect(forms('get it over with', 'get it over with', 'be done with it', 'You should call him and ')).toEqual(['be done with it']);
     expect(forms('get it over with', 'got it over with', 'be done with it', 'I called him and ')).toEqual(['was done with it']);
     expect(forms('hit', 'hit', 'strike', 'She turned around and ')).toEqual(['struck']);
@@ -137,6 +153,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('hit', 'hit', 'strike', 'The kids ')).toEqual(['strike', 'struck']);
     expect(forms('hit', 'hit', 'strike', 'The people ')).toEqual(['strike', 'struck']);
     expect(toPattern('enjoy myself', 'enjoy yourself')).toBe('enjoy yourself');
+    expect(['get on my nerves', "get on my boss's nerves", "get on someone's nerves", 'get on nerves'].map((g) => toPattern(g, "get on someone's nerves", { loose: true }))).toEqual(Array(4).fill("get on someone's nerves"));
   });
   it('gleichlautende Formen (*put off*) entscheidet der Satz davor', () => {
     expect(forms('put off', 'put off', 'postpone', 'We had to ')).toEqual(['postpone']);
@@ -227,6 +244,19 @@ describe('„passt auch“ in der Form der Lücke', () => {
     }
     if (process.env.SYN_LISTE) writeFileSync(process.env.SYN_LISTE, `| r | Wort | Satz | passt auch |\n|---|---|---|---|\n${rows.join('\n')}\n`);
     expect(bad).toEqual([]);
+  });
+  it.skipIf(TEIL)('zwei Bedeutungen: „passt auch“ gilt je Bedeutung (raise: erhöhen = increase, großziehen = bring up)', () => {
+    const { doc } = DOCS.find(({ e }) => e.w === 'raise')!;
+    const lex = { ...(doc.lex as Lex), intro: '2026-12-01', lv: 4 as const };
+    const seen = new Set<number>();
+    for (let d = 0; d < 40; d++) {
+      const m = cardOf({ task: { path: 'vocab/raise', form: 'gap', step: 0, intro: false, planned: true, why: '', sent: 's', cue: true }, doc: { ...doc, msh: [0, 1] }, lex: { ...lex, sn: [], u: { ...lex.u, reps: d } }, teach: {}, nowMs: T0, sbGate: null })!;
+      seen.add(m.meaning ?? 0);
+      const past = m.answer.toLowerCase() === 'raised';
+      const [up, grow] = past ? ['increased', 'brought up'] : ['increase', 'bring up'];
+      expect([m.meaning, evaluate(m, up, dict).outcome === 'syn', evaluate(m, grow, dict).outcome === 'syn']).toEqual([m.meaning, m.meaning === 0, m.meaning === 1]);
+    }
+    expect([...seen].sort()).toEqual([0, 1]);
   });
   it('jede Verwechslung bringt ihren Hinweis, auch gebeugt', () => {
     const bad: string[] = [];

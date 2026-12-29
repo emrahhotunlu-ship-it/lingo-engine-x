@@ -93,12 +93,13 @@ const shownEx = (x: string, word: string): string => (locateGap(plainEx(x), word
  * späteren Abfragen, zählen auch bei mehreren Bedeutungen als sicher), „passt auch“ als `lex.gr.var`, Verwechslungen als `trap`.
  */
 function alltagDoc(f: Fresh, id: string, nowMs: number): { path: string; doc: Doc } {
-  const syn = [...new Set([...(f.syn ?? []), ...(f.m2 ?? []).flatMap((m) => m.syn)])].slice(0, 12);
+  // Höchstens 8: mehr läse das strenge `lex`-Schema nicht (die Karte wäre unlesbar). „Passt auch“ einer weiteren Bedeutung steht an ihr selbst.
+  const syn = (f.syn ?? []).slice(0, 8);
   // Weitere Bedeutungen der Liste: dieselbe Form wie geprüfte Bedeutungen (domain/senses.ts `Mn`), sofort geübt wie die erste.
   const mns = (f.m2 ?? []).slice(0, SENSE_MAX - 1).flatMap((m): Mn[] => {
     const [a, ...more] = m.s;
     const pos = sensePos(m.p);
-    return a ? [{ pos: pos ? cardPos(pos) : m.p, de: m.d, def: m.g, ex: a.x, exDe: a.xd, wx: more.map((s) => ({ en: shownEx(s.x, f.word), de: s.xd, pv: 'alltag@1', t: nowMs })), col: [], t: nowMs, by: 'alltag@1' }] : [];
+    return a ? [{ pos: pos ? cardPos(pos) : m.p, de: m.d, def: m.g, ex: a.x, exDe: a.xd, wx: more.map((s) => ({ en: shownEx(s.x, f.word), de: s.xd, pv: 'alltag@1', t: nowMs })), col: [], ...(m.syn.length ? { syn: m.syn.slice(0, 8) } : {}), t: nowMs, by: 'alltag@1' }] : [];
   });
   const doc: Doc = {
     id,
