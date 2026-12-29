@@ -99,8 +99,8 @@ test('Touch-Ziele am Handy mindestens 44 × 44 px', async ({ page }) => {
   await openOverview(page);
   await openSettings(page);
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.waitForTimeout(400);
-  const small = await page.evaluate(() =>
+  // Unter Last läuft das Einblenden (Verkleinerung auf 99 %) länger: messen, bis es steht.
+  const small = () => page.evaluate(() =>
     Array.from(document.querySelectorAll<HTMLElement>('button, [role="radio"], a[href], input, select, textarea'))
       // Antippbare Wörter im Fließtext (`.lx-word`) fallen unter die Inline-Ausnahme von WCAG 2.5.8.
       .filter((el) => el.offsetParent !== null && !el.classList.contains('sr-only') && !el.classList.contains('lx-word'))
@@ -108,7 +108,7 @@ test('Touch-Ziele am Handy mindestens 44 × 44 px', async ({ page }) => {
       .filter(({ r }) => r.width < 44 || r.height < 44)
       .map(({ label, r }) => `${label} (${Math.round(r.width)}×${Math.round(r.height)})`),
   );
-  expect(small).toEqual([]);
+  await expect.poll(small, { timeout: 8000 }).toEqual([]);
 });
 
 // Phase 6: Dein Stand (vier Reiter) und Wortschatztest je Modus und Breite.

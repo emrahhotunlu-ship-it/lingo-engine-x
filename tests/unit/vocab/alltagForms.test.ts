@@ -221,8 +221,9 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(evaluate({ ...c, target }, 'reached a decision', dict).outcome).toBe('syn');
     expect(evaluate({ ...c, target }, 'reach a decision', dict).outcome).not.toBe('syn');
     const at = (w: string, answer: string) => cardsOf(DOCS.find(({ e }) => e.w === w)!.doc).find((x) => x.answer.toLowerCase() === answer)!;
-    expect(evaluate(at('it takes me', 'it took me'), 'It takes me', dict).outcome).toBe('infl');
-    expect(evaluate(at('take care of', 'takes care of'), 'took care of', dict).outcome).toBe('infl');
+    // Andere Zeit = gewusst, mit Hinweis (Emrah 29.12.2026, `tenseOf`); jede andere falsche Form bleibt ein Formfehler.
+    expect(evaluate(at('it takes me', 'it took me'), 'It takes me', dict)).toMatchObject({ outcome: 'typo', note: 'tensePast' });
+    expect(evaluate(at('take care of', 'takes care of'), 'took care of', dict)).toMatchObject({ outcome: 'typo', note: 'tenseNow' });
     expect(evaluate(at('take care of', 'takes care of'), 'taking care of', dict).outcome).toBe('infl');
   });
   it('alle Einträge × alle Gleichwertigen × alle Sätze: passende Form zählt, die Grundform nur, wo sie passt', () => {

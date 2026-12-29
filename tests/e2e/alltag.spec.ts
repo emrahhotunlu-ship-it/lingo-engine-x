@@ -158,7 +158,7 @@ for (const vp of [
       await screen(page, 'vlearn');
       for (let i = 0; i < 5; i++) {
         await toAsk(page);
-        const cue = (await page.getByTestId('vm-cue').innerText()).trim();
+        const cue = (await page.getByTestId('vm-cue').innerText()).replace(/\s*Vergangenheit$/, '').trim(); // „Vergangenheit“ steht als Zusatz dabei
         const e = LIST.find((x) => cue.endsWith(x.d) && x.trap.some((y) => /^[a-z]+$/.test(y.w)));
         if (!e) {
           await page.getByTestId('vm-dunno').click();
@@ -229,7 +229,7 @@ for (const vp of [
       let trapped = false;
       for (let i = 0; i < 20; i++) {
         await expect(page.getByTestId('vm-progress')).toHaveText(`${i + 1} von 20`);
-        const cue = (await page.getByTestId('vm-cue').innerText()).trim();
+        const cue = (await page.getByTestId('vm-cue').innerText()).replace(/\s*Vergangenheit$/, '').trim(); // „Vergangenheit“ steht als Zusatz dabei
         const text = await page.getByTestId('vlearn').innerText();
         // Eintrag über Bedeutung und Satz (dieselbe Bedeutung haben auch andere Wörter).
         const e = LIST.find((x) => cue.endsWith(`: ${x.d}`) && x.s.some((s) => text.replace(/\s+/g, ' ').includes(s.x.split('[')[0]!.trim())))!;

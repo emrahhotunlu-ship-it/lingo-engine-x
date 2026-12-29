@@ -974,3 +974,7 @@ Emrah: „die meist gebrauchten Wörter … kenn ich entweder nicht oder bin mir
 - Statt weiterer Einzel-Portionen à 400 kommt die ganze Liste: 2.709 Einträge (400 vorhandene + 2.309 neue). Die Lehrer-Auswahl hat rund 650 seltene oder doppelte gestrichen und 80 fehlende ergänzt.
 - Die Menge am Tag bleibt (höchstens zehn neue, 80 % der Wörter-Zeit für Alltagswörter). Schneller geht es nur über Gekonntes: „Kennst du es schon?“ und der freiwillige Alltags-Check sortieren es aus.
 - Fairness vor Strenge: Eine gleichwertige Antwort zählt in jeder richtigen Form, britische Formen auch; ein echter Bedeutungsunterschied (*few* / *a few*) bleibt falsch mit Hinweis.
+
+## 29.12.2026 – Nach jeder Antwort von selbst vorlesen; die Zeit steht in der Frage (Emrah)
+- **Vorlesen:** „ich will nicht immer tippen müssen“ → auf jeder Wortkarte liest die App nach der Antwort den ganzen Satz (ohne Satz: das Wort) einmal vor, egal ob gewählt, getippt oder aufgedeckt. Standard an; aus über „…“ › „Nach der Antwort vorlesen“ oder Einstellungen › Stimme. Gilt je Gerät (`lx:speak-after`).
+- **Zeit der Lücke:** „diese aufgabe fand ich komisch und nicht gut lösbar“ (ohne Bild; nach den Antworten des Tages *___ forever to find a parking spot*). Passen Gegenwart und Vergangenheit in einen Satz, darf die App nicht raten lassen: Verlangt die Lücke die Vergangenheit, steht „Vergangenheit“ in der Frage. Das richtige Wort in der anderen Zeit gilt als gewusst („Wort richtig, andere Form“), kein Rückfall. *Did you left* bleibt ein Formfehler, der Grund nennt das Hilfsverb.

@@ -801,6 +801,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
     card.cue && !meaningLike && !band ? (
       <p className="lx-t-support text-muted" data-testid="vm-cue" lang={lang}>
         {t(card.cue.ff ? 'vmCueFf' : 'vmCue', { de: card.cue.de })}
+        {card.cue.past && ' '}
+        {card.cue.past && <strong className="bg-accent-soft text-accent-text ml-0.5 inline-block rounded-full px-2 font-semibold">{t('vmCuePast')}</strong>}
       </p>
     ) : null;
   // Tipp: gesucht ist das englische Wort → sein Anfang; gesucht ist die Bedeutung → die englische Erklärung, sonst der Anfang des deutschen Worts.

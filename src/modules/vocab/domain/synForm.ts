@@ -194,3 +194,34 @@ export function toPattern(given: string, pattern: string, o: { loose?: boolean; 
   };
   return (step(0, 0, false) ?? (loose ? step(0, 0, true) : null))?.join(' ') ?? given;
 }
+
+/** Zeit der Lücke: gesucht ist die Vergangenheit bzw. die Gegenwart; `other` = dieselbe Wendung in der anderen Zeit. */
+export type Tense = { want: 'past' | 'now'; other: readonly string[] };
+const INNER = /^(it|that|this|he|she) (\S+?)(?:(?<=o|ch|sh|x|ss)es|s)(?= |$)/;
+/**
+ * *___ forever to find a parking spot* (Emrah 29.12.2026, „nicht gut lösbar“): Hier passen *It takes me* und *It took me*, der Satz allein verrät die
+ * Zeit nicht. Deshalb steht „Vergangenheit“ schon in der Frage, und dasselbe Wort in der anderen Zeit gilt als gewusst. Nur wo die Lücke wirklich
+ * eine Zeit trägt: nicht nach Hilfsverb (*Did you leave*), Vollendung oder „be“. `null` = keine Zeit zu wählen.
+ */
+export function tenseOf(head: string, answer: string, before: string): Tense | null {
+  // Steht das Subjekt mit in der Wendung (*it takes me*), gehört es vor die Lücke.
+  const inner = INNER.exec(low(head));
+  if (inner) {
+    const [subject, ...rest] = answer.trim().split(/\s+/);
+    if (low(subject ?? '') !== inner[1]) return null;
+    const t = tenseOf(inner[2]! + head.slice(inner[0].length), rest.join(' '), `${before} ${subject}`);
+    return t && { ...t, other: t.other.map((x) => `${subject} ${x}`) };
+  }
+  const h = head.replace(/^to /i, '');
+  const u = slotUse(h, answer, before, false);
+  if (!u || u.plural || !isVerb(low(words(h)[0] ?? ''))) return null;
+  const only = u.forms.length === 1 ? u.forms[0]! : null;
+  const other = (forms: readonly VerbForm[]): string[] => formsOf(h, { ...u, be: null, forms }).filter((x) => low(x) !== low(answer));
+  if (only === 'past') return { want: 'past', other: other(u.by === 'one' ? ['s'] : u.by === null ? ['base', 's'] : ['base']) };
+  if (only === 's' || (only === 'base' && !u.aux && (u.by === 'i' || u.by === 'many'))) return { want: 'now', other: other(['past']) };
+  return null;
+}
+
+const HELPER = /(?:^|.* )(do|does|did|can|could|will|would|should|may|might|must|to|(?:do|does|did|ca|could|wo|would|should|must)n't)(?: \S+){0,2}$/;
+/** Das Hilfsverb vor der Lücke, das die Grundform verlangt (*Did you leave …?*): für den Grund „Nach did steht die Grundform“. */
+export const helperOf = (before: string): string | null => HELPER.exec(tail(before))?.[1] ?? null;

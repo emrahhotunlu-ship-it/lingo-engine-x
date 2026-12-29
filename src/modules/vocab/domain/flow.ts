@@ -1,7 +1,7 @@
 import { isProblem, leechTreatment } from './leech';
 import { addDays, dayKey } from '../shared';
 import { type Band, bandOf } from './band';
-import { type CardSentence, chooseSentence, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences, gapUse } from './card';
+import { type CardSentence, chooseSentence, type Cue, cueOf, exampleKey, exDeKey, familyCard, headShown, type Pos, posOf, sentencesOf, targetOf, type Teach, tipOf, usableSentences, gapUse } from './card';
 import { ANCHOR_NEW_DAY, anchorRenewed, famOf, type FamPos } from './care';
 import { type Catalog, loadByDay } from './catalog';
 import { type Check, type CheckDict, checkAnswer, damerau, inflections, normalize, type Target } from './check';
@@ -67,7 +67,7 @@ export type CardModel = {
   answer: string;
   target: Target;
   /** „Gesucht: …“ an der Lücke. */
-  cue: { de: string; ff: boolean } | null;
+  cue: Cue | null;
   /** Lernschritt A: Anfangsbuchstaben stehen schon da (Tipp gilt als genutzt). */
   firstLetters: boolean;
   moreSentences: boolean;
@@ -256,22 +256,23 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   // Kontrastkarte: frischer Satz (nie der zuletzt gezeigte), „Gesucht: …“ immer (auch auf hohen Stufen) – die Falle ist der Grund der Karte.
   if (task.form === 'contrast') {
     const contrast = { w: lex.ct?.w ?? null, ff: teach.ff ?? null, pair: teach.pair ?? null };
-    const cue = de ? { de, ff: !!teach.ff } : null;
     const s = chooseSentence(lexS, usable, day, { fresh: true, avoid: x.avoid ?? null, unseen });
-    if (!s) return { ...noSentence('contrast', 'nosent'), cue, contrast };
-    return { ...base, mode: 'gap', form: 'contrast', sentence: s, answer: s.gap.answer, target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head), cue, firstLetters: false, contrast };
+    if (!s) return { ...noSentence('contrast', 'nosent'), cue: cueOf({ ...lex, lv: 1 }, de, teach), contrast };
+    const target = targetOf(lex, s.gap.answer, pos, teach, s.gap, head);
+    return { ...base, mode: 'gap', form: 'contrast', sentence: s, answer: s.gap.answer, target, cue: cueOf({ ...lex, lv: 1 }, de, teach, target), firstLetters: false, contrast };
   }
   if (task.intro) {
     const s = chooseSentence(lexS, usable, day, { anchorOnly: true });
     if (!s) return { ...noSentence('intro', 'intro'), cue: cueOf({ ...lex, lv: 1 }, de, teach) };
+    const target = targetOf(lex, s.gap.answer, pos, teach, s.gap, head);
     return {
       ...base,
       mode: 'intro',
       form: 'intro',
       sentence: s,
       answer: s.gap.answer,
-      target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head),
-      cue: cueOf({ ...lex, lv: 1 }, de, teach),
+      target,
+      cue: cueOf({ ...lex, lv: 1 }, de, teach, target),
       firstLetters: false,
     };
   }
@@ -320,14 +321,15 @@ function cardOfDoc(x: CardIn & { sense: SenseChoice | null; safe: ReadonlySet<st
   // Gebucht wird, was gezeigt wird (Politur P2, Prüfbericht S2): Eine Wendung mit ganzer Lücke ist ein freier Abruf (`gap`), keine Teil-Lücke.
   // `cloze_part` (höchstens „Schwer“) gilt erst wieder, wenn es eine Karte gibt, die wirklich nur einen Teil der Wendung offen lässt.
   const form: Form = task.form === 'gap_hint' ? 'gap_hint' : 'gap';
+  const target = targetOf(lex, s.gap.answer, pos, teach, s.gap, head);
   return {
     ...base,
     mode: 'gap',
     form,
     sentence: s,
     answer: s.gap.answer,
-    target: targetOf(lex, s.gap.answer, pos, teach, s.gap, head),
-    cue: task.cue ? cueOf(lex, de, teach) : null,
+    target,
+    cue: task.cue ? cueOf(lex, de, teach, target) : null,
     firstLetters: form === 'gap_hint',
   };
 }

@@ -186,3 +186,23 @@ test.describe('Nach der Antwort vorlesen (Emrah 29.12.2026)', () => {
     expect((await spoken(page)).filter((x) => x.trim())).toEqual([]);
   });
 });
+
+// Emrah 29.12.2026 („komisch und nicht gut lösbar“): „___ forever to find a parking spot.“ passt mit *It takes me* und *It took me*. Die Zeit steht jetzt
+// in der Frage, und das richtige Wort in der anderen Zeit gilt als gewusst.
+test.describe('Zeit der Lücke', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
+  test('„Gesucht: … Vergangenheit“; „It takes me“ → „Das Wort stimmt“', async ({ page }) => {
+    const en = 'It took me forever to find a parking spot.';
+    const doc: Doc = { id: 'harbor', word: 'it takes me', de: 'ich brauche (so lange für etwas)', def: 'I need this much time to do it', pos: 'phrase', state: 'learning', src: 'v5:alltag', ex: '[It took me] forever to find a parking spot.', exDe: { [exDeKey(en)]: 'Ich habe ewig gebraucht, um einen Parkplatz zu finden.' }, lex: { ...known(4, { u: NOW + 9 * D, b: NOW - D, step: { n: 11, at: NOW - 60_000, gap: 3 } }), k: 'ch' } };
+    await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/harbor': doc }) } });
+    await screen(page, 'vlearn');
+    await expect(page.getByTestId('vm-cue')).toHaveText('Gesucht: ich brauche (so lange für etwas) Vergangenheit');
+    expect(await layoutProblems(page)).toEqual([]);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/zeit-1-${THEME}.png` });
+    await typeInGap(page, 'It takes me');
+    await page.getByTestId('vm-check').click();
+    await expect(page.getByTestId('vm-why')).toContainText('Das Wort stimmt. In diesem Satz steht die Vergangenheit: It took me.');
+    await page.waitForTimeout(500);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/zeit-2-${THEME}.png` });
+  });
+});

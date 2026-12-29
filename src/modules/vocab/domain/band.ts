@@ -94,7 +94,7 @@ export function verdictOf(o: Outcome, note: string | undefined, grade: number | 
       return 'syn';
     case 'typo':
       // Offensive O1: richtiges Wort in anderer Form ist kein „fast richtig“ – die Überschrift sagt zuerst, dass das Wort stimmt.
-      return note === 'numPl' || note === 'numSg' || note === 'form' || note === 'afterA' ? 'form' : 'almost';
+      return note === 'numPl' || note === 'numSg' || note === 'form' || note === 'afterA' || note === 'tensePast' || note === 'tenseNow' ? 'form' : 'almost';
     case 'hyph':
     case 'odd':
       return 'almost';
@@ -192,6 +192,8 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
     case 'typo':
       if (check.note === 'numPl') return rule('vmWhyNumPl', v);
       if (check.note === 'numSg') return rule('vmWhyNumSg', v);
+      if (check.note === 'tensePast') return rule('vmWhyTensePast', v);
+      if (check.note === 'tenseNow') return rule('vmWhyTenseNow', v);
       if (check.note === 'form') return rule('vmWhyForm', v);
       if (check.note === 'afterA') return rule('vmWhyAfterA', v);
       return rule(check.note === 'an' ? 'vmWhyTypoAn' : 'vmWhyTypo', v);
@@ -199,6 +201,7 @@ export function whyOf(x: Pick<BandIn, 'check' | 'given' | 'answer' | 'de' | 'pos
       return rule('vmWhySpell', v);
     case 'infl':
       if (check.note === 'afterA') return rule('vmWhyAfterA', v);
+      if (check.note?.startsWith('helper:')) return rule('vmWhyInflHelper', { ...v, helper: check.note.slice(7) });
       return rule(check.note === 'article' ? 'vmWhyInflArticle' : 'vmWhyInfl', v);
     case 'hyph':
       return rule(pos ? 'vmWhyHyphPos' : 'vmWhyHyphNoPos', v);

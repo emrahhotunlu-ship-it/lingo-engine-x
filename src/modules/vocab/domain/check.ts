@@ -46,6 +46,10 @@ export type Target = {
    * andere Zeitform nur ein Formhinweis – das Wort ist gewusst.
    */
   bare?: boolean;
+  /** Die Lücke verlangt eine Zeit (`tenseOf`): dieselbe Wendung in der anderen Zeit ist gewusst, nur die Form weicht ab. */
+  tense?: { want: 'past' | 'now'; other: readonly string[] };
+  /** Hilfsverb vor der Lücke (*did*, *can*, *to*), das die Grundform verlangt: Grund bei *Did you left*. */
+  helper?: string;
 };
 
 export type CheckDict = {
@@ -339,6 +343,9 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   // M78: Präposition ergänzt, weggelassen oder getauscht, auch bei einem Lösungswort (*discuss about*); nicht, wenn die Präposition selbst die Lösung ist (*by/until*).
   if ((at.length > 1 || !PREPOSITIONS.has(at[0] as string)) && isPrepError(it, at)) return { outcome: 'prep' };
 
+  // Andere Zeit (*It takes me* statt *It took me*, Emrah 29.12.2026): oft passen beide in den Satz. Das Wort ist gewusst, wie bei der Zahl unten.
+  if (t.tense && inList(input, t.tense.other, us)) return { outcome: 'typo', note: t.tense.want === 'past' ? 'tensePast' : 'tenseNow', dist: 0 };
+
   // (c) Beugung: gleicher Stamm, nur die Endung (bei Mehrwort genau ein Wort)
   const tok = oneTokenDiff(it, at);
   const flat = (s: string) => s.replace(/[\s-]+/g, '');
@@ -355,7 +362,7 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   }
   // Beugung, auch unregelmäßig (*brought up*) und in britischer Schreibweise. Ohne Satz verlangt nichts eine bestimmte Form: Wort gewusst.
   if (tok && (isInfl(us(tok[0]), us(tok[1]), t.pos) || (t.pos !== 'noun' && (sameIrregularVerb(tok[0], tok[1]) || sameComparison(tok[0], tok[1])))))
-    return t.bare ? { outcome: 'typo', note: 'form', dist: 0 } : { outcome: 'infl', note: 'grammar' };
+    return t.bare ? { outcome: 'typo', note: 'form', dist: 0 } : { outcome: 'infl', note: t.helper ? `helper:${t.helper}` : 'grammar' };
   if (t.bare && at.length > 1 && it.filter((w) => !DETS.has(w)).join(' ') === at.filter((w) => !DETS.has(w)).join(' ')) return { outcome: 'ok', note: 'article' };
   // Artikel und Pronomen sind Grammatik, kein falsches Partnerwort (*raise a question* statt *raise the question*, *set them up*).
   if (tok && DETS.has(tok[0]) && DETS.has(tok[1])) return /^an?$/.test(tok[0]) && /^an?$/.test(tok[1]) ? { outcome: 'typo', dist: 1, note: 'an' } : { outcome: 'infl', note: 'article' };
