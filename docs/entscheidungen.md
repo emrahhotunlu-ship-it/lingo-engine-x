@@ -969,3 +969,8 @@ Emrah: „die meist gebrauchten Wörter … kenn ich entweder nicht oder bin mir
 - **Kurzer Tag:** 7 Minuten Wörter + 3 Minuten Grammatik (vorher 5 + 3 + 3).
 - **Sofort gültig:** Trägt der Plan von heute noch den alten Schritt 3, wird er nicht mehr gezeigt und nicht mehr verlangt (`domain/plan/retire`); der gespeicherte Plan bleibt unverändert.
 - **Tagesziel** bleibt bei den 30 Minuten, die Emrah selbst eingestellt hat.
+
+## 29.12.2026 – Alle nötigen Alltagswörter bis B2+ auf einmal (Emrah: „Ja eigentlich will ich alle nötigen Wörter für bis b2+ in der App haben??“)
+- Statt weiterer Einzel-Portionen à 400 kommt die ganze Liste: 2.709 Einträge (400 vorhandene + 2.309 neue). Die Lehrer-Auswahl hat rund 650 seltene oder doppelte gestrichen und 80 fehlende ergänzt.
+- Die Menge am Tag bleibt (höchstens zehn neue, 80 % der Wörter-Zeit für Alltagswörter). Schneller geht es nur über Gekonntes: „Kennst du es schon?“ und der freiwillige Alltags-Check sortieren es aus.
+- Fairness vor Strenge: Eine gleichwertige Antwort zählt in jeder richtigen Form, britische Formen auch; ein echter Bedeutungsunterschied (*few* / *a few*) bleibt falsch mit Hinweis.
