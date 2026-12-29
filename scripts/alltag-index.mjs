@@ -15,7 +15,7 @@ const files = readdirSync(dir)
     const n3 = { A2: 0, B1: 0, B2: 0 };
     for (const e of items) {
       n3[e.lvl]++;
-      heads.push([e.r, e.w, e.p, e.d, e.lvl]);
+      heads.push([e.r, e.w, e.p, e.also ? `${e.d}, ${e.also}` : e.d, e.lvl]);
     }
     return { f: n.replace(/\.json$/, ''), from: Math.min(...rs), to: Math.max(...rs), n: n3 };
   })

@@ -89,7 +89,7 @@ const matches = (w, target) => {
   return step(0, 0);
 };
 
-const head = (w) => w.toLowerCase().replace(/^to (?!be honest)/, '').trim();
+const head = (w) => w.toLowerCase().replace(/^to (?!be |some |make matters )/, '').trim();
 const british = () => {
   const py = read('scripts/atlas/british.py');
   const spell = [...py.slice(py.indexOf('SPELL = {'), py.indexOf('KEEP_US_OK')).matchAll(/'([a-z]+)': '([a-z]+)'/g)].map((m) => m[1]);
@@ -156,7 +156,7 @@ function checkSentences(e, list) {
 items.forEach((e, i) => {
   if (e.r !== i + 1) err(e, `Rang ${e.r} an Stelle ${i + 1}`);
   for (const k of ['w', 'd', 'g']) if (!isText(e[k])) err(e, `Feld ${k} fehlt`);
-  if (Object.keys(e).filter((k) => k !== 'm2').join() !== 'r,w,k,p,d,g,s,syn,trap,lvl') err(e, `Felder: ${Object.keys(e).join()}`);
+  if (Object.keys(e).filter((k) => k !== 'm2' && k !== 'also').join() !== 'r,w,k,p,d,g,s,syn,trap,lvl') err(e, `Felder: ${Object.keys(e).join()}`);
   if (!isText(e.d) || !isText(e.g) || !Array.isArray(e.s) || !Array.isArray(e.syn) || !Array.isArray(e.trap)) return;
   if (e.k !== (e.p === 'phrase' ? 'ch' : 'w')) err(e, `k ${e.k} passt nicht zu p ${e.p}`);
   if (!POS.has(e.p)) err(e, `Wortart ${e.p}`);

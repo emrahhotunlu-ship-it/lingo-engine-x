@@ -39,7 +39,7 @@ describe('Inhalt: Portionen und Verzeichnis', () => {
     }
   });
   it('die Stichwort-Liste stimmt (sonst `node scripts/alltag-index.mjs`)', () => {
-    expect(read('alltag-koepfe.json')).toEqual(all.map(({ e }) => [e.r, e.w, e.p, e.d, e.lvl]).sort((a, b) => (a[0] as number) - (b[0] as number)));
+    expect(read('alltag-koepfe.json')).toEqual(all.map(({ e }) => [e.r, e.w, e.p, e.also ? [e.d, e.also].join(', ') : e.d, e.lvl]).sort((a, b) => (a[0] as number) - (b[0] as number)));
   });
   it('jeder Eintrag ist gültig, `r` und Wort kommen nur einmal vor, jeder Satz hat genau eine Lücke', () => {
     const items = files.flatMap((f) => readAlltag(read(f)));
@@ -67,12 +67,15 @@ describe('Portionen nachladen und Niveau zählen', () => {
     const s = levelStats(src.index, [c(1, 'A2', 5), c(1, 'A2', 4), c(1, 'A2', 6), c(2, 'A2', 4), c(3, 'B1', 7), c(4, 'B2', 1, null), c(5, 'B2', 3), { doc: {}, lex: { lv: 6, intro: DAY } }]);
     expect(s).toEqual([{ lvl: 'A2', safe: 1, almost: 1, total: 60 }, { lvl: 'B1', safe: 1, almost: 0, total: 60 }, { lvl: 'B2', safe: 0, almost: 0, total: 60 }]);
   });
-  it('dasselbe Wort in anderer Bedeutung oder Wortart ist kein Alltagswort (outlet, scratch); alle anderen Überschneidungen mit der Business-Liste schon', () => {
+  it('dasselbe Wort in anderer Bedeutung oder Wortart ist kein Alltagswort (outlet, scratch …); alle anderen Überschneidungen mit der Business-Liste schon', () => {
     const all = readdirSync(WT).filter((n) => /^alltag(-\d+)?\.json$/.test(n)).flatMap((f) => readAlltag(read(f)));
     const bsl = new Map((read('bsl.json').items as { w: string; p: string; d: string }[]).map((e) => [headwordOf(e.w), e]));
     const both = all.flatMap((e) => (bsl.has(headwordOf(e.w)) ? [{ e, b: bsl.get(headwordOf(e.w))! }] : []));
     expect(both.length).toBeGreaterThan(15);
-    expect(both.filter(({ e, b }) => !sameEntry({ pos: b.p, de: b.d }, e)).map(({ e }) => e.w).sort()).toEqual(['outlet', 'scratch']);
+    const other = 'alert allowance authority bounce breakdown bug ceiling cheer confront crush disguise engagement fiber grave gross leak outlet outstanding prescribe privacy rental reservation resume scratch slim squeeze suspicious tide utility';
+    expect(both.filter(({ e, b }) => !sameEntry({ pos: b.p, de: b.d }, e)).map(({ e }) => e.w).sort().join(' ')).toBe(other);
+    // `also`: weitere deutsche Wörter für dieselbe Bedeutung zählen nur beim Wiedererkennen; die Wortart allein trennt nicht.
+    expect([sameEntry({ de: 'umgehen mit' }, { d: 'regeln', p: 'verb' }), sameEntry({ de: 'umgehen mit' }, { d: 'regeln', p: 'verb', also: 'umgehen mit' }), sameEntry({ pos: 'noun', de: 'Reiz; ansprechen' }, { d: 'reizen, ansprechen', p: 'verb' })]).toEqual([false, true, true]);
     const remind = { d: 'jemanden (an etwas) erinnern', p: 'verb' };
     for (const de of ['erinnern', 'jdn. an etw. erinnern; mahnen', '']) expect(sameEntry({ de }, remind), de).toBe(true);
     expect(sameEntry({ de: 'sich etwas merken' }, remind)).toBe(false);

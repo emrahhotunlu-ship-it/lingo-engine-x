@@ -42,6 +42,7 @@ const entrySchema = z.object({
   trap: z.unknown().optional(),
   m2: z.unknown().optional(),
   lvl: z.enum(['A2', 'B1', 'B2']),
+  also: z.string().max(120).optional().catch(undefined),
 });
 
 /** Einträge einer Portion; ein ungültiger Eintrag fällt weg (gemeldet), nie die ganze Portion. */
@@ -50,9 +51,9 @@ export function readAlltag(raw: unknown): AlltagRaw[] {
   const out = items.flatMap((x) => {
     const r = entrySchema.safeParse(x);
     if (!r.success) return [];
-    const { m2: raw2, ...e } = r.data;
+    const { m2: raw2, also, ...e } = r.data;
     const m2 = parts(raw2, senseSchema, `${e.r} ${e.w} m2`).map((m) => ({ ...m, syn: parts(m.syn, synSchema, `${e.r} ${e.w} m2 syn`) }));
-    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`), ...(m2.length ? { m2 } : {}) }];
+    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`), ...(m2.length ? { m2 } : {}), ...(also ? { also } : {}) }];
   });
   if (out.length !== items.length) logWarn('vocab:alltag', { message: `${items.length - out.length} ungültige Einträge` });
   return out;
@@ -73,18 +74,18 @@ export async function loadAlltag(src: AlltagSource, docs: ReadonlyMap<string, Do
 }
 
 /** Wörter, die in deutschen Bedeutungen nur den Bau zeigen und keine gemeinsame Bedeutung beweisen. */
-const FILL = new Set(['sich', 'etwas', 'jemand', 'jemanden', 'jemandem', 'einer', 'einen', 'einem', 'eine', 'nicht', 'auch', 'oder', 'sein', 'haben', 'werden', 'machen', 'kommen', 'gehen', 'ganz']);
+const FILL = new Set(['sich', 'etwas', 'jemand', 'jemanden', 'jemandem', 'einer', 'einen', 'einem', 'eine', 'nicht', 'auch', 'oder', 'sein', 'haben', 'werden', 'machen', 'kommen', 'gehen', 'ganz', 'lassen', 'bringen', 'stellen', 'über', 'unter', 'gegen', 'mehr', 'sehr']);
 const deWords = (de: string): Set<string> => new Set(partsDe(de).flatMap((p) => [p.key, ...p.key.split(' ').filter((w) => w.length >= 4 && !FILL.has(w))]));
 /**
  * Steht auf dieser Karte dasselbe Wort in derselben Bedeutung wie in der Liste? *outlet* „Verkaufsstelle“ ist nicht das Alltagswort „Steckdose“: so eine
- * Karte zählt nicht als Alltagswort. Gleich heißt: verträgliche Wortart und mindestens ein gemeinsames deutsches Wort. Ohne Bedeutung entscheidet das Wort.
+ * Karte zählt nicht als Alltagswort. Gleich heißt: mindestens ein gemeinsames deutsches Wort (`also` = weitere deutsche Wörter für dieselbe Bedeutung,
+ * nur hierfür). Ohne Bedeutung an der Karte entscheiden Wort und Wortart.
  */
-export function sameEntry(doc: Doc, e: Pick<AlltagRaw, 'd' | 'p'>): boolean {
+export function sameEntry(doc: Doc, e: Pick<AlltagRaw, 'd' | 'p' | 'also'>): boolean {
   const de = deAll(doc) || (typeof doc.de === 'string' ? doc.de : '');
   const [a, b] = [posOf(doc.pos), posOf(e.p)];
-  if (a && b && a !== b) return false;
-  if (!de.trim()) return true;
-  const want = deWords(e.d);
+  if (!de.trim()) return !(a && b && a !== b);
+  const want = deWords(e.also ? `${e.d}, ${e.also}` : e.d);
   return [...deWords(de)].some((w) => want.has(w));
 }
 

@@ -9,6 +9,9 @@ const POSS = new Set(['my', 'your', 'his', 'her', 'its', 'our', 'their']);
 /** *yourself* richtet sich nach der Person davor (*I enjoyed myself*). */
 const SELF: Readonly<Record<string, readonly string[]>> = { i: ['myself'], you: ['yourself', 'yourselves'], he: ['himself'], she: ['herself'], it: ['itself'], we: ['ourselves'], they: ['themselves'] };
 const SELVES = Object.values(SELF).flat();
+/** Dasselbe für *your* einer Tätigkeit (*set an alarm* → *I set my alarm*); *it's your call* und *in your opinion* bleiben. */
+const OWN: Readonly<Record<string, string>> = { myself: 'my', yourself: 'your', yourselves: 'your', himself: 'his', herself: 'her', itself: 'its', ourselves: 'our', themselves: 'their' };
+const NOT_DOING = /'|^(?:it|that|this|what|in|on|at|to|for|from|off|by|with|out|up|of|as)$/;
 /** Ohne Satz getippte Platzhalter. */
 const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
 /** Personen nach *the* und *my*, die ohne Satz für *someone* stehen dürfen (*give my sister a hand*) – sonst gälte *take the bus* als *take someone*. */
@@ -29,8 +32,12 @@ const PASSIVE = /(?:^| )(?:am|is|are|was|were|be|been|being|get|gets|got)(?: \S+
 const MANY = /(?:^| )(?:people|children|men|women|police|feet|teeth|mice|fish|sheep|staff|data|media|crew|\S*folk)$| and (?:\S+ )*\S+$/;
 const tail = (before: string): string => low(before.split(/[,;:–]/).at(-1)!.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim());
 /** Das Subjekt direkt vor der Lücke, Adverbien überlesen: ich · Einzahl · Mehrzahl (auch *you*) · keins (Aufforderung) · unklar. */
+const SUBJECTS: readonly [RegExp, string][] = [[/^i /, 'i'], [/^(?:he|she|it|this|that|someone|everyone|nobody) /, 'one'], [/^(?:we|you|they|these|those|people) /, 'many']];
 type Subject = 'i' | 'one' | 'many' | 'none' | null;
 function subjectOf(before: string): Subject {
+  // *Call him now and …*, *You should sit down and …*: das Subjekt steht vor dem ersten Verb, nicht vor dem „and“.
+  const and = / (?:and|or|but)$/.test(tail(before)) ? tail(before) : null;
+  if (and) return /(?:^| )(?:to|can|could|will|would|should|must|might|may|let's|\S+'(?:ll|d))(?: |$)/.test(and) ? 'none' : ((SUBJECTS.find(([re]) => re.test(and))?.[1] as Subject | undefined) ?? null);
   const b = tail(before).replace(/(?:^| )(?:(?:always|never|often|usually|also|just|still|even|already|sometimes|only|then|now|please|and|but|so|or|[a-z]+ly)(?: |$))+$/, '');
   if (!b) return 'none';
   if (/(?:^| )and i$/.test(b)) return 'many';
@@ -58,6 +65,8 @@ function selfOf(before: string): readonly string[] {
   const b = words(low(before.split(/[.!?:]/).at(-1)!)).map((w) => w.replace(/[,;]/g, '').replace(/'.*$/, ''));
   if (!b.length) return SELF.you!;
   const at = b.findLastIndex((w) => w in SELF);
+  // *It's hard to …* meint niemanden Bestimmten.
+  if (b[at] === 'it' && b.at(-1) === 'to') return ['yourself', 'myself', 'ourselves'];
   // *Tom and I* = wir.
   return at < 0 ? SELVES : SELF[b[at - 1] === 'and' && b[at] === 'i' ? 'we' : b[at]!]!;
 }
@@ -100,10 +109,10 @@ export function slotUse(head: string, answer: string, before: string, noun: bool
 /** Am Anfang einer gleichwertigen Wendung kein Verb (*excited about*, *able to*): bleibt unverändert. */
 const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|likely|willing|going|fond|keen|used|supposed)$/.test(w) && !(w.length > 4 && w.endsWith('ed') && !/(eed|ede)$/.test(w));
 
-/** *am/are* bzw. *was/were* zum Subjekt vor der Lücke; ist es unklar, beide. */
+/** *am/are* bzw. *was/were* zum Subjekt vor der Lücke; ist es unklar, alle. */
 const beFor = (f: 'base' | 'past', by: Subject): string[] => {
   const all = f === 'base' ? ['am', 'are'] : ['was', 'were'];
-  return by === 'i' || by === 'one' ? [all[0]!] : by === 'many' ? [all[1]!] : all;
+  return by === 'i' || by === 'one' ? [all[0]!] : by === 'many' ? [all[1]!] : f === 'base' ? ['be', ...all] : all;
 };
 
 /** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
@@ -116,6 +125,8 @@ export function formsOf(phrase: string, u: Use): string[] {
     const at = (x: string): string => [...t.slice(0, self), x, ...t.slice(self + 1)].join(' ');
     return [...new Set(u.self.flatMap((x) => (x === 'yourself' ? formsOf(at(x), { ...u, self: ['yourself'] }) : formsOf(at(x), u))))];
   }
+  const own = u.poss || NOT_DOING.test(low(t[0] ?? '')) ? -1 : t.findIndex((w) => low(w) === 'your');
+  if (own >= 0) return [...new Set(u.self.map((x) => OWN[x]!))].flatMap((p) => formsOf([...t.slice(0, own), p, ...t.slice(own + 1)].join(' '), { ...u, poss: p }));
   const rest = t.map((w) => (low(w) === 'someone' && u.who ? u.who : low(w) === 'your' && u.poss ? u.poss : w));
   if (u.plural) return pluralsOf(low(rest.at(-1)!)).map((p) => [...rest.slice(0, -1), p].join(' '));
   const first = low(rest[0] ?? '');

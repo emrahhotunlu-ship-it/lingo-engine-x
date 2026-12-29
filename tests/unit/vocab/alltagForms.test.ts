@@ -23,7 +23,8 @@ const ITEMS = TEIL
   ? readAlltag(part(TEIL))
   : readdirSync(WT)
       .filter((n) => /^alltag(-\d+)?\.json$/.test(n))
-      .flatMap((f) => readAlltag(JSON.parse(readFileSync(join(WT, f), 'utf8'))));
+      .flatMap((f) => readAlltag(JSON.parse(readFileSync(join(WT, f), 'utf8'))))
+      .sort((a, b) => a.r - b.r);
 const T0 = Date.parse('2026-12-28T17:00:00Z');
 const DOCS = alltagPool(ITEMS, new Set()).map((f, i) => ({ e: ITEMS[i]!, doc: freshDoc(f, T0, 0)!.doc }));
 const dict = { isWord: () => true, misspell: new Map<string, string>(), confusable: new Map<string, string[]>(), toUS: (x: string) => x };
@@ -119,6 +120,15 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('envy', 'envied', 'be jealous of', 'She ')).toEqual(['was jealous of']);
     expect(forms('envy', 'envies', 'be jealous of', 'She ')).toEqual(['is jealous of']);
     expect(forms('envy', 'envy', 'be jealous of', "Don't ")).toEqual(['be jealous of']);
+    expect(forms('set an alarm', 'set an alarm', 'set your alarm', 'I ')).toEqual(['set my alarm']);
+    expect(forms('keep a promise', 'kept a promise', 'keep your word', 'Has he ever ')).toEqual(['kept his word']);
+    expect(forms('keep a promise', 'keep a promise', 'keep your word', "It's important to ")).toEqual(['keep your word', 'keep my word', 'keep our word']);
+    expect(forms("it's up to you", "it's up to you", "it's your call", 'I think ')).toEqual(["it's your call"]);
+    expect(forms('have nothing to do with', 'has nothing to do with', "don't have anything to do with", 'This ')).toEqual(["doesn't have anything to do with"]);
+    expect(forms('get it over with', 'get it over with', 'be done with it', 'Call him now and ')).toContain('be done with it');
+    expect(forms('get it over with', 'get it over with', 'be done with it', 'You should call him and ')).toEqual(['be done with it']);
+    expect(forms('get it over with', 'got it over with', 'be done with it', 'I called him and ')).toEqual(['was done with it']);
+    expect(forms('hit', 'hit', 'strike', 'She turned around and ')).toEqual(['struck']);
     expect(forms('tell a lie', 'told a lie', 'lie', 'He ')).toEqual(['lied']);
     expect(forms('go to bed', 'went to bed', 'lie down', 'He ')).toEqual(['lay down']);
     expect(forms('first of all', 'First of all', 'to begin with')).toEqual(['to begin with']);
