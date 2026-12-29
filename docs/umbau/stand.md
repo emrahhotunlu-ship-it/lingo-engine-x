@@ -1352,3 +1352,13 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Rückweg-Code:** Pflicht-Modus der Brücken-Sätze (`unit` in `BridgeScreen`, `applyStepRoute`, `unitBlocks` in `areas/anwenden.tsx`) steht noch, wird aber von keinem Plan mehr benutzt.
 - **Prüfung:** 8.501 Unit; volle Klick-Testrunde 1.345 (1.125 grün, 211 übersprungen, 9 rot: 8 mit alten Zahlen angepasst, 1 Wackler unter Last), danach alle roten und die betroffenen Bereiche grün (65 + 60); Lint, Typen, Plattform, Budget.
 - **Live** seit 29.12.2026: `JLL8…` v140 `1798507765-d93a` (Emrahs „Live“, Rückweg v139 `1798493056-07ce`).
+
+## 29.12.2026 – Alle nötigen Alltagswörter bis B2+ (Test-Link v134 `1798553010-9134`, Rückweg v133 `1798498745-e9a8`)
+- **Emrah:** „Ja eigentlich will ich alle nötigen Wörter für bis b2+ in der App haben??“ → ganze Liste auf einmal: 2.709 Einträge (A2 738, B1 1.379, B2 592; 1.979 Wörter, 730 Wendungen), davon 2.309 neu in `alltag-2…7.json`, 140 mit zweiter Bedeutung (`m2`).
+- **Ablauf:** 58 Pakete à 40 (Sonnet high), jede Karte von der Lehrer-Rolle gegengelesen (Opus high), rund 900 geändert; häufigster Befund: ein gleichwertiges Wort fehlte. Eigene Stichproben (78 Karten) ohne Befund.
+- **Bewertung genauer (`synForm.ts`, `wordForms.ts`, `check.ts`, `used.ts`):** *yourself*/*your*/*someone's*/*be* richten sich nach der Person im Satz, mehr unregelmäßige Verben (snuck, bled, babysat …), feste „to“-Wendungen, Komma nie Pflicht, *few* ≠ *a few*, „passt auch“ je Bedeutung (`mns[i].syn`).
+- **Balken-Karte** zählt eigene gekonnte Wörter der ganzen Liste (`alltag-koepfe.json`, nur Anzeige); Texte „bis B2+“. „Weiß ich nicht“ sagt nicht mehr „Schreib es jetzt einmal richtig“, wo kein Feld steht.
+- **Code-Prüfung (code-pruefer):** 8 Befunde, alle behoben (wichtigster: mehr als 8 Gleichwertige machten eine Karte unlesbar – *no way*, *anytime*).
+- **Prüfung:** 8.511 Unit; volle Klick-Testrunde 1.132 grün, 211 übersprungen, 2 rot unter Last (Touch-Ziele: Knopf 43,9 statt 44 px beim Einblenden; Diagnose: 219 statt 220 Dokumente, Startbild noch nicht geschrieben), beide einzeln grün; Lint, Typen, Plattform, Budget (files 143, Home +300 B).
+- **Beim Live-Gang dazu:** `vmod/care` um zwei Aufträge ergänzen (Nomen-Bedeutung an zwei vorhandenen Karten; Entwurf nur lokal).
+- **Offen:** eigene Karte mit anderer Bedeutung als die Liste bekommt die Alltagsbedeutung nur über die Pflege (`sense`).
