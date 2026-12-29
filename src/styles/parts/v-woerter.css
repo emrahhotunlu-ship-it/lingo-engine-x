@@ -27,6 +27,7 @@
 .lx-vw-al-t { margin: 0; font-size: 17px; font-weight: 650; color: var(--fg); }
 .lx-vw-al-s { grid-column: 1; margin: 0; font-size: var(--t-hint); color: var(--fg-2); }
 .lx-vw-al-l { grid-column: 1 / -1; display: grid; gap: 10px; max-width: 560px; margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--t-hint); color: var(--fg-2); }
+.lx-vw-al-l[data-wait] :is(.lx-vw-al-r > span:nth-child(2), .lx-vw-al-b > i) { visibility: hidden; }
 .lx-vw-al-l li { display: grid; gap: 5px; }
 .lx-vw-al-r { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
 .lx-vw-al-r > b { min-width: 1.5em; font-weight: 650; color: var(--fg); }

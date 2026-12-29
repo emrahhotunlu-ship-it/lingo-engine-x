@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addDays, dayKey, dayStartOf } from '../../../src/domain/date';
 import { clearLog, getLog } from '../../../src/platform/diagnostics';
-import { loadAlltag, readAlltag, sameEntry, tagExisting } from '../../../src/modules/vocab/data/alltag';
+import { headTags, loadAlltag, readAlltag, sameEntry, tagExisting } from '../../../src/modules/vocab/data/alltag';
 import { writeVocabSettings } from '../../../src/modules/vocab/data/settings';
 import { type AlltagIndex, filesFor, levelStats, LEVELS, NEXT_FILE_AT, tagOf, upOf } from '../../../src/modules/vocab/domain/alltag';
 import { Catalog, type Item } from '../../../src/modules/vocab/domain/catalog';
@@ -37,6 +37,9 @@ describe('Inhalt: Portionen und Verzeichnis', () => {
       expect([Math.min(...mine.map((e) => e.r as number)), Math.max(...mine.map((e) => e.r as number))]).toEqual([x.from, x.to]);
       for (const l of LEVELS) expect(x.n[l], `${x.f} ${l}`).toBe(mine.filter((e) => e.lvl === l).length);
     }
+  });
+  it('die Stichwort-Liste stimmt (sonst `node scripts/alltag-index.mjs`)', () => {
+    expect(read('alltag-koepfe.json')).toEqual(all.map(({ e }) => [e.r, e.w, e.p, e.d, e.lvl]).sort((a, b) => (a[0] as number) - (b[0] as number)));
   });
   it('jeder Eintrag ist gültig, `r` und Wort kommen nur einmal vor, jeder Satz hat genau eine Lücke', () => {
     const items = files.flatMap((f) => readAlltag(read(f)));
@@ -83,6 +86,16 @@ describe('Portionen nachladen und Niveau zählen', () => {
     expect(w.h.dump()['vocab/x']).toEqual({ ...seed['vocab/x'], alltag: { r: 1, lvl: 'B1' } });
     expect(w.h.dump()['vocab/y']).toEqual(seed['vocab/y']);
     expect((await tagExisting(w.writer, l, new Map(w.cards()))).size).toBe(0);
+  });
+  it('für die Anzeige zählt eine Karte auch ohne Kennzeichen, wenn Wort und Bedeutung in der Liste stehen; ein kaputter Kopf fällt weg', () => {
+    const tag = headTags([[900, 'reluctant', 'adjective', 'widerwillig, zögernd', 'B2'], [901, 'outlet', 'noun', 'Steckdose', 'B1'], ['x'], [902, 'tie the knot', 'phrase', 'heiraten', 'B2']]);
+    expect(tag({ de: 'zögernd', pos: 'adjective' }, 'Reluctant')).toEqual({ r: 900, lvl: 'B2' });
+    expect(tag({ de: 'heiraten' }, 'to tie the knot')).toEqual({ r: 902, lvl: 'B2' });
+    expect(tag({ de: 'Verkaufsstelle', pos: 'noun' }, 'outlet')).toBeNull();
+    expect(tag({ de: 'x' }, 'x')).toBeNull();
+    // Das Kennzeichen an der Karte geht vor.
+    expect(tag({ de: 'zögernd', alltag: { r: 5, lvl: 'A2' } }, 'reluctant')).toEqual({ r: 5, lvl: 'A2' });
+    expect(headTags(null)({ de: 'x' }, 'x')).toBeNull();
   });
   it('ein kaputter Eintrag fällt weg, nicht die Portion', () => {
     expect(readAlltag({ items: [entry(1), { r: 'x' }, entry(2)] }).map((e) => e.r)).toEqual([1, 2]);

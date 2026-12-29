@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { logError, logWarn, type Writer } from '../shared';
-import { type AlltagIndex, filesFor, tagOf } from '../domain/alltag';
+import { type AlltagIndex, filesFor, type Tag, tagOf } from '../domain/alltag';
 import { posOf } from '../domain/card';
 import { headwordOf } from '../domain/dupes';
 import { partsDe } from '../domain/flow';
@@ -86,6 +86,23 @@ export function sameEntry(doc: Doc, e: Pick<AlltagRaw, 'd' | 'p'>): boolean {
   if (!de.trim()) return true;
   const want = deWords(e.d);
   return [...deWords(de)].some((w) => want.has(w));
+}
+
+const headSchema = z.tuple([z.number().int().min(1), z.string().min(1), z.string(), z.string(), z.enum(['A2', 'B1', 'B2'])]);
+/**
+ * Listenplatz einer Karte für die Anzeige, auch wenn ihre Portion noch nicht dran war: Ein gekonntes Wort zählt sofort. An der Karte ändert das nichts.
+ * `raw` = alltag-koepfe.json; ein unlesbarer Kopf fällt weg.
+ */
+export function headTags(raw: unknown): (doc: Doc, head: unknown) => Tag | null {
+  const at = new Map<string, Pick<AlltagRaw, 'r' | 'd' | 'p' | 'lvl'>>();
+  for (const x of Array.isArray(raw) ? raw : []) {
+    const h = headSchema.safeParse(x);
+    if (h.success) at.set(headwordOf(h.data[1]), { r: h.data[0], p: h.data[2], d: h.data[3], lvl: h.data[4] });
+  }
+  return (doc, head) => {
+    const e = typeof head === 'string' ? at.get(headwordOf(head)) : undefined;
+    return tagOf(doc) ?? (e && sameEntry(doc, e) ? { r: e.r, lvl: e.lvl } : null);
+  };
 }
 
 /** Karten, deren Wort (in dieser Bedeutung) in der Liste steht, bekommen einmal `alltag {r, lvl}` (nur ergänzt). Liefert die gekennzeichneten Dokumente. */

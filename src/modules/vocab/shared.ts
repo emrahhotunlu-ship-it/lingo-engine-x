@@ -32,6 +32,8 @@ export const loadColCharge = (): Promise<unknown> => import('../../content/col/c
  * Eine neue Portion (`alltag-2.json` …) wird von selbst gefunden; danach `node scripts/alltag-index.mjs`.
  */
 export { default as ALLTAG_INDEX } from '../../content/wt/alltag-index.json';
+/** Alle Stichwörter der Liste, kurz (`[r, w, p, d, lvl]`), nur für die Karte „Alltagswörter“. */
+export const loadAlltagHeads = (): Promise<unknown> => import('../../content/wt/alltag-koepfe.json').then((m: { default: unknown }) => m.default);
 const alltagFiles = import.meta.glob<{ default: unknown }>(['../../content/wt/alltag.json', '../../content/wt/alltag-[0-9]*.json']);
 export const loadAlltagFile = async (file: string): Promise<unknown> => {
   const load = alltagFiles[`../../content/wt/${file}.json`];

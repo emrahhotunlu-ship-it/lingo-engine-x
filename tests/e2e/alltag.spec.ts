@@ -5,7 +5,7 @@ import { retypeIfAsked, typeInGap } from './learnHelpers';
 import { dump } from './trainerHelpers';
 
 // „Alltag zuerst“ (Emrah 28.12.2026): neues Alltagswort schon gekannt → zählt nicht, das nächste rückt nach · Pausieren / Wieder üben · Karte
-// „Alltagswörter bis B2“ · Einstellung. Die Wörter kommen aus der echten Liste; eigene Karten sind erfunden.
+// „Alltagswörter bis B2+“ · Einstellung. Die Wörter kommen aus der echten Liste; eigene Karten sind erfunden.
 // Bilder: `SHOTS=<Ordner>` (dazu `THEME=dark`).
 
 type Doc = Record<string, unknown>;
@@ -59,7 +59,7 @@ for (const vp of [
     test('80 % Alltagswörter: der Start sagt es, der Plan hält es, ein neues Alltagswort kommt als zweite Karte', async ({ page }) => {
       const old = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`vocab/strait${i}`, { ...STRAIT, id: `strait${i}`, word: `strait${'abcdefghij'[i % 10]!}${'klmnop'[Math.floor(i / 10)]!}` }]));
       const { errors } = await bootAt(page, { name: 'vlearn', kind: 'pflicht' }, { migrated: false, theme: THEME, fake: { patch: patch(old) } });
-      await expect(page.getByTestId('vm-start-everyday')).toHaveText('Rund 80 % der Zeit gehören Alltagswörtern bis B2. Ältere Wörter kommen seltener dran.');
+      await expect(page.getByTestId('vm-start-everyday')).toHaveText('Rund 80 % der Zeit gehören Alltagswörtern bis B2+. Ältere Wörter kommen seltener dran.');
       await expect(page.getByTestId('vm-start-tempo')).toHaveCount(0);
       await expect(page.getByTestId('vm-start-why')).not.toContainText('heute weniger');
       await shot(page, '0-start');
@@ -181,7 +181,7 @@ for (const vp of [
       throw new Error('keine Alltagskarte mit Verwechslung in den ersten fünf');
     });
 
-    test('Pausieren und Wieder üben; Karte „Alltagswörter bis B2“', async ({ page }) => {
+    test('Pausieren und Wieder üben; Karte „Alltagswörter bis B2+“', async ({ page }) => {
       const safe = LIST.find((e) => e.lvl === 'B1')!;
       const own = { id: 'own', word: safe.w, de: safe.d, pos: 'verb', ex: safe.s[0]!.x, state: 'learning', src: 'lookup', alltag: { r: safe.r, lvl: 'B1' }, lex: lex(6, NOW + 20 * D) };
       const { errors } = await bootAt(page, { name: 'vword', path: 'vocab/strait' }, { migrated: false, theme: THEME, fake: { patch: patch({ 'vocab/own': own }) } });
