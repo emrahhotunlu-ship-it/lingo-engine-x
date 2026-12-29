@@ -126,10 +126,13 @@ export type Fresh = {
   more?: { en: string; de: string }[];
   syn?: string[];
   trap?: { w: string; de: string }[];
+  m2?: AlltagSense[];
 };
 
 /** Eintrag der Alltagsliste: Wort oder Verbindung (`k: 'ch'`), Bedeutung, Erklärung, drei Sätze mit genau einer `[Lücke]`, „passt auch“, Verwechslungen. */
-export type AlltagRaw = { r: number; w: string; k: 'w' | 'ch'; p: string; d: string; g: string; s: { x: string; xd: string }[]; syn: string[]; trap: { w: string; de: string }[]; lvl: 'A2' | 'B1' | 'B2' };
+/** `m2`: weitere wichtige Bedeutungen desselben Worts (*power* = Strom · Macht), je mit eigenen Sätzen; sie werden `mns` der Karte (senses.ts). */
+export type AlltagSense = { p: string; d: string; g: string; s: { x: string; xd: string }[]; syn: string[] };
+export type AlltagRaw = { r: number; w: string; k: 'w' | 'ch'; p: string; d: string; g: string; s: { x: string; xd: string }[]; syn: string[]; trap: { w: string; de: string }[]; lvl: 'A2' | 'B1' | 'B2'; m2?: AlltagSense[] };
 
 /** Alltagsliste in ihrer Reihenfolge, ohne Vorhandenes (auch Pausiertes bleibt weg: `have` enthält alle Karten). */
 export function alltagPool(items: readonly AlltagRaw[], have: ReadonlySet<string>): Fresh[] {
@@ -152,6 +155,7 @@ export function alltagPool(items: readonly AlltagRaw[], have: ReadonlySet<string
       more: e.s.slice(1).map((s) => ({ en: s.x, de: s.xd })),
       syn: e.syn,
       trap: e.trap,
+      ...(e.m2?.length ? { m2: e.m2 } : {}),
     }));
 }
 

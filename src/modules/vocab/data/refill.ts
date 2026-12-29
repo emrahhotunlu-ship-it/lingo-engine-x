@@ -11,6 +11,7 @@ import { openStock } from '../domain/fresh';
 import { headwordOf } from '../domain/dupes';
 import { emptyLex } from '../domain/planner';
 import { senseKeys } from '../domain/senseGroup';
+import { cardPos, type Mn, SENSE_MAX, sensePos } from '../domain/senses';
 import { WARN_2 } from '../domain/capacity';
 import { type AlltagRaw, alltagPool, alternate, bandPool, type BandRaw, type ColRaw, colPool, DEFAULT_EDGE, type Fresh, jobPool, type JobRaw, plainEx, refillNeed, V5_SRC, type Weights, type WtRaw, wtPool } from '../domain/sources';
 
@@ -92,7 +93,13 @@ const shownEx = (x: string, word: string): string => (locateGap(plainEx(x), word
  * späteren Abfragen, zählen auch bei mehreren Bedeutungen als sicher), „passt auch“ als `lex.gr.var`, Verwechslungen als `trap`.
  */
 function alltagDoc(f: Fresh, id: string, nowMs: number): { path: string; doc: Doc } {
-  const syn = (f.syn ?? []).slice(0, 8);
+  const syn = [...new Set([...(f.syn ?? []), ...(f.m2 ?? []).flatMap((m) => m.syn)])].slice(0, 12);
+  // Weitere Bedeutungen der Liste: dieselbe Form wie geprüfte Bedeutungen (domain/senses.ts `Mn`), sofort geübt wie die erste.
+  const mns = (f.m2 ?? []).slice(0, SENSE_MAX - 1).flatMap((m): Mn[] => {
+    const [a, ...more] = m.s;
+    const pos = sensePos(m.p);
+    return a ? [{ pos: pos ? cardPos(pos) : m.p, de: m.d, def: m.g, ex: shownEx(a.x, f.word), exDe: a.xd, wx: more.map((s) => ({ en: shownEx(s.x, f.word), de: s.xd, pv: 'alltag@1', t: nowMs })), col: [], t: nowMs, by: 'alltag@1' }] : [];
+  });
   const doc: Doc = {
     id,
     word: f.word,
@@ -104,6 +111,7 @@ function alltagDoc(f: Fresh, id: string, nowMs: number): { path: string; doc: Do
     exDe: f.exDe ? { [exDeKey(plainEx(f.ex))]: f.exDe } : {},
     wx: (f.more ?? []).map((s) => ({ en: shownEx(s.en, f.word), de: s.de, sit: 'life', t: nowMs, pv: 'alltag@1' })),
     ...(f.trap?.length ? { trap: f.trap.slice(0, 3) } : {}),
+    ...(mns.length ? { mns } : {}),
     alltag: { r: f.r, lvl: f.lvl },
     src: V5_SRC.alltag,
     ref: f.ref,

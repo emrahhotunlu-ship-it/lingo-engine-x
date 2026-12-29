@@ -1,0 +1,2313 @@
+r	w	p	lvl	hinweis
+401	I mean	phrase	A2	
+402	within	preposition	A2	
+403	even	adverb	A2	
+404	such	adjective	A2	
+405	instead of	phrase	A2	
+406	since	preposition	A2	
+407	ever	adverb	A2	
+408	lose	verb	A2	
+409	might	verb	A2	
+410	still	adverb	A2	noch, immer noch
+411	first of all	phrase	A2	
+412	include	verb	A2	
+413	because of	phrase	B1	
+414	enough	adverb	A2	genug (good enough, nicht „enough good“)
+415	fall	verb	A2	
+416	be in a hurry	phrase	A2	
+417	become	verb	A2	werden
+418	support	verb	A2	unterstützen
+419	continue	verb	A2	
+420	change	noun	A2	Wechselgeld
+421	agree	verb	A2	zustimmen (I agree, nicht „I am agree“)
+422	hand	verb	B1	reichen, geben
+423	on my way	phrase	A2	
+424	however	adverb	A2	
+425	as far as I know	phrase	B1	
+426	bring	verb	A2	mitbringen
+427	next to	phrase	A2	
+428	whole	adjective	A2	
+429	be good at	phrase	A2	
+430	watch	verb	A2	aufpassen auf
+431	single	adjective	A2	einzig, einzeln (every single day)
+432	already	adverb	A2	schon, bereits
+433	yet	adverb	A2	schon (in Fragen), noch (nicht)
+434	decide	verb	A2	
+435	close	adjective	A2	nah, eng
+436	be used to	phrase	B1	
+437	discuss	verb	A2	besprechen (ohne „about“)
+438	order	noun	A2	Bestellung, Reihenfolge
+439	few	adjective	A2	
+440	give up	phrase	A2	
+441	kind	adjective	A2	nett, freundlich
+442	tell a lie	phrase	A2	
+443	mind	verb	B1	etwas dagegen haben
+444	make a mistake	phrase	A2	
+445	cause	verb	A2	
+446	current	adjective	B1	
+447	sign	verb	B1	unterschreiben
+448	type	verb	A2	tippen
+449	less	adjective	A2	
+450	light	adjective	A2	leicht, hell
+451	hit	verb	A2	
+452	take a look	phrase	A2	
+453	teach	verb	A2	beibringen, unterrichten
+454	experience	noun	A2	Erfahrung; Erlebnis
+455	pull	verb	A2	
+456	apply	verb	B1	gelten, zutreffen (apply to)
+457	kind	noun	A2	Art, Sorte
+458	reach out to	phrase	B1	
+459	almost	adverb	A2	fast, beinahe
+460	got it	phrase	A2	
+461	exactly	adverb	A2	
+462	whatever	pronoun	A2	was auch immer; mir egal
+463	deep	adjective	A2	tief
+464	create	verb	A2	
+465	report	noun	A2	
+466	be allowed to	phrase	A2	
+467	stubborn	adjective	B1	
+468	receive	verb	A2	
+469	either	adverb	B1	auch nicht (I don't either); either … or
+470	whether	conjunction	B1	
+471	increase	verb	A2	
+472	room	noun	B1	Platz (genug Raum)
+473	lead	verb	B1	
+474	least	adjective	A2	
+475	in the end	phrase	B1	
+476	likely	adjective	A2	
+477	power	noun	A2	Strom; Macht, Kraft
+478	including	preposition	B1	
+479	act	verb	B1	sich verhalten; handeln
+480	provide	verb	B1	
+481	hold back	phrase	B1	
+482	interest	noun	B2	Zinsen
+483	wear	verb	A2	anhaben, tragen
+484	after all	phrase	B1	
+485	don't have to	phrase	A2	nicht müssen (nicht „must not“)
+486	issue	noun	B1	Problem, Thema
+487	simply	adverb	A2	
+488	serve	verb	B1	bedienen, servieren
+489	sign	noun	A2	Schild, Zeichen
+490	member	noun	A2	
+491	fall behind	phrase	B1	
+492	sound	verb	A2	
+493	trust	verb	A2	
+494	as well	phrase	A2	
+495	law	noun	A2	
+496	count	verb	A2	
+497	public	adjective	A2	öffentlich
+498	former	adjective	B1	
+499	match	verb	B1	zusammenpassen
+500	figure	noun	B1	Zahl, Betrag
+501	be interested in	phrase	A2	sich interessieren für
+502	carry	verb	A2	tragen (mit sich)
+503	several	adjective	A2	
+504	on my own	phrase	A2	
+505	safe	adjective	A2	
+506	rest	verb	B1	sich ausruhen
+507	loose	adjective	A2	
+508	choose	verb	A2	auswählen
+509	for sure	phrase	A2	
+510	ahead	adverb	A2	
+511	release	verb	B1	veröffentlichen; freilassen
+512	on the phone	phrase	A2	
+513	choice	noun	A2	
+514	measure	verb	B1	
+515	destroy	verb	A2	
+516	a couple of	phrase	A2	
+517	be about	phrase	A2	gehen um, handeln von
+518	get by	phrase	B1	
+519	worth	adjective	B1	
+520	daily	adjective	A2	
+521	throw	verb	A2	werfen
+522	stuff	noun	A2	
+523	side effect	phrase	B1	
+524	discover	verb	A2	
+525	deal with	phrase	B1	
+526	behave	verb	B1	
+527	anymore	adverb	A2	
+528	missing	adjective	A2	
+529	wide	adjective	A2	
+530	train	verb	B1	trainieren, ausbilden
+531	fine	noun	B1	Geldstrafe
+532	move on	phrase	B1	
+533	in my opinion	phrase	A2	meiner Meinung nach
+534	death	noun	A2	
+535	demand	verb	B1	
+536	married	adjective	A2	verheiratet (married to)
+537	season	noun	B1	Staffel (Serie); Jahreszeit, Saison
+538	rather	adverb	A2	
+539	easily	adverb	A2	
+540	at first	phrase	A2	
+541	look into	phrase	B1	
+542	staff	noun	A2	
+543	damage	verb	B1	
+544	response	noun	A2	
+545	bring up	phrase	A2	
+546	involved	adjective	B1	
+547	same here	phrase	B1	
+548	across	preposition	A2	
+549	like I said	phrase	B1	wie gesagt
+550	rest	noun	A2	Rest, Übriges
+551	tie	verb	B1	
+552	able	adjective	B1	be able to: können, in der Lage sein
+553	be up to something	phrase	B1	
+554	absolutely	adverb	B1	
+555	immediately	adverb	B1	
+556	get in the way	phrase	B1	
+557	make up your mind	phrase	B1	
+558	success	noun	A2	
+559	waste	verb	B1	
+560	think through	phrase	B1	
+561	hide	verb	A2	
+562	toward	preposition	A2	
+563	weight	noun	A2	
+564	be worried about	phrase	A2	
+565	among other things	phrase	B1	unter anderem
+566	benefit	noun	B1	
+567	push	verb	A2	drücken, schieben
+568	particularly	adverb	B1	
+569	fear	noun	A2	
+570	pull yourself together	phrase	B1	
+571	research	noun	A2	
+572	view	noun	A2	
+573	evidence	noun	B1	
+574	pressure	noun	A2	
+575	huge	adjective	B1	
+576	complete	verb	B1	abschließen, fertigstellen
+577	feel sorry for	phrase	B1	
+578	explain	verb	A2	erklären (explain it to me)
+579	record	noun	B1	Aufzeichnung, Unterlage; Rekord
+580	no matter what	phrase	B2	
+581	at some point	phrase	B1	irgendwann
+582	for instance	phrase	B1	
+583	opinion	noun	A2	Meinung
+584	take advantage of	phrase	B1	
+585	invite	verb	A2	
+586	give a speech	phrase	B1	
+587	account	noun	A2	
+588	none	pronoun	B1	
+589	fair enough	phrase	B1	
+590	keep someone posted	phrase	B1	
+591	enter	verb	A2	betreten; eingeben
+592	see someone off	phrase	B1	
+593	set a goal	phrase	B1	
+594	worst	adjective	A2	
+595	have a crush on	phrase	B1	
+596	purpose	noun	A2	
+597	compared to	phrase	B1	im Vergleich zu
+598	according to	phrase	B1	
+599	finally	adverb	A2	
+600	gross	adjective	B1	eklig
+601	be into	phrase	B1	
+602	necessary	adjective	A2	
+603	in detail	phrase	A2	
+604	certain	adjective	B1	sicher; bestimmt, gewiss
+605	solution	noun	A2	
+606	possibly	adverb	A2	
+607	be done with	phrase	B1	
+608	straight	adverb	B1	geradeaus, direkt
+609	perform	verb	A2	
+610	forever	adverb	A2	
+611	perhaps	adverb	A2	
+612	somewhere	adverb	A2	
+613	in other words	phrase	B1	mit anderen Worten
+614	out of town	phrase	B1	
+615	shot	noun	B1	Spritze; Versuch (give it a shot)
+616	in time	phrase	B1	
+617	supply	noun	B1	
+618	tight	adjective	B1	
+619	knowledge	noun	A2	
+620	anywhere	adverb	A2	
+621	significant	adjective	B2	
+622	source	noun	A2	
+623	cross	verb	A2	
+624	pain	noun	B1	
+625	value	noun	A2	
+626	at the same time	phrase	A2	
+627	average	adjective	A2	
+628	trade	noun	A2	
+629	that being said	phrase	B2	trotzdem, allerdings
+630	escape	verb	B1	
+631	cut back on	phrase	B2	
+632	literally	adverb	B2	
+633	get back	phrase	A2	
+634	shop around	phrase	B1	
+635	in progress	phrase	B1	
+636	heat	noun	A2	
+637	health care	phrase	B2	
+638	hang	verb	B1	
+639	means	noun	B2	Mittel, Weg
+640	hold on to	phrase	B1	
+641	next door	phrase	B1	
+642	ring	verb	A2	klingeln
+643	awesome	adjective	B1	
+644	obviously	adverb	B1	
+645	as for	phrase	B2	was … betrifft
+646	have trouble with	phrase	B1	
+647	education	noun	A2	
+648	competition	noun	A2	
+649	couple	noun	A2	
+650	lay	verb	B1	
+651	beat	verb	B1	schlagen, besiegen
+652	raise	verb	B1	erhöhen, heben; großziehen
+653	subject	noun	B1	Thema, Betreff
+654	dangerous	adjective	A2	
+655	entire	adjective	B1	
+656	take a day off	phrase	B1	
+657	heart attack	phrase	B1	
+658	explore	verb	A2	
+659	meaning	noun	A2	
+660	condition	noun	A2	Zustand; Bedingung
+661	to be fair	phrase	B2	fairerweise muss man sagen
+662	relationship	noun	B1	
+663	broke	adjective	B1	pleite
+664	keep up with	phrase	B1	
+665	development	noun	B1	
+666	be meant to	phrase	B1	
+667	plenty of	phrase	B1	
+668	be worth it	phrase	B1	
+669	female	adjective	A2	
+670	point of view	phrase	B2	
+671	iron	verb	B1	
+672	main	adjective	B1	
+673	remove	verb	B1	
+674	get on with	phrase	B2	weitermachen mit
+675	even if	phrase	B1	
+676	that makes two of us	phrase	B1	
+677	take into account	phrase	B2	berücksichtigen
+678	mainly	adverb	A2	
+679	wedding	noun	A2	
+680	advantage	noun	A2	
+681	skin	noun	B1	
+682	suit	verb	B1	jemandem stehen, passen
+683	safety	noun	B1	
+684	be over	phrase	A2	
+685	beyond	preposition	A2	
+686	lawyer	noun	A2	
+687	rob	verb	A2	
+688	freeze	verb	A2	einfrieren; frieren
+689	traffic	noun	A2	
+690	property	noun	B1	Grundstück, Eigentum
+691	miss the point	phrase	B1	
+692	soft	adjective	A2	
+693	jump to conclusions	phrase	B2	voreilige Schlüsse ziehen
+694	have fun	phrase	A2	
+695	harm	verb	B1	
+696	range	noun	B1	
+697	rush	verb	B1	
+698	society	noun	A2	
+699	strength	noun	A2	
+700	you name it	phrase	B1	
+701	put up with	phrase	B2	
+702	degree	noun	A2	Abschluss (Uni); Grad
+703	stick	verb	B1	kleben; stecken
+704	what do you mean	phrase	A2	
+705	announce	verb	B1	
+706	effect	noun	A2	
+707	policy	noun	B1	Richtlinie, Regelung
+708	certainly	adverb	A2	
+709	by the end of	phrase	B1	bis Ende (der Woche)
+710	insurance	noun	B1	
+711	bury	verb	A2	
+712	on duty	phrase	B1	
+713	what's going on	phrase	A2	
+714	murder	noun	A2	
+715	fee	noun	A2	
+716	on second thought	phrase	B1	
+717	serious	adjective	B1	ernst; schlimm
+718	scream	verb	B1	
+719	swear	verb	B1	fluchen; schwören
+720	catch up	phrase	A2	
+721	accident	noun	A2	
+722	reach	verb	A2	
+723	neither	pronoun	B1	keiner von beiden; neither … nor
+724	surprised	adjective	A2	
+725	the day after tomorrow	phrase	A2	übermorgen
+726	argument	noun	B1	Streit
+727	at the end of the day	phrase	B1	
+728	let me see	phrase	A2	
+729	jam	noun	A2	Marmelade
+730	comfortable	adjective	A2	
+731	employee	noun	B1	
+732	steering wheel	phrase	B1	
+733	advise	verb	A2	
+734	injury	noun	B1	
+735	voice	noun	A2	
+736	too bad	phrase	A2	
+737	appropriate	adjective	B2	
+738	path	noun	A2	
+739	regularly	adverb	A2	
+740	come across	phrase	B1	zufällig stoßen auf; wirken
+741	the day before yesterday	phrase	A2	vorgestern
+742	tax	noun	B1	
+743	department	noun	B1	
+744	bend	verb	A2	
+745	rare	adjective	B1	
+746	how about	phrase	A2	
+747	stretch	verb	B1	
+748	among	preposition	A2	
+749	crowd	noun	A2	
+750	get carried away	phrase	B2	
+751	connection	noun	B1	Verbindung; Anschluss (Reise)
+752	fairly	adverb	A2	
+753	reject	verb	B1	
+754	I'm afraid	phrase	B1	
+755	victim	noun	B1	
+756	usual	adjective	A2	
+757	on the weekend	phrase	A2	am Wochenende
+758	century	noun	A2	
+759	security	noun	B1	
+760	estimate	verb	B1	
+761	audience	noun	A2	
+762	rate	noun	B1	Satz, Preis (Stundensatz); Quote
+763	make a mess	phrase	B1	
+764	behavior	noun	A2	
+765	hand in	phrase	B1	
+766	be afraid of	phrase	A2	
+767	lack	noun	B1	
+768	plate	noun	A2	
+769	launch	verb	B1	
+770	amazing	adjective	B1	
+771	proper	adjective	A2	
+772	chase	verb	B2	
+773	all the time	phrase	A2	ständig, die ganze Zeit
+774	thought	noun	A2	
+775	cope with	phrase	B2	
+776	emergency	noun	A2	
+777	specific	adjective	A2	
+778	consider	verb	B1	
+779	add up	phrase	B1	
+780	be aware of	phrase	B1	
+781	recent	adjective	A2	
+782	run out of	phrase	B1	
+783	common sense	phrase	B1	
+784	aside	adverb	B1	beiseite
+785	tap	verb	B2	antippen, leicht klopfen
+786	edge	noun	B1	
+787	run late	phrase	B1	
+788	delay	noun	A2	
+789	I was wondering if	phrase	B1	ich wollte fragen, ob (höfliche Bitte)
+790	clearly	adverb	A2	
+791	gas station	phrase	A2	
+792	election	noun	B1	
+793	amount	noun	B1	
+794	various	adjective	B1	
+795	get ready	phrase	A2	
+796	traffic jam	phrase	B1	
+797	drag	verb	B1	
+798	challenge	noun	A2	
+799	badly	adverb	A2	
+800	around the corner	phrase	B1	
+801	take a nap	phrase	B1	
+802	rely on	phrase	B1	
+803	personally	adverb	B1	
+804	frequently	adverb	B1	
+805	it's on me	phrase	B1	das geht auf mich
+806	journey	noun	A2	
+807	once and for all	phrase	B1	
+808	adult	noun	A2	Erwachsener
+809	do the dishes	phrase	A2	
+810	concern	noun	B1	Sorge, Bedenken
+811	wise	adjective	A2	
+812	fault	noun	A2	
+813	credit	noun	B1	Anerkennung; Guthaben
+814	figure out	phrase	B1	
+815	surely	adverb	B1	
+816	what a shame	phrase	B1	
+817	beg	verb	A2	
+818	desire	noun	B1	
+819	avoid	verb	A2	
+820	seed	noun	A2	
+821	I'm in	phrase	B1	ich bin dabei
+822	lane	noun	A2	
+823	downtown	adverb	A2	
+824	in fact	phrase	B1	
+825	therefore	adverb	A2	
+826	trap	noun	A2	
+827	separate	adjective	A2	
+828	spin	verb	B2	
+829	take sides	phrase	B1	
+830	from time to time	phrase	A2	
+831	shoot	verb	A2	
+832	get used to	phrase	B1	
+833	failure	noun	B1	
+834	express	verb	B1	
+835	dead end	phrase	B1	
+836	statement	noun	B1	Aussage, Erklärung
+837	no way	phrase	A2	auf keinen Fall; echt jetzt?
+838	loss	noun	B1	
+839	on the way back	phrase	B1	
+840	major	adjective	A2	
+841	further	adjective	A2	
+842	regular	adjective	A2	normal (Größe, Kaffee); regelmäßig
+843	point out	phrase	A2	
+844	manner	noun	A2	manners: Manieren
+845	term	noun	B1	Begriff; Bedingung
+846	praise	verb	B2	
+847	speed	noun	A2	
+848	threat	noun	B1	
+849	ask for	phrase	A2	
+850	debt	noun	B1	
+851	threaten	verb	B2	
+852	attitude	noun	B1	
+853	no offense	phrase	B2	nichts für ungut, nicht böse gemeint
+854	chest	noun	A2	Brust, Brustkorb
+855	survive	verb	A2	
+856	care about	phrase	B1	
+857	tiny	adjective	B1	
+858	disturb	verb	A2	
+859	drunk	adjective	B1	
+860	dare	verb	B1	
+861	visitor	noun	A2	
+862	truly	adverb	A2	
+863	roof	noun	A2	
+864	count on	phrase	B2	
+865	shout	verb	B1	
+866	target	noun	A2	
+867	naturally	adverb	B1	
+868	succeed in	phrase	B1	
+869	hang in there	phrase	B2	halte durch
+870	make an appointment	phrase	B1	
+871	confused	adjective	A2	
+872	invent	verb	A2	
+873	think over	phrase	B1	
+874	leak	verb	B2	
+875	handle	verb	B1	
+876	village	noun	A2	
+877	make room for	phrase	B1	
+878	battle	noun	B1	
+879	if only	phrase	B1	
+880	sweat	verb	A2	
+881	approach	noun	B2	Ansatz, Herangehensweise
+882	ability	noun	A2	
+883	turn on	phrase	A2	
+884	highway	noun	A2	
+885	keep going	phrase	B1	weitermachen
+886	unusual	adjective	A2	
+887	latest	adjective	A2	
+888	difficulty	noun	A2	
+889	odd	adjective	B2	
+890	package	noun	B1	
+891	put on	phrase	A2	
+892	get away with	phrase	B2	
+893	wound	noun	B1	
+894	criticize	verb	A2	
+895	mention	verb	A2	
+896	pleased	adjective	A2	
+897	retired	adjective	A2	
+898	indeed	adverb	B1	
+899	brave	adjective	A2	
+900	driver's license	phrase	B1	
+901	be on the same page	phrase	B2	sich einig sein, das Gleiche verstehen
+902	be fond of	phrase	B1	
+903	valley	noun	A2	
+904	sense of humor	phrase	B1	
+905	beginning	noun	A2	
+906	in addition	phrase	B1	
+907	try out	phrase	B1	
+908	prepare	verb	A2	
+909	consist of	phrase	B1	
+910	on short notice	phrase	B1	
+911	possibility	noun	B1	
+912	helpful	adjective	A2	
+913	admire	verb	A2	
+914	whoever	pronoun	B1	
+915	write down	phrase	A2	
+916	miss out on	phrase	B1	
+917	freak out	phrase	B2	ausrasten, durchdrehen
+918	in stock	phrase	B1	
+919	in case of	phrase	B1	
+920	blood pressure	phrase	B1	
+921	pregnant	adjective	B1	
+922	afterwards	adverb	B1	
+923	improvement	noun	B1	
+924	at first glance	phrase	B1	
+925	male	adjective	A2	
+926	impact	noun	B2	
+927	highly	adverb	B1	
+928	hold up	phrase	B1	aufhalten
+929	nearby	adjective	B1	
+930	effective	adjective	B1	
+931	come up with	phrase	B1	
+932	worse	adjective	A2	
+933	be obsessed with	phrase	B2	besessen sein von, total verrückt sein nach
+934	square	noun	A2	Platz (Stadt); Quadrat
+935	screw	noun	A2	
+936	anniversary	noun	A2	
+937	drug	noun	A2	Medikament; Droge
+938	plain	adjective	B1	schlicht, einfach; ohne alles
+939	come up	phrase	B1	dazwischenkommen, aufkommen (something came up)
+940	crime	noun	A2	
+941	fool	noun	A2	
+942	in no time	phrase	B1	
+943	be responsible for	phrase	B1	
+944	explanation	noun	A2	
+945	pot	noun	B1	
+946	suitable	adjective	A2	
+947	come along	phrase	B1	
+948	engaged	adjective	B1	verlobt
+949	likable	adjective	B2	sympathisch
+950	make a reservation	phrase	B1	
+951	twist	verb	B1	
+952	confidence	noun	B1	
+953	adopt	verb	B1	
+954	belt	noun	A2	
+955	shape	noun	A2	
+956	switch	verb	B1	
+957	involve	verb	B1	
+958	other than that	phrase	B1	
+959	get in touch	phrase	B1	
+960	permission	noun	A2	
+961	crack	noun	B2	
+962	above all	phrase	B1	
+963	rough	adjective	B1	
+964	childhood	noun	A2	
+965	tempting	adjective	B2	verlockend
+966	wire	noun	B1	
+967	keep in touch	phrase	B1	
+968	in terms of	phrase	B1	
+969	wood	noun	A2	
+970	on foot	phrase	A2	
+971	asleep	adjective	A2	
+972	take it out on	phrase	B2	
+973	powerful	adjective	A2	
+974	coast	noun	A2	
+975	delivery	noun	B1	
+976	pride	noun	A2	
+977	movement	noun	B1	
+978	in that case	phrase	B1	
+979	rent	noun	A2	Miete
+980	I have to admit	phrase	B1	
+981	rip-off	noun	B2	Abzocke
+982	go wrong	phrase	B1	
+983	roast	verb	A2	
+984	moving	adjective	B2	bewegend, rührend
+985	replace	verb	A2	
+986	muscle	noun	B1	
+987	as if	phrase	B1	
+988	notice	verb	A2	
+989	be likely to	phrase	B1	
+990	treatment	noun	B1	
+991	heal	verb	B1	
+992	get sick	phrase	A2	
+993	exchange	verb	A2	umtauschen; austauschen
+994	pet peeve	phrase	B2	
+995	trail	noun	B1	Wanderweg; Spur
+996	graduate	verb	A2	
+997	get a raise	phrase	B1	eine Gehaltserhöhung bekommen
+998	despite	preposition	B1	
+999	sadly	adverb	A2	
+1000	annual	adjective	B1	
+1001	independent	adjective	B1	
+1002	practical	adjective	B1	
+1003	tire	noun	A2	Reifen
+1004	neighborhood	noun	B1	
+1005	get married	phrase	A2	
+1006	achieve	verb	A2	
+1007	innocent	adjective	B1	
+1008	load	noun	A2	Ladung; loads of: jede Menge
+1009	establish	verb	B2	
+1010	operate	verb	B1	bedienen; betreiben
+1011	dust	noun	A2	
+1012	shade	noun	A2	
+1013	give someone a call	phrase	A2	jemanden anrufen
+1014	out loud	phrase	B1	
+1015	at the moment	phrase	A2	
+1016	bounce	verb	B1	
+1017	cancer	noun	B1	
+1018	be willing to	phrase	B1	
+1019	make a deal	phrase	B1	
+1020	contract	noun	B2	
+1021	be on the safe side	phrase	B1	
+1022	quietly	adverb	A2	
+1023	bunch	noun	B1	
+1024	make do with	phrase	B2	
+1025	smash	verb	B2	
+1026	in the middle of	phrase	A2	
+1027	refer to	phrase	B1	
+1028	silent	adjective	B1	
+1029	leave a message	phrase	A2	eine Nachricht hinterlassen
+1030	do your best	phrase	A2	
+1031	guard	noun	A2	
+1032	happiness	noun	A2	
+1033	horrible	adjective	B1	
+1034	aim	verb	B2	
+1035	stomach	noun	A2	
+1036	at your own risk	phrase	B1	
+1037	in general	phrase	B1	
+1038	disease	noun	B1	
+1039	naked	adjective	B1	
+1040	sleep on it	phrase	B1	
+1041	apparently	adverb	B1	anscheinend
+1042	resign	verb	B2	
+1043	admit	verb	A2	
+1044	duck	noun	A2	
+1045	be on hold	phrase	B1	in der Warteschleife sein; auf Eis liegen
+1046	wherever	conjunction	B1	
+1047	in a way	phrase	B1	
+1048	from now on	phrase	A2	
+1049	bus stop	phrase	A2	
+1050	take after	phrase	B1	
+1051	bump	verb	B1	
+1052	washing machine	phrase	A2	
+1053	dozen	noun	B1	
+1054	nowadays	adverb	A2	
+1055	income	noun	B1	
+1056	location	noun	B1	
+1057	on sale	phrase	A2	
+1058	it serves you right	phrase	B1	
+1059	bleed	verb	B1	
+1060	sew	verb	A2	
+1061	in writing	phrase	B2	schriftlich
+1062	ordinary	adjective	B1	
+1063	resume	noun	B1	Lebenslauf (résumé)
+1064	determine	verb	B1	
+1065	fry	verb	B1	
+1066	intention	noun	B1	
+1067	freedom	noun	A2	
+1068	appear	verb	A2	
+1069	out of order	phrase	B1	
+1070	tend	verb	B1	
+1071	fashion	noun	A2	
+1072	under the weather	phrase	B2	
+1073	alive	adjective	A2	
+1074	stand by	phrase	B1	zu jemandem stehen; bereitstehen
+1075	suck	verb	B2	
+1076	independence	noun	A2	
+1077	take a picture	phrase	A2	ein Foto machen
+1078	weak	adjective	A2	
+1079	insane	adjective	B1	
+1080	sold out	phrase	B1	
+1081	be better off	phrase	B2	
+1082	insult	verb	B2	
+1083	take on	phrase	B1	übernehmen (Aufgabe)
+1084	achievement	noun	B1	
+1085	nail	noun	B1	
+1086	previously	adverb	B2	
+1087	toss	verb	B1	
+1088	shave	verb	B1	
+1089	be out of	phrase	B1	
+1090	accidentally	adverb	B1	
+1091	get hold of	phrase	B1	
+1092	participate	verb	B1	
+1093	go for a walk	phrase	A2	spazieren gehen
+1094	pleasant	adjective	A2	
+1095	disappear	verb	A2	
+1096	native	adjective	A2	
+1097	food poisoning	phrase	B1	
+1098	make a difference	phrase	B1	
+1099	scary	adjective	B1	
+1100	opening	noun	B1	freie Stelle; Öffnung
+1101	buddy	noun	B1	
+1102	rub	verb	B2	
+1103	spread the word	phrase	B2	
+1104	make an effort	phrase	B1	
+1105	advanced	adjective	A2	
+1106	gorgeous	adjective	B1	
+1107	passion	noun	B1	
+1108	thanks to	phrase	A2	
+1109	get a haircut	phrase	B1	sich die Haare schneiden lassen
+1110	marriage	noun	B1	
+1111	edit	verb	B2	
+1112	give me a second	phrase	B1	
+1113	pain in the neck	phrase	B1	
+1114	make friends	phrase	A2	
+1115	pile	noun	A2	
+1116	justice	noun	B1	
+1117	the sooner the better	phrase	B1	
+1118	uncomfortable	adjective	A2	
+1119	reputation	noun	B1	
+1120	cure	noun	B1	Heilmittel, Heilung
+1121	illness	noun	B1	
+1122	have in common	phrase	B1	
+1123	majority	noun	B1	
+1124	ancient	adjective	A2	
+1125	exercise	verb	A2	Sport treiben
+1126	slightly	adverb	B1	
+1127	unnecessary	adjective	A2	
+1128	relief	noun	B2	
+1129	treat	verb	B1	behandeln; einladen (spendieren)
+1130	have a point	phrase	B2	
+1131	abandon	verb	B1	
+1132	anger	noun	B1	
+1133	sample	noun	A2	
+1134	background	noun	A2	
+1135	break the ice	phrase	B1	
+1136	heavily	adverb	A2	
+1137	be up for	phrase	B1	
+1138	at random	phrase	B1	
+1139	employer	noun	B2	
+1140	application	noun	B1	
+1141	have a headache	phrase	A2	Kopfschmerzen haben
+1142	face the facts	phrase	B2	
+1143	have a hard time	phrase	B2	
+1144	elderly	adjective	A2	
+1145	forest	noun	A2	
+1146	hardly	adverb	A2	
+1147	suspect	verb	B2	
+1148	by all means	phrase	B1	
+1149	in shape	phrase	B1	
+1150	slice	noun	A2	
+1151	for a change	phrase	B1	
+1152	you never know	phrase	B1	
+1153	disabled	adjective	B1	
+1154	furniture	noun	A2	
+1155	brake	noun	A2	
+1156	take in	phrase	B1	begreifen; aufnehmen
+1157	get well soon	phrase	A2	gute Besserung
+1158	give someone the benefit of the doubt	phrase	B2	
+1159	observe	verb	B1	
+1160	bear with me	phrase	B2	
+1161	rise	verb	B1	
+1162	appearance	noun	A2	
+1163	I can't help it	phrase	B2	
+1164	shipping	noun	B2	
+1165	hands down	phrase	B2	
+1166	be made of	phrase	B1	
+1167	pepper	noun	A2	Pfeffer; bell pepper: Paprika
+1168	spirit	noun	B1	
+1169	require	verb	B1	
+1170	tongue	noun	B1	
+1171	equipment	noun	B1	
+1172	challenging	adjective	B1	
+1173	bless you	phrase	A2	Gesundheit! (beim Niesen)
+1174	prevent	verb	A2	
+1175	none of your business	phrase	B1	
+1176	victory	noun	B1	
+1177	dude	noun	B1	
+1178	soul	noun	B1	
+1179	frame	noun	A2	
+1180	ad	noun	B1	
+1181	fall short	phrase	B2	
+1182	backward	adverb	B2	
+1183	I bet	phrase	B1	
+1184	slim	adjective	A2	
+1185	no hard feelings	phrase	B1	
+1186	distract	verb	B2	
+1187	steer	verb	B2	
+1188	offend	verb	B2	
+1189	runny nose	phrase	B1	laufende Nase
+1190	be known for	phrase	B1	
+1191	help yourself	phrase	B1	
+1192	homeless	adjective	B1	
+1193	give someone a break	phrase	B1	
+1194	stain	noun	B1	Fleck
+1195	sob	verb	B2	
+1196	engine	noun	B1	
+1197	salary	noun	B1	
+1198	nut	noun	A2	Nuss
+1199	fall out with	phrase	B1	
+1200	funeral	noun	B1	
+1201	anxious	adjective	A2	
+1202	make yourself at home	phrase	B1	
+1203	lecture	noun	B1	Vorlesung; Standpauke
+1204	practically	adverb	B2	
+1205	nauseous	adjective	B2	übel (I feel nauseous)
+1206	branch	noun	A2	Filiale; Ast
+1207	largely	adverb	B1	
+1208	chapter	noun	A2	
+1209	take it easy	phrase	A2	
+1210	taste	noun	B1	
+1211	rule of thumb	phrase	B2	
+1212	impressed	adjective	B2	
+1213	split up	phrase	B1	
+1214	reference	noun	B2	Referenz (Bewerbung); Verweis
+1215	underneath	preposition	B1	
+1216	disgusting	adjective	B1	
+1217	understanding	adjective	B2	verständnisvoll
+1218	go for it	phrase	B1	
+1219	mortgage	noun	B2	
+1220	take notes	phrase	A2	
+1221	medicine	noun	A2	Medikament, Medizin (take medicine)
+1222	shine	verb	A2	
+1223	in vain	phrase	B2	
+1224	soap	noun	A2	
+1225	clothing	noun	B2	
+1226	nasty	adjective	B1	
+1227	elsewhere	adverb	A2	
+1228	good point	phrase	B1	
+1229	tail	noun	B1	
+1230	wallet	noun	A2	
+1231	blanket	noun	A2	
+1232	get on someone's nerves	phrase	B1	
+1233	border	noun	B1	
+1234	good for you	phrase	B1	
+1235	pursue	verb	B2	
+1236	duty	noun	B1	
+1237	sunburn	noun	B1	Sonnenbrand
+1238	inch	noun	A2	
+1239	upper	adjective	B1	
+1240	keep track of	phrase	B1	
+1241	fall through	phrase	B2	platzen, nicht zustande kommen
+1242	parking lot	phrase	A2	Parkplatz (Fläche)
+1243	agreement	noun	B1	
+1244	bargain	noun	A2	
+1245	you're kidding	phrase	B1	
+1246	loan	noun	B2	
+1247	privacy	noun	B1	
+1248	provided	conjunction	B1	
+1249	vacation	noun	A2	Urlaub
+1250	absence	noun	B1	
+1251	equal	adjective	B1	
+1252	be related to	phrase	B1	
+1253	sunscreen	noun	B1	Sonnencreme
+1254	what's the point	phrase	B1	
+1255	upstairs	adverb	A2	
+1256	responsibility	noun	B1	
+1257	fuel	noun	B1	
+1258	pass by	phrase	B1	
+1259	draw attention to	phrase	B2	
+1260	cheek	noun	A2	
+1261	stair	noun	A2	stairs: Treppe
+1262	unlike	preposition	B1	anders als, im Gegensatz zu
+1263	eventually	adverb	B1	
+1264	who cares	phrase	B1	
+1265	develop	verb	A2	
+1266	before long	phrase	B1	
+1267	stumble	verb	B1	
+1268	forbid	verb	A2	
+1269	customs	noun	B1	Zoll
+1270	sigh	verb	B2	
+1271	duct tape	phrase	B1	
+1272	bride	noun	A2	
+1273	that's fine with me	phrase	B1	
+1274	ahead of schedule	phrase	B1	
+1275	weakness	noun	B1	
+1276	approximately	adverb	B1	
+1277	bare	adjective	B1	
+1278	fall for	phrase	B1	
+1279	crawl	verb	B2	
+1280	numerous	adjective	B1	
+1281	narrow down	phrase	B2	
+1282	drawing	noun	A2	
+1283	fork	noun	A2	
+1284	discourage	verb	B1	
+1285	layover	noun	B1	Zwischenstopp, Aufenthalt beim Umsteigen
+1286	go along with	phrase	B1	
+1287	courage	noun	B1	
+1288	arrange	verb	B1	
+1289	surface	noun	B1	
+1290	weapon	noun	B1	
+1291	basket	noun	A2	
+1292	lemon	noun	A2	
+1293	unique	adjective	B1	
+1294	it's about time	phrase	B1	
+1295	occur	verb	B2	
+1296	make progress	phrase	B1	
+1297	variety	noun	B1	
+1298	at all costs	phrase	B2	
+1299	unknown	adjective	A2	
+1300	restore	verb	B1	
+1301	round trip	phrase	B1	Hin- und Rückreise
+1302	throughout	preposition	B1	
+1303	technically	adverb	B2	genau genommen
+1304	long story short	phrase	B2	
+1305	work overtime	phrase	B1	
+1306	closely	adverb	B1	
+1307	gain	verb	B1	
+1308	indicate	verb	B2	
+1309	divorce	noun	B2	
+1310	belly	noun	A2	
+1311	job interview	phrase	A2	
+1312	passenger	noun	A2	
+1313	speaking of	phrase	B2	
+1314	gently	adverb	B2	
+1315	depressed	adjective	B1	
+1316	a piece of cake	phrase	B1	
+1317	rental car	phrase	A2	Mietwagen
+1318	for the time being	phrase	B1	
+1319	decrease	verb	B1	
+1320	until further notice	phrase	B2	
+1321	evil	adjective	B2	
+1322	weather forecast	phrase	B1	
+1323	onion	noun	A2	
+1324	not a chance	phrase	B1	
+1325	all of a sudden	phrase	B1	
+1326	take someone's word for it	phrase	B2	
+1327	adventure	noun	A2	
+1328	ingredient	noun	B1	
+1329	make a fuss	phrase	B1	
+1330	transfer	verb	B1	überweisen; versetzen
+1331	purchase	verb	B2	
+1332	prison	noun	B1	
+1333	parking space	phrase	B1	Parkplatz (einzelner Stellplatz)
+1334	cruel	adjective	B1	
+1335	jar	noun	B1	
+1336	expression	noun	A2	
+1337	take it the wrong way	phrase	B1	
+1338	adapt	verb	B1	
+1339	bang	verb	B1	
+1340	frankly	adverb	B2	
+1341	tax return	phrase	B1	
+1342	violence	noun	B1	
+1343	vehicle	noun	B1	
+1344	flood	noun	A2	
+1345	soldier	noun	A2	
+1346	over and over	phrase	B1	
+1347	encourage	verb	A2	
+1348	wealthy	adjective	B2	
+1349	traffic light	phrase	A2	Ampel
+1350	ultimately	adverb	B2	
+1351	carpet	noun	B1	
+1352	incredible	adjective	B1	
+1353	by mistake	phrase	B1	
+1354	chew	verb	B2	
+1355	oven	noun	A2	
+1356	apology	noun	B1	
+1357	at the last minute	phrase	B1	
+1358	seat belt	phrase	A2	
+1359	drain	noun	B2	Abfluss
+1360	would you mind	phrase	A2	
+1361	willing	adjective	B2	
+1362	experienced	adjective	B1	
+1363	throat	noun	B1	
+1364	no matter how	phrase	B1	
+1365	speed limit	phrase	A2	Tempolimit
+1366	as well as	phrase	B1	
+1367	weed	noun	B2	
+1368	volume	noun	B1	Lautstärke
+1369	ahead of time	phrase	B2	
+1370	on the verge of	phrase	B2	
+1371	shocking	adjective	B1	
+1372	brief	adjective	B1	
+1373	ankle	noun	A2	
+1374	not necessarily	phrase	B1	
+1375	break the news	phrase	B1	
+1376	delighted	adjective	B1	
+1377	due to	phrase	B1	
+1378	punch	verb	B2	
+1379	translate	verb	B1	
+1380	presence	noun	B1	
+1381	restroom	noun	A2	Toilette (öffentlich)
+1382	dirt	noun	B1	
+1383	now and then	phrase	B1	
+1384	complain	verb	A2	
+1385	extend	verb	B1	verlängern
+1386	customer service	phrase	B1	
+1387	pale	adjective	B1	
+1388	unable	adjective	B1	
+1389	as a matter of fact	phrase	B2	
+1390	break a promise	phrase	B1	
+1391	divide	verb	A2	
+1392	for fun	phrase	A2	
+1393	float	verb	B1	
+1394	shadow	noun	A2	
+1395	so to speak	phrase	B2	
+1396	one by one	phrase	B1	
+1397	trash can	phrase	A2	Mülleimer
+1398	miserable	adjective	B1	
+1399	environment	noun	B1	
+1400	citizen	noun	A2	
+1401	shortly	adverb	B1	
+1402	result in	phrase	B1	
+1403	toe	noun	A2	
+1404	meet a deadline	phrase	B1	
+1405	nightmare	noun	B2	
+1406	lightning	noun	B1	
+1407	live on	phrase	B1	
+1408	in public	phrase	B1	
+1409	slide	verb	B2	rutschen, gleiten
+1410	mirror	noun	A2	
+1411	partly	adverb	A2	
+1412	reverse	verb	B2	rückwärtsfahren; rückgängig machen
+1413	bank statement	phrase	B1	Kontoauszug
+1414	gather	verb	A2	
+1415	violent	adjective	A2	
+1416	invitation	noun	B1	
+1417	bench	noun	A2	
+1418	in trouble	phrase	B1	
+1419	disadvantage	noun	A2	
+1420	embarrassed	adjective	B1	
+1421	significantly	adverb	B2	
+1422	proof	noun	B1	
+1423	tune	noun	A2	
+1424	basement	noun	B1	
+1425	mood	noun	A2	
+1426	on vacation	phrase	A2	
+1427	beard	noun	B1	
+1428	grip	noun	B2	
+1429	cabinet	noun	B1	Schrank (Küche, Bad)
+1430	fridge	noun	A2	
+1431	prize	noun	B1	
+1432	swing	verb	B2	
+1433	shore	noun	A2	
+1434	keep an open mind	phrase	B1	
+1435	believe it or not	phrase	B1	
+1436	on a diet	phrase	B1	
+1437	pie	noun	B1	
+1438	dump	verb	B1	abladen, wegwerfen; Schluss machen mit
+1439	promote	verb	B1	befördern; bewerben
+1440	appeal	verb	B2	appeal to: gefallen, ansprechen
+1441	giggle	verb	B1	
+1442	importance	noun	A2	
+1443	urge	verb	B2	
+1444	in a good mood	phrase	B1	
+1445	shelf	noun	A2	Regal, Regalbrett
+1446	spoon	noun	A2	
+1447	broad	adjective	B1	
+1448	blink	verb	B2	
+1449	thumb	noun	B1	
+1450	compliment	noun	B1	
+1451	plug in	phrase	B1	
+1452	reflect	verb	B2	
+1453	argue	verb	B1	streiten
+1454	thunder	noun	B1	
+1455	entertaining	adjective	B2	
+1456	previous	adjective	B1	
+1457	dull	adjective	B1	langweilig; stumpf
+1458	remote	adjective	A2	
+1459	day care	phrase	B1	
+1460	needle	noun	B1	
+1461	bowl	noun	A2	Schüssel
+1462	commitment	noun	B2	
+1463	flour	noun	A2	
+1464	warm up	phrase	A2	
+1465	height	noun	B1	
+1466	access	noun	B1	
+1467	snap	verb	B2	
+1468	cruise	noun	A2	
+1469	rope	noun	A2	
+1470	ceiling	noun	B1	
+1471	sleeve	noun	B1	
+1472	species	noun	B2	
+1473	candle	noun	B1	
+1474	properly	adverb	B1	
+1475	lie down	phrase	A2	
+1476	maintain	verb	B1	
+1477	pan	noun	A2	Pfanne
+1478	belief	noun	B1	
+1479	dentist	noun	A2	
+1480	jail	noun	B1	
+1481	obvious	adjective	B1	
+1482	reward	noun	B1	
+1483	investigation	noun	B1	
+1484	leave out	phrase	B1	
+1485	drive someone crazy	phrase	B1	
+1486	silence	noun	A2	
+1487	turn up	phrase	B1	lauter stellen; auftauchen
+1488	cherry	noun	A2	
+1489	oppose	verb	B2	
+1490	faith	noun	B2	
+1491	incredibly	adverb	B1	
+1492	wing	noun	B1	
+1493	detergent	noun	B1	Waschmittel
+1494	leave me alone	phrase	A2	
+1495	rural	adjective	B2	
+1496	unpleasant	adjective	A2	
+1497	mud	noun	B1	
+1498	punish	verb	B1	
+1499	with regard to	phrase	B2	
+1500	liar	noun	B1	
+1501	fever	noun	A2	Fieber
+1502	suicide	noun	B1	
+1503	merely	adverb	B2	
+1504	let go of	phrase	B1	
+1505	complaint	noun	A2	
+1506	influence	noun	A2	
+1507	sue	verb	B2	
+1508	annoyed	adjective	B1	
+1509	attic	noun	B1	Dachboden
+1510	collar	noun	B1	
+1511	wander	verb	B2	umherstreifen, bummeln
+1512	alongside	preposition	B2	
+1513	climate change	phrase	B2	
+1514	monthly	adjective	B1	
+1515	move in	phrase	A2	
+1516	dessert	noun	A2	
+1517	regardless of	phrase	B2	
+1518	opposite	noun	B1	Gegenteil
+1519	alert	verb	B2	
+1520	wrist	noun	B1	
+1521	justify	verb	B2	
+1522	flat tire	phrase	B1	
+1523	creepy	adjective	B2	
+1524	terrified	adjective	B1	
+1525	floor	noun	A2	Boden; Stockwerk (first floor = Erdgeschoss)
+1526	drawer	noun	A2	
+1527	sort out	phrase	B1	
+1528	ought to	phrase	B1	
+1529	laughter	noun	B1	
+1530	shell	noun	A2	Schale; Muschel
+1531	occasion	noun	B1	
+1532	accurate	adjective	B1	
+1533	resident	noun	B1	
+1534	creature	noun	A2	
+1535	wage	noun	B2	
+1536	donate	verb	B2	
+1537	ladder	noun	B1	
+1538	had better	phrase	B1	
+1539	pay back	phrase	B1	
+1540	that's beside the point	phrase	B1	
+1541	mail	noun	A2	Post (Briefe, Pakete)
+1542	nephew	noun	B1	
+1543	thankful	adjective	B1	
+1544	ensure	verb	B1	
+1545	landscape	noun	A2	
+1546	greedy	adjective	A2	
+1547	garlic	noun	A2	
+1548	to some extent	phrase	B2	
+1549	give in	phrase	B2	
+1550	bug	noun	A2	Käfer, Insekt; Fehler (Software)
+1551	lawn mower	phrase	B1	
+1552	pillow	noun	B1	
+1553	in the meantime	phrase	B1	
+1554	depth	noun	B1	
+1555	deserve	verb	B1	
+1556	dismiss	verb	B2	abtun; entlassen
+1557	chef	noun	A2	Koch (nicht „Chef“)
+1558	flip	verb	B2	
+1559	particular	adjective	B2	
+1560	sunset	noun	B1	
+1561	I couldn't care less	phrase	B1	
+1562	give away	phrase	B1	verschenken; verraten
+1563	wooden	adjective	A2	
+1564	rescue	verb	B1	
+1565	treasure	noun	A2	
+1566	curtain	noun	B1	
+1567	recording	noun	B1	
+1568	trial	noun	B2	Probe (free trial); Gerichtsprozess
+1569	graduation	noun	B1	
+1570	sheet	noun	B1	Laken; Blatt Papier
+1571	go through	phrase	B2	durchmachen; durchgehen
+1572	ease	verb	B2	
+1573	brand	noun	B1	Marke
+1574	impressive	adjective	B1	
+1575	I take it that	phrase	B2	
+1576	goods	noun	B1	
+1577	look down on	phrase	B2	
+1578	upside down	phrase	B2	
+1579	fog	noun	A2	
+1580	scale	noun	B1	Waage; Maßstab, Skala
+1581	desert	noun	A2	
+1582	fur	noun	B1	
+1583	make a scene	phrase	B1	
+1584	go over	phrase	B1	
+1585	offensive	adjective	B1	
+1586	alarm clock	phrase	A2	
+1587	first aid	phrase	B1	
+1588	relaxing	adjective	B1	
+1589	grade	noun	A2	Schulnote; Klassenstufe
+1590	contribute	verb	B2	
+1591	growth	noun	B1	
+1592	pocket	noun	B1	
+1593	get through	phrase	B2	überstehen; durchkommen
+1594	authority	noun	B1	Behörde; Befugnis
+1595	burst	verb	B1	
+1596	reveal	verb	B2	
+1597	bucket	noun	B1	Eimer
+1598	account for	phrase	B2	ausmachen (Anteil); erklären
+1599	rapid	adjective	B1	
+1600	surgery	noun	B1	
+1601	regret	verb	B1	
+1602	gap	noun	B1	
+1603	get in	phrase	B1	einsteigen; ankommen
+1604	bully	verb	B2	
+1605	pants	noun	A2	Hose
+1606	exclude	verb	B2	
+1607	stressful	adjective	B1	
+1608	fade	verb	B1	
+1609	bald	adjective	B1	
+1610	stamp	noun	A2	
+1611	entrance	noun	A2	
+1612	settle	verb	B1	klären, beilegen; begleichen
+1613	get out of	phrase	B1	sich drücken vor; aussteigen aus
+1614	custom	noun	A2	
+1615	depression	noun	B1	
+1616	attached	adjective	B2	beigefügt; an etwas/jemandem hängend
+1617	peaceful	adjective	A2	
+1618	surprising	adjective	A2	
+1619	twin	noun	B1	
+1620	breed	verb	B1	
+1621	button	noun	A2	Knopf
+1622	get fired	phrase	B1	
+1623	noon	noun	A2	
+1624	employment	noun	B1	
+1625	expand	verb	B1	
+1626	renew	verb	B1	
+1627	fence	noun	A2	
+1628	sink	noun	A2	Waschbecken, Spüle
+1629	tricky	adjective	B2	
+1630	perspective	noun	B2	
+1631	affect	verb	B1	
+1632	get worse	phrase	A2	
+1633	onto	preposition	B1	
+1634	fed up	phrase	B2	
+1635	pull off	phrase	B2	hinkriegen, schaffen
+1636	angle	noun	B1	
+1637	screwdriver	noun	B1	Schraubenzieher
+1638	declare	verb	B1	
+1639	hook	noun	B2	
+1640	trunk	noun	B1	Kofferraum
+1641	tasty	adjective	B1	
+1642	sake	noun	B2	for the sake of: um … willen
+1643	get dressed	phrase	A2	
+1644	counter	noun	B2	Theke; Arbeitsplatte (Küche)
+1645	charity	noun	B1	
+1646	gradually	adverb	A2	
+1647	depressing	adjective	B1	
+1648	feel free to	phrase	B1	
+1649	introduction	noun	B1	
+1650	pipe	noun	B1	
+1651	fall in love	phrase	A2	
+1652	thrilled	adjective	B2	
+1653	thunderstorm	noun	A2	Gewitter
+1654	towel	noun	A2	Handtuch
+1655	construction	noun	B1	
+1656	rotten	adjective	B1	
+1657	comfort	noun	B1	Trost; Komfort
+1658	fall over	phrase	A2	
+1659	slam	verb	B2	zuknallen
+1660	elbow	noun	B1	
+1661	recognize	verb	B1	
+1662	dive	verb	B1	
+1663	discovery	noun	B1	
+1664	drown	verb	B1	
+1665	approval	noun	B1	
+1666	lab	noun	B1	
+1667	briefly	adverb	B1	
+1668	consequence	noun	A2	
+1669	beef	noun	A2	Rindfleisch
+1670	fall apart	phrase	B2	
+1671	afford	verb	B1	
+1672	for no reason	phrase	B1	
+1673	keep your cool	phrase	B2	
+1674	pharmacy	noun	B1	
+1675	behind schedule	phrase	B1	
+1676	deposit	noun	B1	Kaution; Anzahlung
+1677	secure	adjective	B1	
+1678	raise a question	phrase	B2	
+1679	check on	phrase	B1	
+1680	leather	noun	A2	
+1681	promotion	noun	B1	
+1682	strawberry	noun	B1	
+1683	expose	verb	B1	
+1684	overnight	adverb	B1	
+1685	cucumber	noun	A2	Gurke
+1686	call back	phrase	A2	
+1687	someday	adverb	A2	
+1688	needless to say	phrase	B2	
+1689	damp	adjective	B1	
+1690	gentle	adjective	A2	
+1691	heaven	noun	B1	
+1692	celebrity	noun	B1	
+1693	boots	noun	B1	
+1694	gossip	noun	B1	
+1695	expectation	noun	B2	
+1696	first come, first served	phrase	B1	
+1697	mall	noun	A2	
+1698	call off	phrase	B2	
+1699	overall	adverb	B2	insgesamt
+1700	fulfill	verb	B2	
+1701	cut corners	phrase	B2	
+1702	contribution	noun	B1	
+1703	arrival	noun	B1	
+1704	break a habit	phrase	B1	
+1705	clue	noun	A2	
+1706	witness	noun	B1	
+1707	I didn't catch that	phrase	B1	
+1708	disaster	noun	B1	
+1709	turn around	phrase	A2	
+1710	sore throat	phrase	A2	Halsschmerzen
+1711	precious	adjective	B1	
+1712	device	noun	B1	
+1713	minority	noun	B1	
+1714	task	noun	A2	
+1715	conduct	verb	B2	durchführen
+1716	turn into	phrase	B1	
+1717	knot	noun	B2	
+1718	splash	verb	A2	
+1719	anxiety	noun	B1	
+1720	instructions	noun	B1	Anleitung, Anweisungen
+1721	painful	adjective	B1	
+1722	the last straw	phrase	B2	
+1723	immigration	noun	B1	
+1724	put away	phrase	A2	
+1725	struggle	verb	B1	
+1726	depend	verb	A2	depend on: abhängen von; sich verlassen auf
+1727	acquire	verb	B2	
+1728	by then	phrase	B1	
+1729	unlikely	adjective	B1	
+1730	dim	adjective	B2	
+1731	shift	noun	B1	Schicht (Arbeit)
+1732	widely	adverb	A2	
+1733	midnight	noun	A2	
+1734	put together	phrase	B1	
+1735	sometime	adverb	B1	
+1736	convinced	adjective	B2	
+1737	steady	adjective	B1	
+1738	forehead	noun	B1	
+1739	niece	noun	B1	
+1740	smoothly	adverb	A2	
+1741	poverty	noun	B1	
+1742	inexpensive	adjective	A2	
+1743	put down	phrase	B1	ablegen; schlechtmachen
+1744	slap	verb	B2	
+1745	unforgettable	adjective	A2	
+1746	ban	verb	B2	
+1747	concentrate on	phrase	B1	
+1748	collapse	verb	B1	zusammenbrechen, einstürzen
+1749	starving	adjective	B1	am Verhungern (sehr hungrig)
+1750	demonstrate	verb	B1	
+1751	put out	phrase	B1	löschen (Feuer)
+1752	if anything	phrase	B2	
+1753	attend	verb	B1	teilnehmen an, besuchen
+1754	description	noun	A2	
+1755	crowded	adjective	A2	
+1756	waist	noun	B2	
+1757	awareness	noun	B1	
+1758	choke	verb	B1	
+1759	cheer	verb	A2	jubeln, anfeuern
+1760	instantly	adverb	B2	
+1761	run away	phrase	A2	
+1762	bold	adjective	B1	
+1763	somewhat	adverb	B2	
+1764	labor	noun	A2	
+1765	scarf	noun	A2	
+1766	seafood	noun	A2	
+1767	intersection	noun	B2	
+1768	mosquito	noun	B1	
+1769	environmental	adjective	B1	
+1770	throw a party	phrase	B1	
+1771	unhealthy	adjective	A2	
+1772	electricity	noun	B1	
+1773	cord	noun	B1	Kabel
+1774	consistent	adjective	B2	
+1775	rather than	phrase	B1	
+1776	take a deep breath	phrase	B1	
+1777	backpack	noun	B1	
+1778	bulb	noun	A2	light bulb: Glühbirne
+1779	break in	phrase	B1	
+1780	pinch	verb	B2	kneifen
+1781	unlock	verb	B2	
+1782	save the day	phrase	B2	
+1783	mature	adjective	B2	
+1784	adjust	verb	A2	
+1785	origin	noun	B1	
+1786	glove	noun	A2	
+1787	genuine	adjective	B2	
+1788	uneasy	adjective	A2	
+1789	actual	adjective	B2	
+1790	assume	verb	B1	
+1791	dedicate	verb	B1	
+1792	do well	phrase	B1	
+1793	overlook	verb	B2	
+1794	mushroom	noun	A2	
+1795	earthquake	noun	A2	
+1796	scissors	noun	A2	
+1797	roommate	noun	B2	
+1798	distraction	noun	B2	
+1799	recommendation	noun	B2	
+1800	capture	verb	B1	
+1801	frozen	adjective	B1	
+1802	drop out	phrase	B2	
+1803	lately	adverb	B1	
+1804	sidewalk	noun	B1	
+1805	suitcase	noun	A2	
+1806	enemy	noun	B1	
+1807	defeat	verb	B1	
+1808	rumor	noun	A2	
+1809	tell apart	phrase	B1	
+1810	thirsty	adjective	A2	durstig
+1811	remote control	phrase	B1	
+1812	carve	verb	B2	
+1813	napkin	noun	A2	
+1814	vast	adjective	B2	
+1815	substantial	adjective	B2	
+1816	set an example	phrase	B1	
+1817	bruise	noun	B2	
+1818	pass out	phrase	B2	
+1819	imagination	noun	A2	
+1820	replacement	noun	B2	
+1821	protection	noun	B1	
+1822	on strike	phrase	B1	
+1823	concerned	adjective	B1	
+1824	leisure	noun	A2	
+1825	sunrise	noun	B1	
+1826	sneak	verb	B2	
+1827	relate	verb	B2	sich hineinversetzen (I can relate to that)
+1828	pass away	phrase	B2	
+1829	energetic	adjective	A2	
+1830	predict	verb	A2	
+1831	good-looking	adjective	A2	
+1832	stomachache	noun	A2	
+1833	pumpkin	noun	B1	
+1834	compete	verb	B1	
+1835	investigate	verb	B2	
+1836	aisle	noun	A2	
+1837	unexpected	adjective	B1	
+1838	punishment	noun	B1	
+1839	rarely	adverb	B1	
+1840	comb	noun	A2	
+1841	pay off	phrase	B2	sich auszahlen; abbezahlen
+1842	wildlife	noun	B1	
+1843	translation	noun	B2	
+1844	compromise	noun	B1	
+1845	poison	noun	B1	
+1846	refuse	verb	B1	
+1847	destination	noun	B1	
+1848	entertain	verb	B1	
+1849	examine	verb	B1	
+1850	salty	adjective	B2	
+1851	in favor of	phrase	B1	
+1852	luggage	noun	B1	
+1853	stick to	phrase	B1	bei etwas bleiben, sich halten an
+1854	overweight	adjective	A2	
+1855	I'll pass	phrase	B1	
+1856	harmful	adjective	A2	
+1857	do the trick	phrase	B2	
+1858	beginner	noun	A2	
+1859	engage	verb	B1	
+1860	diary	noun	A2	
+1861	barely	adverb	B1	
+1862	neglect	verb	B2	
+1863	thief	noun	A2	
+1864	stick around	phrase	B2	
+1865	whereas	conjunction	B2	
+1866	packed	adjective	B2	rappelvoll
+1867	keep a promise	phrase	B1	
+1868	pedestrian	noun	B2	
+1869	adorable	adjective	B1	
+1870	survival	noun	B1	
+1871	cab	noun	A2	
+1872	lid	noun	B1	
+1873	backyard	noun	B2	
+1874	signature	noun	B1	
+1875	pace	noun	B1	Tempo
+1876	destruction	noun	B1	
+1877	thread	noun	B2	
+1878	porch	noun	B2	
+1879	stand out	phrase	B2	
+1880	have what it takes	phrase	B2	
+1881	insight	noun	B1	
+1882	scare	verb	B1	
+1883	along with	phrase	B1	
+1884	do without	phrase	B1	
+1885	sleepy	adjective	A2	schläfrig, müde
+1886	patience	noun	B1	
+1887	bubble	noun	B1	
+1888	after a while	phrase	B1	
+1889	cupboard	noun	A2	
+1890	educated	adjective	B2	
+1891	stand up for	phrase	B2	
+1892	prisoner	noun	B1	
+1893	consumption	noun	B1	
+1894	cave	noun	B1	
+1895	harvest	noun	A2	
+1896	negotiation	noun	B1	
+1897	lively	adjective	A2	
+1898	supportive	adjective	B1	
+1899	proposal	noun	B1	
+1900	considering	conjunction	B2	
+1901	whistle	verb	B2	
+1902	dishonest	adjective	A2	
+1903	settle down	phrase	B2	zur Ruhe kommen; sesshaft werden
+1904	vary	verb	B1	
+1905	no longer	phrase	B1	
+1906	length	noun	B1	
+1907	welfare	noun	B2	
+1908	hike	verb	A2	
+1909	heating	noun	A2	
+1910	impatient	adjective	A2	
+1911	soaked	adjective	B2	klatschnass
+1912	in return	phrase	B1	
+1913	shut up	phrase	B1	
+1914	secretly	adverb	B1	
+1915	tremendous	adjective	B2	
+1916	enroll	verb	B2	
+1917	layer	noun	B1	
+1918	preserve	verb	B1	
+1919	restriction	noun	B2	
+1920	attraction	noun	B1	
+1921	pour	verb	A2	
+1922	endangered	adjective	A2	
+1923	defend	verb	B1	
+1924	lifetime	noun	B2	
+1925	minor	adjective	B1	geringfügig, klein
+1926	save up	phrase	B1	
+1927	kidney	noun	B1	
+1928	payment	noun	B2	
+1929	passport	noun	B1	
+1930	convert	verb	B2	
+1931	discount	noun	B1	
+1932	proceed	verb	B1	
+1933	resist	verb	B1	
+1934	attract	verb	B1	
+1935	darkness	noun	B1	
+1936	use up	phrase	B1	
+1937	thoroughly	adverb	B2	
+1938	ancestor	noun	B2	
+1939	kneel	verb	B2	knien
+1940	lick	verb	B2	
+1941	divorced	adjective	B1	
+1942	on behalf of	phrase	B2	
+1943	companion	noun	B1	
+1944	encouraging	adjective	B1	
+1945	wear out	phrase	B2	abnutzen; erschöpfen
+1946	household	noun	B1	
+1947	toddler	noun	B2	Kleinkind
+1948	eager	adjective	B2	
+1949	essential	adjective	B1	
+1950	assign	verb	B1	
+1951	heel	noun	B1	
+1952	tissue	noun	B1	
+1953	limp	verb	B2	humpeln
+1954	scenery	noun	A2	
+1955	brick	noun	B1	
+1956	pension	noun	B2	Rente
+1957	chin	noun	A2	
+1958	temporarily	adverb	B2	
+1959	remark	noun	B2	
+1960	tide	noun	B1	
+1961	resolve	verb	B2	
+1962	recover	verb	B1	
+1963	boost	verb	B2	
+1964	be in the mood for	phrase	B1	
+1965	take back	phrase	B1	
+1966	blade	noun	B2	
+1967	stock up on	phrase	B2	
+1968	lasting	adjective	B1	
+1969	reception	noun	B1	Empfang (Hotel, Handynetz, Feier)
+1970	flavor	noun	B1	
+1971	playground	noun	A2	
+1972	fate	noun	B2	
+1973	humble	adjective	B2	
+1974	hatred	noun	B1	
+1975	sufficient	adjective	B2	
+1976	to make matters worse	phrase	B1	
+1977	take out	phrase	A2	rausbringen; ausführen (essen gehen)
+1978	caring	adjective	B2	
+1979	initially	adverb	B1	
+1980	striking	adjective	B2	
+1981	subtle	adjective	B2	
+1982	hint	noun	B2	
+1983	tender	adjective	B2	zart (Fleisch); liebevoll
+1984	betray	verb	B2	
+1985	vulnerable	adjective	B2	
+1986	countryside	noun	A2	
+1987	take up	phrase	B2	anfangen mit (Hobby); beanspruchen (Zeit, Platz)
+1988	ambition	noun	A2	
+1989	downstairs	adverb	A2	
+1990	take down	phrase	B1	abbauen, abhängen; notieren
+1991	adequate	adjective	B2	
+1992	lyrics	noun	B2	
+1993	reliable	adjective	B1	
+1994	ferry	noun	B1	
+1995	grave	noun	B1	
+1996	fare	noun	A2	
+1997	primarily	adverb	B1	
+1998	nevertheless	adverb	B1	
+1999	acknowledge	verb	B2	
+2000	swollen	adjective	B2	geschwollen
+2001	opponent	noun	B2	
+2002	take place	phrase	B1	
+2003	deliberately	adverb	B2	
+2004	jewelry	noun	B1	
+2005	severe	adjective	B2	
+2006	outline	noun	B2	Gliederung, Überblick
+2007	arrangement	noun	B1	
+2008	domestic	adjective	B2	Inlands-; häuslich
+2009	regulation	noun	B1	
+2010	detect	verb	B2	
+2011	considerable	adjective	B2	
+2012	peer pressure	phrase	B2	
+2013	confirm	verb	B1	
+2014	unbelievable	adjective	B1	
+2015	have a word with	phrase	B1	
+2016	pronunciation	noun	A2	
+2017	take part in	phrase	B1	
+2018	enable	verb	B1	
+2019	feather	noun	A2	
+2020	abuse	noun	B2	
+2021	scar	noun	B2	
+2022	widow	noun	B2	
+2023	congratulations	noun	A2	
+2024	cotton	noun	B1	
+2025	approve	verb	B1	
+2026	grocery store	phrase	A2	
+2027	uncertain	adjective	A2	
+2028	obtain	verb	B1	
+2029	physically	adverb	A2	
+2030	soil	noun	B1	Erde, Boden
+2031	outcome	noun	B2	
+2032	furthermore	adverb	B1	
+2033	take for granted	phrase	B2	
+2034	savings	noun	B2	
+2035	well-known	adjective	A2	
+2036	narrow	adjective	B1	
+2037	elevator	noun	A2	
+2038	go with the flow	phrase	B1	
+2039	emphasis	noun	B1	
+2040	coin	noun	A2	
+2041	filling	adjective	B2	sättigend
+2042	mutual	adjective	B2	
+2043	requirement	noun	B1	
+2044	tighten	verb	B1	
+2045	accomplish	verb	B1	
+2046	numb	adjective	B2	taub (gefühllos)
+2047	take a shower	phrase	A2	
+2048	under pressure	phrase	B1	
+2049	commute	verb	B2	
+2050	suffer from	phrase	B1	
+2051	in the long run	phrase	B1	
+2052	cabin	noun	B1	Hütte; Kabine
+2053	slope	noun	B1	
+2054	permanent	adjective	B1	
+2055	permit	noun	B1	Genehmigung (parking permit)
+2056	make a living	phrase	B2	
+2057	seemingly	adverb	B2	
+2058	guideline	noun	B2	
+2059	enthusiasm	noun	B1	
+2060	demanding	adjective	B2	
+2061	obey	verb	B2	
+2062	ambulance	noun	B1	
+2063	as far as I'm concerned	phrase	B2	
+2064	junk	noun	A2	
+2065	rear	noun	B2	
+2066	overwhelming	adjective	B1	
+2067	make up for	phrase	B1	
+2068	confusion	noun	B1	
+2069	keep a secret	phrase	B1	
+2070	speak up	phrase	B1	
+2071	excitement	noun	B1	
+2072	surgeon	noun	B1	
+2073	decline	verb	B2	ablehnen; zurückgehen
+2074	in order to	phrase	B1	
+2075	envelope	noun	A2	
+2076	shallow	adjective	B1	
+2077	assault	noun	B2	
+2078	as opposed to	phrase	B2	
+2079	tent	noun	B1	
+2080	determined	adjective	B2	
+2081	look around	phrase	A2	
+2082	volunteer	noun	B1	
+2083	reservation	noun	B1	
+2084	grain	noun	B2	Getreide; Korn
+2085	revenge	noun	B2	
+2086	convince	verb	B1	
+2087	textbook	noun	A2	
+2088	liquid	noun	B1	
+2089	consume	verb	B1	
+2090	talk someone into	phrase	B1	
+2091	remaining	adjective	B2	
+2092	politician	noun	B1	
+2093	have nothing to do with	phrase	B1	
+2094	look like	phrase	A2	
+2095	bloom	verb	A2	
+2096	supervise	verb	B2	
+2097	pity	noun	A2	
+2098	selection	noun	B1	
+2099	look out for	phrase	B1	
+2100	inevitable	adjective	B2	
+2101	bucks	noun	B2	
+2102	helmet	noun	B1	
+2103	hold your breath	phrase	B1	
+2104	spice	noun	B1	
+2105	lap	noun	B2	Schoß; Runde
+2106	draft	noun	B2	Entwurf
+2107	equally	adverb	B1	
+2108	underestimate	verb	B2	
+2109	sustainable	adjective	B2	
+2110	run over	phrase	B1	
+2111	passionate	adjective	B2	
+2112	apply for	phrase	B1	
+2113	suspicious	adjective	B2	
+2114	scholarship	noun	B1	
+2115	deer	noun	B1	Reh, Hirsch
+2116	enhance	verb	B2	
+2117	delicate	adjective	B2	empfindlich; heikel
+2118	strengthen	verb	B1	
+2119	upcoming	adjective	B2	
+2120	valuable	adjective	B1	
+2121	pathetic	adjective	B2	
+2122	congratulate on	phrase	B1	
+2123	anytime	adverb	B1	jederzeit; gern geschehen
+2124	rubber	noun	B1	
+2125	hear from	phrase	A2	
+2126	increasingly	adverb	B1	
+2127	chuckle	verb	B1	
+2128	reunion	noun	A2	
+2129	immediate	adjective	B1	
+2130	fortunate	adjective	B1	
+2131	trim	verb	B1	nachschneiden, stutzen
+2132	ongoing	adjective	B2	
+2133	laugh at	phrase	A2	
+2134	encounter	verb	B1	
+2135	badge	noun	B2	
+2136	cross the line	phrase	B1	
+2137	countless	adjective	B1	
+2138	physician	noun	B2	
+2139	stuffed	adjective	B1	pappsatt; vollgestopft
+2140	appreciation	noun	B1	
+2141	be based on	phrase	B1	
+2142	vacant	adjective	B2	
+2143	wealth	noun	A2	
+2144	liver	noun	B1	
+2145	charger	noun	B1	Ladegerät
+2146	lawsuit	noun	B2	
+2147	tickle	verb	B2	
+2148	assure	verb	B2	
+2149	judgment	noun	B1	
+2150	ambitious	adjective	B1	
+2151	burden	noun	B2	
+2152	mumble	verb	B2	
+2153	lighter	noun	B1	
+2154	suspend	verb	B2	
+2155	outstanding	adjective	B1	
+2156	sympathy	noun	B1	
+2157	goat	noun	A2	
+2158	be in charge of	phrase	B2	
+2159	negotiate	verb	B1	
+2160	assumption	noun	B2	
+2161	presumably	adverb	B2	
+2162	fiber	noun	B2	Ballaststoffe; Faser
+2163	fabric	noun	B2	Stoff (Textil)
+2164	charming	adjective	B2	
+2165	thorough	adjective	B1	
+2166	contagious	adjective	B2	
+2167	nickname	noun	B1	
+2168	out of stock	phrase	B1	
+2169	suburb	noun	B1	
+2170	win someone over	phrase	B2	
+2171	on average	phrase	B1	
+2172	ant	noun	B1	
+2173	propose	verb	B1	
+2174	pond	noun	B1	
+2175	suspicion	noun	B1	
+2176	unclear	adjective	B1	
+2177	siblings	noun	B2	
+2178	come true	phrase	B1	
+2179	attendance	noun	B2	
+2180	differ	verb	B1	
+2181	lease	noun	B2	
+2182	miracle	noun	B1	
+2183	essentially	adverb	B2	
+2184	constant	adjective	B2	
+2185	assess	verb	B2	
+2186	wheelchair	noun	A2	
+2187	glow	verb	B2	leuchten, glühen
+2188	come out	phrase	B1	
+2189	recovery	noun	B1	
+2190	preferably	adverb	B2	
+2191	disappointment	noun	B1	
+2192	assistance	noun	B1	
+2193	specialize	verb	B1	
+2194	I'm on it	phrase	B1	
+2195	sweater	noun	A2	
+2196	imply	verb	B2	
+2197	booth	noun	B2	
+2198	come down with	phrase	B2	
+2199	comparison	noun	B1	
+2200	similarly	adverb	B1	
+2201	be bound to	phrase	B2	
+2202	intend	verb	B1	
+2203	peanut	noun	B1	
+2204	grandson	noun	A2	
+2205	rage	noun	B1	
+2206	envy	verb	B2	beneiden
+2207	fierce	adjective	B2	
+2208	adjustment	noun	B2	
+2209	alike	adverb	B1	
+2210	come in handy	phrase	B2	
+2211	neat	adjective	B2	ordentlich; klasse
+2212	courtesy	noun	B2	Höflichkeit
+2213	crush	verb	B1	zerdrücken
+2214	breakdown	noun	B2	
+2215	let alone	phrase	B2	
+2216	stiff	adjective	B2	
+2217	peak	noun	B2	
+2218	frustration	noun	B1	
+2219	what are the odds	phrase	B1	
+2220	lawn	noun	B2	
+2221	deaf	adjective	B1	
+2222	skilled	adjective	B2	
+2223	shiny	adjective	B1	
+2224	squeeze	verb	B2	drücken, auspressen
+2225	by far	phrase	B1	
+2226	storage	noun	B1	
+2227	health insurance	phrase	B1	
+2228	flu	noun	B1	
+2229	vague	adjective	B1	
+2230	outbreak	noun	B2	
+2231	satisfied	adjective	B1	
+2232	lose weight	phrase	A2	
+2233	lay off	phrase	B1	entlassen (aus betrieblichen Gründen)
+2234	consequently	adverb	B1	
+2235	leave behind	phrase	B1	
+2236	frequent	adjective	B1	
+2237	peach	noun	A2	
+2238	remind someone of	phrase	B1	
+2239	publicly	adverb	B1	
+2240	consult	verb	B2	
+2241	ignorant	adjective	B2	
+2242	jaw	noun	B2	
+2243	take a risk	phrase	B1	
+2244	closet	noun	B1	
+2245	pork	noun	B1	
+2246	lose track of	phrase	B2	
+2247	catchy	adjective	B2	
+2248	efficient	adjective	B1	
+2249	devastating	adjective	B2	
+2250	accordingly	adverb	B2	
+2251	make an excuse	phrase	B1	
+2252	detailed	adjective	B2	
+2253	overcome	verb	B2	
+2254	injured	adjective	B2	
+2255	caution	noun	B1	
+2256	evaluate	verb	B2	
+2257	whatsoever	adverb	B2	
+2258	circumstance	noun	B2	
+2259	beat around the bush	phrase	B2	
+2260	in a nutshell	phrase	B2	
+2261	lose your temper	phrase	B2	
+2262	maintenance	noun	B1	
+2263	headquarters	noun	B2	
+2264	stunning	adjective	B1	
+2265	barn	noun	B2	
+2266	faithful	adjective	B1	
+2267	unconscious	adjective	B2	
+2268	puppy	noun	B1	
+2269	grasp	verb	B2	
+2270	conclusion	noun	B1	
+2271	sniff	verb	B2	
+2272	owe	verb	B1	
+2273	summary	noun	A2	
+2274	tray	noun	B2	
+2275	gain weight	phrase	B1	
+2276	rack	noun	B2	
+2277	trace	noun	B1	
+2278	give someone a hard time	phrase	B1	
+2279	theft	noun	B1	
+2280	artificial	adjective	A2	
+2281	scam	noun	B2	
+2282	beneath	preposition	B1	
+2283	trigger	noun	B1	Auslöser
+2284	purse	noun	B1	
+2285	curiosity	noun	B1	
+2286	yawn	verb	B2	
+2287	compassion	noun	B2	
+2288	terrifying	adjective	B2	
+2289	catch a cold	phrase	A2	
+2290	outrageous	adjective	B2	
+2291	accidental	adjective	B1	
+2292	honesty	noun	B1	
+2293	intense	adjective	B1	
+2294	vocabulary	noun	A2	
+2295	visible	adjective	B1	
+2296	stove	noun	A2	
+2297	runway	noun	B1	
+2298	except for	phrase	B1	
+2299	perceive	verb	B2	
+2300	set the table	phrase	A2	
+2301	straw	noun	B1	Strohhalm; Stroh
+2302	stab	verb	B2	
+2303	glue	noun	B1	
+2304	fortune	noun	A2	
+2305	costly	adjective	B2	
+2306	shrug	verb	B2	
+2307	legit	adjective	B2	
+2308	swap	verb	B2	
+2309	penalty	noun	B2	
+2310	expense	noun	B1	
+2311	distinguish	verb	B2	
+2312	wreck	noun	B2	Unfall(wagen); Nervenbündel
+2313	despair	noun	B1	
+2314	inappropriate	adjective	B2	
+2315	accuse of	phrase	B2	
+2316	anticipate	verb	B2	
+2317	repay	verb	B1	
+2318	allowance	noun	B2	Taschengeld; Freibetrag
+2319	wild guess	phrase	B2	
+2320	set an alarm	phrase	A2	
+2321	rash	noun	B2	Ausschlag (Haut)
+2322	cautious	adjective	B1	
+2323	glance	verb	B1	
+2324	driveway	noun	B1	
+2325	misleading	adjective	B2	
+2326	acquaintance	noun	B1	
+2327	stripe	noun	B1	
+2328	overly	adverb	B2	
+2329	predictable	adjective	B2	
+2330	crop	noun	B1	
+2331	extraordinary	adjective	B1	
+2332	rule out	phrase	B2	
+2333	crib	noun	B2	Kinderbett
+2334	harsh	adjective	B2	
+2335	change the subject	phrase	B1	
+2336	rug	noun	B2	
+2337	explosion	noun	B1	
+2338	extinct	adjective	B1	
+2339	concrete	noun	B2	Beton
+2340	tackle	verb	B2	angehen, anpacken
+2341	pointless	adjective	B2	
+2342	reluctant	adjective	B2	
+2343	membership	noun	B1	
+2344	tan	noun	B2	Bräune (get a tan)
+2345	accountant	noun	B1	
+2346	gratitude	noun	B1	
+2347	imaginary	adjective	B1	
+2348	emphasize	verb	B2	
+2349	tell the truth	phrase	A2	
+2350	license plate	phrase	B1	
+2351	unaware	adjective	B2	
+2352	objection	noun	B1	
+2353	bakery	noun	B1	
+2354	ginger	noun	B1	
+2355	sincere	adjective	B2	
+2356	plumber	noun	B2	
+2357	appetizer	noun	B1	
+2358	possession	noun	B1	
+2359	arrow	noun	B1	
+2360	width	noun	B2	
+2361	necklace	noun	B1	
+2362	worthwhile	adjective	B1	
+2363	enjoyable	adjective	B1	
+2364	cheerful	adjective	B1	
+2365	tell the difference	phrase	B1	
+2366	interpret	verb	B2	
+2367	ripe	adjective	B1	
+2368	surrender	verb	B2	
+2369	hail	noun	B2	
+2370	hesitate	verb	B1	
+2371	vivid	adjective	B1	
+2372	desperate	adjective	B1	
+2373	left-handed	adjective	B1	
+2374	criticism	noun	B2	
+2375	greasy	adjective	B1	
+2376	knuckle	noun	B1	
+2377	glimpse	noun	B1	
+2378	underwear	noun	A2	
+2379	watch your step	phrase	B1	
+2380	terribly	adverb	B1	
+2381	virtually	adverb	B2	
+2382	exploit	verb	B2	
+2383	thigh	noun	B2	
+2384	moisture	noun	B1	
+2385	coincidence	noun	B2	
+2386	blister	noun	B1	
+2387	confront	verb	B2	
+2388	abandoned	adjective	B2	
+2389	refugee	noun	B2	
+2390	preparation	noun	B1	
+2391	part-time	adjective	B1	
+2392	affection	noun	B1	
+2393	submit	verb	B2	
+2394	mind your own business	phrase	B1	
+2395	deal breaker	phrase	B2	
+2396	straightforward	adjective	B2	
+2397	unlucky	adjective	B1	
+2398	undo	verb	B1	
+2399	thoughtful	adjective	B2	
+2400	cheesy	adjective	B1	
+2401	kindness	noun	B1	
+2402	flee	verb	B2	
+2403	easygoing	adjective	B1	
+2404	dependent	adjective	B1	
+2405	retirement	noun	B2	
+2406	cranky	adjective	B1	
+2407	flashlight	noun	B1	
+2408	I wish	phrase	B1	
+2409	windshield	noun	B2	
+2410	scent	noun	B2	
+2411	indoors	adverb	B1	
+2412	sophisticated	adjective	B2	
+2413	real estate	phrase	B1	
+2414	addicted	adjective	B2	
+2415	pay the price	phrase	B2	
+2416	hospitality	noun	B2	
+2417	paperwork	noun	B2	
+2418	hectic	adjective	B1	
+2419	long time no see	phrase	B1	
+2420	deck	noun	B2	Holzterrasse; Kartenspiel
+2421	brag	verb	B2	
+2422	currency	noun	B1	
+2423	full-time	adjective	B1	
+2424	vet	noun	B1	
+2425	worthless	adjective	B2	
+2426	remarkable	adjective	B1	
+2427	canned	adjective	B1	
+2428	open-minded	adjective	B1	
+2429	dignity	noun	B2	
+2430	expired	adjective	B1	
+2431	conclude	verb	B1	
+2432	turtle	noun	B1	
+2433	likewise	adverb	B2	
+2434	vital	adjective	B2	
+2435	vacancy	noun	B1	
+2436	trustworthy	adjective	B1	
+2437	I owe you one	phrase	B2	
+2438	modest	adjective	B2	
+2439	disguise	noun	B2	
+2440	impression	noun	B1	
+2441	precise	adjective	B2	
+2442	gum	noun	B2	Kaugummi; gums: Zahnfleisch
+2443	valid	adjective	B2	
+2444	hungover	adjective	B1	
+2445	medication	noun	B2	
+2446	advertise	verb	B1	
+2447	tuition	noun	B2	
+2448	outdoors	adverb	B1	
+2449	gifted	adjective	B1	
+2450	shelter	noun	B1	
+2451	unemployed	adjective	B1	
+2452	percentage	noun	B2	
+2453	tipsy	adjective	B1	
+2454	in-laws	noun	B1	
+2455	as far as I can tell	phrase	B2	
+2456	lettuce	noun	B1	
+2457	harmless	adjective	B2	
+2458	pull over	phrase	B1	
+2459	occupation	noun	A2	
+2460	shrink	verb	B2	einlaufen, schrumpfen
+2461	call it a day	phrase	B1	
+2462	disagreement	noun	B1	
+2463	supposedly	adverb	B1	
+2464	speed up	phrase	B1	
+2465	exception	noun	B2	
+2466	bandage	noun	B1	
+2467	it goes without saying	phrase	B2	
+2468	prediction	noun	A2	
+2469	memorable	adjective	B1	
+2470	dent	noun	B1	
+2471	yell	verb	B1	schreien, brüllen
+2472	public transportation	phrase	B1	
+2473	if possible	phrase	A2	
+2474	dislike	verb	B1	
+2475	announcement	noun	B1	
+2476	whichever	pronoun	B1	
+2477	understandable	adjective	B2	
+2478	childish	adjective	B2	
+2479	refusal	noun	B1	
+2480	reckless	adjective	B1	
+2481	disability	noun	B1	
+2482	blurry	adjective	B1	
+2483	consideration	noun	B1	
+2484	moody	adjective	B2	
+2485	casual	adjective	B1	
+2486	cabbage	noun	B1	
+2487	shrimp	noun	B1	
+2488	if necessary	phrase	B1	
+2489	altogether	adverb	B1	
+2490	similarity	noun	B1	
+2491	curly	adjective	B1	
+2492	withdraw	verb	B2	abheben (Geld); zurückziehen
+2493	homemade	adjective	B1	
+2494	enthusiastic	adjective	B1	
+2495	role model	phrase	B1	
+2496	clarify	verb	B2	
+2497	observation	noun	B1	
+2498	hoarse	adjective	B1	
+2499	naughty	adjective	B2	
+2500	recognition	noun	B2	
+2501	sympathetic	adjective	B2	
+2502	so what	phrase	B1	
+2503	exceed	verb	B2	
+2504	confess	verb	B2	
+2505	play it by ear	phrase	B2	
+2506	nosy	adjective	B1	
+2507	that rings a bell	phrase	B1	
+2508	flaky	adjective	B2	unzuverlässig
+2509	eyebrow	noun	B1	
+2510	participant	noun	B1	
+2511	misunderstanding	noun	B1	
+2512	emerge	verb	B1	
+2513	warranty	noun	B1	
+2514	strictly	adverb	B2	
+2515	talk someone out of	phrase	B1	
+2516	butcher	noun	B1	
+2517	assignment	noun	B1	Aufgabe, Hausarbeit
+2518	tension	noun	B1	
+2519	better late than never	phrase	B1	
+2520	unpredictable	adjective	B1	
+2521	spoiled	adjective	B1	
+2522	heater	noun	B1	
+2523	eligible	adjective	B2	
+2524	look up to	phrase	B1	
+2525	interfere	verb	B2	
+2526	detour	noun	B1	
+2527	disastrous	adjective	B1	
+2528	show off	phrase	B1	
+2529	dispute	noun	B2	
+2530	distant	adjective	B1	
+2531	litter	noun	B2	
+2532	poisonous	adjective	B1	
+2533	diaper	noun	B1	
+2534	accompany	verb	B1	
+2535	kettle	noun	B1	Wasserkocher
+2536	bland	adjective	B1	
+2537	back and forth	phrase	B2	
+2538	fluent	adjective	B1	
+2539	cushion	noun	B1	
+2540	have a say in	phrase	B2	
+2541	scold	verb	B1	
+2542	widespread	adjective	B1	
+2543	when it comes to	phrase	B1	
+2544	crucial	adjective	B2	
+2545	accessible	adjective	B1	
+2546	squeeze in	phrase	B1	
+2547	conscious	adjective	B1	
+2548	breakthrough	noun	B1	
+2549	conscience	noun	B2	
+2550	hassle	noun	B1	
+2551	old-fashioned	adjective	B1	
+2552	dawn	noun	B2	
+2553	dishwasher	noun	B1	Spülmaschine
+2554	respond to	phrase	B1	
+2555	drought	noun	B2	
+2556	utility	noun	B1	utilities: Nebenkosten (Strom, Wasser, Gas)
+2557	skinny	adjective	B2	
+2558	take a rain check	phrase	B2	
+2559	substitute	noun	B1	
+2560	grumpy	adjective	B1	
+2561	inherit	verb	B2	
+2562	prescribe	verb	B2	
+2563	juicy	adjective	B1	
+2564	invention	noun	A2	
+2565	doorbell	noun	B1	
+2566	preference	noun	B1	
+2567	genuinely	adverb	B2	
+2568	refund	noun	B1	
+2569	make the most of	phrase	B1	
+2570	deadly	adjective	B1	
+2571	nerve-wracking	adjective	B1	
+2572	hilarious	adjective	B2	
+2573	simplify	verb	B1	
+2574	fetch	verb	B1	
+2575	admission	noun	B1	Eintritt; Zulassung
+2576	little by little	phrase	B1	
+2577	spine	noun	B1	
+2578	puddle	noun	B1	Pfütze
+2579	meaningful	adjective	B1	
+2580	reflection	noun	B1	
+2581	razor	noun	B1	
+2582	competitor	noun	B1	
+2583	change of plans	phrase	B1	
+2584	furious	adjective	B2	
+2585	affordable	adjective	B2	
+2586	bracelet	noun	B1	
+2587	crunchy	adjective	B1	
+2588	quantity	noun	B1	
+2589	pee	verb	B2	
+2590	on top of that	phrase	B2	
+2591	hallway	noun	B1	
+2592	occasional	adjective	B1	
+2593	give or take	phrase	B1	
+2594	refill	noun	B1	
+2595	persuade	verb	B1	
+2596	engagement	noun	B1	Verlobung
+2597	departure	noun	B1	
+2598	surroundings	noun	B2	
+2599	equality	noun	B1	
+2600	desperately	adverb	B2	
+2601	ever since	phrase	B1	
+2602	donation	noun	B2	
+2603	clerk	noun	A2	
+2604	tense	adjective	B1	
+2605	apart from that	phrase	B2	
+2606	terrific	adjective	B1	
+2607	reasonably	adverb	B2	
+2608	have second thoughts	phrase	B2	
+2609	vanish	verb	B2	
+2610	it turns out	phrase	B1	
+2611	accuracy	noun	B1	
+2612	wrap up	phrase	B1	
+2613	obligation	noun	B2	
+2614	compensation	noun	B2	
+2615	get it over with	phrase	B1	
+2616	for good	phrase	B2	
+2617	careless	adjective	B1	
+2618	considerate	adjective	B2	
+2619	stay away from	phrase	B1	
+2620	profession	noun	B1	
+2621	unemployment	noun	B1	
+2622	crosswalk	noun	B1	
+2623	nonsense	noun	B1	
+2624	checkup	noun	B1	
+2625	in private	phrase	B1	
+2626	involvement	noun	B2	
+2627	freezer	noun	B1	
+2628	sip	verb	B1	
+2629	hand out	phrase	B1	
+2630	supplement	noun	B2	Nahrungsergänzungsmittel
+2631	prevention	noun	B2	
+2632	knit	verb	B1	
+2633	excessive	adjective	B2	
+2634	poke	verb	B1	
+2635	in the way	phrase	B1	
+2636	determination	noun	B1	
+2637	mailbox	noun	B1	
+2638	wrinkle	noun	B2	Falte
+2639	fatal	adjective	B2	
+2640	by any chance	phrase	B1	
+2641	satisfaction	noun	B1	
+2642	endure	verb	B1	
+2643	obstacle	noun	B2	
+2644	remedy	noun	B2	
+2645	on fire	phrase	B1	
+2646	prejudice	noun	B2	
+2647	if you don't mind	phrase	B1	
+2648	incentive	noun	B2	
+2649	be capable of	phrase	B2	
+2650	any minute now	phrase	B1	
+2651	forbidden	adjective	B1	
+2652	distribute	verb	B1	
+2653	silverware	noun	B1	Besteck
+2654	stroller	noun	B1	Kinderwagen
+2655	matter of time	phrase	B1	
+2656	faucet	noun	B1	Wasserhahn
+2657	convey	verb	B1	
+2658	landline	noun	B1	
+2659	flaw	noun	B2	
+2660	out of breath	phrase	B2	
+2661	lukewarm	adjective	B1	
+2662	uncertainty	noun	B1	
+2663	blush	verb	B1	
+2664	close call	phrase	B2	
+2665	tendency	noun	B1	
+2666	mop	verb	B1	
+2667	handwriting	noun	B1	
+2668	nag	verb	B1	
+2669	I suppose	phrase	B1	
+2670	time-consuming	adjective	B1	
+2671	confirmation	noun	B1	
+2672	reminder	noun	B2	
+2673	out of shape	phrase	B2	
+2674	down-to-earth	adjective	B1	
+2675	rental	noun	B2	
+2676	qualification	noun	B2	
+2677	addiction	noun	B2	
+2678	supplier	noun	B2	
+2679	accommodation	noun	B2	
+2680	crumb	noun	B1	
+2681	clogged	adjective	B1	
+2682	shortage	noun	B1	
+2683	stale	adjective	B1	
+2684	zipper	noun	B1	
+2685	it's no use	phrase	B1	
+2686	out of nowhere	phrase	B2	
+2687	shiver	verb	B1	
+2688	applicant	noun	B2	
+2689	band-aid	noun	B1	Pflaster
+2690	grief	noun	B2	
+2691	it slipped my mind	phrase	B1	
+2692	persistent	adjective	B2	
+2693	government	noun	A2	
+2694	no doubt	phrase	B1	
+2695	court	noun	B1	Gericht; Spielfeld
+2696	out of the question	phrase	B2	
+2697	county	noun	B1	
+2698	publish	verb	A2	
+2699	side dish	phrase	B1	
+2700	award	noun	A2	
+2701	attempt	noun	B1	
+2702	lower	verb	B2	
+2703	contain	verb	B1	
+2704	represent	verb	B1	
+2705	remain	verb	B1	
+2706	host	noun	A2	Gastgeber
+2707	request	noun	B1	
+2708	additional	adjective	B1	
+2709	seek	verb	B2	
+2710	get the hang of	phrase	B2	
+2711	arrest	verb	B1	
+2712	recall	verb	B2	sich erinnern

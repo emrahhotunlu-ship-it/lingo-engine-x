@@ -27,6 +27,9 @@ function parts<T>(raw: unknown, schema: z.ZodType<T>, what: string): T[] {
   });
 }
 
+const sentSchema = z.object({ x: z.string().min(6).max(220), xd: z.string().min(3).max(260) });
+const senseSchema = z.object({ p: z.string().max(20), d: z.string().trim().min(1).max(120), g: z.string().max(200).catch(''), s: z.array(sentSchema).min(1).max(3), syn: z.unknown().optional() });
+
 const entrySchema = z.object({
   r: z.number().int().min(1),
   w: z.string().trim().min(1).max(60),
@@ -34,9 +37,10 @@ const entrySchema = z.object({
   p: z.string().max(20),
   d: z.string().trim().min(1).max(120),
   g: z.string().max(200).catch(''),
-  s: z.array(z.object({ x: z.string().min(6).max(220), xd: z.string().min(3).max(260) })).min(1).max(5),
+  s: z.array(sentSchema).min(1).max(5),
   syn: z.unknown().optional(),
   trap: z.unknown().optional(),
+  m2: z.unknown().optional(),
   lvl: z.enum(['A2', 'B1', 'B2']),
 });
 
@@ -46,8 +50,9 @@ export function readAlltag(raw: unknown): AlltagRaw[] {
   const out = items.flatMap((x) => {
     const r = entrySchema.safeParse(x);
     if (!r.success) return [];
-    const e = r.data;
-    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`) }];
+    const { m2: raw2, ...e } = r.data;
+    const m2 = parts(raw2, senseSchema, `${e.r} ${e.w} m2`).map((m) => ({ ...m, syn: parts(m.syn, synSchema, `${e.r} ${e.w} m2 syn`) }));
+    return [{ ...e, syn: parts(e.syn, synSchema, `${e.r} ${e.w} syn`), trap: parts(e.trap, trapSchema, `${e.r} ${e.w} trap`), ...(m2.length ? { m2 } : {}) }];
   });
   if (out.length !== items.length) logWarn('vocab:alltag', { message: `${items.length - out.length} ungültige Einträge` });
   return out;

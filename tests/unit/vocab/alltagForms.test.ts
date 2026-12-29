@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readAlltag } from '../../../src/modules/vocab/data/alltag';
 import { freshDoc } from '../../../src/modules/vocab/data/refill';
-import { sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
+import { locateGap, sentencesOf, targetOf, usableSentences } from '../../../src/modules/vocab/domain/card';
 import { cardOf, type CardModel, checkMeaning, evaluate, wordShown } from '../../../src/modules/vocab/domain/flow';
+import { meaningsOf } from '../../../src/modules/vocab/domain/senses';
 import { alltagPool, plainEx } from '../../../src/modules/vocab/domain/sources';
 import { formsOf, toPattern, slotUse } from '../../../src/modules/vocab/domain/synForm';
 import { fairCheck } from '../../../src/modules/vocab/domain/twin';
@@ -15,9 +16,14 @@ import { usedIn } from '../../../src/modules/vocab/domain/used';
 // (*turned down* → *declined*, *gave her a ride* → *drove her*). Liste zum Durchlesen: `SYN_LISTE=<Datei> npx vitest run …/alltagForms.test.ts`.
 
 const WT = join(import.meta.dirname, '../../../src/content/wt');
-const ITEMS = readdirSync(WT)
-  .filter((n) => /^alltag(-\d+)?\.json$/.test(n))
-  .flatMap((f) => readAlltag(JSON.parse(readFileSync(join(WT, f), 'utf8'))));
+// Schreib-Portion vor dem Zusammenbau prüfen (docs/umbau/alltag/regeln.md): `ALLTAG_TEIL=<Datei> npx vitest run …`.
+const TEIL = process.env.ALLTAG_TEIL ?? '';
+const part = (f: string): unknown => ({ items: (JSON.parse(readFileSync(f, 'utf8')) as Record<string, unknown>[]).map((e, i) => ({ r: i + 1, k: e.p === 'phrase' ? 'ch' : 'w', ...e })) });
+const ITEMS = TEIL
+  ? readAlltag(part(TEIL))
+  : readdirSync(WT)
+      .filter((n) => /^alltag(-\d+)?\.json$/.test(n))
+      .flatMap((f) => readAlltag(JSON.parse(readFileSync(join(WT, f), 'utf8'))));
 const T0 = Date.parse('2026-12-28T17:00:00Z');
 const DOCS = alltagPool(ITEMS, new Set()).map((f, i) => ({ e: ITEMS[i]!, doc: freshDoc(f, T0, 0)!.doc }));
 const dict = { isWord: () => true, misspell: new Map<string, string>(), confusable: new Map<string, string[]>(), toUS: (x: string) => x };
@@ -36,6 +42,20 @@ describe('Alltagsliste: Lücke und Wort', () => {
       const want = e.s.map((s) => /\[([^\]]+)\]/.exec(s.x)![1]!);
       if (cards.map((c) => c.answer).join('|') !== want.join('|')) bad.push(`${e.r} ${e.w}: ${cards.map((c) => c.answer).join(' | ')} statt ${want.join(' | ')}`);
       for (const c of cards) if (evaluate(c, c.answer, dict).outcome !== 'ok') bad.push(`${e.r} ${e.w}: „${c.answer}“ gilt nicht`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('weitere Bedeutungen (`m2`) stehen als `mns` auf der Karte, beide Sätze mit genau der markierten Lücke', () => {
+    const bad: string[] = [];
+    for (const { e, doc } of DOCS) {
+      const all = meaningsOf(doc);
+      if (all.length !== 1 + (e.m2?.length ?? 0)) bad.push(`${e.r} ${e.w}: ${all.length} Bedeutungen`);
+      for (const [k, m] of (e.m2 ?? []).entries())
+        for (const s of m.s) {
+          const want = /\[([^\]]+)\]/.exec(s.x)![1]!;
+          const got = locateGap(plainEx(s.x), e.w, { pv: false })?.answer;
+          if (got !== want) bad.push(`${e.r} ${e.w} (${k + 2}. Bedeutung): ${got} statt ${want}`);
+        }
     }
     expect(bad).toEqual([]);
   });
@@ -85,7 +105,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('put off', 'put off', 'postpone', 'She ')).toEqual(['postponed']);
     expect(forms('put off', 'put off', 'postpone', 'They ')).toEqual(['postpone', 'postponed']);
   });
-  it('ohne Satz gilt das Muster, auch mit eingesetzter Person', () => {
+  it.skipIf(TEIL)('ohne Satz gilt das Muster, auch mit eingesetzter Person', () => {
     expect(toPattern('did him a favor', 'do someone a favor')).toBe('did someone a favor');
     expect(toPattern('change my mind', 'change your mind')).toBe('change your mind');
     expect(toPattern('do a favor', 'do someone a favor')).toBe('do a favor');
@@ -96,7 +116,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(m.answer).toBe('give someone a hand');
     for (const [g, o] of [['give someone a hand', 'ok'], ['give me a hand', 'ok'], ['give a hand', 'ok'], ['help someone', 'syn'], ['help him', 'syn'], ['gave me a hand', 'typo'], ['take a hand', 'colloc']] as const) expect([g, evaluate(m, g, dict).outcome]).toEqual([g, o]);
   });
-  it('ohne Satz: britisch und ein Tippfehler zählen wie in der Lücke, falsches Englisch nie als „passt auch“ (Code-Prüfung Nr. 4 und 6)', () => {
+  it.skipIf(TEIL)('ohne Satz: britisch und ein Tippfehler zählen wie in der Lücke, falsches Englisch nie als „passt auch“ (Code-Prüfung Nr. 4 und 6)', () => {
     const bare = (word: string) => {
       const { doc } = DOCS.find(({ e }) => e.w === word)!;
       return cardOf({ task: { path: 'vocab/x', form: 'nosent', step: 0, intro: false, planned: true, why: '', sent: 'n', cue: false }, doc, lex: doc.lex as Lex, teach: {}, nowMs: T0, sbGate: null })!;
@@ -129,7 +149,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
       expect(c.de).toContain(g);
     }
   });
-  it('fehlender Apostroph oder ein Buchstabe in der Kurzform ist ein Tippfehler, eine andere Kurzform nicht (Nr. 3)', () => {
+  it.skipIf(TEIL)('fehlender Apostroph oder ein Buchstabe in der Kurzform ist ein Tippfehler, eine andere Kurzform nicht (Nr. 3)', () => {
     const card = (w: string) => cardsOf(DOCS.find(({ e }) => e.w === w)!.doc)[0]!;
     const d = { ...dict, isWord: (w: string) => !/dosnt|dosn't|yett/.test(w) };
     for (const [w, g] of [["can't stand", 'cant stand'], ["can't wait", 'cant wait'], ["that's why", 'thats why'], ["it's up to you", 'its up to you'], ["it doesn't matter", 'it doesnt matter'], ["it doesn't matter", "it dosn't matter"], ["I'm not sure yet", 'im not sure yet'], ["there's no point in", 'theres no point in'], ["I'd rather", 'id rather']] as const)
@@ -137,7 +157,7 @@ describe('„passt auch“ in der Form der Lücke', () => {
     for (const g of ["i'm rather", 'i rather', "i'll rather"]) expect([g, ['ok', 'typo', 'syn'].includes(evaluate(card("I'd rather"), g, d).outcome)]).toEqual([g, false]);
     expect(evaluate(card("it's up to you"), 'its your call', d).outcome).toBe('syn');
   });
-  it('auch das Synonym der Lehrer-Liste und die -s-Form gegen die Vergangenheit folgen der Lücke (Nr. 5 und 7)', () => {
+  it.skipIf(TEIL)('auch das Synonym der Lehrer-Liste und die -s-Form gegen die Vergangenheit folgen der Lücke (Nr. 5 und 7)', () => {
     const { doc } = DOCS.find(({ e }) => e.w === 'make a decision')!;
     const c = cardsOf(doc).find((x) => x.answer === 'made a decision')!;
     const target = targetOf(doc.lex as Lex, c.answer, c.pos, { ...c.teach, syn: ['reach a decision'] }, c.sentence!.gap, 'make a decision');
