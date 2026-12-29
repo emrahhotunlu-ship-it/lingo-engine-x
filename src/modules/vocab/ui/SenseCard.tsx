@@ -23,7 +23,7 @@ export function SenseCard({ view, run }: { view: View; run: LearnRun }) {
     shownAt.current = performance.now();
   }, [view.card.path, view.n]);
   const band = view.k === 'band' ? view : null;
-  useSayAfter(view.card.sentence?.gap.segs.map((s) => s.s).join('') || view.card.head, !!band, `sense|${view.card.path}|${view.n}`);
+  useSayAfter(run, view.card.sentence?.gap.segs.map((s) => s.s).join('') || view.card.head, !!band, `sense|${view.card.path}|${view.n}`);
   if (!sc) return null;
   const chosen = band ? sc.options.indexOf(band.given) : null;
   const ok = band ? band.check.outcome === 'ok' : false;

@@ -36,11 +36,27 @@ function spotsOf(wrong: string, right: string): Spot[] {
 
 const keys = (l: readonly string[]): string[] => l.map(alignKey).filter(Boolean);
 
+/** Dieselbe Grundform (*confirms* / *confirmed*): ein Formfehler, kein Schreibfehler – das Wörterbuch kennt nur Grundformen. */
+const sameWord = (a: string, b: string): boolean => {
+  const of = (w: string): string[] => [w, ...lemmaCandidates(w)].filter(isDictWord);
+  const lb = of(b);
+  return of(a).some((l) => lb.includes(l));
+};
+
 /** Reiner Schreibfehler: dieselbe Wortzahl, das falsche Wort gibt es nicht und liegt höchstens 2 Zeichen daneben (*sheed*, *otherwhise*). */
 function misspelled(s: Spot): boolean {
   const a = keys(s.a);
   const b = keys(s.b);
-  return a.length > 0 && a.length === b.length && a.every((w, i) => w === b[i] || (w.length >= 4 && !isDictWord(w) && wordDistance([...w], [...b[i]!]) <= 2 && !b[i]!.startsWith(w)));
+  return a.length > 0 && a.length === b.length && a.every((w, i) => w === b[i] || (w.length >= 4 && !isDictWord(w) && !sameWord(w, b[i]!) && wordDistance([...w], [...b[i]!]) <= 2 && !b[i]!.startsWith(w)));
+}
+
+const LONG: readonly [RegExp, string][] = [[/\bwon't\b/g, 'will not'], [/\bcan't\b|\bcannot\b/g, 'can not'], [/n't\b/g, ' not'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/\bi'm\b/g, 'i am'], [/'d\b/g, ' would'], [/'s\b/g, ' is']];
+const long = (l: readonly string[]): string => LONG.reduce((t, [re, to]) => t.replace(re, to), keys(l).join(' '));
+/** Gleichwertig statt falsch: Kurzform (*We will* / *We'll*), *that* mit oder ohne, *which/that/who*, *if/whether*. Nie die eine Stelle – der Satz wäre richtig. */
+function variant(s: Spot): boolean {
+  const [a, b] = [long(s.a), long(s.b)];
+  if (a === b || long(s.a).replace(/ would$/, ' had') === b || long(s.b).replace(/ would$/, ' had') === a) return true;
+  return [['', 'that'], ['which', 'that'], ['which', 'who'], ['who', 'that'], ['whom', 'that'], ['who', 'whom'], ['if', 'whether']].some(([x, y]) => (a === x && b === y) || (a === y && b === x));
 }
 
 /** 2 = Formfehler (Funktionswörter, Beugung desselben Worts, fehlender Artikel), 1 = ein anderes Inhaltswort, 0 = zu viel auf einmal. */
@@ -67,11 +83,15 @@ function numberOnly(s: Spot): boolean {
 /** Wörter zwischen zwei Stellen: hängen Wortwechsel und Formfehler zusammen (*reach out the customer to* → *hand the customer over to*)? */
 const near = (s: Spot, t: Spot): boolean => (s.at < t.at ? t.at - (s.at + s.b.length) : s.at - (t.at + t.b.length)) <= 3;
 
-/** Ein verschobenes Wort (*No sooner we had* → *No sooner had we*) sind zwei Stellen, aber ein Fehler. */
-function moved(l: readonly Spot[]): boolean {
-  if (l.length !== 2) return false;
-  const [a, b] = l.map((s) => [keys(s.a).join(' '), keys(s.b).join(' ')] as const) as [readonly [string, string], readonly [string, string]];
-  return (a[0] !== '' && a[0] === b[1] && !a[1] && !b[0]) || (a[1] !== '' && a[1] === b[0] && !a[0] && !b[1]);
+/** Ein verschobenes Wort (*No sooner we had* → *No sooner had we*) sind zwei Stellen, aber ein Fehler: die beiden Hälften. */
+function movedParts(l: readonly Spot[]): Set<Spot> {
+  const out = new Set<Spot>();
+  const text = (w: readonly string[]): string => keys(w).join(' ');
+  for (const s of l) {
+    const t = text(s.a) && !s.b.length ? l.find((x) => !x.a.length && text(x.b) === text(s.a)) : undefined;
+    if (t) out.add(s).add(t);
+  }
+  return out;
 }
 
 const EDGE = /^([("“„'«]*)(.*?)([)"”'».,!?;:…]*)$/;
@@ -103,20 +123,32 @@ function putBack(words: readonly string[], s: Spot): string {
   return [...before, ...mid, ...after].join(' ');
 }
 
+/** Nennt die Erklärung diese Korrektur? Kurze Wörter (*an*, *in*) nur in Anführungszeichen, sie sind auch deutsche Wörter. */
+function named(why: string | undefined, s: Spot): boolean {
+  const b = keys(s.b).join(' ');
+  if (!why || !b) return false;
+  const re = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(b.length > 2 ? `(?<![\\p{L}])${re}(?![\\p{L}])` : `[„“”"‚‘'*]${re}[„“”"‚‘'*]`, 'iu').test(why);
+}
+
+/** `cut`: gekürzt, die Erklärung handelt (auch) von anderem. `null` = keine Stelle eignet sich (nur Schreibfehler, Varianten, freie Umformulierung). */
+export type OneMistake = { wrong: string; right: string; cut: boolean };
 /**
- * Der Fehlersatz mit genau einem Fehler. Eine Abweichung oder ein verschobenes Wort: unverändert. Mehrere: der richtige Satz mit der wichtigsten Stelle im Original
- * (`fix` = die gemeinte Korrektur, falls bekannt). `null`: keine Stelle eignet sich (nur Schreibfehler, freie Umformulierung).
+ * Der Fehlersatz mit genau einem Fehler. Eine Abweichung oder ein verschobenes Wort: unverändert. Mehrere: der richtige Satz mit der wichtigsten
+ * Stelle im Original – zuerst die, von der die Erklärung (`why`) handelt, dann die gemeinte Korrektur (`fix`), sonst die erste.
  */
-export function oneMistake(wrong: string, right: string, fix?: readonly string[]): { wrong: string; right: string } | null {
+export function oneMistake(wrong: string, right: string, o: { fix?: readonly unknown[]; why?: string } = {}): OneMistake | null {
   const spots = spotsOf(wrong, right);
-  if (spots.length < 2 || moved(spots)) return { wrong, right };
-  const good = spots.filter((s) => !misspelled(s) && !garbled(s) && !numberOnly(s) && weight(s) === 2);
-  const loose = spots.filter((s) => !misspelled(s) && weight(s) < 2);
+  const moves = movedParts(spots);
+  if (spots.length < 2 || (spots.length === 2 && moves.size === 2)) return { wrong, right, cut: false };
+  const usable = (s: Spot): boolean => !misspelled(s) && !variant(s) && !moves.has(s);
+  const good = spots.filter((s) => usable(s) && !garbled(s) && !numberOnly(s) && weight(s) === 2);
+  const loose = spots.filter((s) => usable(s) && weight(s) < 2);
   const free = good.filter((s) => !loose.some((t) => near(s, t)));
-  const want = new Set((fix ?? []).map(alignKey).filter(Boolean));
-  const pick = free.find((s) => want.has(alignKey(s.b.join(' ')))) ?? free[0];
+  const want = new Set((o.fix ?? []).filter((x): x is string => typeof x === 'string').map(alignKey).filter(Boolean));
+  const told = free.find((s) => named(o.why, s));
+  const pick = told ?? free.find((s) => want.has(alignKey(s.b.join(' ')))) ?? free[0];
   if (!pick) return null;
   const words = right.trim().split(/\s+/);
-  const out = putBack(words, pick);
-  return { wrong: out, right: words.join(' ') };
+  return { wrong: putBack(words, pick), right: words.join(' '), cut: !told };
 }

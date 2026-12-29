@@ -91,9 +91,14 @@ function collect(i: CollectIn): { list: Fehlersatz[]; dropped: HiddenFehlersatz[
     if (checkRests(r, i.grammarDocs)) continue;
     const problem = fehlersatzProblem({ wrong: r.wrong, right: r.right, src: r.src, confirmed: (r as { confirmed?: unknown }).confirmed === true });
     // Gezeigt wird genau ein Fehler (`single.ts`): Schreibfehler und Nebenstellen sind schon verbessert. Eignet sich keine Stelle, ruht der Satz.
-    const one = problem ? null : oneMistake(r.wrong, r.right, r.fix);
-    const f: Fehlersatz = { id: r.id, wrong: one?.wrong ?? r.wrong, right: one?.right ?? r.right, ...(r.why ? { why: r.why } : {}), due: r.due, store: 'repair', src: r.src, ...(r.fix ? { fix: r.fix } : {}), ...(r.pat ? { pat: r.pat } : {}), ...(r.ctx ? { ctx: r.ctx } : {}) };
-    keep(f, problem ?? (one ? null : 'toomany'));
+    // Sätze aus dem Einstufungstest bleiben, wie sie sind: ihre Aufgabe entsteht aus `right`/`fix` (`repairTasks`).
+    const cut = problem || r.src === 'check' ? null : oneMistake(r.wrong, r.right, r);
+    const rest = r.src !== 'check' && !problem && (!cut || (cut.wrong !== r.wrong && fehlersatzProblem({ wrong: cut.wrong, right: cut.right, src: r.src }) !== null));
+    const [wrong, right] = cut && !rest ? [cut.wrong, cut.right] : [r.wrong, r.right];
+    // Erklärung und Muster gehören zum ganzen Satz: handeln sie nicht von der gezeigten Stelle, fallen sie weg.
+    const own = rest || !cut?.cut;
+    const f: Fehlersatz = { id: r.id, wrong, right, ...(r.why && own ? { why: r.why } : {}), due: r.due, store: 'repair', src: r.src, ...(r.fix ? { fix: r.fix } : {}), ...(r.pat && own ? { pat: r.pat } : {}), ...(r.ctx ? { ctx: r.ctx } : {}) };
+    keep(f, problem ?? (rest ? 'toomany' : null));
   }
   for (const d of dueErrors(i.grammarDocs, i.nowMs)) {
     const t = typeof d.e.t === 'number' ? d.e.t : null;

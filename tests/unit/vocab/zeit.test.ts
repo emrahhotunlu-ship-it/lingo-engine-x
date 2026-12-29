@@ -29,6 +29,15 @@ describe('Zeit der Lücke', () => {
     ['leave', 'left', 'She has already '],
     ['take for granted', 'taken for granted', 'I hate feeling '],
     ['leave', 'leave', 'We have to '],
+    // Partizip statt Vergangenheit (Code-Prüfung 29.12.2026)
+    ['allow', 'allowed', "Dogs aren't "],
+    ['supervise', 'supervised', 'New apprentices are always '],
+    ['incline', 'inclined', "I'm "],
+    ['purchase', 'purchased', 'All items '],
+    ['repair', 'repaired', 'We had to get the roof '],
+    ['install', 'installed', 'We had a new dishwasher '],
+    ['finish', 'finished', 'I need this '],
+    ['leave', 'left', "She's already "],
   ] as const)('keine Wahl der Zeit: %s in „%s“', (head, answer, before) => {
     expect(tenseOf(head, answer, before)).toBeNull();
   });
@@ -57,6 +66,13 @@ describe('Antwort und Grund', () => {
     const lex = learned('leave', T0);
     expect(cueOf(lex, 'verlassen', teach, at('leave', 'I think I [left] my keys on your desk.'))).toMatchObject({ de: 'verlassen', past: true });
     expect(cueOf(lex, 'verlassen', teach, at('leave', 'Did you [leave] your jacket in the car?'))).not.toHaveProperty('past');
+  });
+  it('Nomen ohne Wortart: keine Zeit, kein Hilfsverb-Grund', () => {
+    for (const [head, sent] of [['cost', 'The total [cost] is too high.'], ['forecast', 'Our latest [forecast] looks good.'], ['bid', 'We sent the client our [bid] yesterday.'], ['supplier', 'Please send it to the [supplier] today.'], ['meeting', 'Nobody came to the [meeting] today.']] as const) {
+      const t = at(head, sent, null);
+      expect(t.tense, sent).toBeUndefined();
+      expect(t.helper, sent).toBeUndefined();
+    }
   });
   it('„Did you left“ bleibt ein Formfehler, der Grund nennt das Hilfsverb', () => {
     const t = at('leave', 'Did you [leave] your jacket in the car?');

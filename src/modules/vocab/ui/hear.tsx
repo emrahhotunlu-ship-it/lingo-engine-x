@@ -82,8 +82,8 @@ export function useAutoSpeak(text: string | null, on: boolean, key: string, onSp
  * Nach der Antwort (Emrah 29.12.2026): sobald die Rückmeldung steht (`done`), liest die App den ganzen Satz einmal vor, ohne Satz das Wort –
  * auf jeder Kartenart gleich. „Weiter“ bricht es ab, warten muss man nie.
  */
-export function useSayAfter(text: string, done: boolean, key: string): void {
-  useAutoSpeak(text.trim() || null, done && speakAfterOn(), `after|${key}`);
+export function useSayAfter(run: { readonly id: number; sayAfter(): boolean }, text: string, done: boolean, key: string): void {
+  useAutoSpeak(text.trim() || null, done && run.sayAfter() && speakAfterOn(), `after|${run.id}|${key}`);
 }
 
 /**

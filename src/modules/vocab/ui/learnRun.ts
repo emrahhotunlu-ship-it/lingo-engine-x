@@ -307,7 +307,11 @@ function writeDrafts(s: DraftStore, list: readonly Draft[]): void {
 /** K10 (03.11.2026) Einführungskarte für übernommene Wörter – aus seit Emrahs Rückmeldung vom 05.11.2026. */
 const TEACH_MIGRATED = false as boolean;
 
+/** Zähler der Runden dieser Seite: hält gleiche Karten verschiedener Runden auseinander (Vorlesen nach der Antwort). */
+let runs = 0;
+
 export class LearnRun {
+  readonly id = ++runs;
   private view: LearnView = { k: 'loading' };
   private readonly subs = new Set<() => void>();
   private cat: Catalog | null = null;
@@ -1518,6 +1522,11 @@ export class LearnRun {
       this.asks++;
     }
     return this.cardFor({ ...task, form: 'gap', intro: false, step: 1, cue: true });
+  }
+
+  /** Nach der Antwort vorlesen? Nicht mehr, wenn „Kann gerade nicht hören“ gedrückt wurde. */
+  sayAfter(): boolean {
+    return !this.noHear;
   }
 
   /** Kann gerade vorgelesen werden? (Gerät, nicht „Kann gerade nicht hören“ in dieser Runde.) */

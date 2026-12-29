@@ -187,6 +187,34 @@ test.describe('Nach der Antwort vorlesen (Emrah 29.12.2026)', () => {
   });
 });
 
+test.describe('Nach der Antwort vorlesen: Grenzfälle (Code-Prüfung 29.12.2026)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
+  test('nach „Kann gerade nicht hören“ bleibt es auch nach der Antwort still', async ({ page }) => {
+    await bootAt(page, { name: 'vlearn', kind: 'more5' }, { migrated: false, fake: { patch: only(heardLex(EMPTY, NOW, 'meaning')) } });
+    await screen(page, 'vlearn');
+    await page.getByTestId('vm-no-sound').click();
+    await page.waitForTimeout(300);
+    const before = (await spoken(page)).length;
+    await typeWrong(page);
+    await expect(page.getByTestId('vm-why')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect((await spoken(page)).slice(before).filter((x) => x.trim())).toEqual([]);
+  });
+  test('dasselbe Wort in einer neuen Runde wird wieder vorgelesen', async ({ page }) => {
+    await bootAt(page, { name: 'vword', path: 'vocab/harbor' }, { migrated: false, fake: { patch: only(known(4, { u: NOW + 9 * D, b: NOW + 9 * D })) } });
+    for (let round = 0; round < 2; round++) {
+      await screen(page, 'vword');
+      await page.getByTestId('vw-practice').click();
+      await screen(page, 'vlearn');
+      await expect(page.getByTestId('exercise')).toBeVisible();
+      const before = (await spoken(page)).length;
+      await page.getByTestId('vm-dunno').click();
+      await expect.poll(async () => (await spoken(page)).slice(before).filter((x) => x.trim()).length, { message: `Runde ${round + 1}` }).toBeGreaterThan(0);
+      await page.getByTestId('vm-close').click();
+    }
+  });
+});
+
 // Emrah 29.12.2026 („komisch und nicht gut lösbar“): „___ forever to find a parking spot.“ passt mit *It takes me* und *It took me*. Die Zeit steht jetzt
 // in der Frage, und das richtige Wort in der anderen Zeit gilt als gewusst.
 test.describe('Zeit der Lücke', () => {

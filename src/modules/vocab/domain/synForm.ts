@@ -197,6 +197,21 @@ export function toPattern(given: string, pattern: string, o: { loose?: boolean; 
 
 /** Zeit der Lücke: gesucht ist die Vergangenheit bzw. die Gegenwart; `other` = dieselbe Wendung in der anderen Zeit. */
 export type Tense = { want: 'past' | 'now'; other: readonly string[] };
+/** Form von be/have/get (auch verkürzt) oder ein Verb mit Objekt + Partizip (*I need this finished*) vor der Lücke. */
+const MAYBE_PP = /(?:^| )(?:am|is|are|was|were|be|been|being|have|has|had|having|gets?|got|getting|need|needs|needed|want|wants|wanted|keeps?|kept|leaves?|left|sees?|saw|hears?|heard|finds?|found|likes?|makes?|made|\S+n't|\S+'(?:m|s|re|ve|d))(?: |$)/;
+/**
+ * *allowed*, *repaired*, *left* können auch Partizip sein (*Dogs aren't allowed*, *get the roof repaired*, *items purchased today*). Vergangenheit ist
+ * dann nur sicher, wenn das Subjekt direkt davor steht und nichts im Satzteil ein Partizip verlangt. *went*, *took* sind eindeutig.
+ */
+function surelyPast(h: string, answer: string, by: Subject, before: string): boolean {
+  const pair = words(low(h)).map((w, i) => [w, words(low(answer))[i] ?? ''] as const).find(([w, x]) => w !== x && verbForms(w).past.includes(x));
+  const pp = pair ? verbForms(pair[0]).pp.includes(pair[1]) : true;
+  return !pp || (by !== null && by !== 'none' && !MAYBE_PP.test(tail(before)));
+}
+
+/** Steht direkt vor der Lücke ein Artikel oder Besitzwort (+ höchstens ein Wort), ist das Gesuchte dort ein Nomen (*the total cost*, *our bid*). */
+export const afterDet = (before: string): boolean => /(?:^| )(?:the|a|an|my|your|his|her|its|our|their|this|that|these|those|no|some|any|each|every)(?: \S+)?$/.test(tail(before));
+
 const INNER = /^(it|that|this|he|she) (\S+?)(?:(?<=o|ch|sh|x|ss)es|s)(?= |$)/;
 /**
  * *___ forever to find a parking spot* (Emrah 29.12.2026, „nicht gut lösbar“): Hier passen *It takes me* und *It took me*, der Satz allein verrät die
@@ -217,11 +232,12 @@ export function tenseOf(head: string, answer: string, before: string): Tense | n
   if (!u || u.plural || !isVerb(low(words(h)[0] ?? ''))) return null;
   const only = u.forms.length === 1 ? u.forms[0]! : null;
   const other = (forms: readonly VerbForm[]): string[] => formsOf(h, { ...u, be: null, forms }).filter((x) => low(x) !== low(answer));
+  if (only === 'past' && !surelyPast(h, answer, u.by, before)) return null;
   if (only === 'past') return { want: 'past', other: other(u.by === 'one' ? ['s'] : u.by === null ? ['base', 's'] : ['base']) };
   if (only === 's' || (only === 'base' && !u.aux && (u.by === 'i' || u.by === 'many'))) return { want: 'now', other: other(['past']) };
   return null;
 }
 
-const HELPER = /(?:^|.* )(do|does|did|can|could|will|would|should|may|might|must|to|(?:do|does|did|ca|could|wo|would|should|must)n't)(?: \S+){0,2}$/;
+const HELPER = /(?:^|.* )(?:(do|does|did|can|could|will|would|should|may|might|must|(?:do|does|did|ca|could|wo|would|should|must)n't)(?: \S+){0,2}|(to)(?: not| \S+ly)?)$/;
 /** Das Hilfsverb vor der Lücke, das die Grundform verlangt (*Did you leave …?*): für den Grund „Nach did steht die Grundform“. */
-export const helperOf = (before: string): string | null => HELPER.exec(tail(before))?.[1] ?? null;
+export const helperOf = (before: string): string | null => ((m) => m?.[1] ?? m?.[2] ?? null)(HELPER.exec(tail(before)));

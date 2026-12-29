@@ -641,7 +641,7 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   const autoKey = hear ? `hear|${card.path}|${view.n}|${card.mode}` : `intro|${card.path}|${run.dayOf()}`;
   useAutoSpeak(autoText, autoOn, autoKey, hear ? (ms) => (listenMs.current += ms) : undefined);
   // Nach der Antwort (auch nach dem Aufdecken im Anki-Modus) der ganze Satz mit der Lösung, ohne Satz das Wort.
-  useSayAfter(fullText(card)?.text ?? card.head, !!band || (view.k === 'card' && !!view.flip), `${card.path}|${view.n}|${card.mode}`);
+  useSayAfter(run, fullText(card)?.text ?? card.head, !!band || (view.k === 'card' && !!view.flip), `${card.path}|${view.n}|${card.mode}`);
   // Ton der nächsten Karte vorab rechnen (einmal je Karte), damit er beim Erscheinen sofort spielt.
   const [upcoming] = useState(() => run.upcomingAudio());
   usePrefetchSpeech(upcoming ?? '');

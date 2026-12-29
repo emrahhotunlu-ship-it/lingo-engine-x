@@ -1,6 +1,6 @@
 import { isDrillSentence, lemmaCandidates } from '../shared';
 import { inflections, normalize, PARTICLES, PREPOSITIONS, type Target } from './check';
-import { formsOf, helperOf, slotUse, type Tense, tenseOf, type Use } from './synForm';
+import { afterDet, formsOf, helperOf, slotUse, type Tense, tenseOf, type Use } from './synForm';
 import { fixedTo, verbTo } from './wordForms';
 import { CUE_MAX_LV, leaks, pickSentence } from './forms';
 import { hash32 } from './rand';
@@ -441,14 +441,16 @@ const gapBefore = (gap: Gap): string => gap.segs.slice(0, gap.segs.findIndex((s)
 export const gapUse = (head: string, gap: Gap, pos: Pos | null): Use | null => slotUse(head, gap.answer, gapBefore(gap), pos === 'noun');
 
 /** Zeit, die diese Lücke verlangt (`tenseOf`); nie bei Nomen, Adjektiven und Adverbien. */
-export const gapTense = (head: string, gap: Gap | null, pos: Pos | null): Tense | null => (!gap || !head || (pos !== null && pos !== 'verb') ? null : tenseOf(head, gap.answer, gapBefore(gap)));
+export const gapTense = (head: string, gap: Gap | null, pos: Pos | null): Tense | null => (!gap || !head || nounish(head, gap, pos) ? null : tenseOf(head, gap.answer, gapBefore(gap)));
+/** Kein Verb in dieser Lücke: andere Wortart, oder Wortart unbekannt und das unveränderte Stichwort steht hinter Artikel oder Besitzwort (*our latest forecast*). */
+const nounish = (head: string, gap: Gap, pos: Pos | null): boolean => (pos !== null ? pos !== 'verb' : normalize(head.replace(/^to /i, '')) === normalize(gap.answer) && afterDet(gapBefore(gap)));
 
 /** Ziel für die Auswertung (`checkAnswer`). `answer` = Gesuchtes, wie es in der Lücke steht; ohne Satz die Grundform. */
 export function targetOf(lex: Lex, answer: string, pos: Pos | null, teach: Teach, gap: Gap | null, head?: string): Target {
   // Alltagsliste: „passt auch“ steht dort in der Grundform mit Platzhaltern; in der Lücke zählt nur die passende Form (`synForm.ts`).
   const use = teach.pattern && gap && head ? gapUse(head, gap, pos) : null;
   const tense = head ? gapTense(head, gap, pos) : null;
-  const helper = gap && head && tense === null && (pos === null || pos === 'verb') && normalize(head.replace(/^to /i, '')) === normalize(answer) ? helperOf(gapBefore(gap)) : null;
+  const helper = gap && head && tense === null && !nounish(head, gap, pos) && normalize(head.replace(/^to /i, '')) === normalize(answer) ? helperOf(gapBefore(gap)) : null;
   const own = lex.gr?.var ?? [];
   const flex = (l: readonly string[] | undefined): string[] => (use ? [...new Set((l ?? []).flatMap((v) => formsOf(v, use)))] : [...(l ?? [])]);
   const syn = [...flex(own), ...flex(teach.syn)];

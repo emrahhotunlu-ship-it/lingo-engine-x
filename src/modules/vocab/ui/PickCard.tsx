@@ -24,7 +24,7 @@ function spanOf(text: string, mark: string | null): [number, number] | null {
 export function PickCard({ view, run }: { view: Extract<LearnView, { k: 'pick' }>; run: LearnRun }) {
   const { t } = useT();
   const done = view.chosen !== null;
-  useSayAfter(view.sentence ?? view.head, done, `pick|${view.path}|${view.n}`);
+  useSayAfter(run, view.sentence ?? view.head, done, `pick|${view.path}|${view.n}`);
   const ok = done && view.chosen === view.right;
   const right = view.options[view.right] ?? '';
   const chose = view.chosen !== null && view.chosen !== PICK_DUNNO ? (view.options[view.chosen] ?? null) : null;
