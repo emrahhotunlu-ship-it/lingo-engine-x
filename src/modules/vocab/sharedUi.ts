@@ -57,6 +57,8 @@ export { usePrefetchSpeech } from '../../engine/usePrefetchSpeech';
 export { SpeakButton } from '../../engine/SpeakButton';
 // „Satz vor dem Prüfen anhören“ (S6b-3): die Lücke als kurzer Ton.
 export { playGapTone, primeGapTone } from '../../platform/sound';
+// „Nach der Antwort vorlesen“ als Punkt im Menü „…“ der Übungsleiste (Emrah 29.12.2026).
+export { setBandSay } from '../../ui/exercise/bandStore';
 // Uhr der App (alle 30 s, Tageswechsel 04:00): Zeit im Zeichnen nur über sie, nie `Date.now()`.
 export { useClock } from '../../app/clock';
 

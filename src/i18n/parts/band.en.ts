@@ -12,6 +12,8 @@ export const bandEn: Record<keyof typeof bandDe, string> = {
   bandVerdictShown: 'Answer shown',
   bandMenu: 'Menu',
   bandMenuWhy: 'Why this task?',
+  bandMenuSayOn: 'Turn on: read aloud after answers',
+  bandMenuSayOff: 'Turn off: read aloud after answers',
   bandMenuPause: 'Pause and finish later',
   bandMenuClose: 'Close menu',
   bandKeys: 'Keyboard shortcuts',

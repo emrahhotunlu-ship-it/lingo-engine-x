@@ -10,6 +10,8 @@ export const bandDe = {
   bandVerdictShown: 'Lösung gezeigt',
   bandMenu: 'Menü',
   bandMenuWhy: 'Warum diese Aufgabe?',
+  bandMenuSayOn: 'Nach der Antwort vorlesen: einschalten',
+  bandMenuSayOff: 'Nach der Antwort vorlesen: ausschalten',
   bandMenuPause: 'Pause, später weiter',
   bandMenuClose: 'Menü schließen',
   bandKeys: 'Tastenkürzel',

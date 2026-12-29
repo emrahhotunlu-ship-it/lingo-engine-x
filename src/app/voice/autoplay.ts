@@ -19,6 +19,13 @@ export const autoplayOn = (): boolean => local.get(AUTOPLAY_KEY) !== '0';
 /** Wort-Lernen 2: „Neue Wörter vorlesen“ – die Einführungskarte liest Wort und Satz einmal vor (nach einer Berührung). Bequemlichkeit, Standard an. */
 export const SPEAK_NEW_KEY = `${KEY_PREFIX}speak-new`;
 export const speakNewOn = (): boolean => local.get(SPEAK_NEW_KEY) !== '0';
+/**
+ * Emrah 29.12.2026 („nach Auswahl / Eintippen immer automatisch vorgelesen, ich will nicht immer tippen müssen“): nach jeder Antwort auf einer
+ * Wortkarte liest die App den ganzen Satz (ohne Satz das Wort) einmal vor. Bequemlichkeit im Browser, Standard an; umschaltbar in
+ * Einstellungen › Stimme und in der Übung im Menü „…“.
+ */
+export const SPEAK_AFTER_KEY = `${KEY_PREFIX}speak-after`;
+export const speakAfterOn = (): boolean => local.get(SPEAK_AFTER_KEY) !== '0';
 /** Wird vorgelesen? Laut Einstellung – im Anruf-Modus immer. */
 export const speakRepliesOn = (): boolean => autoplayOn() || useCallMode.getState().on;
 

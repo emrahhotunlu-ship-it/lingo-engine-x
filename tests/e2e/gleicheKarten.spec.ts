@@ -53,6 +53,8 @@ const appeal: Doc = {
 };
 const only = (lex: Doc): Record<string, Doc> => patch({ 'vocab/harbor': { ...WORD, lex } });
 
+const spoken = (page: Page): Promise<string[]> => page.evaluate(() => [...(window as unknown as { __LINGO_FAKE__: { spoken: string[] } }).__LINGO_FAKE__.spoken]);
+
 type Kind = { name: string; ex: string; docs: Record<string, Doc>; kind?: 'more5' | 'new5'; to?: (page: Page) => Promise<void>; wrong: (page: Page) => Promise<void> };
 const typeWrong = async (page: Page): Promise<void> => {
   await typeInGap(page, 'river');
@@ -124,7 +126,10 @@ for (const vp of [
         await expect(page.getByTestId('vm-tip-btn')).toHaveCount(0);
         await shot('2-tipp');
         // Falsch: Warum, Claudes Erklärung, das ganze Wort und die Schnellfragen.
+        const before = (await spoken(page)).length;
         await k.wrong(page);
+        // Emrah 29.12.2026: nach jeder Antwort liest die App von selbst vor – auf jeder Kartenart, einmal.
+        await expect.poll(async () => (await spoken(page)).slice(before).filter((x) => x.trim()).length).toBe(1);
         await expect(page.getByTestId('vm-why')).toBeVisible();
         expect(await layoutProblems(page)).toEqual([]);
         await shot('3-falsch');
@@ -138,3 +143,42 @@ for (const vp of [
         expect(errors).toEqual([]);
       });
   });
+
+test.describe('Nach der Antwort vorlesen (Emrah 29.12.2026)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
+  const GAP = KINDS.find((k) => k.name === 'Lücke im Satz')!;
+  const start = async (page: Page, localStorage: Record<string, string> = {}): Promise<void> => {
+    await bootAt(page, { name: 'vlearn', kind: GAP.kind ?? 'more5' }, { migrated: false, localStorage, fake: { patch: GAP.docs } });
+    await screen(page, 'vlearn');
+    await expect(page.getByTestId('exercise')).toHaveAttribute('data-ex', GAP.ex);
+  };
+  test('ganzer Satz mit der Lösung, erst nach dem Prüfen; „Weiter“ geht sofort', async ({ page }) => {
+    await start(page);
+    await page.waitForTimeout(400);
+    expect((await spoken(page)).join(' ')).not.toContain('harbor');
+    await GAP.wrong(page);
+    await expect.poll(async () => (await spoken(page)).at(-1) ?? '').toMatch(/harbor .*\.$/i);
+  });
+  test('im Menü „…“ mit zwei Tipps aus und wieder an; aus bleibt es still, der Knopf „Anhören“ geht weiter', async ({ page }) => {
+    await start(page);
+    await page.getByTestId('exercise-menu').click();
+    await expect(page.getByTestId('menu-say')).toHaveText('Nach der Antwort vorlesen: ausschalten');
+    await page.getByTestId('menu-say').click();
+    expect(await page.evaluate(() => localStorage.getItem('lx:speak-after'))).toBe('0');
+    await GAP.wrong(page);
+    await expect(page.getByTestId('vm-why')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect((await spoken(page)).filter((x) => x.trim())).toEqual([]);
+    await page.getByTestId('exercise-menu').click();
+    await expect(page.getByTestId('menu-say')).toHaveText('Nach der Antwort vorlesen: einschalten');
+    await page.getByTestId('menu-say').click();
+    expect(await page.evaluate(() => localStorage.getItem('lx:speak-after'))).toBe('1');
+  });
+  test('in den Einstellungen ausgeschaltet: still', async ({ page }) => {
+    await start(page, { 'lx:speak-after': '0' });
+    await GAP.wrong(page);
+    await expect(page.getByTestId('vm-why')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect((await spoken(page)).filter((x) => x.trim())).toEqual([]);
+  });
+});

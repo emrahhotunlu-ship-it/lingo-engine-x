@@ -157,6 +157,8 @@ export function TopMenu({ lead, tail, onPause }: { lead: MenuEntry[]; tail: Menu
     return () => useBand.setState((s) => ({ hosts: Math.max(0, s.hosts - 1), menuOpen: false }));
   }, []);
   const task: MenuEntry[] = [...(why ? [{ id: 'whyTask', label: t('bandMenuWhy'), onClick: why, testId: 'menu-whyTask' }] : []), ...taskEntries(items, t, ['report'])];
+  const say = useBand((s) => s.say);
+  if (say) tail = [{ id: 'say', label: t(say.on ? 'bandMenuSayOff' : 'bandMenuSayOn'), onClick: say.toggle, testId: 'menu-say' }, ...tail];
   const report = items.report ? [{ id: 'report', label: t(LABEL.report), onClick: items.report, testId: 'menu-report' }] : [];
   const pause: MenuEntry = { id: 'pause', label: t('bandMenuPause'), onClick: onPause, testId: 'menu-pause' };
   // Politur P1 (E4 A): der Stift steht in Übungen hier – bei „Problem melden“, beides sind Rückmeldungen – statt als Knopf über der Karte.

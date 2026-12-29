@@ -8,7 +8,7 @@ import { local } from '../../platform/storage';
 import { Button } from '../../ui/Button';
 import { Switch } from '../../ui/Switch';
 import { toast } from '../../ui/Toast';
-import { AUTOPLAY_KEY, autoplayOn, SPEAK_NEW_KEY, speakNewOn } from '../../app/voice/autoplay';
+import { AUTOPLAY_KEY, autoplayOn, SPEAK_AFTER_KEY, SPEAK_NEW_KEY, speakAfterOn, speakNewOn } from '../../app/voice/autoplay';
 import { resolveVoice } from '../../domain/progress/settings';
 import { isNeuralVoice, NEURAL_VOICES, useNeuralVoice } from '../../platform/voice/neural';
 import { claudeVoiceOffered, setClaudeVoice, useClaudeVoice } from '../../platform/voice/claudeVoice';
@@ -61,6 +61,7 @@ export function VoiceSection() {
   const [rate, setRate] = useState(savedRate);
   const [autoplay, setAutoplay] = useState(autoplayOn);
   const [speakNew, setSpeakNew] = useState(speakNewOn);
+  const [speakAfter, setSpeakAfter] = useState(speakAfterOn);
   // Gespeicherter Wert hat sich geändert (anderes Gerät, Rückrollen): Anzeige nachziehen.
   const [shown, setShown] = useState(savedRate);
   if (shown !== savedRate) {
@@ -225,6 +226,15 @@ export function VoiceSection() {
         onChange={(v) => {
           setSpeakNew(v);
           local.set(SPEAK_NEW_KEY, v ? '1' : '0');
+        }}
+      />
+      <Switch
+        checked={speakAfter}
+        label={t('voiceAfter')}
+        testId="voice-after"
+        onChange={(v) => {
+          setSpeakAfter(v);
+          local.set(SPEAK_AFTER_KEY, v ? '1' : '0');
         }}
       />
     </section>

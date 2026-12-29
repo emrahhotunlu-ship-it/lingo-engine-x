@@ -4,6 +4,7 @@ export const voiceDe = {
   voiceTitle: 'Stimme',
   voicePreview: 'Probehören',
   voiceRate: 'Tempo',
+  voiceAfter: 'Wörter nach jeder Antwort automatisch vorlesen',
   voiceAutoplay: 'Antworten im Rollenspiel vorlesen',
   voiceClaude: 'Claude-Stimme zuerst',
   voiceClaudeDenied: 'Im Menü der Seite ausgeschaltet.',

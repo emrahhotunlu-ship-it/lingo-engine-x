@@ -27,6 +27,8 @@ const ALLOWED_SHARED_UI: RegExp[] = [
   /^src\/ui\/exercise\/ClaudeAskBox$/,
   // Live-Kommentar 24.11.2026: Satz auf Deutsch in der Rückmeldung (auf Tipp über das KI-Tor, nichts gespeichert).
   /^src\/ui\/exercise\/SentenceDe$/,
+  // Emrah 29.12.2026: „Nach der Antwort vorlesen“ im Menü „…“.
+  /^src\/ui\/exercise\/bandStore$/,
   /^src\/features\/companion\/store$/,
   // Politur P1 (13.11.2026): „Erweitert“ in Einstellungen › Wörter (`Disclosure`).
   // Design-Prüfung 23.12.2026: Wörter mit Bindestrich brechen nie mitten im Wort um (`keepHyphens`).

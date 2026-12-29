@@ -6,6 +6,7 @@ export const voiceEn: Record<keyof typeof voiceDe, string> = {
   voiceTitle: 'Voice',
   voicePreview: 'Preview',
   voiceRate: 'Speed',
+  voiceAfter: 'Read words aloud automatically after every answer',
   voiceAutoplay: 'Read replies aloud in role-play',
   voiceClaude: 'Claude voice first',
   voiceClaudeDenied: 'Turned off in the page menu.',

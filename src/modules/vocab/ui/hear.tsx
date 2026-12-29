@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Icon, local, speak, stopSpeech, usePrefetchSpeech, useSpeakWaiting, useSpeech, useT } from '../sharedUi';
+import { Icon, local, setBandSay, speak, stopSpeech, usePrefetchSpeech, useSpeakWaiting, useSpeech, useT } from '../sharedUi';
 
 // Politur P2 (Emrah 13.11.2026, E3 „Hören“): Ton der Wörter-Karten. Die Einführung und die Vorkarte „Kennst du es schon?“ lesen von selbst
 // vor, die Hör-Karten („Hören → Bedeutung“, „Satz hören → Wort“) stellen ihre Frage als Ton. Vorlesen startet erst, wenn die Karte steht,
+// Seit 29.12.2026 liest jede Karte nach der Antwort den ganzen Satz vor (`useSayAfter`). Vorgelesen wird
 // höchstens einmal je Karte (nie doppelt bei Rücksprung, Neuzeichnen oder StrictMode), und hört beim Kartenwechsel auf.
 
 /** Kann das Gerät gerade vorlesen? (`LearnEnv.audio`; „lädt“ zählt mit – die Stimme kommt dann meist sofort, sonst springt die Karte auf Text.) */
@@ -13,6 +14,32 @@ export function audioReady(): boolean {
 
 /** Einstellung „Neue Wörter vorlesen“ (Einstellungen › Stimme, Browser-Bequemlichkeit, Standard an; `app/voice/autoplay.ts` `SPEAK_NEW_KEY`). */
 export const speakNewOn = (): boolean => local.get('lx:speak-new') !== '0';
+
+/** Einstellung „Nach der Antwort vorlesen“ (Einstellungen › Stimme und Menü „…“ in der Runde; `app/voice/autoplay.ts` `SPEAK_AFTER_KEY`). */
+const AFTER_KEY = 'lx:speak-after';
+export const speakAfterOn = (): boolean => local.get(AFTER_KEY) !== '0';
+/** Umschalten im Menü „…“; aus = auch das laufende Vorlesen hört auf. */
+export function setSpeakAfter(on: boolean): void {
+  local.set(AFTER_KEY, on ? '1' : '0');
+  if (!on) stopSpeech();
+}
+
+/** Meldet den Schalter im Menü „…“ der Runde an, solange das Gerät vorlesen kann. */
+export function useSayMenu(): void {
+  const [on, setOn] = useState(speakAfterOn);
+  const can = useSpeech((s) => s.status !== 'unsupported' && s.status !== 'novoice');
+  useEffect(() => {
+    if (!can) return;
+    setBandSay({
+      on,
+      toggle: () => {
+        setSpeakAfter(!on);
+        setOn(!on);
+      },
+    });
+    return () => setBandSay(null);
+  }, [on, can]);
+}
 
 /** Schon von selbst vorgelesen (Schlüssel je Karte). Lebt, solange die Seite offen ist – auch über das Verlassen der Runde hinweg. */
 const said = new Set<string>();
@@ -49,6 +76,14 @@ export function useAutoSpeak(text: string | null, on: boolean, key: string, onSp
       stopSpeech();
     };
   }, [on, text, key]);
+}
+
+/**
+ * Nach der Antwort (Emrah 29.12.2026): sobald die Rückmeldung steht (`done`), liest die App den ganzen Satz einmal vor, ohne Satz das Wort –
+ * auf jeder Kartenart gleich. „Weiter“ bricht es ab, warten muss man nie.
+ */
+export function useSayAfter(text: string, done: boolean, key: string): void {
+  useAutoSpeak(text.trim() || null, done && speakAfterOn(), `after|${key}`);
 }
 
 /**

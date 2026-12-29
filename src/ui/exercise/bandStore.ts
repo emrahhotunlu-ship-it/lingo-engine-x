@@ -31,10 +31,13 @@ export type BandState = {
    * Knopf über der Karte. `features/system/pen/PenMode` meldet hier den Start an; `null` = kein Stift (z. B. Tests ohne Rahmen).
    */
   pen: (() => void) | null;
+  /** „Nach der Antwort vorlesen“ (Wörter-Runde, 29.12.2026): Stand und Umschalten im Menü „…“; `null` = Übung ohne diese Funktion. */
+  say: { on: boolean; toggle: () => void } | null;
 };
 
-export const useBand = create<BandState>(() => ({ items: {}, why: null, hosts: 0, shells: 0, menuOpen: false, moreOpen: false, keysOpen: false, explain: null, pen: null }));
+export const useBand = create<BandState>(() => ({ items: {}, why: null, hosts: 0, shells: 0, menuOpen: false, moreOpen: false, keysOpen: false, explain: null, pen: null, say: null }));
 
+export const setBandSay = (say: BandState['say']): void => useBand.setState({ say });
 export const setBandMenuOpen = (open: boolean): void => useBand.setState({ menuOpen: open });
 export const setBandMoreOpen = (open: boolean): void => useBand.setState({ moreOpen: open });
 export const setBandKeysOpen = (open: boolean): void => useBand.setState({ keysOpen: open });

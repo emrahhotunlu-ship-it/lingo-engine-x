@@ -1,6 +1,7 @@
 import { Choices, companionOpenedSince, EnglishText, ExerciseShell, SentenceDe, type ShellSecondary, useT, keepHyphens } from '../sharedUi';
 import { useEffect, useRef } from 'react';
 import { PICK_DUNNO, wrongOut, type LearnRun, type LearnView } from './learnRun';
+import { useSayAfter } from './hear';
 import { choiceTutor, ListenButton, nextText, whyText, WordSide } from './LearnCard';
 
 // Mehrere Bedeutungen je Wort (Emrah 30.11.2026, S4): „Welche Bedeutung ist hier gemeint?“ – der Satz mit dem Wort (markiert, nicht verdeckt),
@@ -21,8 +22,9 @@ export function SenseCard({ view, run }: { view: View; run: LearnRun }) {
   useEffect(() => {
     shownAt.current = performance.now();
   }, [view.card.path, view.n]);
-  if (!sc) return null;
   const band = view.k === 'band' ? view : null;
+  useSayAfter(view.card.sentence?.gap.segs.map((s) => s.s).join('') || view.card.head, !!band, `sense|${view.card.path}|${view.n}`);
+  if (!sc) return null;
   const chosen = band ? sc.options.indexOf(band.given) : null;
   const ok = band ? band.check.outcome === 'ok' : false;
   const head = view.card.answer || view.card.head;

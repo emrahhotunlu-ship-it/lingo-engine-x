@@ -17,7 +17,7 @@ import { type DoneSummary, LearnRun, type DraftStore, type StartInfo } from './l
 import { tempoText } from '../domain/tempo';
 import { readMistakes } from './mistakes';
 import { fillKnow } from './know';
-import { audioReady } from './hear';
+import { audioReady, useSayMenu } from './hear';
 
 // Wörter-Modul V3 Schritt 2b-2: Bildschirm der neuen Lernrunde (Route `vlearn`, nur bei `vcfg.mod = 1`). Liest die Live-Daten einmal beim
 // Start (die Runde rechnet danach mit ihrem eigenen Bestand), bucht jede Antwort beim Weiter und beim Verlassen genau einmal.
@@ -119,6 +119,7 @@ export type LearnHooks = { onRoundEnd?: (r: RoundReport) => void; onFinish?: () 
 export function LearnScreen({ kind: routeKind, paths, ai, renderTop, onRoundEnd, onFinish, finishLabel = null, renderMoment }: { kind: SessionKind; paths?: string[]; ai?: VocabAi; renderTop?: LearnTop } & LearnHooks) {
   const { t, lang } = useT();
   const gapInput = useHiddenInput();
+  useSayMenu();
   // „Noch 5“ im Abschluss startet eine neue Runde (Extra) im selben Bildschirm; ein anderer Routen-Parameter beginnt von vorn.
   const [round, setRound] = useState({ base: routeKind, kind: routeKind, n: 0 });
   if (round.base !== routeKind) setRound({ base: routeKind, kind: routeKind, n: round.n + 1 });

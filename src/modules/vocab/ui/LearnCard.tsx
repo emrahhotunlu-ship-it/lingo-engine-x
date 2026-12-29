@@ -44,7 +44,7 @@ import { asksMeaning, audioOf, bareMeaning, baseAnswer, type CardModel, type Int
 import type { Reason } from '../domain/reason';
 import type { Grade } from '../domain/types';
 import type { FlipWhen, LearnRun, LearnView } from './learnRun';
-import { HearButton, speakNewOn, useAutoSpeak } from './hear';
+import { HearButton, speakNewOn, useAutoSpeak, useSayAfter } from './hear';
 
 // Wörter-Modul V3 Schritt 2b-2: eine Lernkarte und ihr Band (v3-bau.md §1–§3, Bilder s1-*). Die Karte rechnet nichts selbst: Prüfen, Wahl und
 // Weiter gehen an die Steuerung (`learnRun.ts`). Feste Reihenfolge im Band: Urteil · Lösungszeile · Warum · Wortpartner · Kommt wieder · Knöpfe.
@@ -640,6 +640,8 @@ function CardInner({ view, run }: { view: CardView | BandView; run: LearnRun }) 
   const autoOn = view.k === 'card' && !!autoText && run.autoAudio() && (hear || speakNewOn());
   const autoKey = hear ? `hear|${card.path}|${view.n}|${card.mode}` : `intro|${card.path}|${run.dayOf()}`;
   useAutoSpeak(autoText, autoOn, autoKey, hear ? (ms) => (listenMs.current += ms) : undefined);
+  // Nach der Antwort (auch nach dem Aufdecken im Anki-Modus) der ganze Satz mit der Lösung, ohne Satz das Wort.
+  useSayAfter(fullText(card)?.text ?? card.head, !!band || (view.k === 'card' && !!view.flip), `${card.path}|${view.n}|${card.mode}`);
   // Ton der nächsten Karte vorab rechnen (einmal je Karte), damit er beim Erscheinen sofort spielt.
   const [upcoming] = useState(() => run.upcomingAudio());
   usePrefetchSpeech(upcoming ?? '');
