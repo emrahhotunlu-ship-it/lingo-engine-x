@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readAlltag } from '../../../src/modules/vocab/data/alltag';
 import { lexOf } from '../../../src/modules/vocab/data/lex';
 import { freshDoc } from '../../../src/modules/vocab/data/refill';
@@ -18,6 +18,8 @@ import { usedIn } from '../../../src/modules/vocab/domain/used';
 
 const WT = join(import.meta.dirname, '../../../src/content/wt');
 // Schreib-Portion vor dem Zusammenbau prüfen (docs/umbau/alltag/regeln.md): `ALLTAG_TEIL=<Datei> npx vitest run …`.
+// Über 3.000 Einträge × alle Sätze: unter Last mehr als die üblichen 5 Sekunden.
+vi.setConfig({ testTimeout: 30_000 });
 const TEIL = process.env.ALLTAG_TEIL ?? '';
 const part = (f: string): unknown => ({ items: (JSON.parse(readFileSync(f, 'utf8')) as Record<string, unknown>[]).map((e, i) => ({ r: i + 1, k: e.p === 'phrase' ? 'ch' : 'w', ...e })) });
 const ITEMS = TEIL

@@ -36,8 +36,8 @@ for (const size of SIZES) {
     // 1. Satz: alter Satz sichtbar, bessere Fassung verborgen, vorbefülltes Feld (Tastatur).
     const item = page.getByTestId('repair-item');
     await expect(item).toHaveAttribute('data-id', 'ra1');
-    // Zwei Stellen weichen ab (are/have been, since/for): gezeigt wird genau ein Fehler (Emrah 29.12.2026, `single.ts`).
-    await expect(page.getByTestId('repair-input')).toHaveValue('We are working on it for two years.');
+    // Zwei Stellen weichen ab (are/have been, since/for): gezeigt wird genau der Fehler, von dem die Erklärung handelt („for“; Emrah 29.12.2026, `single.ts`).
+    await expect(page.getByTestId('repair-input')).toHaveValue('We have been working on it since two years.');
     await expect(page.getByTestId('repair-right')).toHaveCount(0);
     expect(await layoutProblems(page)).toEqual([]);
     await page.waitForTimeout(450);
