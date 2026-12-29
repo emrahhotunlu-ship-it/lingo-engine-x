@@ -98,7 +98,7 @@ function alltagDoc(f: Fresh, id: string, nowMs: number): { path: string; doc: Do
   const mns = (f.m2 ?? []).slice(0, SENSE_MAX - 1).flatMap((m): Mn[] => {
     const [a, ...more] = m.s;
     const pos = sensePos(m.p);
-    return a ? [{ pos: pos ? cardPos(pos) : m.p, de: m.d, def: m.g, ex: shownEx(a.x, f.word), exDe: a.xd, wx: more.map((s) => ({ en: shownEx(s.x, f.word), de: s.xd, pv: 'alltag@1', t: nowMs })), col: [], t: nowMs, by: 'alltag@1' }] : [];
+    return a ? [{ pos: pos ? cardPos(pos) : m.p, de: m.d, def: m.g, ex: a.x, exDe: a.xd, wx: more.map((s) => ({ en: shownEx(s.x, f.word), de: s.xd, pv: 'alltag@1', t: nowMs })), col: [], t: nowMs, by: 'alltag@1' }] : [];
   });
   const doc: Doc = {
     id,
