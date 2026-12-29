@@ -267,6 +267,13 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
   const uncount = !!t.uncount || (t.pos !== 'verb' && UNCOUNT.has(tokens(answer).at(-1) ?? ''));
   let input = normalize(raw);
   if (!input) return { outcome: 'dunno' };
+  // *first come, first served*: das Komma ist nie Pflicht.
+  if (answer.includes(',')) {
+    const flat = (x: string) => x.replace(/\s*,\s*/g, ' ');
+    if (flat(input) === flat(answer)) return { outcome: 'ok' };
+    const hit = t.syn?.find((s) => flat(normalize(s)) === flat(input));
+    if (hit) return { outcome: 'syn', hit };
+  }
   // Infinitiv-„to“ (und ohne Satz bei „to be + Adjektiv“ auch „be“) angleichen, bevor verglichen wird: sonst wäre *be aware of* für
   // *to be aware of* ein Präpositionsfehler (Live-Kommentar 23.11.2026). Tippfehler im Rest bleiben Tippfehler.
   if (t.toFree) {

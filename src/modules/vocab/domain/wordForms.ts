@@ -10,7 +10,7 @@ const NOUNS: Readonly<Record<string, string>> = {
 };
 /** Unregelmäßige Verben: Grundform, Vergangenheit, Partizip. */
 const VERBS: readonly (readonly string[])[] =
-  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written|show showed shown|prove proved proven|withhold withheld|withstand withstood|uphold upheld|override overrode overridden|mislead misled|misunderstand misunderstood|rebuild rebuilt|rethink rethought|overtake overtook overtaken|undercut|offset|bid|quit|broadcast|tear tore torn|sweep swept|bite bit bitten|forgive forgave forgiven|sleep slept|oversleep overslept|eat ate eaten|hang hung|hurt|wind wound|wake woke woken|drink drank drunk|sing sang sung|swim swam swum|dig dug|burst|fit|blow blew blown|shine shone|light lit|kneel knelt|lean leant|dream dreamt|slide slid|stink stank stunk|spit spat|sting stung|cling clung|fling flung|creep crept|weep wept|leap leapt|shoot shot|flee fled|spin spun|cast|thrust'
+  'arise arose arisen|be is are am was were been being|bear bore borne|beat beat beaten|become became|begin began begun|bend bent|bind bound|break broke broken|bring brought|build built|buy bought|catch caught|choose chose chosen|come came|cost|cut|deal dealt|do does did done|draw drew drawn|drive drove driven|fall fell fallen|feed fed|feel felt|fight fought|find found|fly flew flown|forbid forbade forbidden|forecast|foresee foresaw foreseen|forget forgot forgotten|freeze froze frozen|get got gotten|give gave given|go goes went gone|grow grew grown|have has had|hear heard|hide hid hidden|hit|hold held|keep kept|know knew known|lay laid|lead led|leave left|lend lent|let|lie lay lain|lose lost|make made|mean meant|meet met|overcome overcame|oversee oversaw overseen|pay paid|put|read|ride rode ridden|ring rang rung|rise rose risen|run ran|say said|see saw seen|seek sought|sell sold|send sent|set|shake shook shaken|shrink shrank shrunk|shut|sink sank sunk|sit sat|speak spoke spoken|spend spent|split|spread|stand stood|steal stole stolen|stick stuck|strike struck|strive strove striven|swear swore sworn|swing swung|take took taken|teach taught|tell told|think thought|throw threw thrown|undergo underwent undergone|understand understood|undertake undertook undertaken|wear wore worn|win won|withdraw withdrew withdrawn|write wrote written|show showed shown|prove proved proven|withhold withheld|withstand withstood|uphold upheld|override overrode overridden|mislead misled|misunderstand misunderstood|rebuild rebuilt|rethink rethought|overtake overtook overtaken|undercut|offset|bid|quit|broadcast|tear tore torn|sweep swept|bite bit bitten|forgive forgave forgiven|sleep slept|oversleep overslept|eat ate eaten|hang hung|hurt|wind wound|wake woke woken|drink drank drunk|sing sang sung|swim swam swum|dig dug|burst|fit|blow blew blown|shine shone|light lit|kneel knelt|lean leant|dream dreamt|slide slid|stink stank stunk|spit spat|sting stung|cling clung|fling flung|creep crept|weep wept|leap leapt|shoot shot|flee fled|spin spun|cast|thrust|awake awoke awoken|bet|bleed bled|breed bred|grind ground|rid|sew sewed sewn|shed|sneak snuck|speed sped|spring sprang sprung|swell swelled swollen|wring wrung|dive dove dived|stride strode stridden|tread trod trodden|knit|weave wove woven|wet|babysit babysat|proofread'
     .split('|')
     .map((x) => x.split(' '));
 /** Steht die gesuchte Antwort hier, ist ihre Einzahl ein anderes Wort (*good* ist nicht die Einzahl von *goods*). Umgekehrt gilt das nicht. */
@@ -28,6 +28,18 @@ export function pluralsOf(w: string): string[] {
   const reg = /(s|x|z|ch|sh)$/.test(w) ? `${w}es` : /[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : `${w}s`;
   const alt = /[^aeiou]o$/.test(w) ? [`${w}es`] : [];
   return irr ? [irr, ...(w === 'person' || w === 'index' || w === 'appendix' || w === 'memorandum' || w === 'curriculum' ? [reg] : [])] : [reg, ...alt];
+}
+
+/**
+ * Ist „to“ am Anfang das Infinitiv-Zeichen (Verb: „to adjust“) und nicht Teil einer festen Wendung („to a certain extent“, „to the best of my
+ * knowledge“, „to date“, „to begin with“, „to make matters worse“)? Inhalts-Audit 04.11.2026: vorher wurde „to“ immer abgeschnitten, die Lücke
+ * zeigte „To ___“. Klein geschrieben.
+ */
+const KEEP_TO = new Set(['a', 'an', 'the', 'my', 'your', 'our', 'his', 'her', 'their', 'some', 'this', 'that', 'what', 'date', 'no', 'and', 'be']);
+const FIXED_TO = /^to (?:(?:begin|start) with|make (?:matters|things) worse|say the least|name (?:just )?a few|put it (?:mildly|simply|bluntly)|tell you the truth)$/;
+export function verbTo(normalized: string): boolean {
+  const m = /^to (\S+)/.exec(normalized);
+  return !!m && !KEEP_TO.has(m[1]!) && !FIXED_TO.test(normalized);
 }
 
 /** Unterscheiden sich zwei Wörter nur in der Zahl? `pl` = `b` ist die Mehrzahl von `a`, `sg` = `b` ist die Einzahl; sonst `null`. */
@@ -62,9 +74,14 @@ function irregularIndex(): Map<string, string[]> {
 export type VerbForm = 'base' | 's' | 'ing' | 'past' | 'pp';
 export const VERB_FORMS: readonly VerbForm[] = ['base', 's', 'ing', 'past', 'pp'];
 /** Mehrsilbig, aber am Ende betont: der Endkonsonant wird doppelt (*permitted*, *referred*); sonst nur bei einer Silbe (*dropped*, nicht *offerred*). */
-const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'propel', 'excel', 'rebel', 'patrol', 'concur', 'incur', 'recur', 'defer', 'infer', 'emit', 'transmit', 'allot', 'acquit']);
+const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'propel', 'excel', 'rebel', 'patrol', 'concur', 'incur', 'recur', 'defer', 'infer', 'emit', 'transmit', 'allot', 'acquit', 'kidnap', 'program', 'handicap', 'format', 'zigzag', 'eavesdrop', 'babysit']);
 /** Vorsilbe vor einem unregelmäßigen Verb (*overdo/overdid*, *rewrite/rewrote*). */
 const PREFIX = /^(over|under|re|un|out|mis|with|up)(?=..)/;
+/** Mit Vorsilbe wird wie beim Grundverb verdoppelt (*unplugged*, *overlapping*, *resetting*); *render*, *reckon* und *revel* nicht. */
+const shortStem = (v: string): boolean => {
+  const pre = v === 'revel' ? undefined : PREFIX.exec(v)?.[1];
+  return !!pre && /^(?:[b-df-hj-np-tv-z]|[bcfgps][lr]|[dt]r|s[chklmnptw]|wr|tw|thr|shr|str|scr|spr)[aeiou][^aeiouwxyh]$/.test(v.slice(pre.length));
+};
 /** Unregelmäßige Formen, auch mit Vorsilbe; *relay* (weitergeben) ist regelmäßig. */
 function irregularOf(v: string): readonly string[] | undefined {
   const own = VERBS.find((x) => x[0] === v);
@@ -75,15 +92,15 @@ export function verbForms(v: string): Record<VerbForm, string[]> {
   if (v === 'be') return { base: ['be', 'am', 'are'], s: ['is'], ing: ['being'], past: ['was', 'were'], pp: ['been'] };
   const e = v.endsWith('e');
   const y = /[^aeiou]y$/.test(v);
-  const dbl = v.endsWith('ic') ? `${v}k` : (/^[^aeiou]*(?:qu)?[aeiou][^aeiouwxy]$/.test(v) || DOUBLE.has(v)) && !v.endsWith('h') ? v + v.slice(-1) : v;
+  const dbl = v.endsWith('ic') ? `${v}k` : (/^[^aeiou]*(?:qu)?[aeiou][^aeiouwxy]$/.test(v) || DOUBLE.has(v) || shortStem(v)) && !v.endsWith('h') ? v + v.slice(-1) : v;
   const s = v === 'have' ? 'has' : /(s|x|z|ch|sh|[^aeiou]o)$/.test(v) ? `${v}es` : y ? `${v.slice(0, -1)}ies` : `${v}s`;
   const ing = /ie$/.test(v) ? [`${v.slice(0, -2)}ying`] : /ue$/.test(v) ? [`${v.slice(0, -1)}ing`, `${v}ing`] : e && !/(ee|oe|ye)$/.test(v) ? [`${v.slice(0, -1)}ing`] : [`${dbl}ing`];
   const reg = e ? `${v}d` : y ? `${v.slice(0, -1)}ied` : `${dbl}ed`;
   const irr = irregularOf(v)?.filter((x, i) => i > 0 && x !== s);
   const past = irr ? (irr[0] ?? v) : reg;
   const pp = irr ? (irr[1] ?? (/(come|run)$/.test(v) ? v : past)) : reg;
-  // Zwei übliche Formen: *fit/fitted*, *lit/lighted*, *lay/lied*; *shown/showed*, *gotten/got*.
-  const also = /^(fit|dream|lean|leap|light|lie)$/.test(v) ? [v === 'lie' ? 'lied' : reg] : [];
+  // Zwei übliche Formen: *fit/fitted*, *lit/lighted*, *lay/lied*, *snuck/sneaked*, *spat/spit*; *shown/showed*, *gotten/got*.
+  const also = /^(fit|dream|lean|leap|light|lie|sneak|dive|kneel|knit|wet|spit)$/.test(v) ? [v === 'lie' ? 'lied' : v === 'spit' ? v : reg] : [];
   return { base: [v], s: [s], ing, past: [past, ...also], pp: [...new Set([pp, ...also, ...(/^(show|prove|get)$/.test(v) ? [past] : [])])] };
 }
 

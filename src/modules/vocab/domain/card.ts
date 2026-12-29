@@ -1,6 +1,7 @@
 import { isDrillSentence, lemmaCandidates } from '../shared';
 import { inflections, normalize, PARTICLES, PREPOSITIONS, type Target } from './check';
 import { formsOf, type Use, slotUse } from './synForm';
+import { verbTo } from './wordForms';
 import { CUE_MAX_LV, leaks, pickSentence } from './forms';
 import { hash32 } from './rand';
 import { exampleKey, exDeKey } from './sentKey';
@@ -125,18 +126,6 @@ export const SPLIT_MAX_BETWEEN = 2;
 export function headWords(head: string): string[] {
   const n = normalize(head);
   return (verbTo(n) ? n.replace(/^to /, '') : n).split(' ').filter((w) => w && !PLACEHOLDER.has(w));
-}
-
-/**
- * Ist „to“ am Anfang das Infinitiv-Zeichen (Verb: „to adjust“) und nicht Teil einer festen Wendung („to a certain extent“, „to the best of my
- * knowledge“, „to date“, „to begin with“)? Inhalts-Audit 04.11.2026: vorher wurde „to“ immer abgeschnitten, die Lücke zeigte „To ___“.
- */
-const KEEP_TO = new Set(['a', 'an', 'the', 'my', 'your', 'our', 'his', 'her', 'their', 'some', 'this', 'that', 'what', 'date', 'no', 'and', 'be']);
-function verbTo(normalized: string): boolean {
-  const m = /^to (\S+)(?: (\S+))?/.exec(normalized);
-  if (!m) return false;
-  if (KEEP_TO.has(m[1]!)) return false;
-  return !(m[1] === 'begin' && m[2] === 'with');
 }
 
 /**

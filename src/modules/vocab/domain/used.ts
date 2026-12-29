@@ -27,7 +27,7 @@ const tokens = (s: string): string[] => [...toUSText(s).toLowerCase().replace(/�
 
 /** Wörter des Stichworts mit erlaubtem Abstand davor: Platzhalter vergrößern den Abstand zum nächsten Wort, Begleiter fallen weg. */
 function slots(head: string): { h: string; gap: number }[] {
-  const raw = head.toLowerCase().replace(/’/g, "'").replace(/^to\s+/, '').split(/\s+/).filter(Boolean);
+  const raw = head.toLowerCase().replace(/’/g, "'").replace(/^to\s+/, '').split(/[\s,]+/).filter(Boolean);
   const out: { h: string; gap: number }[] = [];
   let extra = 0;
   for (const w of raw) {

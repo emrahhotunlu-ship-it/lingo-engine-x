@@ -1,4 +1,4 @@
-import { pluralsOf, VERB_FORMS, type VerbForm, verbForms } from './wordForms';
+import { pluralsOf, VERB_FORMS, type VerbForm, verbForms, verbTo } from './wordForms';
 
 // Alltagsliste (28.12.2026): Gleichwertiges („passt auch“) und Verwechslungen stehen dort in der Grundform mit Platzhaltern (*decline*, *drive
 // someone*, *cross your fingers*). In der Lücke gilt nur die Form, die auch das Gesuchte dort hat: *turned down* → *declined*, *gave her a ride*
@@ -90,7 +90,7 @@ const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|li
 export function formsOf(phrase: string, u: Use): string[] {
   const t = words(phrase);
   // *to the side*, *to begin with*: hier gehört das „to“ zur Wendung.
-  if (low(t[0] ?? '') === 'to' && t.length > 1 && !/^(start|begin) with$/.test(low(t.slice(1).join(' '))) && !/^(be|the|a|an|this|that|some|my|your|his|her|its|our|their)$/.test(low(t[1]!))) t.shift();
+  if (verbTo(low(t.join(' ')))) t.shift();
   const self = t.findIndex((w) => low(w) === 'yourself');
   if (self >= 0 && !(u.self.length === 1 && u.self[0] === 'yourself')) {
     const at = (x: string): string => [...t.slice(0, self), x, ...t.slice(self + 1)].join(' ');
