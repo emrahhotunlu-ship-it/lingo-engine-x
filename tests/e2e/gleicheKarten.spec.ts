@@ -163,6 +163,10 @@ test.describe('Nach der Antwort vorlesen (Emrah 29.12.2026)', () => {
     await start(page);
     await page.getByTestId('exercise-menu').click();
     await expect(page.getByTestId('menu-say')).toHaveText('Nach der Antwort vorlesen: ausschalten');
+    if (SHOTS) {
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SHOTS}/menu-402-${THEME}.png` });
+    }
     await page.getByTestId('menu-say').click();
     expect(await page.evaluate(() => localStorage.getItem('lx:speak-after'))).toBe('0');
     await GAP.wrong(page);
