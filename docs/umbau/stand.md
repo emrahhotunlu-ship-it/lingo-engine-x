@@ -1351,3 +1351,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Code-Prüfung (code-pruefer), behoben:** nachgeholter Wochen-Check zählt zur Vorwoche (sonst fehlte der nächste), Grammatik-Runde aus dem Reiter gleich groß wie auf Heute, Startbild wird trotz liegen gebliebener Plan-Schlüssel geschrieben, „Morgen: …“ nach einem kurzen Tag mit dem echten Tagesziel.
 - **Rückweg-Code:** Pflicht-Modus der Brücken-Sätze (`unit` in `BridgeScreen`, `applyStepRoute`, `unitBlocks` in `areas/anwenden.tsx`) steht noch, wird aber von keinem Plan mehr benutzt.
 - **Prüfung:** 8.501 Unit; volle Klick-Testrunde 1.345 (1.125 grün, 211 übersprungen, 9 rot: 8 mit alten Zahlen angepasst, 1 Wackler unter Last), danach alle roten und die betroffenen Bereiche grün (65 + 60); Lint, Typen, Plattform, Budget.
+- **Live** seit 29.12.2026: `JLL8…` v140 `1798507765-d93a` (Emrahs „Live“, Rückweg v139 `1798493056-07ce`).
