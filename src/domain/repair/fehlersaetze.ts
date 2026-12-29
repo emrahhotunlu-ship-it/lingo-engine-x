@@ -6,6 +6,7 @@ import { patternById } from '../grammar/patterns';
 import { patsOf } from '../metrics/pattern';
 import { hasFk } from './fk';
 import { fehlersatzProblem, gapHintOf, type HideReason } from './quality';
+import { oneMistake } from './single';
 import { dueRepairs, readRepairs, repairNorm, type RepairSrc } from './repair';
 
 // Fehlersätze (Schritt „Fehler korrigieren“): EINE Liste aus beiden Speichern, `app/repair` (eigene Sätze, Boxen 1/3/9) und
@@ -88,8 +89,11 @@ function collect(i: CollectIn): { list: Fehlersatz[]; dropped: HiddenFehlersatz[
   for (const r of dueRepairs(readRepairs(i.repairDoc ?? undefined), i.nowMs)) {
     if (dayKey(r.t) === i.today) continue;
     if (checkRests(r, i.grammarDocs)) continue;
-    const f: Fehlersatz = { id: r.id, wrong: r.wrong, right: r.right, ...(r.why ? { why: r.why } : {}), due: r.due, store: 'repair', src: r.src, ...(r.fix ? { fix: r.fix } : {}), ...(r.pat ? { pat: r.pat } : {}), ...(r.ctx ? { ctx: r.ctx } : {}) };
-    keep(f, fehlersatzProblem({ wrong: r.wrong, right: r.right, src: r.src, confirmed: (r as { confirmed?: unknown }).confirmed === true }));
+    const problem = fehlersatzProblem({ wrong: r.wrong, right: r.right, src: r.src, confirmed: (r as { confirmed?: unknown }).confirmed === true });
+    // Gezeigt wird genau ein Fehler (`single.ts`): Schreibfehler und Nebenstellen sind schon verbessert. Eignet sich keine Stelle, ruht der Satz.
+    const one = problem ? null : oneMistake(r.wrong, r.right, r.fix);
+    const f: Fehlersatz = { id: r.id, wrong: one?.wrong ?? r.wrong, right: one?.right ?? r.right, ...(r.why ? { why: r.why } : {}), due: r.due, store: 'repair', src: r.src, ...(r.fix ? { fix: r.fix } : {}), ...(r.pat ? { pat: r.pat } : {}), ...(r.ctx ? { ctx: r.ctx } : {}) };
+    keep(f, problem ?? (one ? null : 'toomany'));
   }
   for (const d of dueErrors(i.grammarDocs, i.nowMs)) {
     const t = typeof d.e.t === 'number' ? d.e.t : null;

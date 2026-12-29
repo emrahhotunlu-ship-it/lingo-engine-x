@@ -30,7 +30,8 @@ describe('dueFehlersaetze', () => {
     const r = { items: [rep('I am agree with your plan for the contract', NOW - 4 * DAY), rep('He go home after the long meeting today', early, { due: early }), rep('I am agree with your plan for the contract', NOW - 4 * DAY, { id: 'r-dup' })] };
     const list = dueFehlersaetze({ grammarDocs: g, repairDoc: r, nowMs: NOW, today: TODAY });
     expect(list.map((x) => x.store)).toEqual(['repair', 'grammar']);
-    expect(list.map((x) => x.wrong)).toEqual(['I am agree with your plan for the contract', 'A report are repaired daily.']);
+    // Zwei Abweichungen (Fehler und angehängtes „fixed“): gezeigt wird nur der Fehler (`single.ts`).
+    expect(list.map((x) => x.wrong)).toEqual(['I am agree with your plan for the contract fixed', 'A report are repaired daily.']);
   });
 
   it('Schritt „Fehler korrigieren“ (againSource) übernimmt Grammatik-Fehler samt Speicher-Angabe; limit schneidet ab', () => {
