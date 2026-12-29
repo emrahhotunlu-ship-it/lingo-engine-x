@@ -14,8 +14,8 @@ const SOMEONE = new Set(['someone', 'somebody', 'sb', 'sb.']);
 /** Personen nach *the* und *my*, die ohne Satz für *someone* stehen dürfen (*give my sister a hand*) – sonst gälte *take the bus* als *take someone*. */
 const PEOPLE = new Set('team kids kid boss client clients guest guests family friend friends sister brother mom mother dad father parents son daughter children child neighbor neighbors colleague colleagues coworker coworkers husband wife customer customers guys girl boy man woman people group others baby teacher company'.split(' '));
 
-/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht, `self` = was für *yourself* dort passt. */
-export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null; self: readonly string[] };
+/** Wie das Gesuchte in dieser Lücke steht. `be` = das Wort für *be* genau so (*was*); `who` und `poss` = was für *someone* und *your* steht, `self` = was für *yourself* dort passt, `aux` = Grundform nach Hilfsverb, *to* oder in einer Aufforderung, `by` = wer davor steht. */
+export type Use = { forms: readonly VerbForm[]; be: string | null; plural: boolean; who: string | null; poss: string | null; self: readonly string[]; aux: boolean; by: Subject };
 
 const words = (s: string): string[] => s.replace(/[’‘]/g, "'").trim().split(/\s+/).filter(Boolean);
 const low = (s: string): string => s.toLowerCase();
@@ -25,18 +25,32 @@ const AUX = /(?:^| )(?:to|do|does|did|can|could|will|would|shall|should|may|migh
 const PERFECT = /(?:^| )(?:have|has|had|having|\S+'ve|(?:have|has|had)n't)(?: \S+){0,2}$/;
 const PASSIVE = /(?:^| )(?:am|is|are|was|were|be|been|being|get|gets|got)(?: \S+ly)?$/;
 
-/** Mehrzahl ohne -s: hier darf es die Gegenwart sein (*the kids and the children put off*). */
+/** Mehrzahl ohne -s (*the kids and the children put off*). */
 const MANY = /(?:^| )(?:people|children|men|women|police|feet|teeth|mice|fish|sheep|staff|data|media|crew|\S*folk)$| and (?:\S+ )*\S+$/;
+const tail = (before: string): string => low(before.split(/[,;:–]/).at(-1)!.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim());
+/** Das Subjekt direkt vor der Lücke, Adverbien überlesen: ich · Einzahl · Mehrzahl (auch *you*) · keins (Aufforderung) · unklar. */
+type Subject = 'i' | 'one' | 'many' | 'none' | null;
+function subjectOf(before: string): Subject {
+  const b = tail(before).replace(/(?:^| )(?:(?:always|never|often|usually|also|just|still|even|already|sometimes|only|then|now|please|and|but|so|or|[a-z]+ly)(?: |$))+$/, '');
+  if (!b) return 'none';
+  if (/(?:^| )and i$/.test(b)) return 'many';
+  if (/(?:^| )i$/.test(b)) return 'i';
+  if (/(?:^| )(?:he|she|it|this|that|someone|somebody|everyone|everybody|nobody|no one)$/.test(b)) return 'one';
+  if (/(?:^| )(?:we|you|they|these|those)$/.test(b) || MANY.test(b)) return 'many';
+  const noun = /(?:^| )(?:the|a|an|this|that|these|those|my|your|his|her|our|their)(?: [a-z]+)? ([a-z]+)$/.exec(b)?.[1];
+  return noun ? (/[^s]s$/.test(noun) ? 'many' : 'one') : null;
+}
+const bareAt = (before: string): boolean => AUX.test(tail(before)) || subjectOf(before) === 'none';
 /** Mehrdeutige Formen (*put*: Grundform, Vergangenheit, Partizip; *turned*: Vergangenheit, Partizip) am Text vor der Lücke entscheiden. */
 function narrow(forms: VerbForm[], before: string): VerbForm[] {
   if (forms.length < 2) return forms;
-  const b = low(before.split(/[,;:–]/).at(-1)!.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim());
+  const b = tail(before);
   const only = (f: VerbForm): VerbForm[] => (forms.includes(f) ? [f] : forms);
-  if (forms.includes('base') && (!b || AUX.test(b))) return only('base');
+  if (forms.includes('base') && bareAt(before)) return only('base');
   if (PERFECT.test(b) || PASSIVE.test(b)) return only('pp');
   const rest = forms.filter((f) => f !== 'pp');
   // *She put off …*, *The ball hit …*: ohne -s kann es nur Vergangenheit sein.
-  return /(?:^| )(?:he|she|it|someone|somebody|everyone|everybody|nobody|no one)$/.test(b) || (/(?:^| )(?:the|a|an|this|that|my|your|his|her|our|their)(?: [a-z]+)? [a-z]*[^s\W]$/.test(b) && !MANY.test(b)) ? rest.filter((f) => f !== 'base') : rest;
+  return subjectOf(before) === 'one' ? rest.filter((f) => f !== 'base') : rest;
 }
 
 /** Wer handelt vor der Lücke? Letztes Personenwort (*she's*, *Tom and I* = wir), am Satzanfang eine Aufforderung (*yourself*), bei einem Namen alle Formen. */
@@ -52,7 +66,7 @@ function selfOf(before: string): readonly string[] {
 export function slotUse(head: string, answer: string, before: string, noun: boolean): Use | null {
   const h = words(low(head));
   const a = words(low(answer));
-  const u: Use & { forms: VerbForm[] } = { forms: ['base'], be: null, plural: false, who: null, poss: null, self: selfOf(before) };
+  const u: Use & { forms: VerbForm[] } = { forms: ['base'], be: null, plural: false, who: null, poss: null, self: selfOf(before), aux: bareAt(before), by: subjectOf(before) };
   let open = !noun;
   const step = (i: number, j: number): boolean => {
     if (i === h.length) return j === a.length;
@@ -86,6 +100,12 @@ export function slotUse(head: string, answer: string, before: string, noun: bool
 /** Am Anfang einer gleichwertigen Wendung kein Verb (*excited about*, *able to*): bleibt unverändert. */
 const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|likely|willing|going|fond|keen|used|supposed)$/.test(w) && !(w.length > 4 && w.endsWith('ed') && !/(eed|ede)$/.test(w));
 
+/** *am/are* bzw. *was/were* zum Subjekt vor der Lücke; ist es unklar, beide. */
+const beFor = (f: 'base' | 'past', by: Subject): string[] => {
+  const all = f === 'base' ? ['am', 'are'] : ['was', 'were'];
+  return by === 'i' || by === 'one' ? [all[0]!] : by === 'many' ? [all[1]!] : all;
+};
+
 /** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
 export function formsOf(phrase: string, u: Use): string[] {
   const t = words(phrase);
@@ -101,7 +121,8 @@ export function formsOf(phrase: string, u: Use): string[] {
   const first = low(rest[0] ?? '');
   const line = (v: string): string => [v, ...rest.slice(1)].join(' ');
   if (first === 'be' && u.be) return [line(u.be)];
-  // *are/am* ist die Gegenwart ohne -s.
+  // *I envy her* → *I am jealous of her*, *I've always envied* → *been jealous of*, *to envy* → *to be jealous of*.
+  if (first === 'be') return [...new Set(u.forms.flatMap((f) => (f === 'base' && u.aux ? ['be'] : f === 'base' || f === 'past' ? beFor(f, u.by) : verbForms('be')[f])))].map(line);
   if (u.forms.every((f) => f === 'base') || !isVerb(first)) return [rest.join(' ')];
   if (first === "don't") return u.forms.flatMap((f) => (f === 'base' ? [line("don't")] : f === 's' ? [line("doesn't")] : f === 'past' ? [line("didn't")] : []));
   if (first.includes("'")) return [];

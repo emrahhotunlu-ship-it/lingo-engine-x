@@ -109,6 +109,16 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('go too far', 'gone too far', 'overdo it', "You've ")).toEqual(['overdone it']);
     expect(forms('pass on', 'passed on', 'relay', 'She ')).toEqual(['relayed']);
     expect(forms('agree', 'agreed', 'concur', 'She ')).toEqual(['concurred']);
+    expect(forms('envy', 'envy', 'be jealous of', 'I ')).toEqual(['am jealous of']);
+    expect(forms('envy', 'envy', 'be jealous of', 'My friends really ')).toEqual(['are jealous of']);
+    expect(forms('envy', 'envied', 'be jealous of', 'My boss ')).toEqual(['was jealous of']);
+    expect(forms('envy', 'envied', 'be jealous of', 'Tom ')).toEqual(['was jealous of', 'were jealous of']);
+    expect(forms('keep an open mind', 'keep an open mind', 'be open-minded', 'Just ')).toEqual(['be open-minded']);
+    expect(forms('watch your step', 'watch your step', 'be careful', "It's dark out here, so ")).toEqual(['be careful']);
+    expect(forms('envy', 'envied', 'be jealous of', "I've always ")).toEqual(['been jealous of']);
+    expect(forms('envy', 'envied', 'be jealous of', 'She ')).toEqual(['was jealous of']);
+    expect(forms('envy', 'envies', 'be jealous of', 'She ')).toEqual(['is jealous of']);
+    expect(forms('envy', 'envy', 'be jealous of', "Don't ")).toEqual(['be jealous of']);
     expect(forms('tell a lie', 'told a lie', 'lie', 'He ')).toEqual(['lied']);
     expect(forms('go to bed', 'went to bed', 'lie down', 'He ')).toEqual(['lay down']);
     expect(forms('first of all', 'First of all', 'to begin with')).toEqual(['to begin with']);
