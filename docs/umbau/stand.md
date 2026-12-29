@@ -1375,4 +1375,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Wörter** (Emrah: „Kannst du übernehmen diese Wörter auch“): 390 aus seinen zwei Listen, 10 Pakete (Sonnet high), jede Karte von der Lehrer-Rolle geprüft (Opus high, 108 geändert), ab Platz 401 nach Nützlichkeit eingemischt. Liste: 3.099 Einträge in acht Portionen.
 - **Code-Prüfung (code-pruefer):** 9 Befunde, alle behoben und mit Tests belegt (Partizip ist keine Vergangenheit: *Dogs aren't allowed*; Nomen ohne Wortart; Beugung ist kein Schreibfehler; gleichwertige Fassung ist kein Fehler; Vorlesen in der zweiten Runde und nach „Kann gerade nicht hören“).
 - **Prüfung:** 8.547 Unit (2 nur wegen Zeitlimit unter Last rot, einzeln grün, Limit angehoben); volle Bildschirm-Runde vor der Code-Prüfung 1.134 grün, 4 rot (1 alte Erwartung angepasst, 3 unter Last, einzeln grün); danach die betroffenen 136 noch einmal, 2 mit alter Erwartung angepasst und grün.
-- **Offen:** Emrahs „Live“.
+- **Live** seit 29.12.2026: `JLL8…` v142 `1798572334-3cae` (Emrahs „Ja“, Rückweg v141 `1798558528-0b0a`). Vorher geprüft: alle 23 Listen-Karten liegen auf Platz 1–24, keine verrutscht.
