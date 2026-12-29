@@ -36,7 +36,7 @@ export function pluralsOf(w: string): string[] {
  * zeigte „To ___“. Klein geschrieben.
  */
 const KEEP_TO = new Set(['a', 'an', 'the', 'my', 'your', 'our', 'his', 'her', 'their', 'some', 'this', 'that', 'what', 'date', 'no', 'and', 'be']);
-const FIXED_TO = /^to (?:(?:begin|start) with|make (?:matters|things) worse|say the least|name (?:just )?a few|put it (?:mildly|simply|bluntly)|tell you the truth)$/;
+const FIXED_TO = /^to (?:(?:begin|start) with|make (?:matters|things) worse|say the least|name (?:just )?a few|put it (?:mildly|simply|bluntly)|tell you the truth|(?:make|cut) a long story short)$/;
 export function verbTo(normalized: string): boolean {
   const m = /^to (\S+)/.exec(normalized);
   return !!m && !KEEP_TO.has(m[1]!) && !FIXED_TO.test(normalized);

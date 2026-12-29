@@ -27,7 +27,7 @@ describe('Verbformen', () => {
 
 describe('„to“ am Anfang', () => {
   it('gehört zur festen Wendung oder ist das Infinitiv-Zeichen', () => {
-    expect(['to begin with', 'to make matters worse', 'to some extent', 'to say the least', 'to be fair'].filter(verbTo)).toEqual([]);
+    expect(['to begin with', 'to make matters worse', 'to some extent', 'to say the least', 'to make a long story short', 'to no avail', 'to be fair'].filter(verbTo)).toEqual([]);
     expect(['to adjust', 'to make things up', 'to begin', 'to tell the truth'].filter(verbTo)).toHaveLength(4);
   });
 });
