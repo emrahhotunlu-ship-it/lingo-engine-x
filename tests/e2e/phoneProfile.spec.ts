@@ -13,20 +13,20 @@ const TWO = { id: 'two1', wrong: 'Yesterday I go to the office and she say hello
 const dump = (page: Page): Promise<Record<string, Doc>> => page.evaluate(() => (window as unknown as { __LINGO_FAKE__: { db: { dump(): Record<string, Doc> } } }).__LINGO_FAKE__.db.dump());
 const noTextarea = async (page: Page, at: string): Promise<void> => expect(await page.locator('textarea').count(), `kein Textfeld mit ganzem Satz (${at})`).toBe(0);
 
-test('Schritt 4 am Handy: zwei Fehlerstellen nacheinander antippen und ersetzen, nie ein Textfeld', async ({ page }) => {
+// Seit 29.12.2026 zeigt jeder Fehlersatz genau einen Fehler (`domain/repair/single.ts`): die zweite Stelle ist schon verbessert.
+test('Schritt 4 am Handy: Satz mit zwei Fehlern zeigt nur noch einen, antippen und ersetzen, nie ein Textfeld', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setInputProfile(page, 'touch');
   const { errors } = await bootAt(page, { name: 'unitAgain' }, { fake: { patch: { ...NO_GRAMMAR_ERRORS, 'app/repair': { items: [TWO] } } } });
   await screen(page, 'unitAgain');
   await expect(page.getByTestId('repair-item')).toHaveAttribute('data-form', 'spots');
   await noTextarea(page, 'Start');
-  for (const [word, fix] of [['go', 'went'], ['say', 'said']] as const) {
-    await page.getByTestId('spot-word').filter({ hasText: new RegExp(`^${word}$`) }).click();
-    await page.getByTestId('repair-check').click();
-    await noTextarea(page, `Ersatz ${word}`);
-    await page.getByTestId('repair-span-input').fill(fix);
-    await page.getByTestId('repair-check').click();
-  }
+  await expect(page.getByTestId('spot-word').filter({ hasText: /^said$/ })).toHaveCount(1);
+  await page.getByTestId('spot-word').filter({ hasText: /^go$/ }).click();
+  await page.getByTestId('repair-check').click();
+  await noTextarea(page, 'Ersatz go');
+  await page.getByTestId('repair-span-input').fill('went');
+  await page.getByTestId('repair-check').click();
   await expect(page.getByTestId('result')).toHaveAttribute('data-verdict', 'ok');
   expect(errors).toEqual([]);
 });
