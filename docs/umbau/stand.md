@@ -1362,3 +1362,4 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Prüfung:** 8.511 Unit; volle Klick-Testrunde 1.132 grün, 211 übersprungen, 2 rot unter Last (Touch-Ziele: Knopf 43,9 statt 44 px beim Einblenden; Diagnose: 219 statt 220 Dokumente, Startbild noch nicht geschrieben), beide einzeln grün; Lint, Typen, Plattform, Budget (files 143, Home +300 B).
 - **Beim Live-Gang dazu:** `vmod/care` um zwei Aufträge ergänzen (Nomen-Bedeutung an zwei vorhandenen Karten; Entwurf nur lokal).
 - **Offen:** eigene Karte mit anderer Bedeutung als die Liste bekommt die Alltagsbedeutung nur über die Pflege (`sense`).
+- **Live** seit 29.12.2026: `JLL8…` v141 `1798558528-0b0a` (Emrahs „Ja“, Rückweg v140 `1798507765-d93a`). `vmod/care-b2plus` geschrieben (zwei Aufträge `sense`).
