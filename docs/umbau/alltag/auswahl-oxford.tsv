@@ -1,0 +1,391 @@
+r	w	p	lvl	d
+404	react	verb	A2	reagieren
+410	service	noun	A2	Bedienung (wie man als Gast oder Kunde bedient wird)
+417	greet	verb	A2	begrüßen
+423	inside	preposition	A2	(drinnen) in, im Inneren von
+430	marry	verb	A2	heiraten
+436	mark	verb	A2	markieren, kennzeichnen
+443	along	preposition	A2	entlang
+449	bean	noun	A2	Bohne
+456	rock	noun	A2	Stein, Felsen
+462	bone	noun	A2	Knochen
+469	lake	noun	A2	See (Gewässer im Land)
+475	size	noun	A2	Größe (Kleidung, Maße)
+482	guest	noun	A2	Gast
+488	tool	noun	A2	Werkzeug
+495	touch	verb	A2	anfassen, berühren, anrühren
+501	dish	noun	A2	Gericht (zum Essen), Speise
+508	plant	noun	A2	Pflanze
+514	outside	preposition	A2	draußen vor, vor (einem Gebäude)
+521	slow	adjective	A2	langsam
+527	secretary	noun	A2	Sekretärin, Sekretär
+534	castle	noun	A2	Burg, Schloss
+540	tidy	adjective	A2	ordentlich, aufgeräumt
+547	hill	noun	A2	Hügel, kleiner Berg
+553	track	verb	A2	verfolgen, im Blick behalten
+560	rule	noun	A2	Regel
+566	thinking	noun	A2	Nachdenken, Denken
+573	underground	adjective	A2	unterirdisch
+579	price	noun	A2	Preis (Kosten)
+586	guide	noun	A2	Fremdenführer, Reiseleiter
+592	direct	adjective	A2	direkt, geradeheraus
+599	address	noun	A2	Adresse
+605	exact	adjective	A2	genau, exakt
+612	gift	noun	A2	Geschenk
+618	check	verb	A2	nachsehen, prüfen
+625	wild	adjective	A2	verrückt, krass
+631	jump	verb	A2	springen
+638	deal	noun	A2	Abmachung, Geschäft
+644	shoulder	noun	A2	Schulter
+651	bit	noun	A2	bisschen, wenig
+657	wrong	adjective	A2	falsch
+663	nervous	adjective	A2	nervös, aufgeregt (vor Angst)
+669	bottom	noun	A2	Boden, Unterseite, ganz unten (in etwas)
+676	war	noun	A2	Krieg
+683	neck	noun	A2	Hals (außen), Nacken
+690	low	adjective	A2	niedrig
+696	neighbor	noun	A2	Nachbar, Nachbarin
+703	exist	verb	A2	existieren, (es) geben
+709	sail	verb	A2	segeln
+716	review	noun	A2	(geschriebene) Bewertung, Rezension
+722	smell	verb	A2	riechen
+729	heart	noun	A2	Herz
+735	manner	noun	A2	Art (und Weise)
+742	sweet	adjective	A2	lieb, nett
+748	far	adverb	A2	weit (weg)
+755	identify	verb	A2	(Ursache, Problem) feststellen, ermitteln
+761	hold	verb	A2	halten, festhalten
+768	smile	verb	A2	lächeln
+774	enormous	adjective	A2	riesig, enorm
+781	course	noun	A2	Kurs (Unterricht)
+787	case	noun	A2	Fall
+794	behind	preposition	A2	hinter
+800	between	preposition	A2	zwischen
+806	site	noun	A2	(Bau-)Stelle, Gelände
+812	knife	noun	A2	Messer
+819	pick	verb	A2	aussuchen, wählen
+825	pay attention to	phrase	A2	aufpassen auf, achten auf
+832	heavy	adjective	A2	schwer (Gewicht)
+838	progress	noun	A2	Fortschritt, Fortschritte
+846	grass	noun	A2	Gras, Rasen
+852	nearly	adverb	A2	fast, beinahe
+859	feature	noun	A2	Funktion, Merkmal
+865	blow	verb	A2	pusten, blasen, wehen
+872	cover	verb	A2	bedecken, zudecken
+878	direction	noun	A2	Richtung
+885	fortunately	adverb	A2	zum Glück, glücklicherweise
+891	wash	verb	A2	waschen
+898	fresh	adjective	A2	frisch
+904	chance	noun	A2	Gelegenheit, Möglichkeit
+911	score	noun	A2	Punktestand, Spielstand
+917	win	verb	A2	gewinnen
+924	shake	verb	A2	schütteln
+930	middle	noun	A2	Mitte (mitten in)
+937	distance	noun	A2	Entfernung, Abstand
+943	bright	adjective	A2	hell, leuchtend, grell
+950	scene	noun	A2	Szene, Schauplatz
+955	giant	adjective	B1	riesig
+957	danger	noun	A2	Gefahr
+964	shut	verb	A2	zumachen, schließen
+970	communicate	verb	A2	kommunizieren, sich verständigen
+973	fashionable	adjective	B1	modisch, in Mode
+978	peace	noun	A2	Frieden, Ruhe
+984	successful	adjective	A2	erfolgreich
+990	highlight	verb	B1	hervorheben, betonen
+992	novel	noun	A2	Roman
+998	hope	noun	A2	Hoffnung
+1005	wave	verb	A2	winken
+1009	setting	noun	B1	Einstellung (am Gerät)
+1012	circle	noun	A2	Kreis
+1019	secret	adjective	A2	geheim
+1025	alone	adverb	A2	allein
+1027	indoor	adjective	B1	Innen-, Hallen-
+1033	step	noun	A2	Schritt
+1039	joke	noun	A2	Witz, Scherz
+1044	ghost	noun	B1	Gespenst, Geist (der spukt)
+1047	fight	verb	A2	(sich) streiten
+1053	wish	verb	A2	wünschen
+1060	luck	noun	A2	Glück (Zufall)
+1063	fixed	adjective	B1	fest, festgelegt
+1067	skill	noun	A2	Fähigkeit, Fertigkeit (erlernt)
+1074	sentence	noun	A2	Satz (aus Wörtern)
+1080	content	noun	B1	Inhalt, Inhalte
+1081	series	noun	A2	Reihe, Serie (von Dingen)
+1088	sense	noun	A2	Sinn, Gespür
+1094	insect	noun	A2	Insekt
+1098	effectively	adverb	B1	wirksam, wirkungsvoll, effektiv
+1101	board	noun	A2	Tafel (zum Schreiben)
+1108	dry	adjective	A2	trocken
+1114	church	noun	A2	Kirche
+1116	hunger	noun	B1	Hungergefühl, Welthunger
+1122	medical	adjective	A2	medizinisch, ärztlich
+1128	sky	noun	A2	Himmel (über uns)
+1134	friendship	noun	B1	Freundschaft
+1136	speech	noun	A2	Rede (vor Publikum)
+1142	feed	verb	A2	füttern
+1149	expert	noun	A2	Experte, Fachmann
+1152	secondary	adjective	B1	zweitrangig, nebensächlich
+1156	climb	verb	A2	klettern, hochsteigen
+1163	column	noun	A2	Spalte (in Liste oder Tabelle)
+1169	decade	noun	B1	Jahrzehnt
+1170	bridge	noun	A2	Brücke
+1177	ride	verb	A2	(Rad) fahren, (Pferd) reiten
+1183	fair	adjective	A2	gerecht
+1187	pray	verb	B1	beten
+1191	collect	verb	A2	sammeln, einsammeln
+1197	stage	noun	A2	Bühne
+1204	noisy	adjective	A2	laut (voller Lärm)
+1206	strongly	adverb	B1	stark, entschieden, nachdrücklich
+1211	attack	verb	A2	angreifen
+1218	once	adverb	A2	einmal (ein Mal)
+1223	qualify	verb	B1	Anspruch haben, die Bedingungen erfüllen
+1231	blood	noun	A2	Blut
+1232	corner	noun	A2	Ecke
+1238	own	verb	A2	besitzen
+1241	berry	noun	B1	Beere
+1246	connect	verb	A2	verbinden, anschließen
+1252	tower	noun	A2	Turm
+1259	prayer	noun	B1	Gebet
+1260	brain	noun	A2	Gehirn
+1266	excellent	adjective	A2	ausgezeichnet, hervorragend
+1273	field	noun	A2	Feld, Acker, Sportplatz
+1277	truth	noun	B1	Wahrheit
+1280	memory	noun	A2	Erinnerung (an Erlebtes)
+1287	strange	adjective	A2	seltsam, komisch
+1293	cloud	noun	A2	Wolke
+1295	generally	adverb	B1	im Allgemeinen, in der Regel
+1301	item	noun	A2	Artikel, Gegenstand, Teil
+1307	brush	verb	A2	bürsten, (Zähne) putzen
+1312	powder	noun	B1	Pulver, Puder
+1315	extremely	adverb	A2	äußerst, extrem
+1321	pollution	noun	A2	(Umwelt-)Verschmutzung
+1328	side	noun	A2	Seite (links, rechts, von etwas)
+1331	performance	noun	B1	Leistung
+1335	careful	adjective	A2	vorsichtig
+1342	lovely	adjective	A2	wunderschön, herrlich
+1348	garbage	noun	B1	Müll, Abfall
+1349	pattern	noun	A2	Muster
+1356	character	noun	A2	Charakter
+1362	clear	adjective	A2	klar, deutlich
+1366	label	noun	B1	Etikett
+1370	smoke	verb	A2	rauchen
+1376	knee	noun	A2	Knie
+1383	pack	verb	A2	packen, einpacken
+1384	exhibition	noun	B1	Ausstellung
+1390	toy	noun	A2	Spielzeug
+1397	period	noun	A2	Zeitraum (mit Anfang und Ende)
+1402	totally	adverb	B1	total, völlig
+1404	broken	adjective	A2	kaputt
+1411	stone	noun	A2	Stein
+1417	birth	noun	A2	Geburt
+1420	reality	noun	B1	Realität, Wirklichkeit
+1425	loud	adjective	A2	laut (Stimme, Musik)
+1431	army	noun	A2	Armee, Heer
+1437	respect	verb	B1	respektieren, achten
+1439	impossible	adjective	A2	unmöglich
+1445	take a seat	phrase	A2	Platz nehmen, sich setzen
+1452	wet	adjective	A2	nass
+1455	specifically	adverb	B1	ausdrücklich
+1459	normally	adverb	A2	normalerweise, in der Regel
+1466	thin	adjective	A2	dünn
+1472	hole	noun	A2	Loch
+1474	cloth	noun	B1	Tuch, Lappen
+1480	line	noun	A2	Linie, Strich, Zeile
+1490	yard	noun	B1	Garten (am Haus)
+1493	message	noun	A2	Nachricht
+1499	employ	verb	A2	beschäftigen (als Arbeitgeber)
+1502	bear	verb	A2	ertragen, aushalten
+1507	discussion	noun	A2	Diskussion, Gespräch
+1509	written	adjective	B1	schriftlich
+1514	repair	verb	A2	reparieren
+1521	ground	noun	A2	Boden (draußen)
+1527	hunt	verb	B1	jagen
+1528	flat	adjective	A2	flach, eben
+1535	closed	adjective	A2	geschlossen, zu
+1541	surprise	verb	A2	überraschen
+1545	hidden	adjective	B1	versteckt, verborgen
+1549	earth	noun	A2	Erde, Welt
+1555	trouble	noun	A2	Mühe, Umstände
+1562	note	noun	A2	Notiz, Mitschrift
+1563	judge	verb	B1	urteilen über, beurteilen
+1569	science	noun	A2	Wissenschaft, Naturwissenschaft
+1576	owner	noun	A2	Besitzer, Inhaber
+1580	plot	noun	B1	Handlung (Film, Buch)
+1583	sale	noun	A2	Ausverkauf, Rabattaktion
+1590	spider	noun	A2	Spinne
+1596	seat	noun	A2	Sitzplatz
+1599	balance	noun	B1	Gleichgewicht
+1604	personality	noun	A2	Persönlichkeit, Wesen
+1610	suggestion	noun	A2	Vorschlag
+1616	poem	noun	B1	Gedicht
+1618	point	verb	A2	(mit dem Finger) zeigen, deuten
+1624	author	noun	A2	Autor, Verfasser
+1631	error	noun	A2	Fehler (bei Technik, Computer)
+1634	entertainment	noun	B1	Unterhaltung (Programm, Spaß)
+1638	wake	verb	A2	aufwachen, wecken
+1645	reduce	verb	A2	verringern, reduzieren, senken
+1651	carefully	adverb	A2	sorgfältig, genau, gründlich
+1652	fasten	verb	B1	anschnallen, zumachen (Gurt, Riemen)
+1659	move	verb	A2	umziehen (den Wohnort wechseln)
+1665	cost	verb	A2	kosten
+1670	row	noun	B1	Reihe
+1676	shock	noun	B2	Schock
+1686	reaction	noun	B1	Reaktion
+1689	transform	verb	B2	völlig verändern, verwandeln
+1701	display	verb	B2	ausstellen, anzeigen
+1703	decorate	verb	B1	schmücken, dekorieren
+1715	critical	adjective	B2	entscheidend, äußerst wichtig
+1720	tin	noun	B1	Blechdose (mit Deckel)
+1728	civil	adjective	B2	höflich, sachlich (trotz Streit)
+1736	spot	verb	B1	(mit den Augen) entdecken, bemerken
+1741	relatively	adverb	B2	relativ, verhältnismäßig
+1752	protest	verb	B1	protestieren
+1755	district	noun	B2	Viertel, Bezirk
+1767	aircraft	noun	B2	Flugzeug
+1769	expected	adjective	B1	erwartet, voraussichtlich
+1780	deeply	adverb	B2	zutiefst, von ganzem Herzen
+1786	solid	adjective	B1	massiv, fest (nicht hohl, nicht flüssig)
+1794	fully	adverb	B2	vollständig, komplett
+1802	injure	verb	B1	verletzen (körperlich)
+1807	bond	noun	B2	Bindung, Band (zwischen Menschen)
+1818	kick	verb	B1	treten, kicken
+1820	fund	noun	B2	Geldtopf, Fonds (Geld für einen bestimmten Zweck)
+1833	apparent	adjective	B2	offensichtlich, erkennbar
+1835	qualified	adjective	B1	qualifiziert, ausgebildet
+1846	housing	noun	B2	Wohnraum, Wohnungen, Unterkunft
+1852	disappointing	adjective	B1	enttäuschend
+1859	arise	verb	B2	(Frage, Problem, Gelegenheit) aufkommen, sich ergeben
+1868	sight	noun	B1	Anblick, Sicht
+1873	govern	verb	B2	(Regeln, Gesetze) regeln, bestimmen
+1884	smart	adjective	B1	klug, schlau
+1886	opposed	adjective	B2	dagegen, ablehnend (gegen etwas sein)
+1898	bet	verb	B2	wetten
+1901	bake	verb	B1	backen
+1912	assessment	noun	B2	Einschätzung, Beurteilung
+1918	file	noun	B1	Datei, Akte
+1925	delight	verb	B2	(jemandem) eine große Freude machen, sehr erfreuen
+1934	frighten	verb	B1	(jemandem) Angst machen
+1938	inquiry	noun	B2	Anfrage (Bitte um Auskunft)
+1950	relation	noun	B1	Zusammenhang, Beziehung (zwischen Dingen)
+1952	incident	noun	B2	Vorfall, Zwischenfall
+1964	division	noun	B2	Sparte, Geschäftsbereich, Abteilung
+1968	official	adjective	B1	offiziell, amtlich
+1978	executive	noun	B2	Führungskraft, leitende(r) Angestellte(r)
+1984	ugly	adjective	B1	hässlich
+1991	reserve	verb	B2	reservieren
+2000	clause	noun	B1	Klausel
+2004	shame	noun	B2	(it's a …) schade
+2016	roll	verb	B1	rollen, (Fenster) kurbeln
+2018	holy	adjective	B2	heilig
+2030	nerve	noun	B2	Nerv
+2034	tube	noun	B1	Zahnpastatube, Cremetube
+2043	elect	verb	B2	(durch Abstimmung in ein Amt) wählen
+2050	youth	noun	B1	Jugend (Lebenszeit)
+2057	resort	noun	B2	Ferienanlage, Ferienort
+2066	spending	noun	B1	Ausgaben
+2070	associate	verb	B2	(with) verbinden mit, in Verbindung bringen
+2082	budget	noun	B2	Etat, Geld, das man ausgeben kann oder will
+2083	define	verb	B1	definieren
+2096	dig	verb	B2	graben, buddeln
+2100	keen	adjective	B1	scharf, fein (Blick, Sinne, Verstand)
+2109	measurement	noun	B2	Maße, Abmessungen
+2116	nor	conjunction	B1	noch, und auch nicht
+2122	root	noun	B2	Wurzel
+2132	flow	noun	B1	Fluss (Strömen, Ablauf)
+2136	joy	noun	B2	(große) Freude
+2148	rapidly	adverb	B2	rasch, rasant, sehr schnell
+2150	outdoor	adjective	B1	Außen-, im Freien
+2161	matching	adjective	B2	passend (in Farbe oder Muster)
+2166	locate	verb	B1	ausfindig machen, orten
+2175	urban	adjective	B2	städtisch, Stadt-
+2182	press	verb	B1	drücken
+2188	retain	verb	B2	behalten, halten
+2198	leaf	noun	B1	Blatt (von Baum oder Pflanze)
+2201	broadcast	verb	B2	(im Radio, Fernsehen) senden, übertragen
+2214	crew	noun	B2	Mannschaft, Besatzung, Arbeitstrupp
+2216	educate	verb	B1	aufklären, informieren
+2227	dominate	verb	B2	beherrschen, klar die Oberhand haben
+2232	repeated	adjective	B1	wiederholt, mehrfach
+2240	breath	noun	B2	Atem, Atemzug
+2248	invest	verb	B1	investieren
+2254	acceptable	adjective	B2	annehmbar, in Ordnung, vertretbar
+2264	vote	verb	B1	abstimmen, wählen (bei einer Wahl)
+2267	inner	adjective	B2	innere(r, s)
+2279	initial	adjective	B2	anfänglich, erste(r, s)
+2282	entry	noun	B1	Eintritt (ins Museum, zum Konzert)
+2293	generate	verb	B2	erzeugen, hervorbringen
+2298	prepared	adjective	B1	vorbereitet
+2306	rank	verb	B2	nach Rang ordnen, (in einer Rangliste) stehen
+2314	wool	noun	B1	Wolle
+2319	satisfy	verb	B2	zufriedenstellen
+2330	relaxed	adjective	B1	entspannt, locker
+2333	lung	noun	B2	Lunge
+2344	entirely	adverb	B2	völlig, ganz und gar
+2347	generation	noun	B1	alle etwa Gleichaltrigen (Eltern, Kinder, Enkel = drei)
+2358	agency	noun	B2	Agentur, Vermittlung
+2364	mixture	noun	B1	Mischung, Gemisch
+2372	debate	noun	B2	Debatte, Diskussion
+2380	talent	noun	B1	Begabung (was man von Natur aus gut kann)
+2385	possess	verb	B2	(Talent, Fähigkeit) besitzen, haben (förmlich)
+2397	warning	noun	B1	Warnung, Vorwarnung
+2398	armed	adjective	B2	(with) bewaffnet, ausgerüstet mit
+2411	stock	noun	B2	Vorrat, Lagerbestand (in/out of …)
+2414	mystery	noun	B1	Rätsel, etwas Unerklärliches
+2424	breast	noun	B2	Brust (beim Geflügel, bei der Frau)
+2430	mess	noun	B1	Unordnung, Durcheinander, Chaos
+2437	alter	verb	B2	ändern, abändern
+2446	pleasure	noun	B1	Freude, Vergnügen
+2451	relevant	adjective	B2	zur Sache gehörend, einschlägig
+2463	legal	adjective	B1	rechtlich, gesetzlich, Rechts-
+2464	stream	noun	B2	Bach
+2476	illustrate	verb	B2	veranschaulichen, verdeutlichen
+2489	command	noun	B2	Befehl, Kommando
+2501	honor	noun	B2	Ehre
+2513	chief	adjective	B2	Haupt-, wichtigste(r, s)
+2526	facility	noun	B2	Einrichtung, Anlage (Gebäude für einen Zweck)
+2538	representative	noun	B2	Vertreter(in) (einer Gruppe, Firma)
+2550	steel	noun	B2	Stahl
+2563	calculate	verb	B2	berechnen, ausrechnen
+2575	inspire	verb	B2	anspornen, motivieren, inspirieren
+2587	strike	verb	B2	(jemandem) vorkommen, auf jemanden wirken (… as)
+2600	affair	noun	B2	Angelegenheit
+2612	tale	noun	B2	Geschichte, Erzählung
+2624	bush	noun	B2	Busch, Strauch
+2637	blind	adjective	B2	ohne Augenlicht (auch: ein Auge zudrücken)
+2660	guarantee	verb	B2	garantieren, zusichern
+2672	scheme	noun	B2	Masche, zwielichtiger Plan
+2674	administration	noun	B2	Verwaltung
+2686	procedure	noun	B2	Verfahren, festgelegter Ablauf
+2698	criterion	noun	B2	Kriterium (bei einer Wahl oder Bewertung)
+2711	firm	noun	B2	Firma, Kanzlei (oft Beratung oder Anwälte)
+2723	sum	noun	B2	Summe, Betrag
+2736	core	noun	B2	Kern, Kern- (das Wichtigste; auch beim Apfel)
+2748	transition	noun	B2	Übergang, Umstellung
+2760	crisis	noun	B2	Krise
+2773	shocked	adjective	B2	schockiert, entsetzt
+2785	flash	noun	B2	Blitz, Aufblitzen (auch beim Fotografieren)
+2797	slight	adjective	B2	leicht, gering, klein
+2810	pitch	noun	B2	Verkaufspräsentation, kurze Werberede
+2822	potential	adjective	B2	möglich, potenziell
+2834	mysterious	adjective	B2	geheimnisvoll, rätselhaft
+2847	council	noun	B2	Rat, Gremium (z. B. Stadtrat)
+2859	principle	noun	B2	Prinzip, Grundsatz
+2871	commission	noun	B2	Provision (Geld pro Verkauf)
+2884	notion	noun	B2	Vorstellung, Idee
+2896	select	verb	B2	auswählen
+2908	capacity	noun	B2	Fassungsvermögen, Kapazität, Auslastung
+2921	flame	noun	B2	Flamme
+2933	prospect	noun	B2	Aussicht (auf etwas, das kommt)
+2945	defense	noun	B2	Verteidigung
+2958	surround	verb	B2	umgeben
+2970	committee	noun	B2	Ausschuss, Komitee
+2982	initiative	noun	B2	Eigenantrieb (etwas von sich aus tun; die … ergreifen)
+2995	fellow	adjective	B2	Mit- (wie in Mitschüler)
+3007	objective	noun	B2	Ziel, Zielsetzung
+3019	barrier	noun	B2	Hindernis, Absperrung, Schranke
+3031	install	verb	B2	einbauen, montieren
+3043	cast	noun	B2	Besetzung (Film, Serie, Theater)
+3055	priority	noun	B2	Priorität, Vorrang
+3069	leadership	noun	B2	Führung, Leitung
+3081	well-being	noun	B2	Wohlbefinden, Wohlergehen
+3093	hollow	adjective	B2	hohl
