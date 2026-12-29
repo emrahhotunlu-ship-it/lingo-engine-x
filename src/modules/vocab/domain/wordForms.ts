@@ -62,7 +62,7 @@ function irregularIndex(): Map<string, string[]> {
 export type VerbForm = 'base' | 's' | 'ing' | 'past' | 'pp';
 export const VERB_FORMS: readonly VerbForm[] = ['base', 's', 'ing', 'past', 'pp'];
 /** Mehrsilbig, aber am Ende betont: der Endkonsonant wird doppelt (*permitted*, *referred*); sonst nur bei einer Silbe (*dropped*, nicht *offerred*). */
-const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'rebel', 'patrol']);
+const DOUBLE = new Set(['permit', 'admit', 'commit', 'submit', 'omit', 'refer', 'prefer', 'occur', 'regret', 'control', 'begin', 'forget', 'upset', 'equip', 'transfer', 'confer', 'deter', 'compel', 'expel', 'propel', 'excel', 'rebel', 'patrol', 'concur', 'incur', 'recur', 'defer', 'infer', 'emit', 'transmit', 'allot', 'acquit']);
 /** Vorsilbe vor einem unregelmäßigen Verb (*overdo/overdid*, *rewrite/rewrote*). */
 const PREFIX = /^(over|under|re|un|out|mis|with|up)(?=..)/;
 /** Unregelmäßige Formen, auch mit Vorsilbe; *relay* (weitergeben) ist regelmäßig. */

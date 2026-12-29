@@ -108,6 +108,14 @@ describe('„passt auch“ in der Form der Lücke', () => {
     expect(forms('go too far', 'went too far', 'overdo it', 'He ')).toEqual(['overdid it']);
     expect(forms('go too far', 'gone too far', 'overdo it', "You've ")).toEqual(['overdone it']);
     expect(forms('pass on', 'passed on', 'relay', 'She ')).toEqual(['relayed']);
+    expect(forms('agree', 'agreed', 'concur', 'She ')).toEqual(['concurred']);
+    expect(forms('tell a lie', 'told a lie', 'lie', 'He ')).toEqual(['lied']);
+    expect(forms('go to bed', 'went to bed', 'lie down', 'He ')).toEqual(['lay down']);
+    expect(forms('first of all', 'First of all', 'to begin with')).toEqual(['to begin with']);
+    expect(forms('hit', 'hit', 'strike', 'The ball ')).toEqual(['struck']);
+    expect(forms('hit', 'hit', 'strike', 'My older brother ')).toEqual(['struck']);
+    expect(forms('hit', 'hit', 'strike', 'The kids ')).toEqual(['strike', 'struck']);
+    expect(forms('hit', 'hit', 'strike', 'The people ')).toEqual(['strike', 'struck']);
     expect(toPattern('enjoy myself', 'enjoy yourself')).toBe('enjoy yourself');
   });
   it('gleichlautende Formen (*put off*) entscheidet der Satz davor', () => {

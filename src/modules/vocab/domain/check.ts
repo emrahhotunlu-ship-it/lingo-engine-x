@@ -290,6 +290,8 @@ export function checkAnswer(raw: string, t: Target, d: CheckDict): Check {
     if (t.pos === 'verb' && !/^to /.test(answer)) x = x.replace(/^to /, '');
     if (x !== input && (x === answer || dropArticle(x, answer) === answer)) return { outcome: 'ok', note: 'gap' };
   }
+  // *few* (kaum welche) und *a few* (ein paar) sind Gegenteile, *little* und *a little* ebenso: hier ist das „a“ kein Beiwerk.
+  if (/^(few|little)$/.test(answer) && input === `a ${answer}`) return { outcome: 'other' };
   // (g) Artikel, Groß/klein, Apostrophe. Bei nicht Zählbarem bleibt „a/an“ stehen: *a feedback* ist ein Zählbarkeitsfehler (M79).
   const noArt = uncount && /^an? /.test(input) ? input : dropArticle(input, answer);
   if (noArt === answer) return { outcome: 'ok', ...(noArt !== input ? { note: 'article' } : {}) };

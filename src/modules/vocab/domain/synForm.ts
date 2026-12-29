@@ -25,6 +25,8 @@ const AUX = /(?:^| )(?:to|do|does|did|can|could|will|would|shall|should|may|migh
 const PERFECT = /(?:^| )(?:have|has|had|having|\S+'ve|(?:have|has|had)n't)(?: \S+){0,2}$/;
 const PASSIVE = /(?:^| )(?:am|is|are|was|were|be|been|being|get|gets|got)(?: \S+ly)?$/;
 
+/** Mehrzahl ohne -s: hier darf es die Gegenwart sein (*the kids and the children put off*). */
+const MANY = /(?:^| )(?:people|children|men|women|police|feet|teeth|mice|fish|sheep|staff|data|media|crew|\S*folk)$| and (?:\S+ )*\S+$/;
 /** Mehrdeutige Formen (*put*: Grundform, Vergangenheit, Partizip; *turned*: Vergangenheit, Partizip) am Text vor der Lücke entscheiden. */
 function narrow(forms: VerbForm[], before: string): VerbForm[] {
   if (forms.length < 2) return forms;
@@ -33,8 +35,8 @@ function narrow(forms: VerbForm[], before: string): VerbForm[] {
   if (forms.includes('base') && (!b || AUX.test(b))) return only('base');
   if (PERFECT.test(b) || PASSIVE.test(b)) return only('pp');
   const rest = forms.filter((f) => f !== 'pp');
-  // *She put off …*: ohne -s kann es nur Vergangenheit sein.
-  return /(?:^| )(?:he|she|it)$/.test(b) ? rest.filter((f) => f !== 'base') : rest;
+  // *She put off …*, *The ball hit …*: ohne -s kann es nur Vergangenheit sein.
+  return /(?:^| )(?:he|she|it|someone|somebody|everyone|everybody|nobody|no one)$/.test(b) || (/(?:^| )(?:the|a|an|this|that|my|your|his|her|our|their)(?: [a-z]+)? [a-z]*[^s\W]$/.test(b) && !MANY.test(b)) ? rest.filter((f) => f !== 'base') : rest;
 }
 
 /** Wer handelt vor der Lücke? Letztes Personenwort (*she's*, *Tom and I* = wir), am Satzanfang eine Aufforderung (*yourself*), bei einem Namen alle Formen. */
@@ -87,8 +89,8 @@ const isVerb = (w: string): boolean => !/^(able|ready|about|aware|afraid|sure|li
 /** Alle Schreibweisen der Wendung `phrase` in der Form dieser Lücke; leer = dort nicht möglich. */
 export function formsOf(phrase: string, u: Use): string[] {
   const t = words(phrase);
-  // *to the side*: hier gehört das „to“ zur Wendung.
-  if (low(t[0] ?? '') === 'to' && t.length > 1 && !/^(be|the|a|an|this|that|some|my|your|his|her|its|our|their)$/.test(low(t[1]!))) t.shift();
+  // *to the side*, *to begin with*: hier gehört das „to“ zur Wendung.
+  if (low(t[0] ?? '') === 'to' && t.length > 1 && !/^(start|begin) with$/.test(low(t.slice(1).join(' '))) && !/^(be|the|a|an|this|that|some|my|your|his|her|its|our|their)$/.test(low(t[1]!))) t.shift();
   const self = t.findIndex((w) => low(w) === 'yourself');
   if (self >= 0 && !(u.self.length === 1 && u.self[0] === 'yourself')) {
     const at = (x: string): string => [...t.slice(0, self), x, ...t.slice(self + 1)].join(' ');
@@ -103,7 +105,10 @@ export function formsOf(phrase: string, u: Use): string[] {
   if (u.forms.every((f) => f === 'base') || !isVerb(first)) return [rest.join(' ')];
   if (first === "don't") return u.forms.flatMap((f) => (f === 'base' ? [line("don't")] : f === 's' ? [line("doesn't")] : f === 'past' ? [line("didn't")] : []));
   if (first.includes("'")) return [];
-  return [...new Set(u.forms.flatMap((f) => verbForms(first)[f]))].map(line);
+  // *lie* „lügen“ ist regelmäßig (*lied*), *lie down* nicht (*lay down*).
+  const flat = first === 'lie' && /^(down|in|on|back|around|flat|ahead|awake|still)$/.test(low(rest[1] ?? ''));
+  const of = (f: VerbForm): readonly string[] => (first !== 'lie' || (f !== 'past' && f !== 'pp') ? verbForms(first)[f] : !flat ? ['lied'] : f === 'past' ? ['lay'] : ['lain']);
+  return [...new Set(u.forms.flatMap(of))].map(line);
 }
 
 /**
