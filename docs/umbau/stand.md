@@ -1376,3 +1376,9 @@ Reihenfolge: V0a (läuft) → Q0 → V0 → Emrahs OK → V1–V5.
 - **Code-Prüfung (code-pruefer):** 9 Befunde, alle behoben und mit Tests belegt (Partizip ist keine Vergangenheit: *Dogs aren't allowed*; Nomen ohne Wortart; Beugung ist kein Schreibfehler; gleichwertige Fassung ist kein Fehler; Vorlesen in der zweiten Runde und nach „Kann gerade nicht hören“).
 - **Prüfung:** 8.547 Unit (2 nur wegen Zeitlimit unter Last rot, einzeln grün, Limit angehoben); volle Bildschirm-Runde vor der Code-Prüfung 1.134 grün, 4 rot (1 alte Erwartung angepasst, 3 unter Last, einzeln grün); danach die betroffenen 136 noch einmal, 2 mit alter Erwartung angepasst und grün.
 - **Live** seit 29.12.2026: `JLL8…` v142 `1798572334-3cae` (Emrahs „Ja“, Rückweg v141 `1798558528-0b0a`). Vorher geprüft: alle 23 Listen-Karten liegen auf Platz 1–24, keine verrutscht.
+
+## 30.12.2026 – Claude-Stimme kommt schnell zurück (Test-Link v137 `1798651579-e198`, Rückweg v136 `1798571793-811a`)
+- **Emrah:** „Warum wird in Claude oder chrome nicht mehr die Claude Stimme verwendet ??“ Die Fähigkeit `tts` ist live weiter deklariert. Aus Code und Zeitpunkt geschlossen (am Gerät nicht gemessen): Seit dem automatischen Vorlesen (29.12.) stößt die App schnell an Claudes Vorlese-Grenze, und jede Absage schaltete die Claude-Stimme für mindestens 10 Minuten ab, „gerade nicht verfügbar“ sogar bis zum Neuladen.
+- **Fix (`claudeVoice.ts`):** Pause genau so lange, wie Claude sie nennt, sonst 15 s, bei Wiederholung doppelt bis 10 min; der erste Ton setzt die Zählung zurück. Einstellungen › Stimme zeigen unter „Claude-Stimme zuerst“, ob sie bereit ist oder bis wann die eigene Stimme spricht.
+- **Prüfung:** 8.550 Unit grün; Stimmen- und Einstellungs-Bildschirme 25 grün, 5 übersprungen, 1 rot (eigener neuer Test, feste Uhr; behoben, einzeln grün); Lint, Typen, Plattform, Budget grün.
+- **Offen:** Live wartet auf Emrahs OK.
