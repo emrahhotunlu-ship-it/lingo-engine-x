@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { claudeVoiceActive, claudeVoiceWanted, initClaudeVoice, resetClaudeVoice, setClaudeVoice, speakClaude, START_MS, useClaudeVoice } from '../../src/platform/voice/claudeVoice';
+import { claudeVoiceActive, claudeVoiceWanted, initClaudeVoice, PAUSE_MAX_MS, PAUSE_MIN_MS, resetClaudeVoice, setClaudeVoice, speakClaude, START_MS, useClaudeVoice } from '../../src/platform/voice/claudeVoice';
 import { resetCapabilityCache } from '../../src/platform/runtime';
 
 // Claude-Stimme (Offensive O2, contract/tts.d.ts): erster Weg, wo es sie gibt; jeder Fehler führt sauber zur eigenen Stimme – nie zwei
@@ -128,21 +128,71 @@ describe('Sprechen', () => {
     expect(claudeVoiceWanted()).toBe(true);
   });
 
-  it('zwei Störungen in Folge oder Kontingent erschöpft: eine Weile gleich die eigene Stimme, danach wieder Claude', async () => {
-    for (let i = 0; i < 2; i++) {
-      const p = run(['a.']);
-      readings.at(-1)!.reject({ code: 'upstream_error', message: 'x' });
-      await p;
-    }
+  const fail = async (e: object): Promise<void> => {
+    const p = run(['a.']);
+    readings.at(-1)!.reject({ message: 'x', ...e });
+    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
+  };
+  const after = async (ms: number): Promise<boolean> => {
+    await vi.advanceTimersByTimeAsync(ms);
+    return claudeVoiceWanted();
+  };
+
+  // Emrah 30.12.2026 („Warum wird … nicht mehr die Claude Stimme verwendet??“): vorher hieß jedes „gerade zu viel“ mindestens 10 Minuten Pause.
+  it('Claude nennt eine Wartezeit: genau so lange die eigene Stimme, dann wieder Claude', async () => {
+    await fail({ code: 'rate_limited', retryAfterMs: 4_000 });
     expect(claudeVoiceWanted()).toBe(false);
     expect(claudeVoiceActive()).toBe(false);
-    await vi.advanceTimersByTimeAsync(11 * 60_000);
+    expect(useClaudeVoice.getState().rest).toMatchObject({ why: 'limit', until: Date.now() + 4_000 });
+    expect(await after(4_100)).toBe(true);
+    expect(useClaudeVoice.getState().rest).toBeNull();
+    await fail({ code: 'rate_limited', retryAfterMs: 30 * 60_000 });
+    expect(await after(20 * 60_000)).toBe(false);
+    expect(await after(11 * 60_000)).toBe(true);
+  });
+
+  it('ohne Wartezeit: 15 s, dann doppelt so lang, höchstens 10 min; der erste Ton setzt zurück', async () => {
+    await fail({ code: 'rate_limited' });
+    expect(await after(PAUSE_MIN_MS + 100)).toBe(true);
+    await fail({ code: 'rate_limited' });
+    expect(await after(PAUSE_MIN_MS + 100)).toBe(false);
+    expect(await after(PAUSE_MIN_MS)).toBe(true);
+    for (let i = 0; i < 8; i++) {
+      await fail({ code: 'rate_limited' });
+      await vi.advanceTimersByTimeAsync(PAUSE_MAX_MS + 100);
+      expect(claudeVoiceWanted()).toBe(true);
+    }
+    // Ein Ton genügt, auch wenn „Weiter“ den Satz abbricht.
+    let live = true;
+    const p = run(['a.', 'b.'], 0, () => live);
+    start(0);
+    live = false;
+    readings.at(-1)!.reject({ code: 'stopped', message: 'x', reason: 'stopped' });
+    await expect(p).resolves.toEqual({ end: 'stopped' });
+    await fail({ code: 'rate_limited' });
+    expect(await after(PAUSE_MIN_MS + 100)).toBe(true);
+  });
+
+  it('zwei Störungen in Folge: kurze Pause; mit einem Ton dazwischen keine', async () => {
+    await fail({ code: 'upstream_error' });
+    let live = true;
+    const p = run(['a.'], 0, () => live);
+    start(0);
+    live = false;
+    readings.at(-1)!.reject({ code: 'stopped', message: 'x', reason: 'stopped' });
+    await p;
+    await fail({ code: 'upstream_error' });
     expect(claudeVoiceWanted()).toBe(true);
-    const p = run(['a.']);
-    readings.at(-1)!.reject({ code: 'rate_limited', message: 'x', retryAfterMs: 30 * 60_000 });
-    await expect(p).resolves.toEqual({ end: 'fallback', next: 0 });
-    await vi.advanceTimersByTimeAsync(20 * 60_000);
+    await fail({ code: 'upstream_error' });
     expect(claudeVoiceWanted()).toBe(false);
+    expect(useClaudeVoice.getState().rest?.why).toBe('trouble');
+    expect(await after(PAUSE_MIN_MS + 100)).toBe(true);
+  });
+
+  it('„gerade nicht verfügbar“ gilt nicht bis zum Neuladen', async () => {
+    await fail({ code: 'unavailable' });
+    expect(claudeVoiceWanted()).toBe(false);
+    expect(await after(PAUSE_MIN_MS + 100)).toBe(true);
   });
 });
 

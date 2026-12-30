@@ -54,6 +54,7 @@ export function VoiceSection() {
   const neuralDevice = useNeuralVoice((s) => s.device);
   // Offensive O8: Claude-Stimme, nur wo es sie gibt (platform/voice/claudeVoice.ts).
   const claudeVoice = useClaudeVoice((s) => s.status);
+  const claudeRest = useClaudeVoice((s) => s.rest);
   // Stimme 2.0: Tonvorrat (Sätze, Größe) und wie oft heute sofort aus Gedächtnis/Vorrat gespielt wurde.
   const clips = useClipStore();
   const neuralOn = neural === 'ready' || neural === 'loading';
@@ -206,6 +207,11 @@ export function VoiceSection() {
           {claudeVoice === 'denied' && (
             <p className="text-sm text-muted" data-testid="voice-claude-denied">
               {t('voiceClaudeDenied')}
+            </p>
+          )}
+          {claudeVoice === 'on' && (
+            <p className="text-sm text-muted" data-testid="voice-claude-state">
+              {claudeRest ? t(claudeRest.why === 'limit' ? 'voiceClaudeLimit' : 'voiceClaudeTrouble', { time: new Date(claudeRest.until).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) }) : t('voiceClaudeReady')}
             </p>
           )}
         </>

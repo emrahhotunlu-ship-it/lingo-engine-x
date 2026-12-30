@@ -154,6 +154,60 @@ const orig = Object.defineProperty.bind(Object);
   await expect(page.getByTestId('voice-claude')).toBeDisabled();
 });
 
+// Emrah 30.12.2026 („Warum wird in Claude oder Chrome nicht mehr die Claude Stimme verwendet??“): Claude begrenzt das Vorlesen. Die App wartet genau so
+// lange, wie Claude sagt, und nimmt danach wieder die Claude-Stimme; bis dahin steht in den Einstellungen, warum die eigene Stimme spricht.
+test('Claude begrenzt das Vorlesen: kurz die eigene Stimme mit Hinweis, danach wieder die Claude-Stimme', async ({ page }) => {
+  await page.addInitScript(() => {
+    type Host = { use(n: string): Promise<unknown> };
+    type Said = { asked: number; spoken: string[]; limit: number };
+    const said: Said = { asked: 0, spoken: [], limit: 0 };
+    (window as unknown as { claudeSaid: Said }).claudeSaid = said;
+    let line: ((e: { line: number; id?: string }) => void) | null = null;
+    const tts = {
+      soundButton: () => Promise.resolve(false),
+      stop: () => Promise.resolve(),
+      active: () => false,
+      onLine: (fn: typeof line) => ((line = fn), () => (line = null)),
+      speak: (lines: { text: string; id?: string }[]) => {
+        said.asked += 1;
+        if (said.limit) return Promise.reject(Object.assign(new Error('limit'), { code: 'rate_limited', retryAfterMs: said.limit }));
+        said.spoken.push(lines.map((l) => l.text).join(' '));
+        line?.({ line: 0, id: lines[0]!.id });
+        return Promise.resolve({ playedMs: 1 });
+      },
+    };
+    const orig = Object.defineProperty.bind(Object);
+    Object.defineProperty = ((o: object, k: PropertyKey, d: PropertyDescriptor) => {
+      if (o !== window || k !== 'claude') return orig(o, k, d);
+      const v = d.value as Host;
+      return orig(o, k, { ...d, value: { ...v, use: (n: string) => (n === 'tts' ? Promise.resolve(tts) : v.use(n)) } });
+    }) as typeof Object.defineProperty;
+  });
+  type Said = { asked: number; spoken: string[]; limit: number };
+  const said = (): Promise<Said> => page.evaluate(() => ({ ...(window as unknown as { claudeSaid: Said }).claudeSaid }));
+  const limit = (ms: number): Promise<void> => page.evaluate((v) => void ((window as unknown as { claudeSaid: Said }).claudeSaid.limit = v), ms);
+  const listen = () => page.locator('[data-screen="vword"]').getByRole('button', { name: /Vorlesen|Anhören|vorlesen|anhören/ }).first().click();
+  await bootAt(page, { name: 'vword', path: PATH }, { migrated: false, fake: { patch: patch() } });
+  await screen(page, 'vword');
+  await listen();
+  await expect.poll(async () => (await said()).spoken.length).toBe(1);
+  await limit(12_000);
+  await listen();
+  await expect.poll(async () => (await said()).asked).toBe(2);
+  await openSettings(page);
+  await page.getByTestId('voice-claude-state').scrollIntoViewIfNeeded();
+  await expect(page.getByTestId('voice-claude-state')).toContainText('Claude begrenzt gerade das Vorlesen. Bis etwa');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/claude-stimme.png` });
+  await expect(page.getByTestId('voice-claude-state')).toHaveText('Bereit: Vorgelesen wird mit der Claude-Stimme.', { timeout: 15_000 });
+  await page.keyboard.press('Escape');
+  await limit(0);
+  // Spricht die eigene Stimme noch, hält der erste Tipp sie an; der nächste liest wieder vor.
+  await expect(async () => {
+    await listen();
+    expect((await said()).spoken.length).toBe(2);
+  }).toPass({ timeout: 8_000 });
+});
+
 test('ohne Claude-Stimme kein Schalter', async ({ page }) => {
   await bootAt(page, { name: 'overview' }, { fake: { patch: patch(), capabilities: { tts: false } } });
   await screen(page, 'overview');

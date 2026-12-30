@@ -18,14 +18,21 @@ import type { Tts } from '../types';
 
 /** `off` = hier nicht verfügbar oder ausgeschaltet · `on` = erster Weg · `denied` = im Berechtigungsmenü der Seite ausgeschaltet. */
 export type ClaudeVoiceStatus = 'pending' | 'off' | 'on' | 'denied';
-export const useClaudeVoice = create<{ status: ClaudeVoiceStatus }>(() => ({ status: 'pending' }));
+/** `rest` = macht gerade Pause (`until`), solange spricht die eigene Stimme: `limit` = Claude begrenzt das Vorlesen, `trouble` = Störung. */
+export type ClaudeRest = { until: number; why: 'limit' | 'trouble' };
+export const useClaudeVoice = create<{ status: ClaudeVoiceStatus; rest: ClaudeRest | null }>(() => ({ status: 'pending', rest: null }));
 
 /** Schalter im Browser: `off` = nur die eigene Stimme (für Einstellungen › Stimme). */
 export const CLAUDE_VOICE_KEY = `${KEY_PREFIX}voice-claude`;
 /** So lange darf der erste Ton dauern, dann übernimmt Kokoro. */
 export const START_MS = 3_500;
-/** Pause nach erschöpftem Kontingent bzw. nach zwei Störungen in Folge. */
-export const PAUSE_MS = 10 * 60_000;
+/**
+ * Pause nach „gerade zu viel“ bzw. nach zwei Störungen in Folge. Nennt Claude eine Zeit, gilt genau die; sonst 15 Sekunden, jedes Mal doppelt so
+ * lang, höchstens 10 Minuten, nach dem ersten Ton wieder von vorn. Vorher waren es immer mindestens 10 Minuten: Seit die App nach jeder Antwort
+ * vorliest (29.12.2026), war die Claude-Stimme damit praktisch nie zu hören (Emrah 30.12.2026).
+ */
+export const PAUSE_MIN_MS = 15_000;
+export const PAUSE_MAX_MS = 10 * 60_000;
 /** So lange wird auf die Bestätigung des Stopps gewartet (sonst könnten bei langsamer Verbindung kurz beide Stimmen sprechen). */
 const STOP_MS = 1_500;
 /** Grenze je Aufruf laut Vertrag. */
@@ -34,6 +41,9 @@ const MAX_LINES = 100;
 let ns: Tts | null = null;
 let pausedUntil = 0;
 let slips = 0;
+/** Pausen in Folge ohne einen Ton dazwischen. */
+let rests = 0;
+let restTimer: ReturnType<typeof setTimeout> | null = null;
 /** Der Nutzer hat über die Plattform angehalten; bis zu seinem nächsten Tipp lehnt sie automatisches Vorlesen ab. */
 let heldByViewer = false;
 
@@ -89,9 +99,24 @@ export type ClaudeOutcome = { end: 'done' | 'stopped' } | { end: 'fallback'; nex
 
 const codeOf = (err: unknown): string => (typeof err === 'object' && err !== null && typeof (err as { code?: unknown }).code === 'string' ? (err as { code: string }).code : 'unknown');
 
-function pause(ms: number, why: string): void {
+function pause(why: ClaudeRest['why'], hint?: unknown): void {
+  const ms = typeof hint === 'number' && Number.isFinite(hint) && hint > 0 ? hint : Math.min(PAUSE_MAX_MS, PAUSE_MIN_MS * 2 ** rests);
+  rests += 1;
   pausedUntil = Date.now() + ms;
-  logInfo('voice:claude', `${why} – ${Math.round(ms / 60_000)} min lang spricht die eigene Stimme`);
+  if (restTimer) clearTimeout(restTimer);
+  // Anzeige und Verhalten enden zusammen („Bereit“ in den Einstellungen heißt: der nächste Satz geht an Claude).
+  restTimer = setTimeout(() => {
+    pausedUntil = 0;
+    useClaudeVoice.setState({ rest: null });
+  }, ms);
+  useClaudeVoice.setState({ rest: { until: pausedUntil, why } });
+  logInfo('voice:claude', `${why === 'limit' ? 'Claude begrenzt gerade das Vorlesen' : 'Störung'} – ${Math.ceil(ms / 1000)} s lang spricht die eigene Stimme`);
+}
+
+/** Es spricht: Störungen und Pausen zählen wieder von vorn (auch wenn „Weiter“ den Satz gleich abbricht). */
+function sounded(): void {
+  slips = 0;
+  rests = 0;
 }
 
 /** Was nach einem Fehler gilt. */
@@ -112,11 +137,12 @@ function judge(err: unknown): 'stopped' | 'fallback' {
       logWarn('voice:claude', err, 'Vorlesen ist für diese Seite ausgeschaltet');
       return 'stopped';
     case 'rate_limited':
-      pause(Math.max(PAUSE_MS, typeof e.retryAfterMs === 'number' ? e.retryAfterMs : 0), 'Kontingent erschöpft');
+      pause('limit', e.retryAfterMs);
       return 'fallback';
     case 'unavailable':
-      useClaudeVoice.setState({ status: 'off' });
+      // „just now“: nicht bis zum Neuladen aufgeben, später wieder versuchen.
       logWarn('voice:claude', err);
+      pause('trouble');
       return 'fallback';
     case 'invalid_argument':
       // Nur dieser Text passt nicht: keine Störung der Stimme.
@@ -125,7 +151,7 @@ function judge(err: unknown): 'stopped' | 'fallback' {
     default:
       logWarn('voice:claude', err);
       slips += 1;
-      if (slips >= 2) pause(PAUSE_MS, 'zwei Störungen');
+      if (slips >= 2) pause('trouble');
       return 'fallback';
   }
 }
@@ -155,6 +181,7 @@ export async function speakClaude(run: ClaudeRun): Promise<ClaudeOutcome> {
       if (!Number.isInteger(i) || i <= said) return;
       if (said < run.from) run.onWait(false);
       clearTimeout(timer);
+      sounded();
       // Es spricht wieder: im Berechtigungsmenü wurde das Vorlesen inzwischen eingeschaltet.
       if (useClaudeVoice.getState().status === 'denied') useClaudeVoice.setState({ status: 'on' });
       said = i;
@@ -167,7 +194,7 @@ export async function speakClaude(run: ClaudeRun): Promise<ClaudeOutcome> {
     );
     const end = await Promise.race([reading, tooLate]);
     if (end !== 'late') {
-      slips = 0;
+      sounded();
       heldByViewer = false;
       return { end: run.alive() ? 'done' : 'stopped' };
     }
@@ -209,7 +236,9 @@ export function stopClaudeVoice(): void {
 export function resetClaudeVoice(): void {
   ns = null;
   pausedUntil = 0;
-  slips = 0;
+  sounded();
+  if (restTimer) clearTimeout(restTimer);
+  restTimer = null;
   heldByViewer = false;
-  useClaudeVoice.setState({ status: 'pending' });
+  useClaudeVoice.setState({ status: 'pending', rest: null });
 }
